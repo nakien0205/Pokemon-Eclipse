@@ -174,12 +174,13 @@ api_decisions:
     revised: ""
 
   - purpose: battle_move_presentation_assets
-    status: active
+    status: deferred
     api: "Cooked Unreal UMovePresentationDefinition and USoundWave assets created by an Editor-only exact-source import pipeline with versioned audio profiles"
     not: "Runtime source-manifest/file loading, directory-wide imports, filename-derived destination identity, implicit source precedence, or automatic cross-source fallback"
     reason: "Keeps third-party conversion and import outside packaged runtime while preserving deterministic per-file provenance, cooking, destination identity, and audio loading behavior"
+    scope: "Deferred; not part of the current Four-Move Battle Selection milestone"
     added: 2026-08-26
-    revised: ""
+    revised: "2026-09-07"
 
 # Example:
 #

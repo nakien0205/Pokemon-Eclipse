@@ -244,9 +244,8 @@ while documenting every intentional Solarus exception.”
 
 ### Move Details and Battle Info
 
-1. `T_hold` is the positive Confirm-hold threshold chosen by the user before
-   selector input implementation and validation. No numeric default is approved
-   by this document.
+1. `T_hold` is the positive Confirm-hold threshold approved by the user as
+   `1.5` seconds before selector input implementation and validation.
 2. Pressing `C` (Confirm) captures the current request identity, focused Move
    ID, and selector mode. Releasing `C` before `T_hold` is a tap. Keeping that
    same press active until `T_hold` is a hold and triggers exactly once.
@@ -529,7 +528,7 @@ The `confirm_hold_progress` formula is:
 | Variable | Symbol | Type | Range | Description |
 |---|---|---|---|---|
 | Held time | `t` | Seconds | `0` or greater | Monotonic time since the accepted Confirm press |
-| Hold threshold | `T_hold` | Seconds | Greater than `0` | User-approved threshold required before input implementation |
+| Hold threshold | `T_hold` | Seconds | Greater than `0` | User-approved value: `1.5` seconds |
 | Hold progress | `H` | Fraction | `0`–`1` | Code-behind value rendered by the circular loading cue |
 
 - Releasing while `t < T_hold` is a tap.
@@ -626,9 +625,8 @@ This system introduces one input tuning value and no new balance values.
 - Move power, accuracy, PP, type, and effects remain owned by the existing
   catalog.
 - The showcase configuration owns the two assigned Move IDs per Pokémon.
-- `T_hold` is the positive Confirm-hold threshold. Its value is solely a user
-  decision and must be supplied before selector input implementation and
-  validation.
+- `T_hold` is the positive Confirm-hold threshold. The user-approved value is
+  `1.5` seconds.
 - The temporary opponent policy is always uniform; it has no weights or
   difficulty setting.
 - Strategic AI later replaces the temporary policy, while the engine-owned
@@ -906,7 +904,7 @@ effectiveness, targeting, or opponent selection.
 
 | Question | Owner | Resolve by | Current resolution |
 |---|---|---|---|
-| What positive value is `T_hold`? | User | Before selector input implementation and validation | User decision required |
+| What positive value is `T_hold`? | User | Before selector input implementation and validation | Approved: `1.5` seconds |
 | What are the final dimensions, spacing values, styling, assets, and reference art for the approved vertical list? | User | Before move-selector visual implementation | Owner-only; agents must not ask or review |
 | What is the circular loading cue's appearance and motion treatment? | User | Before move-selector visual implementation | Owner-only; agents must not ask or review |
 | What approved localized short descriptions are used for Swift, Vine Whip, and Earthquake, and what description is used for the separate Struggle system presentation? | User | Before ordinary move-presentation content and Struggle system-presentation authoring | Owner-only; agents must not ask or review |
