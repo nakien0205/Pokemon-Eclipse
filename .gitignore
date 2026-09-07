@@ -35,6 +35,20 @@ expansions/
 !.codex/docs/hooks-reference/
 .codex/docs/hooks-reference/*
 !.codex/docs/hooks-reference/hook-input-schemas.md
+
+# Durable architecture-skill variants and their direct routing documents.
+!.codex/skills/
+.codex/skills/*
+!.codex/skills/architecture-decision-prototype/
+!.codex/skills/architecture-review-prototype/
+!.codex/skills/architecture-decision-production/
+!.codex/skills/architecture-review-production/
+!.codex/docs/workflow-catalog.yaml
+!.codex/docs/technical-preferences.md
+!.codex/docs/skills-reference.md
+!.codex/docs/director-gates.md
+!.codex/docs/quick-start.md
+!.codex/docs/coordination-rules.md
 CCGS Skill Testing Framework/
 
 # === Python ===

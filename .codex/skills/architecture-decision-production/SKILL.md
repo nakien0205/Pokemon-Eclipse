@@ -1,12 +1,8 @@
 ---
-name: architecture-decision
-description: "Creates an Architecture Decision Record (ADR) documenting a significant technical decision, its context, alternatives considered, and consequences. Every major technical choice should have an ADR."
-argument-hint: "[title] [--review full|lean|solo]"
-user-invocable: true
+name: architecture-decision-production
+description: Create or revise a full production Architecture Decision Record with engine, registry, dependency, and review evidence.
 allowed-tools: Read, Glob, Grep, Write, Edit, Task, AskUserQuestion
-model: sonnet
 ---
-
 When this skill is invoked:
 
 ## 0. Parse Arguments — Detect Retrofit Mode
@@ -19,7 +15,7 @@ Resolve the review mode (once, store for all gate spawns this run):
 See `.codex/docs/director-gates.md` for the full check pattern.
 
 **If the argument starts with `retrofit` followed by a file path**
-(e.g., `/architecture-decision retrofit docs/registry/architecture/adr-0001-event-system.md`):
+(e.g., `/architecture-decision-production retrofit docs/registry/architecture/adr-0001-event-system.md`):
 
 Enter **retrofit mode**:
 
@@ -56,7 +52,7 @@ Enter **retrofit mode**:
    - Append each missing section to the ADR file using the Edit tool.
    - **Never modify any existing section.** Only append or fill absent sections.
 6. After adding all missing sections, update the ADR's `## Date` field if it is absent.
-7. Suggest: "Run `/architecture-review` to re-validate coverage now that this ADR
+7. Suggest: "Run `/architecture-review-production` to re-validate coverage now that this ADR
    has its Status and Dependencies fields."
 
 If NOT in retrofit mode, proceed to Step 1 below (normal ADR authoring).
@@ -483,14 +479,14 @@ ADR-[NNNN] written and registry updated. What would you like to do next?
 [N+1] Stop here for this session
 ```
 
-If there are no remaining priority ADRs and no undesigned GDD systems, offer only "Stop here" and suggest running `/architecture-review` in a fresh session.
+If there are no remaining priority ADRs and no undesigned GDD systems, offer only "Stop here" and suggest running `/architecture-review-production` in a fresh session.
 
 **Always include this fixed notice in the closing output (do NOT omit it):**
 
 > To validate ADR coverage against your GDDs, open a **fresh Claude Code session**
-> and run `/architecture-review`.
+> and run `/architecture-review-production`.
 >
-> **Never run `/architecture-review` in the same session as `/architecture-decision`.**
+> **Never run `/architecture-review-production` in the same session as `/architecture-decision-production`.**
 > The reviewing agent must be independent of the authoring context to give an unbiased
 > assessment. Running it here would invalidate the review.
 

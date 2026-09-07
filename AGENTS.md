@@ -255,7 +255,7 @@ Do not run or analyze the entire Battle suite after every local feature change.
 
 ## Model and Reasoning Recommendation
 
-Before substantial work, briefly recommend the weakest model/reasoning
+Before or after working, briefly recommend the suitable model/reasoning
 configuration that is sufficient for the task.
 
 Default ladder:
