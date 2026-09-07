@@ -10,7 +10,7 @@ State: Design accepted; implementation not started
 
 # Active Project State
 
-**Updated:** 2026-09-06
+**Updated:** 2026-09-07
 
 ## Current Goal
 
@@ -114,10 +114,10 @@ Use the lean review rule from `AGENTS.md`:
 
 Do not continue architecture-review loops for advisory future concerns.
 
-## User-Owned Decision Still Needed
+## Resolved User-Owned Decision
 
-Before Confirm-hold behavior is implemented, the user must provide the positive
-`T_hold` threshold required by the accepted GDD.
+The user approved the positive Confirm-hold threshold required by the accepted
+GDD: `T_hold = 1.5` seconds.
 
 The key mapping itself is already closed:
 
@@ -200,7 +200,7 @@ Neither is permission to implement later systems now.
 1. Complete the bounded opponent-policy ADR required by the accepted Step 1 GDD.
 2. Complete the bounded presentation-composition ADR required by the accepted
    Step 1 GDD.
-3. Obtain the user's `T_hold` value before implementing hold behavior.
+3. Prepare and independently approve the scoped Step 1 implementation draft.
 4. Implement Step 1 in PLAYABLE mode.
 5. Run focused validation and a complete Step 1 PIE battle.
 6. Stop and obtain Step 1 acceptance before beginning roadmap Step 2.
