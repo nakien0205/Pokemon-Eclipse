@@ -14,6 +14,19 @@ struct POKEMONSOLARUS_API FBattleDisplayNameTableRow : public FTableRowBase
 	FText DisplayName;
 };
 
+/** Localized ordinary-move text keyed by the Data Table row's stable Move ID. */
+USTRUCT(BlueprintType)
+struct POKEMONSOLARUS_API FBattleMovePresentationTableRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category = "Battle")
+	FText DisplayName;
+
+	UPROPERTY(EditAnywhere, Category = "Battle")
+	FText ShortDescription;
+};
+
 /** Reflected six-stat authoring block used for IVs and EVs. */
 USTRUCT(BlueprintType)
 struct POKEMONSOLARUS_API FBattleRuntimeStatValuesTableEntry
@@ -237,6 +250,15 @@ struct POKEMONSOLARUS_API FBattleRuntimeScenarioTableRow : public FTableRowBase
 
 	UPROPERTY(EditAnywhere, Category = "Battle|Presentation")
 	TSoftObjectPtr<UDataTable> DisplayNames;
+
+	UPROPERTY(EditAnywhere, Category = "Battle|Presentation")
+	TSoftObjectPtr<UDataTable> MovePresentations;
+
+	UPROPERTY(EditAnywhere, Category = "Battle|Presentation")
+	FText StruggleDisplayName;
+
+	UPROPERTY(EditAnywhere, Category = "Battle|Presentation")
+	FText StruggleShortDescription;
 
 	UPROPERTY(EditAnywhere, Category = "Battle|Identity")
 	FString Seed;

@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 #include "Battle/BattleDisplayNameResolver.h"
 #include "Battle/BattleEngine.h"
+#include "Battle/BattleMoveDisplayResolver.h"
+#include "Battle/BattleSelectionError.h"
 
 /** Atomically created gameplay and presentation dependencies for one local Battle. */
 struct POKEMONSOLARUS_API FBattleRuntimeBundle
@@ -10,11 +12,15 @@ struct POKEMONSOLARUS_API FBattleRuntimeBundle
 	TUniquePtr<FBattleEngine> Engine;
 	FTrainerId LocalTrainerId;
 	TSharedPtr<const IBattleDisplayNameResolver> DisplayNames;
+	TSharedPtr<const IBattleMoveDisplayResolver> MoveDisplays;
 
 	/** Returns whether every required runtime dependency is present. */
 	[[nodiscard]] bool IsValid() const
 	{
-		return Engine.IsValid() && LocalTrainerId.IsValid() && DisplayNames.IsValid();
+		return Engine.IsValid()
+			&& LocalTrainerId.IsValid()
+			&& DisplayNames.IsValid()
+			&& MoveDisplays.IsValid();
 	}
 
 	/** Clears every dependency after a failed or ended initialization. */
@@ -23,6 +29,7 @@ struct POKEMONSOLARUS_API FBattleRuntimeBundle
 		Engine.Reset();
 		LocalTrainerId = FTrainerId();
 		DisplayNames.Reset();
+		MoveDisplays.Reset();
 	}
 };
 
@@ -35,5 +42,5 @@ public:
 	/** Creates the approved initial Battle atomically or returns a diagnostic. */
 	[[nodiscard]] virtual bool TryCreateInitialBattle(
 		FBattleRuntimeBundle& OutBundle,
-		FString& OutError) const = 0;
+		FBattleSelectionError& OutError) const = 0;
 };

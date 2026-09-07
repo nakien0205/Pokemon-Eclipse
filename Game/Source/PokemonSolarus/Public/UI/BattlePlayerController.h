@@ -16,6 +16,8 @@ class UEnhancedInputComponent;
 class UInputAction;
 class UInputMappingContext;
 struct FBattleHUDDisplayState;
+struct FBattleMoveSelectorProjection;
+struct FBattleSelectionError;
 struct FInputActionValue;
 
 class ABattlePlayerController;
@@ -45,6 +47,13 @@ public:
 	[[nodiscard]] bool ApplyBattleHUDDisplayState(
 		const FBattleHUDDisplayState& DisplayState);
 
+	/** Applies the complete Step 1 base HUD and selector projection as one update. */
+	[[nodiscard]] bool ApplyStep1BattleHUDDisplayState(
+		const FBattleHUDDisplayState& DisplayState,
+		const FBattleMoveSelectorProjection& MoveProjection,
+		bool bActivateMoveSelector,
+		FBattleSelectionError& OutError);
+
 	/** Returns whether the HUD is constructed, bound, and present in the local viewport. */
 	[[nodiscard]] bool IsBattleHUDAvailable() const;
 
@@ -56,6 +65,9 @@ public:
 
 	/** Returns whether local command input may currently reach the command widget. */
 	[[nodiscard]] bool IsBattleCommandInputReady() const;
+
+	/** Returns whether local input may currently reach the move-selector state machine. */
+	[[nodiscard]] bool IsBattleMoveSelectorInputReady() const;
 
 	/** Identifies the current successfully constructed and added HUD instance. */
 	[[nodiscard]] uint64 GetBattleHUDPresentationGeneration() const
@@ -102,6 +114,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Battle|Input")
 	TSoftObjectPtr<UInputAction> BattleCancelAction;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Battle|Input")
+	TSoftObjectPtr<UInputAction> BattleInfoAction;
+
 private:
 #if WITH_DEV_AUTOMATION_TESTS
 	friend class FBattleHUDProductionLifecycleTestFixture;
@@ -111,14 +126,21 @@ private:
 
 	void HandleBattleNavigate(const FInputActionValue& InputValue);
 	void HandleBattleNavigateEnded();
-	void HandleBattleConfirm();
+	void HandleBattleConfirmStarted();
+	void HandleBattleConfirmCompleted();
+	void HandleBattleConfirmCanceled();
 	void HandleBattleCancel();
+	void HandleBattleInfo();
+	void HandleApplicationActivationStateChanged(bool bIsActive);
 	[[nodiscard]] bool EnsureCommandPresentationReady();
 	void InitializeLocalBattlePresentation();
 	void InitializeBattleInputMapping();
 	void BindBattleNavigateAction(UEnhancedInputComponent& EnhancedInputComponent);
 	void BindBattleConfirmAction(UEnhancedInputComponent& EnhancedInputComponent);
 	void BindBattleCancelAction(UEnhancedInputComponent& EnhancedInputComponent);
+	void BindBattleInfoAction(UEnhancedInputComponent& EnhancedInputComponent);
+	void BindApplicationActivationStateChanged();
+	void UnbindApplicationActivationStateChanged();
 	[[nodiscard]] bool TryCreateBattleHUD();
 	[[nodiscard]] UBattleHUDWidget* CreateBattleHUDCandidate();
 	[[nodiscard]] static bool TryAttachAndValidateBattleHUD(
@@ -149,11 +171,15 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> LoadedBattleCancelAction = nullptr;
 
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> LoadedBattleInfoAction = nullptr;
+
 	FVector2D LastBattleNavigateDirection = FVector2D::ZeroVector;
 
 	uint64 BattleHUDPresentationGeneration = 0;
 	uint64 AcceptedBattleHUDConstructionSerial = 0;
 	bool bBattleHUDAttachmentFinalizePending = false;
 	FDelegateHandle BattleHUDConstructedHandle;
+	FDelegateHandle ApplicationActivationStateChangedHandle;
 	FOnBattleHUDAvailableNative BattleHUDAvailableNativeDelegate;
 };

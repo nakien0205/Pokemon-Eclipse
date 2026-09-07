@@ -191,10 +191,103 @@ namespace BattleEngineQueueBoundaryPrivate
 		}
 	}
 
-	bool TryBuildLockedActions(
-		FBattleEngineState& State,
+	namespace
+	{
+		/** Queue-only copy of the fallible trigger, reveal, and lookup state. */
+		struct FBattleQueuePreparationState
+		{
+			explicit FBattleQueuePreparationState(const FBattleEngineState& State)
+				: SourceState(State)
+				, Setup(State.Setup)
+				, TurnId(State.TurnId)
+				, Catalog(State.Catalog)
+				, Trainers(State.Trainers)
+				, Battlers(State.Battlers)
+				, ActivePositions(State.ActivePositions)
+				, Field(State.Field)
+				, Sides(State.Sides)
+				, TriggerFramework(State.TriggerFramework)
+				, AbilityItemRevealTracker(State.AbilityItemRevealTracker)
+				, HeldItemLedger(State.HeldItemLedger)
+				, NextActionId(State.NextActionId)
+				, NextEventOrdinal(State.NextEventOrdinal)
+				, NextTriggerReentrancyToken(State.NextTriggerReentrancyToken)
+			{
+			}
+
+			const FBattleTrainerState* FindTrainer(const FTrainerId TrainerId) const
+			{
+				return Trainers.FindByPredicate(
+					[TrainerId](const FBattleTrainerState& Candidate)
+					{
+						return Candidate.TrainerId == TrainerId;
+					});
+			}
+
+			const FBattleBattlerState* FindBattler(const FBattlerId BattlerId) const
+			{
+				return Battlers.FindByPredicate(
+					[BattlerId](const FBattleBattlerState& Candidate)
+					{
+						return Candidate.BattlerId == BattlerId;
+					});
+			}
+
+			FBattleBattlerState* FindMutableBattler(const FBattlerId BattlerId)
+			{
+				return Battlers.FindByPredicate(
+					[BattlerId](const FBattleBattlerState& Candidate)
+					{
+						return Candidate.BattlerId == BattlerId;
+					});
+			}
+
+			const FBattleActivePositionState* FindActivePosition(
+				const FActiveSlotId ActiveSlotId) const
+			{
+				return ActivePositions.FindByPredicate(
+					[ActiveSlotId](const FBattleActivePositionState& Candidate)
+					{
+						return Candidate.ActiveSlotId == ActiveSlotId;
+					});
+			}
+
+			const FBattleEngineState& SourceState;
+			FBattleSetup Setup;
+			FTurnId TurnId;
+			const FBattleDefinitionCatalog& Catalog;
+			TArray<FBattleTrainerState> Trainers;
+			TArray<FBattleBattlerState> Battlers;
+			TArray<FBattleActivePositionState> ActivePositions;
+			FBattleFieldState Field;
+			TArray<FBattleSideState> Sides;
+			FBattleTriggerFramework TriggerFramework;
+			FBattleAbilityItemRevealTracker AbilityItemRevealTracker;
+			FBattleHeldItemLedger HeldItemLedger;
+			uint64 NextActionId = 0;
+			uint64 NextEventOrdinal = 0;
+			uint64 NextTriggerReentrancyToken = 0;
+		};
+
+		bool AreHeldItemStatesEqual(
+			const FBattleHeldItemState& Left,
+			const FBattleHeldItemState& Right)
+		{
+			return Left.InstanceId == Right.InstanceId
+				&& Left.OriginalItemId == Right.OriginalItemId
+				&& Left.CurrentItemId == Right.CurrentItemId
+				&& Left.bConsumed == Right.bConsumed
+				&& Left.bSuppressed == Right.bSuppressed
+				&& Left.bRevealed == Right.bRevealed
+				&& Left.bTemporarilyRemoved == Right.bTemporarilyRemoved
+				&& Left.ChoiceLockedMoveId == Right.ChoiceLockedMoveId;
+		}
+
+		bool TryBuildLockedActionsFromPreparationState(
+			FBattleQueuePreparationState& State,
 		const TArray<FBattleDecision>& Selections,
 		const FResolutionId ResolutionId,
+		IBattleRandom& Random,
 		TArray<FBattleLockedActionState>& OutActions,
 		TArray<FBattleEvent>& OutPreLockEvents,
 		bool& bOutReverseSpeed)
@@ -205,7 +298,6 @@ namespace BattleEngineQueueBoundaryPrivate
 		const uint64 NextActionIdAfterLock = State.NextActionId + static_cast<uint64>(Selections.Num());
 		if (Selections.IsEmpty()
 			|| Selections.Num() > 4
-			|| !State.Random.IsValid()
 			|| NextActionIdAfterLock <= State.NextActionId)
 		{
 			return false;
@@ -305,13 +397,13 @@ namespace BattleEngineQueueBoundaryPrivate
 								*Battler,
 								FBattleVolatileRules::GetChargingId())
 							|| !TryGetVolatilePayloadMoveId(
-								State,
+								State.SourceState,
 								Battler->BattlerId,
 								FBattleVolatileRules::GetChargingId(),
 								StoredChargeMoveId)
 							|| StoredChargeMoveId != MoveId
 							|| !TryGetChargingTargetBattler(
-								State,
+								State.SourceState,
 								Battler->BattlerId,
 								StoredTargetBattlerId))
 						{
@@ -427,7 +519,7 @@ namespace BattleEngineQueueBoundaryPrivate
 			RandomContext.ResolutionId = ResolutionId;
 			RandomContext.RulePurpose = FBattleItemRules::GetQuickClawActivationPurpose();
 			FBattleRandomDraw Draw;
-			if (!State.Random->TryDrawUniform(
+			if (!Random.TryDrawUniform(
 					0,
 					FBattleItemRules::GetQuickClawRollMaxInclusive(),
 					RandomContext,
@@ -461,7 +553,7 @@ namespace BattleEngineQueueBoundaryPrivate
 		EBattleActionQueueError QueueError = EBattleActionQueueError::None;
 		if (!FBattleActionQueueResolver::TryLock(
 			LockSpec,
-			*State.Random,
+			Random,
 			Locked,
 			QueueError))
 		{
@@ -515,6 +607,110 @@ namespace BattleEngineQueueBoundaryPrivate
 				return false;
 			}
 		}
+		return true;
+	}
+	}
+
+	bool TryPrepareLockedActions(
+		const FBattleEngineState& State,
+		const TArray<FBattleDecision>& Selections,
+		const FResolutionId ResolutionId,
+		IBattleRandom& Random,
+		FBattleQueuePreparationResult& OutPreparation)
+	{
+		OutPreparation = FBattleQueuePreparationResult();
+		FBattleQueuePreparationState Stage(State);
+		if (!TryBuildLockedActionsFromPreparationState(
+				Stage,
+				Selections,
+				ResolutionId,
+				Random,
+				OutPreparation.LockedActions,
+				OutPreparation.PreLockEvents,
+				OutPreparation.bReverseSpeed))
+		{
+			return false;
+		}
+
+		OutPreparation.HeldItemDeltas.Reserve(Stage.Battlers.Num());
+		for (const FBattleBattlerState& StagedBattler : Stage.Battlers)
+		{
+			const FBattleBattlerState* Original = State.FindBattler(StagedBattler.BattlerId);
+			if (Original == nullptr
+				|| AreHeldItemStatesEqual(Original->HeldItem, StagedBattler.HeldItem))
+			{
+				continue;
+			}
+			FBattleQueueHeldItemDelta& Delta =
+				OutPreparation.HeldItemDeltas.AddDefaulted_GetRef();
+			Delta.BattlerId = StagedBattler.BattlerId;
+			Delta.HeldItem = StagedBattler.HeldItem;
+		}
+		OutPreparation.TriggerFramework = MoveTemp(Stage.TriggerFramework);
+		OutPreparation.AbilityItemRevealTracker = MoveTemp(Stage.AbilityItemRevealTracker);
+		OutPreparation.HeldItemLedger = MoveTemp(Stage.HeldItemLedger);
+		OutPreparation.NextActionIdAfterLock = State.NextActionId
+			+ static_cast<uint64>(OutPreparation.LockedActions.Num());
+		OutPreparation.NextEventOrdinalAfterPreparation = Stage.NextEventOrdinal;
+		OutPreparation.NextTriggerReentrancyToken = Stage.NextTriggerReentrancyToken;
+		OutPreparation.bValid = true;
+		return true;
+	}
+
+	void ApplyLockedActionPreparation(
+		FBattleEngineState& State,
+		const FBattleQueuePreparationResult& Preparation,
+		const bool bApplyPreparedEventOrdinal)
+	{
+		check(Preparation.bValid);
+		State.TriggerFramework = Preparation.TriggerFramework;
+		State.AbilityItemRevealTracker = Preparation.AbilityItemRevealTracker;
+		State.HeldItemLedger = Preparation.HeldItemLedger;
+		State.NextTriggerReentrancyToken = Preparation.NextTriggerReentrancyToken;
+		if (bApplyPreparedEventOrdinal)
+		{
+			State.NextEventOrdinal = Preparation.NextEventOrdinalAfterPreparation;
+		}
+		for (const FBattleQueueHeldItemDelta& Delta : Preparation.HeldItemDeltas)
+		{
+			FBattleBattlerState* Battler = State.FindMutableBattler(Delta.BattlerId);
+			check(Battler != nullptr);
+			if (Battler != nullptr)
+			{
+				Battler->HeldItem = Delta.HeldItem;
+			}
+		}
+	}
+
+	bool TryBuildLockedActions(
+		FBattleEngineState& State,
+		const TArray<FBattleDecision>& Selections,
+		const FResolutionId ResolutionId,
+		TArray<FBattleLockedActionState>& OutActions,
+		TArray<FBattleEvent>& OutPreLockEvents,
+		bool& bOutReverseSpeed)
+	{
+		OutActions.Reset();
+		OutPreLockEvents.Reset();
+		bOutReverseSpeed = false;
+		if (!State.Random.IsValid())
+		{
+			return false;
+		}
+		FBattleQueuePreparationResult Preparation;
+		if (!TryPrepareLockedActions(
+				State,
+				Selections,
+				ResolutionId,
+				*State.Random,
+				Preparation))
+		{
+			return false;
+		}
+		OutActions = Preparation.LockedActions;
+		OutPreLockEvents = Preparation.PreLockEvents;
+		bOutReverseSpeed = Preparation.bReverseSpeed;
+		ApplyLockedActionPreparation(State, Preparation, true);
 		return true;
 	}
 

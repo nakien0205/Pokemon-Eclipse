@@ -16,6 +16,10 @@ public class PokemonSolarus : ModuleRules
 			"UMG"
 		});
 
-		PrivateDependencyModuleNames.Add("EnhancedInput");
+		PrivateDependencyModuleNames.AddRange(new string[]
+		{
+			"EnhancedInput",
+			"Slate"
+		});
 	}
 }

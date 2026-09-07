@@ -2,12 +2,14 @@
 
 #include "CoreMinimal.h"
 #include "Battle/BattleDefinitionCatalog.h"
+#include "Battle/BattleOpponentPolicy.h"
 #include "Battle/BattleReplay.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 class FBattleEngineContractFixture;
 class FBattleStateTestFixture;
 class FBattleSnapshotDecisionTestFixture;
+class FBattleOpponentPolicyTestFixture;
 class FBattleC05BEngineFixture;
 class FBattleC06AEngineFixture;
 class FBattleC07BEngineFixture;
@@ -75,6 +77,8 @@ public:
 	[[nodiscard]] FBattleResolution SubmitDecision(const FBattleDecision& Decision);
 	/** Submits one or two ordered choices atomically for the current decision owner. */
 	[[nodiscard]] FBattleResolution SubmitDecisionBatch(const FBattleDecisionBatch& Batch);
+	/** Selects and atomically accepts the one current Singles Enemy-AI Fight decision. */
+	[[nodiscard]] FBattleOpponentPolicyResult RunSingleOpponentUniformPolicy();
 
 	/** Returns the complete core-authority locked queue by deep copy. */
 	[[nodiscard]] TArray<FBattleLockedAction> GetLockedActions() const;
@@ -136,6 +140,7 @@ private:
 	friend class FBattleEngineContractFixture;
 	friend class FBattleStateTestFixture;
 	friend class FBattleSnapshotDecisionTestFixture;
+	friend class FBattleOpponentPolicyTestFixture;
 	friend class FBattleC05BEngineFixture;
 	friend class FBattleC06AEngineFixture;
 	friend class FBattleC07BEngineFixture;

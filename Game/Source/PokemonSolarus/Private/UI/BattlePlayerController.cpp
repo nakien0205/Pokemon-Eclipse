@@ -6,6 +6,7 @@
 #include "Engine/World.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
+#include "Framework/Application/SlateApplication.h"
 #include "TimerManager.h"
 #include "UI/BattleHUDDisplayState.h"
 #include "UI/BattleHUDWidget.h"
@@ -25,6 +26,8 @@ ABattlePlayerController::ABattlePlayerController()
 		TEXT("/Game/Input/IA_BattleConfirm.IA_BattleConfirm")));
 	BattleCancelAction = TSoftObjectPtr<UInputAction>(FSoftObjectPath(
 		TEXT("/Game/Input/IA_BattleCancel.IA_BattleCancel")));
+	BattleInfoAction = TSoftObjectPtr<UInputAction>(FSoftObjectPath(
+		TEXT("/Game/Input/IA_BattleInfo.IA_BattleInfo")));
 
 	bShowMouseCursor = false;
 	bEnableClickEvents = false;
@@ -107,6 +110,28 @@ bool ABattlePlayerController::ApplyBattleHUDDisplayState(
 	return true;
 }
 
+bool ABattlePlayerController::ApplyStep1BattleHUDDisplayState(
+	const FBattleHUDDisplayState& DisplayState,
+	const FBattleMoveSelectorProjection& MoveProjection,
+	const bool bActivateMoveSelector,
+	FBattleSelectionError& OutError)
+{
+	OutError.Reset();
+	if (!IsBattleHUDAvailable())
+	{
+		DiscardBattleHUD();
+		OutError.Code = EBattleSelectionErrorCode::ContradictoryMoveData;
+		OutError.Diagnostic =
+			TEXT("The HUD is structurally unavailable for the Step 1 projection.");
+		return false;
+	}
+	return BattleHUDWidget->ApplyStep1HUDDisplayState(
+		DisplayState,
+		MoveProjection,
+		bActivateMoveSelector,
+		OutError);
+}
+
 bool ABattlePlayerController::IsBattleHUDAvailable() const
 {
 	return IsValid(BattleHUDWidget)
@@ -136,11 +161,17 @@ bool ABattlePlayerController::IsBattleCommandInputReady() const
 		&& BattleHUDWidget->IsCommandInputEnabled();
 }
 
+bool ABattlePlayerController::IsBattleMoveSelectorInputReady() const
+{
+	return IsBattleHUDAvailable()
+		&& BattleHUDWidget->IsMoveSelectorActive();
+}
+
 void ABattlePlayerController::DisableBattleHUDInputPreservingPresentation()
 {
 	if (IsValid(BattleHUDWidget))
 	{
-		BattleHUDWidget->DisableCommandInputPreservingPresentation();
+		BattleHUDWidget->DisableBattleInputPreservingPresentation();
 	}
 }
 
@@ -180,6 +211,7 @@ void ABattlePlayerController::InitializeLocalBattlePresentation()
 	{
 		InitializeBattleInputMapping();
 	}
+	BindApplicationActivationStateChanged();
 	if (!IsValid(BattleHUDWidget))
 	{
 		(void)TryCreateBattleHUD();
@@ -379,7 +411,7 @@ bool ABattlePlayerController::TryAdvanceBattleHUDPresentationGeneration()
 void ABattlePlayerController::RemoveBattleHUDFromScreen(
 	UBattleHUDWidget& HUDWidget)
 {
-	HUDWidget.DisableCommandInputPreservingPresentation();
+	HUDWidget.DisableBattleInputPreservingPresentation();
 	HUDWidget.SetVisibility(ESlateVisibility::Collapsed);
 	HUDWidget.RemoveFromParent();
 }
@@ -395,6 +427,7 @@ void ABattlePlayerController::DiscardBattleHUD()
 		return;
 	}
 
+	BattleHUDWidget->CancelMoveSelectorConfirm();
 	UnbindBattleHUDLifecycle(*BattleHUDWidget);
 	RemoveBattleHUDFromScreen(*BattleHUDWidget);
 	BattleHUDWidget = nullptr;
@@ -416,6 +449,7 @@ void ABattlePlayerController::SetupInputComponent()
 	BindBattleNavigateAction(*EnhancedInputComponent);
 	BindBattleConfirmAction(*EnhancedInputComponent);
 	BindBattleCancelAction(*EnhancedInputComponent);
+	BindBattleInfoAction(*EnhancedInputComponent);
 }
 
 void ABattlePlayerController::BindBattleNavigateAction(
@@ -459,13 +493,67 @@ void ABattlePlayerController::BindBattleConfirmAction(
 			LoadedBattleConfirmAction,
 			ETriggerEvent::Started,
 			this,
-			&ABattlePlayerController::HandleBattleConfirm);
+			&ABattlePlayerController::HandleBattleConfirmStarted);
+
+		EnhancedInputComponent.BindAction(
+			LoadedBattleConfirmAction,
+			ETriggerEvent::Completed,
+			this,
+			&ABattlePlayerController::HandleBattleConfirmCompleted);
+
+		EnhancedInputComponent.BindAction(
+			LoadedBattleConfirmAction,
+			ETriggerEvent::Canceled,
+			this,
+			&ABattlePlayerController::HandleBattleConfirmCanceled);
 	}
 	else
 	{
 		UE_LOG(LogBattlePlayerController, Error,
 			TEXT("The battle Confirm Input Action could not be loaded."));
 	}
+}
+
+void ABattlePlayerController::BindBattleInfoAction(
+	UEnhancedInputComponent& EnhancedInputComponent)
+{
+	LoadedBattleInfoAction = BattleInfoAction.LoadSynchronous();
+	if (LoadedBattleInfoAction)
+	{
+		EnhancedInputComponent.BindAction(
+			LoadedBattleInfoAction,
+			ETriggerEvent::Started,
+			this,
+			&ABattlePlayerController::HandleBattleInfo);
+	}
+	else
+	{
+		UE_LOG(LogBattlePlayerController, Error,
+			TEXT("The battle Info Input Action could not be loaded."));
+	}
+}
+
+void ABattlePlayerController::BindApplicationActivationStateChanged()
+{
+	if (!ApplicationActivationStateChangedHandle.IsValid()
+		&& FSlateApplication::IsInitialized())
+	{
+		ApplicationActivationStateChangedHandle =
+			FSlateApplication::Get().OnApplicationActivationStateChanged().AddUObject(
+				this,
+				&ABattlePlayerController::HandleApplicationActivationStateChanged);
+	}
+}
+
+void ABattlePlayerController::UnbindApplicationActivationStateChanged()
+{
+	if (ApplicationActivationStateChangedHandle.IsValid()
+		&& FSlateApplication::IsInitialized())
+	{
+		FSlateApplication::Get().OnApplicationActivationStateChanged().Remove(
+			ApplicationActivationStateChangedHandle);
+	}
+	ApplicationActivationStateChangedHandle.Reset();
 }
 
 void ABattlePlayerController::BindBattleCancelAction(
@@ -489,6 +577,11 @@ void ABattlePlayerController::BindBattleCancelAction(
 
 void ABattlePlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	UnbindApplicationActivationStateChanged();
+	if (InputComponent)
+	{
+		InputComponent->ClearBindingsForObject(this);
+	}
 	if (ULocalPlayer* LocalPlayer = GetLocalPlayer())
 	{
 		if (UEnhancedInputLocalPlayerSubsystem* InputSubsystem =
@@ -524,7 +617,15 @@ void ABattlePlayerController::HandleBattleNavigate(
 	}
 
 	LastBattleNavigateDirection = CardinalDirection;
-	if (IsBattleCommandInputReady() && !CardinalDirection.IsNearlyZero())
+	if (CardinalDirection.IsNearlyZero())
+	{
+		return;
+	}
+	if (IsBattleMoveSelectorInputReady())
+	{
+		BattleHUDWidget->NavigateMoveSelector(CardinalDirection);
+	}
+	else if (IsBattleCommandInputReady())
 	{
 		BattleHUDWidget->NavigateCommandMenu(CardinalDirection);
 	}
@@ -535,11 +636,31 @@ void ABattlePlayerController::HandleBattleNavigateEnded()
 	LastBattleNavigateDirection = FVector2D::ZeroVector;
 }
 
-void ABattlePlayerController::HandleBattleConfirm()
+void ABattlePlayerController::HandleBattleConfirmStarted()
 {
-	if (IsBattleCommandInputReady())
+	if (IsBattleMoveSelectorInputReady())
+	{
+		BattleHUDWidget->StartMoveSelectorConfirm();
+	}
+	else if (IsBattleCommandInputReady())
 	{
 		BattleHUDWidget->ConfirmCommandMenu();
+	}
+}
+
+void ABattlePlayerController::HandleBattleConfirmCompleted()
+{
+	if (IsValid(BattleHUDWidget))
+	{
+		BattleHUDWidget->CompleteMoveSelectorConfirm();
+	}
+}
+
+void ABattlePlayerController::HandleBattleConfirmCanceled()
+{
+	if (IsValid(BattleHUDWidget))
+	{
+		BattleHUDWidget->CancelMoveSelectorConfirm();
 	}
 }
 
@@ -551,9 +672,34 @@ void ABattlePlayerController::HandleBattleCancel()
 		return;
 	}
 
-	if (IsBattleCommandInputReady())
+	if (IsBattleMoveSelectorInputReady())
+	{
+		BattleHUDWidget->CancelMoveSelector();
+	}
+	else if (IsBattleCommandInputReady())
 	{
 		BattleHUDWidget->CancelCommandMenu();
+	}
+}
+
+void ABattlePlayerController::HandleBattleInfo()
+{
+	if (IsBattleMoveSelectorInputReady())
+	{
+		BattleHUDWidget->ToggleBattleInfo();
+	}
+}
+
+void ABattlePlayerController::HandleApplicationActivationStateChanged(
+	const bool bIsActive)
+{
+	if (!bIsActive)
+	{
+		LastBattleNavigateDirection = FVector2D::ZeroVector;
+		if (IsValid(BattleHUDWidget))
+		{
+			BattleHUDWidget->CancelMoveSelectorConfirm();
+		}
 	}
 }
 

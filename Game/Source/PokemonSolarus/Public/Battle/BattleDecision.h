@@ -234,6 +234,11 @@ private:
 	TArray<FBattleUnavailableDecisionOption> UnavailableOptions;
 };
 
+/** Compares the complete ordered identity and option payload of two requests. */
+[[nodiscard]] POKEMONSOLARUS_API bool AreBattleDecisionRequestsExactlyEqual(
+	const FBattleDecisionRequest& Left,
+	const FBattleDecisionRequest& Right);
+
 /** Typed selector response; factories prevent mixing unrelated payload fields. */
 class POKEMONSOLARUS_API FBattleDecision
 {

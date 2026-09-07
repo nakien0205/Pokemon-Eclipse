@@ -20,6 +20,7 @@ demonstrates a specific need.
 
 * The authoritative Unreal project is `Game/PokemonSolarus.uproject`.
 * Engine: Unreal Engine 5.8.1.
+* When a task requires live Unreal MCP or PIE work and the Editor is not running, the agent may launch the authoritative `Game/PokemonSolarus.uproject` in Unreal Editor using the normal editor executable or computer-use.
 * Primary implementation language: C++.
 * Read `production/session-state/active.md` to determine the current development
   mode, milestone, scope, exclusions, and next action.

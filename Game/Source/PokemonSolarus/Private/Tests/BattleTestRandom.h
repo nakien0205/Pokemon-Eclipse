@@ -64,8 +64,8 @@ namespace BattleTest
 						EBattleRandomTransactionCommitError::ResolutionIdentityMismatch;
 					return false;
 				}
-				if (TransactionActionId == nullptr
-					|| Context.ActionId != *TransactionActionId)
+				if (TransactionActionId != nullptr
+					&& Context.ActionId != *TransactionActionId)
 				{
 					*OutTransactionError =
 						EBattleRandomTransactionCommitError::ActionIdentityMismatch;
@@ -177,6 +177,7 @@ namespace BattleTest
 	}
 
 	class FScriptedBattleRandomTransaction;
+	class FScriptedBattleDecisionSelectionRandomTransaction;
 
 	/** Shared transaction-capable base for deterministic Battle test sources. */
 	class FScriptedBattleRandomBase : public IBattleRandom
@@ -205,6 +206,10 @@ namespace BattleTest
 			FResolutionId ResolutionId,
 			FActionId OwningActionId,
 			TUniquePtr<IBattleRandomTransaction>& OutTransaction) override;
+
+		virtual bool TryCreateDecisionSelectionTransaction(
+			FResolutionId ResolutionId,
+			TUniquePtr<IBattleDecisionSelectionRandomTransaction>& OutTransaction) override;
 
 		[[nodiscard]] bool IsExact() const
 		{
@@ -235,8 +240,130 @@ namespace BattleTest
 
 	private:
 		friend class FScriptedBattleRandomTransaction;
+		friend class FScriptedBattleDecisionSelectionRandomTransaction;
 
 		Private::FScriptedBattleRandomState State;
+	};
+
+	class FScriptedBattleDecisionSelectionRandomTransaction final
+		: public IBattleDecisionSelectionRandomTransaction
+	{
+	public:
+		FScriptedBattleDecisionSelectionRandomTransaction(
+			FScriptedBattleRandomBase& InParent,
+			const FResolutionId InResolutionId)
+			: ParentAtStart(&InParent)
+			, ResolutionId(InResolutionId)
+			, ParentNextIndexAtStart(InParent.State.NextIndex)
+			, ParentNextCallOrdinalAtStart(InParent.State.NextCallOrdinal)
+			, ParentTraceNumAtStart(InParent.State.Trace.Num())
+			, ParentPositionVersionAtStart(InParent.State.PositionVersion)
+			, ParentMismatchAtStart(InParent.State.bMismatch)
+			, WorkingState(InParent.State)
+		{
+			WorkingState.Trace.Reset();
+		}
+
+		virtual bool TryDrawUniform(
+			const uint32 InclusiveMinimum,
+			const uint32 InclusiveMaximum,
+			const FBattleRandomContext& Context,
+			FBattleRandomDraw& OutDraw) override
+		{
+			OutDraw = FBattleRandomDraw();
+			if (bFinalized || StagedError != EBattleRandomTransactionCommitError::None)
+			{
+				return false;
+			}
+
+			EBattleRandomTransactionCommitError DrawError =
+				EBattleRandomTransactionCommitError::None;
+			if (!Private::TryDrawFromState(
+				WorkingState,
+				InclusiveMinimum,
+				InclusiveMaximum,
+				Context,
+				OutDraw,
+				&ResolutionId,
+				nullptr,
+				&DrawError))
+			{
+				StagedError = DrawError;
+				return false;
+			}
+			return true;
+		}
+
+		virtual TConstArrayView<FBattleRandomDraw> GetTrace() const override
+		{
+			return WorkingState.Trace;
+		}
+
+		virtual bool TryCommit(
+			IBattleRandom& Parent,
+			const FResolutionId InResolutionId,
+			EBattleRandomTransactionCommitError& OutError) override
+		{
+			OutError = EBattleRandomTransactionCommitError::None;
+			if (bFinalized)
+			{
+				OutError = EBattleRandomTransactionCommitError::AlreadyFinalized;
+				return false;
+			}
+			bFinalized = true;
+
+			if (&Parent != static_cast<IBattleRandom*>(ParentAtStart))
+			{
+				OutError = EBattleRandomTransactionCommitError::ParentIdentityMismatch;
+				return false;
+			}
+			if (InResolutionId != ResolutionId)
+			{
+				OutError = EBattleRandomTransactionCommitError::ResolutionIdentityMismatch;
+				return false;
+			}
+			if (StagedError != EBattleRandomTransactionCommitError::None)
+			{
+				OutError = StagedError;
+				return false;
+			}
+			if (ParentAtStart->State.NextIndex != ParentNextIndexAtStart
+				|| ParentAtStart->State.NextCallOrdinal != ParentNextCallOrdinalAtStart
+				|| ParentAtStart->State.Trace.Num() != ParentTraceNumAtStart
+				|| ParentAtStart->State.PositionVersion != ParentPositionVersionAtStart
+				|| ParentAtStart->State.bMismatch != ParentMismatchAtStart
+				|| ParentAtStart->State.PositionVersion == MAX_uint64)
+			{
+				OutError = EBattleRandomTransactionCommitError::ParentPositionMismatch;
+				return false;
+			}
+
+			ParentAtStart->State.NextIndex = WorkingState.NextIndex;
+			ParentAtStart->State.NextCallOrdinal = WorkingState.NextCallOrdinal;
+			ParentAtStart->State.bMismatch = WorkingState.bMismatch;
+			ParentAtStart->State.Mismatch = WorkingState.Mismatch;
+			ParentAtStart->State.Trace.Append(WorkingState.Trace);
+			++ParentAtStart->State.PositionVersion;
+			return true;
+		}
+
+		virtual void Rollback() override
+		{
+			bFinalized = true;
+		}
+
+	private:
+		FScriptedBattleRandomBase* ParentAtStart = nullptr;
+		FResolutionId ResolutionId;
+		int32 ParentNextIndexAtStart = 0;
+		uint64 ParentNextCallOrdinalAtStart = 0;
+		int32 ParentTraceNumAtStart = 0;
+		uint64 ParentPositionVersionAtStart = 0;
+		bool ParentMismatchAtStart = false;
+		Private::FScriptedBattleRandomState WorkingState;
+		EBattleRandomTransactionCommitError StagedError =
+			EBattleRandomTransactionCommitError::None;
+		bool bFinalized = false;
 	};
 
 	class FScriptedBattleRandomTransaction final : public IBattleRandomTransaction
@@ -383,6 +510,22 @@ namespace BattleTest
 			*this,
 			ResolutionId,
 			OwningActionId);
+		return true;
+	}
+
+	inline bool FScriptedBattleRandomBase::TryCreateDecisionSelectionTransaction(
+		const FResolutionId ResolutionId,
+		TUniquePtr<IBattleDecisionSelectionRandomTransaction>& OutTransaction)
+	{
+		OutTransaction.Reset();
+		if (!ResolutionId.IsValid())
+		{
+			return false;
+		}
+
+		OutTransaction = MakeUnique<FScriptedBattleDecisionSelectionRandomTransaction>(
+			*this,
+			ResolutionId);
 		return true;
 	}
 

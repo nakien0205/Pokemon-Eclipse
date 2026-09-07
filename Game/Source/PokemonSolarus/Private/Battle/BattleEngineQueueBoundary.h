@@ -47,6 +47,43 @@ namespace BattleEngineQueueBoundaryPrivate
 		const EBattleActionKind ActionKind,
 		EBattleActionCommandBand& OutBand);
 
+	/** One held-item state changed only by queue-order reveal preparation. */
+	struct FBattleQueueHeldItemDelta
+	{
+		FBattlerId BattlerId;
+		FBattleHeldItemState HeldItem;
+	};
+
+	/** Copied, unpublished output of one fallible action-queue preparation. */
+	struct FBattleQueuePreparationResult
+	{
+		bool bValid = false;
+		TArray<FBattleLockedActionState> LockedActions;
+		TArray<FBattleEvent> PreLockEvents;
+		TArray<FBattleQueueHeldItemDelta> HeldItemDeltas;
+		FBattleTriggerFramework TriggerFramework;
+		FBattleAbilityItemRevealTracker AbilityItemRevealTracker;
+		FBattleHeldItemLedger HeldItemLedger;
+		bool bReverseSpeed = false;
+		uint64 NextActionIdAfterLock = 0;
+		uint64 NextEventOrdinalAfterPreparation = 0;
+		uint64 NextTriggerReentrancyToken = 0;
+	};
+
+	/** Prepares queue state and events using an explicit RNG without mutating Battle state. */
+	bool TryPrepareLockedActions(
+		const FBattleEngineState& State,
+		const TArray<FBattleDecision>& Selections,
+		FResolutionId ResolutionId,
+		IBattleRandom& Random,
+		FBattleQueuePreparationResult& OutPreparation);
+
+	/** Applies a validated copied queue preparation with no recoverable failure path. */
+	void ApplyLockedActionPreparation(
+		FBattleEngineState& State,
+		const FBattleQueuePreparationResult& Preparation,
+		bool bApplyPreparedEventOrdinal);
+
 	bool TryBuildLockedActions(
 		FBattleEngineState& State,
 		const TArray<FBattleDecision>& Selections,

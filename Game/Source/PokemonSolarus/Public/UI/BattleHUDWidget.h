@@ -4,6 +4,7 @@
 #include "Blueprint/UserWidget.h"
 #include "UI/BattleCommandWidget.h"
 #include "UI/BattleHUDDisplayState.h"
+#include "UI/BattleMoveSelectorWidget.h"
 #include "BattleHUDWidget.generated.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -18,7 +19,7 @@ DECLARE_MULTICAST_DELEGATE_OneParam(
 	UBattleHUDWidget&);
 
 /** Native presentation seam for the reusable battle HUD. */
-UCLASS(Abstract, BlueprintType, Blueprintable)
+UCLASS(BlueprintType, Blueprintable)
 class POKEMONSOLARUS_API UBattleHUDWidget : public UUserWidget
 {
 	GENERATED_BODY()
@@ -60,6 +61,16 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Command")
 	void DisableCommandInputPreservingPresentation();
 
+	/** Gates every Battle input surface and cancels an in-flight Confirm gesture. */
+	void DisableBattleInputPreservingPresentation();
+
+	/** Applies the complete base HUD and four-slot projection after validating both. */
+	[[nodiscard]] bool ApplyStep1HUDDisplayState(
+		const FBattleHUDDisplayState& DisplayState,
+		const FBattleMoveSelectorProjection& MoveProjection,
+		bool bActivateMoveSelector,
+		FBattleSelectionError& OutError);
+
 	/** Atomically forwards validated display-ready state to the optional command widget. */
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Command")
 	bool ApplyCommandDisplayState(const FBattleCommandDisplayState& DisplayState);
@@ -79,6 +90,55 @@ public:
 	/** Forwards the intentionally empty top-level Cancel behavior. */
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Command")
 	void CancelCommandMenu();
+
+	/** Opens the already validated move selector and deactivates command input. */
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Move")
+	bool OpenMoveSelector();
+
+	/** Applies a complete selector refresh while preserving all prior visuals on rejection. */
+	[[nodiscard]] bool ApplyMoveSelectorProjection(
+		const FBattleMoveSelectorProjection& MoveProjection,
+		bool bActivateInput,
+		FBattleSelectionError& OutError);
+
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Move")
+	bool NavigateMoveSelector(const FVector2D& CardinalDirection);
+
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Move")
+	bool StartMoveSelectorConfirm();
+
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Move")
+	bool CompleteMoveSelectorConfirm();
+
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Move")
+	void CancelMoveSelectorConfirm();
+
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Move")
+	bool CancelMoveSelector();
+
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Move")
+	bool ToggleBattleInfo();
+
+	UFUNCTION(BlueprintPure, BlueprintCosmetic, Category = "Battle|UI|Move")
+	bool IsMoveSelectorActive() const;
+
+	/** Preserves the last valid visuals, disables input, and exposes exact typed text. */
+	bool PresentSelectionError(const FBattleSelectionError& Error);
+
+	FBattleMoveSelectionRequestedNative& GetMoveSelectionRequestedNativeDelegate()
+	{
+		return MoveSelectionRequestedNative;
+	}
+
+	FBattleMoveSelectionCanceledNative& GetMoveSelectionCanceledNativeDelegate()
+	{
+		return MoveSelectionCanceledNative;
+	}
+
+	FBattleMoveSelectionErrorNative& GetMoveSelectionErrorNativeDelegate()
+	{
+		return MoveSelectionErrorNative;
+	}
 
 	/** Returns whether the optional command widget currently accepts input. */
 	UFUNCTION(BlueprintPure, BlueprintCosmetic, Category = "Battle|UI|Command")
@@ -143,6 +203,9 @@ protected:
 	TObjectPtr<UBattleCommandWidget> CommandUI = nullptr;
 
 	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UBattleMoveSelectorWidget> MoveSelector = nullptr;
+
+	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UBattlePokemonHealthPanel> HealthPanel_Player = nullptr;
 
 	UPROPERTY(meta = (BindWidget))
@@ -166,6 +229,13 @@ private:
 
 	UFUNCTION()
 	void HandleCommandRequested(EBattleUICommand RequestedCommand);
+
+	UFUNCTION()
+	void HandleMoveUnavailableAttempted(FText UnavailableReason);
+
+	void HandleMoveSelectionRequested(const FBattleMoveSelectionIntent& Intent);
+	void HandleMoveSelectionCanceled();
+	void HandleMoveSelectionError(const FBattleSelectionError& Error);
 	[[nodiscard]] bool RejectDisplayState(
 		const TCHAR* ErrorMessage,
 		bool bMustCollapsePresentation);
@@ -178,6 +248,8 @@ private:
 	void CollapsePresentation();
 	void BindCommandDelegates();
 	void UnbindCommandDelegates();
+	void BindMoveSelectorDelegates();
+	void UnbindMoveSelectorDelegates();
 	void RefreshCommandFacade();
 	void InitializeHealthPanelVisibility();
 	[[nodiscard]] bool TryAdvanceNativeConstructionSerial();
@@ -190,4 +262,7 @@ private:
 	bool bPresentationVisible = false;
 	bool bCommandInputEnabled = false;
 	FOnBattleHUDConstructedNative ConstructedNativeDelegate;
+	FBattleMoveSelectionRequestedNative MoveSelectionRequestedNative;
+	FBattleMoveSelectionCanceledNative MoveSelectionCanceledNative;
+	FBattleMoveSelectionErrorNative MoveSelectionErrorNative;
 };

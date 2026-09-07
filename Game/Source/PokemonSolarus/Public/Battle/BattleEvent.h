@@ -64,7 +64,9 @@ enum class EBattleEventType : uint8
 	TargetRedirectionRegistered = 53,
 	ActionPowerModifierRegistered = 54,
 	ItemRestored = 55,
-	ItemTransferred = 56
+	ItemTransferred = 56,
+	/** Core-only record of the bounded Step 1 opponent candidate selected for acceptance. */
+	OpponentDecisionSelected = 57
 };
 
 /** Typed source family for an event cause. */

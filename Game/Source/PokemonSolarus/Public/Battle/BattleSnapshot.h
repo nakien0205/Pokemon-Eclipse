@@ -2,8 +2,13 @@
 
 #include "CoreMinimal.h"
 #include "Battle/BattleDecision.h"
+#include "Battle/BattleSelectionError.h"
 #include "Battle/BattleSetup.h"
 #include "Battle/BattleStatStages.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+class FBattlePresentationAdapterTestFixture;
+#endif
 
 /** Typed effectiveness knowledge consumed by UI and selectors without display strings. */
 enum class EBattleEffectivenessKnowledge : uint8
@@ -168,6 +173,8 @@ public:
 
 	/** Returns whether the core produced this snapshot. */
 	[[nodiscard]] bool IsValid() const { return bValid; }
+	/** Returns the typed fail-closed Step 1 snapshot error, when invalidated. */
+	[[nodiscard]] const FBattleSelectionError& GetSelectionError() const { return SelectionError; }
 	/** Returns the monotonically increasing gameplay-state version. */
 	[[nodiscard]] uint64 GetStateVersion() const { return StateVersion; }
 	/** Returns the battle identity. */
@@ -251,8 +258,12 @@ public:
 
 private:
 	friend class FBattleEngine;
+#if WITH_DEV_AUTOMATION_TESTS
+	friend class FBattlePresentationAdapterTestFixture;
+#endif
 
 	bool bValid = false;
+	FBattleSelectionError SelectionError;
 	uint64 StateVersion = 0;
 	FBattleId BattleId;
 	FTurnId TurnId;

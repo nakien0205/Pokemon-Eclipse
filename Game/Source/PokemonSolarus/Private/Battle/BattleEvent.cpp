@@ -5,7 +5,7 @@ namespace
 	bool IsKnownEventType(const EBattleEventType Value)
 	{
 		return static_cast<uint8>(Value)
-			<= static_cast<uint8>(EBattleEventType::ItemTransferred);
+			<= static_cast<uint8>(EBattleEventType::OpponentDecisionSelected);
 	}
 
 	bool IsKnownEventCause(const EBattleEventCause Value)
@@ -157,6 +157,39 @@ namespace
 		default:
 			return false;
 		}
+	}
+
+	bool IsOpponentDecisionSelectedShapeValid(const FBattleEventSpec& Spec)
+	{
+		if (Spec.ActionId.IsValid()
+			|| Spec.Cause != EBattleEventCause::Decision
+			|| Spec.CauseActionKind != EBattleActionKind::Fight
+			|| Spec.OutcomeCause != EBattleOutcomeCause::None
+			|| !Spec.Source.TrainerId.IsValid()
+			|| !Spec.Source.BattlerId.IsValid()
+			|| !Spec.Source.ActiveSlotId.IsValid()
+			|| !Spec.Source.DefinitionId.IsValid()
+			|| Spec.Targets.Num() > 1
+			|| Spec.NumericBefore.IsSet()
+			|| Spec.NumericAfter.IsSet()
+			|| Spec.NumericDelta.IsSet()
+			|| Spec.SimultaneousGroupId.IsSet()
+			|| Spec.HitIndex.IsSet()
+			|| Spec.HitCount.IsSet()
+			|| Spec.ActionOrder.IsSet()
+			|| Spec.TargetResolution.IsSet()
+			|| Spec.Capture.IsSet()
+			|| Spec.Visibility.Level != EBattleVisibilityLevel::CoreOnly
+			|| Spec.Visibility.OwningTrainerId.IsValid()
+			|| Spec.Visibility.bHasOwningSide
+			|| Spec.Visibility.bRevealSourceDefinition)
+		{
+			return false;
+		}
+		return Spec.Targets.IsEmpty()
+			|| (IsBattleEventBattlerTarget(Spec.Targets[0])
+				&& Spec.Targets[0].ActiveSlotId.GetSide()
+					!= Spec.Source.ActiveSlotId.GetSide());
 	}
 
 	bool IsBattleEventTargetResolutionShapeValid(const FBattleEventSpec& Spec)
@@ -335,6 +368,11 @@ bool FBattleEvent::TryCreate(const FBattleEventSpec& Spec, FBattleEvent& OutEven
 			|| Spec.Type == EBattleEventType::ItemRestored
 			|| Spec.Type == EBattleEventType::ItemTransferred)
 		&& !IsHeldItemMutationEventShapeValid(Spec))
+	{
+		return false;
+	}
+	if (Spec.Type == EBattleEventType::OpponentDecisionSelected
+		&& !IsOpponentDecisionSelectedShapeValid(Spec))
 	{
 		return false;
 	}
