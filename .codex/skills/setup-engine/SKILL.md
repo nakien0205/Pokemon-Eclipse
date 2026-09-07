@@ -1,4 +1,4 @@
----
+﻿---
 name: setup-engine
 description: "Configure the project's game engine and version. Pins the engine in CLAUDE.md, records model-knowledge risk separately from current documentation evidence, and populates engine reference docs when that evidence is missing or stale."
 argument-hint: "[engine] | [engine version] | refresh | upgrade [old-version] [new-version] | no args for guided selection"
@@ -575,7 +575,7 @@ Next steps:
 1. Migrate deprecated API usages in the [N] files listed above
 2. Run /setup-engine refresh after upgrading the actual engine binary to
    verify no new deprecations were missed
-3. Run /architecture-review — the engine upgrade may invalidate ADRs that
+3. Run /architecture-review-production — the engine upgrade may invalidate ADRs that
    reference specific APIs or engine capabilities
 4. If any ADRs are invalidated, run /propagate-design-change to update
    downstream stories

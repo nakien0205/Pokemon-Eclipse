@@ -1,4 +1,4 @@
----
+﻿---
 name: create-architecture
 description: "Guided, section-by-section authoring of the master architecture document for the game. Reads all GDDs, the systems index, existing ADRs, and the engine reference library to produce a complete architecture blueprint before any code is written. Engine-version-aware: separates model knowledge risk from current documentation evidence and validates decisions against the pinned engine version."
 argument-hint: "[focus-area: full | layers | data-flow | api-boundaries | adr-audit] [--review full|lean|solo]"
@@ -14,7 +14,7 @@ This skill produces `docs/registry/architecture/architecture.md` — the master 
 document that translates all approved GDDs into a concrete technical blueprint.
 It sits between design and implementation, and must exist before sprint planning begins.
 
-**Distinct from `/architecture-decision`**: ADRs record individual point decisions.
+**Distinct from `/architecture-decision-production`**: ADRs record individual point decisions.
 This skill creates the whole-system blueprint that gives ADRs their context.
 
 Resolve the review mode (once, store for all gate spawns this run):
@@ -299,10 +299,10 @@ not yet have a corresponding ADR, PLUS all uncovered Technical Requirements.
 Group by layer — Foundation first:
 
 **Foundation Layer (must create before any coding):**
-- `/architecture-decision [title]` → covers: TR-[id], TR-[id]
+- `/architecture-decision-production [title]` → covers: TR-[id], TR-[id]
 
 **Core Layer:**
-- `/architecture-decision [title]` → covers: TR-[id]
+- `/architecture-decision-production [title]` → covers: TR-[id]
 
 ---
 
@@ -433,13 +433,13 @@ Show the proposed Document Status block inline, then use `AskUserQuestion`:
 
 ## Run These ADRs Next
 
-**1. `/architecture-decision "[Title]"` → ADR-[XXXX]**
+**1. `/architecture-decision-production "[Title]"` → ADR-[XXXX]**
 [One sentence: what it defines and what it unblocks.]
 
-**2. `/architecture-decision "[Title]"` → ADR-[XXXX]**
+**2. `/architecture-decision-production "[Title]"` → ADR-[XXXX]**
 [One sentence.]
 
-**3. `/architecture-decision "[Title]"` → ADR-[XXXX]**
+**3. `/architecture-decision-production "[Title]"` → ADR-[XXXX]**
 [One sentence.]
 
 List top 3 from Phase 6 in priority order. If fewer than 3 remain, list only what's outstanding.
@@ -498,8 +498,8 @@ unsure, present 2-4 options with pros/cons before asking them to decide.
 
 ## Recommended Next Steps
 
-- Run `/architecture-decision [title]` for each required ADR listed in Phase 6 — Foundation layer ADRs first
-- Run `/architecture-review` — bootstraps the Requirements Traceability Matrix and TR registry from the ADRs just written. Required before the Pre-Production gate.
+- Run `/architecture-decision-production [title]` for each required ADR listed in Phase 6 — Foundation layer ADRs first
+- Run `/architecture-review-production` — bootstraps the Requirements Traceability Matrix and TR registry from the ADRs just written. Required before the Pre-Production gate.
 - Run `/test-setup` to scaffold `tests/unit/`, `tests/integration/`, CI workflow, and an example test (required for gate-check)
 - Run `/ux-design` to initialize `design/ux/interaction-patterns.md` and `design/accessibility-requirements.md` (required for gate-check)
 - Run `/create-control-manifest` once the required ADRs are written to produce the layer rules manifest
