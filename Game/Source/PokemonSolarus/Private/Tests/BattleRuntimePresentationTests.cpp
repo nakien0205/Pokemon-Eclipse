@@ -17,6 +17,7 @@
 #include "UI/BattleGameMode.h"
 #include "UI/BattleHUDDisplayState.h"
 #include "UI/BattleHUDWidget.h"
+#include "UI/BattleMoveSelectorWidget.h"
 #include "UI/BattlePlayerController.h"
 #include "UI/BattlePokemonHealthPanel.h"
 #include "UObject/UObjectGlobals.h"
@@ -116,10 +117,12 @@ public:
 	static void PrepareHUD(
 		UBattleHUDWidget& HUD,
 		UBattleCommandWidget* CommandUI,
+		UBattleMoveSelectorWidget* MoveSelector,
 		UBattlePokemonHealthPanel* PlayerHealthPanel,
 		UBattlePokemonHealthPanel* OpponentHealthPanel)
 	{
 		HUD.CommandUI = CommandUI;
+		HUD.MoveSelector = MoveSelector;
 		HUD.HealthPanel_Player = PlayerHealthPanel;
 		HUD.HealthPanel_Opponent = OpponentHealthPanel;
 		HUD.LastValidatedDisplayState = FBattleHUDDisplayState();
@@ -140,9 +143,12 @@ public:
 			HUD.CommandUI = nullptr;
 			break;
 		case 1:
-			HUD.HealthPanel_Player = nullptr;
+			HUD.MoveSelector = nullptr;
 			break;
 		case 2:
+			HUD.HealthPanel_Player = nullptr;
+			break;
+		case 3:
 			HUD.HealthPanel_Opponent = nullptr;
 			break;
 		default:
@@ -155,6 +161,7 @@ public:
 namespace BattleRuntimePresentationTests
 {
 	using BattleTest::MakeActiveSlotId;
+	using BattleTest::MakeDefinitionId;
 	using BattleTest::MakeNumericId;
 
 	FBattleDecisionRequest MakeActionRequest(const uint64 StateVersion)
@@ -223,27 +230,89 @@ namespace BattleRuntimePresentationTests
 		return State;
 	}
 
+	FBattleMoveSelectorProjection MakeValidMoveProjection()
+	{
+		const FMoveId MoveId =
+			MakeDefinitionId<FMoveId>(TEXT("Move.Step1.HUDAtomic"));
+		const FActiveSlotId Target = MakeActiveSlotId(
+			EBattleSide::Opponent,
+			EBattlePosition::Left);
+		FBattleDecisionRequestSpec RequestSpec;
+		RequestSpec.StateVersion = 901;
+		RequestSpec.RequestKind = EBattleDecisionRequestKind::Action;
+		RequestSpec.DecisionOwnerTrainerId = MakeNumericId<FTrainerId>(1);
+		RequestSpec.ActingBattlerId = MakeNumericId<FBattlerId>(11);
+		RequestSpec.ActingSlotId = MakeActiveSlotId(
+			EBattleSide::Player,
+			EBattlePosition::Left);
+		RequestSpec.LegalActionKinds.Add(EBattleActionKind::Fight);
+		RequestSpec.LegalMoveIds.Add(MoveId);
+		RequestSpec.LegalActiveTargets.Add(Target);
+		RequestSpec.LegalMoveTargets.Add({MoveId, Target});
+
+		FBattleMoveSelectorProjection Projection;
+		FBattleRejection Rejection;
+		check(FBattleDecisionRequest::TryCreate(
+			RequestSpec,
+			Projection.Request,
+			Rejection));
+
+		FBattleMoveSelectorSlotState Move;
+		Move.PresentationPosition = 1;
+		Move.Kind = EBattleMoveSelectorSlotKind::Ordinary;
+		Move.EquippedSlotIndex = 0;
+		Move.NativeMoveId = MoveId;
+		Move.MoveDefinitionId = MoveId.GetDefinitionId().GetName();
+		Move.DisplayName = FText::FromString(TEXT("HUD test move"));
+		Move.ShortDescription =
+			FText::FromString(TEXT("HUD test-only description."));
+		Move.Type = EBattleMoveDisplayType::Normal;
+		Move.Category = EBattleMoveDisplayCategory::Physical;
+		Move.Power = 40;
+		Move.Accuracy.Kind = EBattleMoveDisplayAccuracyKind::NumericPercent;
+		Move.Accuracy.NumericValue = 100;
+		Move.PP.Kind = EBattleMoveDisplayPPKind::Numeric;
+		Move.PP.CurrentPP = 10;
+		Move.PP.MaxPP = 20;
+		Move.Effectiveness = EBattleMoveDisplayEffectiveness::Neutral;
+		Move.bLegal = true;
+		check(FBattleDecision::TryCreateFight(
+			Projection.Request.GetStateVersion(),
+			Projection.Request.GetDecisionOwnerTrainerId(),
+			Projection.Request.GetActingBattlerId(),
+			MoveId,
+			Target,
+			Move.BoundDecision));
+		Projection.Slots.Add(Move);
+		for (int32 Position = 2; Position <= 4; ++Position)
+		{
+			FBattleMoveSelectorSlotState Blank;
+			Blank.PresentationPosition = Position;
+			Projection.Slots.Add(Blank);
+		}
+		return Projection;
+	}
+
 	class FNativeHUDHarness
 	{
 	public:
 		bool Initialize()
 		{
-			UClass* HUDClass = LoadClass<UBattleHUDWidget>(
-				nullptr,
-				TEXT("/Game/UI/Battle/WBP_BattleHUD.WBP_BattleHUD_C"));
 			UClass* HealthPanelClass = LoadClass<UBattlePokemonHealthPanel>(
 				nullptr,
 				TEXT("/Game/UI/Battle/WBP_BattlePokemonHealthPanel.WBP_BattlePokemonHealthPanel_C"));
-			if (!HUDClass || !HealthPanelClass)
+			if (!HealthPanelClass)
 			{
 				return false;
 			}
 
-			HUD = NewObject<UBattleHUDWidget>(GetTransientPackage(), HUDClass);
+			HUD = NewObject<UBattleHUDWidget>(GetTransientPackage());
 			CommandUI = NewObject<UBattleCommandWidget>(HUD);
+			MoveSelector = NewObject<UBattleMoveSelectorWidget>(HUD);
 			PlayerHealthPanel = NewObject<UBattlePokemonHealthPanel>(HUD, HealthPanelClass);
 			OpponentHealthPanel = NewObject<UBattlePokemonHealthPanel>(HUD, HealthPanelClass);
-			if (!HUD || !CommandUI || !PlayerHealthPanel || !OpponentHealthPanel)
+			if (!HUD || !CommandUI || !MoveSelector
+				|| !PlayerHealthPanel || !OpponentHealthPanel)
 			{
 				return false;
 			}
@@ -253,6 +322,7 @@ namespace BattleRuntimePresentationTests
 			FBattleRuntimePresentationTestFixture::PrepareHUD(
 				*HUD,
 				CommandUI,
+				MoveSelector,
 				PlayerHealthPanel,
 				OpponentHealthPanel);
 			return true;
@@ -260,6 +330,7 @@ namespace BattleRuntimePresentationTests
 
 		UBattleHUDWidget* HUD = nullptr;
 		UBattleCommandWidget* CommandUI = nullptr;
+		UBattleMoveSelectorWidget* MoveSelector = nullptr;
 		UBattlePokemonHealthPanel* PlayerHealthPanel = nullptr;
 		UBattlePokemonHealthPanel* OpponentHealthPanel = nullptr;
 	};
@@ -680,7 +751,7 @@ namespace BattleRuntimePresentationTests
 					{
 						FBattleRuntimePresentationTestFixture::RemoveRequiredBinding(
 							HUD,
-							2);
+							3);
 					});
 			FBattleRuntimePresentationTestFixture::SetDisplayNames(
 				GameMode,
@@ -726,7 +797,7 @@ namespace BattleRuntimePresentationTests
 
 	bool FBattleHUDInitialFailClosedTest::RunTest(const FString& Parameters)
 	{
-		for (int32 MissingBindingIndex = 0; MissingBindingIndex < 4; ++MissingBindingIndex)
+		for (int32 MissingBindingIndex = 0; MissingBindingIndex < 5; ++MissingBindingIndex)
 		{
 			FNativeHUDHarness Harness;
 			if (!TestTrue(
@@ -905,6 +976,69 @@ namespace BattleRuntimePresentationTests
 			TEXT("The recovered HP becomes current"),
 			PreservedState.Player.CurrentHP,
 			100);
+		return true;
+	}
+
+	IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+		FBattleHUDStep1AtomicApplyTest,
+		"PokemonSolarus.Battle.Step1.UI.HUD.AtomicBaseAndSelectorApplication",
+		EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+	bool FBattleHUDStep1AtomicApplyTest::RunTest(const FString& Parameters)
+	{
+		(void)Parameters;
+		FNativeHUDHarness Harness;
+		if (!TestTrue(TEXT("A native structurally ready HUD fixture loads"),
+			Harness.Initialize()))
+		{
+			return false;
+		}
+
+		const FBattleHUDDisplayState InitialState = MakeValidHUDDisplayState();
+		const FBattleMoveSelectorProjection InitialProjection =
+			MakeValidMoveProjection();
+		FBattleSelectionError Error;
+		if (!TestTrue(TEXT("A complete base state and selector apply together"),
+			Harness.HUD->ApplyStep1HUDDisplayState(
+				InitialState,
+				InitialProjection,
+				false,
+				Error)))
+		{
+			AddError(Error.Diagnostic);
+			return false;
+		}
+
+		FBattleHUDDisplayState ChangedState = InitialState;
+		ChangedState.Player.CurrentHP = 100;
+		FBattleMoveSelectorProjection InvalidProjection = InitialProjection;
+		InvalidProjection.Slots.Pop();
+		TestFalse(TEXT("A partial selector rejects the complete combined refresh"),
+			Harness.HUD->ApplyStep1HUDDisplayState(
+				ChangedState,
+				InvalidProjection,
+				true,
+				Error));
+		TestEqual(TEXT("The partial selector returns a typed contradiction"),
+			Error.Code,
+			EBattleSelectionErrorCode::ContradictoryMoveData);
+
+		FBattleHUDDisplayState PreservedHUD;
+		TestTrue(TEXT("The last complete base state remains cached"),
+			Harness.HUD->TryGetLastValidatedDisplayState(PreservedHUD));
+		TestEqual(TEXT("Rejected combined refresh does not replace base HP"),
+			PreservedHUD.Player.CurrentHP,
+			InitialState.Player.CurrentHP);
+		FBattleMoveSelectorDisplayState PreservedSelector;
+		TestTrue(TEXT("The last complete selector remains readable"),
+			Harness.MoveSelector->TryGetDisplayState(PreservedSelector));
+		TestEqual(TEXT("Rejected combined refresh retains all four selector positions"),
+			PreservedSelector.Slots.Num(),
+			4);
+		TestFalse(TEXT("Rejected combined refresh disables selector input"),
+			PreservedSelector.bInputEnabled);
+		TestTrue(TEXT("Rejected combined refresh preserves the visible HUD root"),
+			Harness.HUD->IsPresentationVisible());
 		return true;
 	}
 

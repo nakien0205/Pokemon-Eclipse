@@ -107,6 +107,12 @@ bool FBattleC01BCanonicalReplayTest::RunTest(const FString& Parameters)
 		TEXT("The second replay record serializes canonically"),
 		FBattleReplaySerializer::TrySerializeCanonical(SecondEngine->ExportReplayRecord(), SecondBytes, Rejection));
 	TestTrue(TEXT("Semantic equality produces byte-identical replay data"), FirstBytes == SecondBytes);
+	TestEqual(TEXT("Step 1 preserves replay schema 6"),
+		FirstEngine->ExportReplayRecord().GetSchemaVersion(),
+		static_cast<uint32>(6));
+	TestEqual(TEXT("The opponent-selection event is append-only identity 57"),
+		static_cast<uint8>(EBattleEventType::OpponentDecisionSelected),
+		static_cast<uint8>(57));
 	TestTrue(TEXT("The canonical replay is not empty"), FirstBytes.Num() > 16);
 	TestEqual(TEXT("The replay starts with P"), FirstBytes[0], static_cast<uint8>('P'));
 	TestEqual(TEXT("The replay starts with S"), FirstBytes[1], static_cast<uint8>('S'));

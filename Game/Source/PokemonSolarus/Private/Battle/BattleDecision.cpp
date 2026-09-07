@@ -137,6 +137,77 @@ namespace
 	}
 }
 
+bool AreBattleDecisionRequestsExactlyEqual(
+	const FBattleDecisionRequest& Left,
+	const FBattleDecisionRequest& Right)
+{
+	auto OrderedEqual = []<typename ElementType, typename EqualType>(
+		const TConstArrayView<ElementType> LeftValues,
+		const TConstArrayView<ElementType> RightValues,
+		EqualType Equal)
+	{
+		if (LeftValues.Num() != RightValues.Num())
+		{
+			return false;
+		}
+		for (int32 Index = 0; Index < LeftValues.Num(); ++Index)
+		{
+			if (!Equal(LeftValues[Index], RightValues[Index]))
+			{
+				return false;
+			}
+		}
+		return true;
+	};
+
+	return Left.IsValid() == Right.IsValid()
+		&& Left.GetStateVersion() == Right.GetStateVersion()
+		&& Left.GetRequestKind() == Right.GetRequestKind()
+		&& Left.GetDecisionOwnerTrainerId() == Right.GetDecisionOwnerTrainerId()
+		&& Left.GetActingBattlerId() == Right.GetActingBattlerId()
+		&& Left.GetActingSlotId() == Right.GetActingSlotId()
+		&& OrderedEqual(Left.GetLegalActionKinds(), Right.GetLegalActionKinds(),
+			[](const EBattleActionKind A, const EBattleActionKind B) { return A == B; })
+		&& OrderedEqual(Left.GetLegalMoveIds(), Right.GetLegalMoveIds(),
+			[](const FMoveId& A, const FMoveId& B) { return A == B; })
+		&& OrderedEqual(Left.GetAutomaticallyTargetedMoveIds(), Right.GetAutomaticallyTargetedMoveIds(),
+			[](const FMoveId& A, const FMoveId& B) { return A == B; })
+		&& OrderedEqual(Left.GetLegalSwitchPartySlots(), Right.GetLegalSwitchPartySlots(),
+			[](const FPartySlotId A, const FPartySlotId B) { return A == B; })
+		&& OrderedEqual(Left.GetLegalItemIds(), Right.GetLegalItemIds(),
+			[](const FItemId& A, const FItemId& B) { return A == B; })
+		&& OrderedEqual(Left.GetLegalActiveTargets(), Right.GetLegalActiveTargets(),
+			[](const FActiveSlotId A, const FActiveSlotId B) { return A == B; })
+		&& OrderedEqual(Left.GetLegalPartyTargets(), Right.GetLegalPartyTargets(),
+			[](const FPartySlotId A, const FPartySlotId B) { return A == B; })
+		&& OrderedEqual(Left.GetLegalMoveTargets(), Right.GetLegalMoveTargets(),
+			[](const FBattleMoveTargetOption& A, const FBattleMoveTargetOption& B)
+			{
+				return A.MoveId == B.MoveId && A.ActiveSlotId == B.ActiveSlotId;
+			})
+		&& OrderedEqual(Left.GetLegalItemPartyTargets(), Right.GetLegalItemPartyTargets(),
+			[](const FBattleItemPartyTargetOption& A, const FBattleItemPartyTargetOption& B)
+			{
+				return A.ItemId == B.ItemId && A.PartySlotId == B.PartySlotId;
+			})
+		&& OrderedEqual(Left.GetLegalItemActiveTargets(), Right.GetLegalItemActiveTargets(),
+			[](const FBattleItemActiveTargetOption& A, const FBattleItemActiveTargetOption& B)
+			{
+				return A.ItemId == B.ItemId && A.ActiveSlotId == B.ActiveSlotId;
+			})
+		&& OrderedEqual(Left.GetUnavailableOptions(), Right.GetUnavailableOptions(),
+			[](const FBattleUnavailableDecisionOption& A, const FBattleUnavailableDecisionOption& B)
+			{
+				return A.Kind == B.Kind
+					&& A.Reason == B.Reason
+					&& A.ActionKind == B.ActionKind
+					&& A.MoveId == B.MoveId
+					&& A.PartySlotId == B.PartySlotId
+					&& A.ItemId == B.ItemId
+					&& A.ActiveSlotId == B.ActiveSlotId;
+			});
+}
+
 bool FBattleDecisionRequest::TryCreate(
 	const FBattleDecisionRequestSpec& Spec,
 	FBattleDecisionRequest& OutRequest,

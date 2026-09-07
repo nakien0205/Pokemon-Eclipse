@@ -21,7 +21,7 @@ bool UBattleHUDWidget::ApplyHUDDisplayState(
 			false);
 	}
 
-	bCommandInputEnabled = false;
+	DisableBattleInputPreservingPresentation();
 	if (!ApplyValidatedHUDChildren(DisplayState))
 	{
 		return RejectDisplayState(
@@ -34,6 +34,9 @@ bool UBattleHUDWidget::ApplyHUDDisplayState(
 	bHasValidatedDisplayState = true;
 	bPresentationVisible = true;
 	bCommandInputEnabled = true;
+	MoveSelector->DeactivateSelector();
+	MoveSelector->SetVisibility(ESlateVisibility::Collapsed);
+	CommandUI->SetVisibility(ESlateVisibility::Visible);
 	SetVisibility(ESlateVisibility::Visible);
 	return true;
 }
@@ -42,6 +45,7 @@ bool UBattleHUDWidget::IsStructurallyReady() const
 {
 	return bNativeConstructed
 		&& IsValid(CommandUI)
+		&& IsValid(MoveSelector)
 		&& IsValid(HealthPanel_Player)
 		&& HealthPanel_Player->IsStructurallyReady()
 		&& IsValid(HealthPanel_Opponent)
@@ -84,7 +88,7 @@ bool UBattleHUDWidget::RejectDisplayState(
 	const TCHAR* ErrorMessage,
 	const bool bMustCollapsePresentation)
 {
-	DisableCommandInputPreservingPresentation();
+	DisableBattleInputPreservingPresentation();
 	if (bMustCollapsePresentation || !bPresentationVisible)
 	{
 		CollapsePresentation();
@@ -125,6 +129,11 @@ void UBattleHUDWidget::CollapsePresentation()
 	{
 		CommandUI->DeactivateCommandMenu();
 	}
+	if (MoveSelector)
+	{
+		MoveSelector->DeactivateSelector();
+		MoveSelector->SetVisibility(ESlateVisibility::Collapsed);
+	}
 }
 
 void UBattleHUDWidget::NativeConstruct()
@@ -139,6 +148,12 @@ void UBattleHUDWidget::NativeConstruct()
 
 	bNativeConstructed = true;
 	BindCommandDelegates();
+	BindMoveSelectorDelegates();
+	if (MoveSelector)
+	{
+		MoveSelector->DeactivateSelector();
+		MoveSelector->SetVisibility(ESlateVisibility::Collapsed);
+	}
 	InitializeHealthPanelVisibility();
 	ConstructedNativeDelegate.Broadcast(*this);
 }
@@ -212,6 +227,7 @@ void UBattleHUDWidget::NativeDestruct()
 {
 	HideRootPresentation();
 	bNativeConstructed = false;
+	UnbindMoveSelectorDelegates();
 	UnbindCommandDelegates();
 	Super::NativeDestruct();
 }
@@ -343,8 +359,10 @@ bool UBattleHUDWidget::PresentBattleStatusText(const FText& BattleText)
 		return false;
 	}
 
-	DisableCommandInputPreservingPresentation();
+	DisableBattleInputPreservingPresentation();
 	CommandUI->DeactivateCommandMenu();
+	MoveSelector->DeactivateSelector();
+	MoveSelector->SetVisibility(ESlateVisibility::Collapsed);
 	PresentedBattleStatusText = BattleText;
 	OnCommandBattleTextChanged.Broadcast(PresentedBattleStatusText);
 	return true;

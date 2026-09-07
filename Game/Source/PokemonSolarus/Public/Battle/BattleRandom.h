@@ -74,6 +74,7 @@ enum class EBattleRandomTransactionCommitError : uint8
 };
 
 class IBattleRandomTransaction;
+class IBattleDecisionSelectionRandomTransaction;
 
 /** Lifetime-safe injectable source of bounded, traced battle randomness. */
 class POKEMONSOLARUS_API IBattleRandom
@@ -102,6 +103,11 @@ public:
 		FResolutionId ResolutionId,
 		FActionId OwningActionId,
 		TUniquePtr<IBattleRandomTransaction>& OutTransaction) = 0;
+
+	/** Creates a private pre-action stream owned only by one resolution attempt. */
+	[[nodiscard]] virtual bool TryCreateDecisionSelectionTransaction(
+		FResolutionId ResolutionId,
+		TUniquePtr<IBattleDecisionSelectionRandomTransaction>& OutTransaction);
 };
 
 /**
@@ -119,6 +125,11 @@ public:
 		FActionId OwningActionId,
 		TUniquePtr<IBattleRandomTransaction>& OutTransaction) final override;
 
+	/** Action transactions cannot create pre-action decision transactions. */
+	[[nodiscard]] virtual bool TryCreateDecisionSelectionTransaction(
+		FResolutionId ResolutionId,
+		TUniquePtr<IBattleDecisionSelectionRandomTransaction>& OutTransaction) final override;
+
 	/**
 	 * Publishes the staged working position and ordered trace exactly once.
 	 * Every false return supplies a typed reason and leaves Parent unchanged.
@@ -130,6 +141,33 @@ public:
 		EBattleRandomTransactionCommitError& OutError) = 0;
 
 	/** Discards all staged work. Repeated rollback is harmless. */
+	virtual void Rollback() = 0;
+};
+
+/**
+ * Private working RNG stream for pre-action decision selection and queue
+ * preparation. It is resolution scoped, accepts real queue Action IDs, and
+ * cannot nest either transaction family.
+ */
+class POKEMONSOLARUS_API IBattleDecisionSelectionRandomTransaction : public IBattleRandom
+{
+public:
+	virtual ~IBattleDecisionSelectionRandomTransaction() override = default;
+
+	[[nodiscard]] virtual bool TryCreateTransaction(
+		FResolutionId ResolutionId,
+		FActionId OwningActionId,
+		TUniquePtr<IBattleRandomTransaction>& OutTransaction) final override;
+
+	[[nodiscard]] virtual bool TryCreateDecisionSelectionTransaction(
+		FResolutionId ResolutionId,
+		TUniquePtr<IBattleDecisionSelectionRandomTransaction>& OutTransaction) final override;
+
+	[[nodiscard]] virtual bool TryCommit(
+		IBattleRandom& Parent,
+		FResolutionId ResolutionId,
+		EBattleRandomTransactionCommitError& OutError) = 0;
+
 	virtual void Rollback() = 0;
 };
 
@@ -156,6 +194,10 @@ public:
 		FActionId OwningActionId,
 		TUniquePtr<IBattleRandomTransaction>& OutTransaction) override;
 
+	virtual bool TryCreateDecisionSelectionTransaction(
+		FResolutionId ResolutionId,
+		TUniquePtr<IBattleDecisionSelectionRandomTransaction>& OutTransaction) override;
+
 	/** Returns the seed needed to reproduce this stream. */
 	[[nodiscard]] uint64 GetInitialSeed() const
 	{
@@ -164,6 +206,7 @@ public:
 
 private:
 	class FTransaction;
+	class FDecisionSelectionTransaction;
 
 	[[nodiscard]] uint64 NextRawValue();
 

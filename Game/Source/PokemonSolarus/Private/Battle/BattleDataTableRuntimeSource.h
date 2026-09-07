@@ -14,7 +14,12 @@ public:
 
 	virtual bool TryCreateInitialBattle(
 		FBattleRuntimeBundle& OutBundle,
-		FString& OutError) const override;
+		FBattleSelectionError& OutError) const override;
+
+	/** Transitional native overload retained for older focused fixtures. */
+	[[nodiscard]] bool TryCreateInitialBattle(
+		FBattleRuntimeBundle& OutBundle,
+		FString& OutError) const;
 
 private:
 	TSoftObjectPtr<UDataTable> RuntimeTable;

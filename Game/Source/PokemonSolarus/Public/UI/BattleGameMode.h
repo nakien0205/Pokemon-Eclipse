@@ -9,6 +9,7 @@
 #include "BattleGameMode.generated.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
+class FBattleFourMoveRuntimeFlowTestFixture;
 class FBattleRuntimePresentationTestFixture;
 #endif
 class ABattlePlayerController;
@@ -18,6 +19,8 @@ class FBattleSnapshot;
 class UDataTable;
 class UBattleHUDWidget;
 struct FBattleHUDDisplayState;
+struct FBattleMoveSelectionIntent;
+struct FBattleSelectionError;
 
 /** Minimal GameMode for isolated battle levels. */
 UCLASS()
@@ -39,6 +42,7 @@ protected:
 
 private:
 #if WITH_DEV_AUTOMATION_TESTS
+	friend class FBattleFourMoveRuntimeFlowTestFixture;
 	friend class FBattleRuntimePresentationTestFixture;
 #endif
 
@@ -56,19 +60,28 @@ private:
 
 	UFUNCTION()
 	void HandleBattleCommandRequested(EBattleUICommand RequestedCommand);
-	[[nodiscard]] bool TryResolveRequestedTurn(FString& OutError);
-	[[nodiscard]] bool TryCreateSoleFightDecision(
-		const FBattleDecisionRequest& Request,
-		FBattleDecision& OutDecision,
-		FString& OutError) const;
-	[[nodiscard]] bool TrySubmitSoleOpponentFightDecision(FString& OutError);
+	void HandleBattleMoveSelectionRequested(
+		const FBattleMoveSelectionIntent& Intent);
+	void HandleBattleMoveSelectionCanceled();
+	void HandleBattleMoveSelectionError(const FBattleSelectionError& Error);
+	[[nodiscard]] bool TryResolveRequestedTurn(
+		const FBattleMoveSelectionIntent& Intent,
+		FBattleSelectionError& OutSelectionError,
+		FString& OutError);
+	[[nodiscard]] bool TrySubmitPlayerAndOpponentDecisions(
+		const FBattleMoveSelectionIntent& Intent,
+		const FBattleDecisionRequest& CurrentRequest,
+		FBattleSelectionError& OutSelectionError,
+		FString& OutError);
 	[[nodiscard]] bool TryAdvanceLockedFightTurn(FString& OutError);
 	[[nodiscard]] bool TryPresentPostTurnState(FString& OutError);
 	[[nodiscard]] bool TryPresentTerminalState(
 		const FBattleSnapshot& Snapshot,
 		FString& OutError);
 	void FailBattleRuntime(const FString& Error);
+	void FailBattleRuntime(const FBattleSelectionError& Error);
 	bool RefreshBattleHUDPresentation();
+	bool RefreshBattleHUDPresentation(bool bRequireMoveSelector);
 	/** Compatibility seam retained for focused native presentation tests. */
 	bool RefreshCommandSelectionPresentation();
 	[[nodiscard]] bool TryGetCurrentPresentationContext(
@@ -83,6 +96,8 @@ private:
 		ABattlePlayerController& PlayerController,
 		const FBattleSnapshot& Snapshot,
 		const FBattleDecisionRequest& Request,
+		bool bActivateMoveSelector,
+		FBattleSelectionError& OutSelectionError,
 		FString& OutError);
 	[[nodiscard]] bool TryResolveDisplayedBattlers(
 		const FBattleSnapshot& Snapshot,
@@ -94,6 +109,9 @@ private:
 	[[nodiscard]] bool RejectPresentationUpdate(
 		ABattlePlayerController& PlayerController,
 		const FString& Error);
+	[[nodiscard]] bool RejectPresentationUpdate(
+		ABattlePlayerController& PlayerController,
+		const FBattleSelectionError& Error);
 	[[nodiscard]] bool IsSamePresentedRequest(
 		const FBattleDecisionRequest& Request,
 		uint64 HUDGeneration) const;
@@ -112,6 +130,7 @@ private:
 	TUniquePtr<FBattleEngine> BattleEngine;
 	FTrainerId LocalTrainerId;
 	TSharedPtr<const IBattleDisplayNameResolver> BattleDisplayNames;
+	TSharedPtr<const IBattleMoveDisplayResolver> BattleMoveDisplays;
 	TWeakObjectPtr<ABattlePlayerController> BattlePlayerController;
 	TWeakObjectPtr<UBattleHUDWidget> BoundBattleHUD;
 	FDelegateHandle BattleHUDAvailableHandle;

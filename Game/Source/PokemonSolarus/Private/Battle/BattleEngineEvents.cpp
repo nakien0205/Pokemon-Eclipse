@@ -5,6 +5,25 @@ namespace BattleEngineEventsPrivate
 	using namespace BattleEngineCommonPrivate;
 	using namespace BattleEngineTriggerRuntimePrivate;
 
+	bool TryCreateEventWithLocalOrdinal(
+		uint64& InOutEventOrdinal,
+		FBattleEventSpec Spec,
+		FBattleEvent& OutEvent)
+	{
+		OutEvent = FBattleEvent();
+		if (InOutEventOrdinal == 0 || InOutEventOrdinal == MAX_uint64)
+		{
+			return false;
+		}
+		Spec.EventOrdinal = InOutEventOrdinal;
+		if (!FBattleEvent::TryCreate(Spec, OutEvent))
+		{
+			return false;
+		}
+		++InOutEventOrdinal;
+		return true;
+	}
+
 	FBattleEventSource BuildFieldSideConditionSource(
 		const FBattleEngineState& State,
 		const FBattleTriggerSubject& Owner,
@@ -44,8 +63,27 @@ namespace BattleEngineEventsPrivate
 		const FResolutionId ResolutionId,
 		const FBattleLockedActionState& Action)
 	{
+		FBattleEvent Event;
+		const bool bCreated = TryMakeActionOrderLockedEventWithLocalOrdinal(
+			State,
+			State.NextEventOrdinal,
+			ResolutionId,
+			Action,
+			State.bLockedOrderReversesSpeed,
+			Event);
+		check(bCreated);
+		return Event;
+	}
+
+	bool TryMakeActionOrderLockedEventWithLocalOrdinal(
+		const FBattleEngineState& State,
+		uint64& InOutEventOrdinal,
+		const FResolutionId ResolutionId,
+		const FBattleLockedActionState& Action,
+		const bool bReverseSpeed,
+		FBattleEvent& OutEvent)
+	{
 		FBattleEventSpec Spec;
-		Spec.EventOrdinal = State.NextEventOrdinal;
 		Spec.BattleId = State.Setup.GetBattleId();
 		Spec.TurnId = State.TurnId;
 		Spec.ActionId = Action.ActionId;
@@ -57,23 +95,31 @@ namespace BattleEngineEventsPrivate
 		Spec.ActionOrder = FBattleActionOrderMetadata{
 			Action.QueueOrdinal,
 			Action.OrderKey,
-			State.bLockedOrderReversesSpeed
+			bReverseSpeed
 		};
 		Spec.Visibility.Level = EBattleVisibilityLevel::CoreOnly;
-
-		FBattleEvent Event;
-		const bool bCreated = FBattleEvent::TryCreate(Spec, Event);
-		check(bCreated);
-		++State.NextEventOrdinal;
-		return Event;
+		return TryCreateEventWithLocalOrdinal(InOutEventOrdinal, MoveTemp(Spec), OutEvent);
 	}
 
 	FBattleEvent ReissueEventWithNextOrdinal(
 		FBattleEngineState& State,
 		const FBattleEvent& Existing)
 	{
+		FBattleEvent Event;
+		const bool bCreated = TryReissueEventWithLocalOrdinal(
+			State.NextEventOrdinal,
+			Existing,
+			Event);
+		check(bCreated);
+		return Event;
+	}
+
+	bool TryReissueEventWithLocalOrdinal(
+		uint64& InOutEventOrdinal,
+		const FBattleEvent& Existing,
+		FBattleEvent& OutEvent)
+	{
 		FBattleEventSpec Spec;
-		Spec.EventOrdinal = State.NextEventOrdinal;
 		Spec.BattleId = Existing.GetBattleId();
 		Spec.TurnId = Existing.GetTurnId();
 		Spec.ActionId = Existing.GetActionId();
@@ -98,11 +144,7 @@ namespace BattleEngineEventsPrivate
 		Spec.Capture = Existing.GetCapture();
 		Spec.Visibility = Existing.GetVisibility();
 
-		FBattleEvent Event;
-		const bool bCreated = FBattleEvent::TryCreate(Spec, Event);
-		check(bCreated);
-		++State.NextEventOrdinal;
-		return Event;
+		return TryCreateEventWithLocalOrdinal(InOutEventOrdinal, MoveTemp(Spec), OutEvent);
 	}
 
 	FBattleEvent MakeBattleEngineTargetsResolvedEvent(

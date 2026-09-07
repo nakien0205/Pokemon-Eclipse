@@ -87,8 +87,27 @@ namespace BattleRuntimeDataSourceTests
 		const FBattleDecisionRequest& Request,
 		FBattleDecision& OutDecision)
 	{
+		if (Request.GetLegalMoveIds().IsEmpty())
+		{
+			return false;
+		}
+		const FMoveId MoveId = Request.GetLegalMoveIds()[0];
+		if (Request.GetAutomaticallyTargetedMoveIds().Contains(MoveId))
+		{
+			return FBattleDecision::TryCreateAutomaticallyTargetedFight(
+				Request.GetStateVersion(),
+				Request.GetDecisionOwnerTrainerId(),
+				Request.GetActingBattlerId(),
+				MoveId,
+				OutDecision);
+		}
 		const TConstArrayView<FBattleMoveTargetOption> Options = Request.GetLegalMoveTargets();
-		if (Options.IsEmpty())
+		const FBattleMoveTargetOption* Option = Options.FindByPredicate(
+			[MoveId](const FBattleMoveTargetOption& Candidate)
+			{
+				return Candidate.MoveId == MoveId;
+			});
+		if (Option == nullptr)
 		{
 			return false;
 		}
@@ -96,8 +115,8 @@ namespace BattleRuntimeDataSourceTests
 			Request.GetStateVersion(),
 			Request.GetDecisionOwnerTrainerId(),
 			Request.GetActingBattlerId(),
-			Options[0].MoveId,
-			Options[0].ActiveSlotId,
+			MoveId,
+			Option->ActiveSlotId,
 			OutDecision);
 	}
 
@@ -152,21 +171,28 @@ namespace BattleRuntimeDataSourceTests
 		Test.TestEqual(Prefix + TEXT(" starts at full HP"), Entry.CurrentHP, Expected.MaxHP);
 	}
 
-	void TestMove(
+	void TestMoveAt(
 		FAutomationTestBase& Test,
 		const FString& Prefix,
 		const FBattlePartyEntrySetup& Entry,
+		const int32 SlotIndex,
 		const FMoveId ExpectedMoveId,
 		const int32 ExpectedPP)
 	{
-		Test.TestEqual(Prefix + TEXT(" has one move"), Entry.Moves.Num(), 1);
-		if (Entry.Moves.Num() != 1)
+		if (!Entry.Moves.IsValidIndex(SlotIndex))
 		{
+			Test.AddError(FString::Printf(
+				TEXT("%s is missing authored move slot %d."),
+				*Prefix,
+				SlotIndex));
 			return;
 		}
-		Test.TestEqual(Prefix + TEXT(" move identity"), Entry.Moves[0].MoveId, ExpectedMoveId);
-		Test.TestEqual(Prefix + TEXT(" full current PP"), Entry.Moves[0].CurrentPP, ExpectedPP);
-		Test.TestEqual(Prefix + TEXT(" catalog maximum PP"), Entry.Moves[0].MaxPP, ExpectedPP);
+		const FBattleMoveSlotSetup& Move = Entry.Moves[SlotIndex];
+		Test.TestEqual(Prefix + TEXT(" authored slot index"),
+			static_cast<int32>(Move.SlotIndex), SlotIndex);
+		Test.TestEqual(Prefix + TEXT(" move identity"), Move.MoveId, ExpectedMoveId);
+		Test.TestEqual(Prefix + TEXT(" full current PP"), Move.CurrentPP, ExpectedPP);
+		Test.TestEqual(Prefix + TEXT(" catalog maximum PP"), Move.MaxPP, ExpectedPP);
 	}
 
 	void TestPolicies(FAutomationTestBase& Test, const FBattleSetup& Setup)
@@ -402,16 +428,18 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 bool FBattleRuntimeProductionDataSourceTest::RunTest(const FString& Parameters)
 {
 	FBattleRuntimeBundle Bundle;
-	FString Error;
+	FBattleSelectionError Error;
 	FBattleDataTableRuntimeSource Source = MakeProductionSource();
 	if (!TestTrue(TEXT("Production Data Tables create the runtime bundle"),
 		Source.TryCreateInitialBattle(Bundle, Error)))
 	{
-		AddError(Error);
+		AddError(Error.Diagnostic);
 		return false;
 	}
 
 	TestTrue(TEXT("The returned bundle is complete"), Bundle.IsValid());
+	TestTrue(TEXT("The immutable move-display resolver is required"),
+		Bundle.MoveDisplays.IsValid());
 	TestEqual(TEXT("The local Trainer identity is data-driven"),
 		Bundle.LocalTrainerId, MakeNumericId<FTrainerId>(1));
 	const FBattleSnapshot Snapshot = Bundle.Engine->GetSnapshot();
@@ -433,10 +461,35 @@ bool FBattleRuntimeProductionDataSourceTest::RunTest(const FString& Parameters)
 	}
 	TestPermanentStats(*this, TEXT("Charizard"), *Charizard, {153, 104, 98, 129, 105, 120});
 	TestPermanentStats(*this, TEXT("Venusaur"), *Venusaur, {155, 102, 103, 120, 120, 100});
-	TestMove(*this, TEXT("Charizard"), *Charizard,
-		MakeDefinitionId<FMoveId>(TEXT("Move.Flamethrower")), 15);
-	TestMove(*this, TEXT("Venusaur"), *Venusaur,
+	TestEqual(TEXT("Charizard has the exact two-move selector loadout"),
+		Charizard->Moves.Num(), 2);
+	TestMoveAt(*this, TEXT("Charizard first"), *Charizard, 0,
+		MakeDefinitionId<FMoveId>(TEXT("Move.Swift")), 20);
+	TestMoveAt(*this, TEXT("Charizard second"), *Charizard, 1,
+		MakeDefinitionId<FMoveId>(TEXT("Move.Earthquake")), 10);
+	TestEqual(TEXT("Venusaur has the exact two-move selector loadout"),
+		Venusaur->Moves.Num(), 2);
+	TestMoveAt(*this, TEXT("Venusaur first"), *Venusaur, 0,
 		MakeDefinitionId<FMoveId>(TEXT("Move.VineWhip")), 25);
+	TestMoveAt(*this, TEXT("Venusaur second"), *Venusaur, 1,
+		MakeDefinitionId<FMoveId>(TEXT("Move.Earthquake")), 10);
+
+	for (const FMoveId MoveId : {
+		MakeDefinitionId<FMoveId>(TEXT("Move.Swift")),
+		MakeDefinitionId<FMoveId>(TEXT("Move.Earthquake")),
+		MakeDefinitionId<FMoveId>(TEXT("Move.VineWhip"))})
+	{
+		FBattleOrdinaryMoveDisplayFacts Facts;
+		TestTrue(TEXT("Every assigned ordinary move has immutable display facts"),
+			Bundle.MoveDisplays->TryResolveOrdinaryMove(MoveId, Facts));
+		TestTrue(TEXT("Every assigned ordinary move has complete localized text"),
+			Facts.Text.IsValid());
+	}
+	FBattleMovePresentationText StruggleText;
+	TestTrue(TEXT("The separate Struggle presentation is present"),
+		Bundle.MoveDisplays->TryResolveStruggle(StruggleText));
+	TestTrue(TEXT("The separate Struggle presentation text is complete"),
+		StruggleText.IsValid());
 
 	static const TPair<const TCHAR*, const TCHAR*> ExpectedDisplayNames[] =
 	{
@@ -531,12 +584,12 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 bool FBattleRuntimeDataSourceFailClosedTest::RunTest(const FString& Parameters)
 {
 	FBattleRuntimeBundle Bundle;
-	FString Error;
+	FBattleSelectionError Error;
 	FBattleDataTableRuntimeSource ProductionSource = MakeProductionSource();
 	if (!TestTrue(TEXT("The reset fixture first creates a valid bundle"),
 		ProductionSource.TryCreateInitialBattle(Bundle, Error)))
 	{
-		AddError(Error);
+		AddError(Error.Diagnostic);
 		return false;
 	}
 
@@ -544,7 +597,10 @@ bool FBattleRuntimeDataSourceFailClosedTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("An empty runtime table reference is rejected"),
 		MissingSource.TryCreateInitialBattle(Bundle, Error));
 	TestFalse(TEXT("Failure clears a previously valid bundle"), Bundle.IsValid());
-	TestTrue(TEXT("Missing-table failure returns a diagnostic"), !Error.IsEmpty());
+	TestEqual(TEXT("Missing-table failure is typed"), Error.Code,
+		EBattleSelectionErrorCode::ContradictoryMoveData);
+	TestTrue(TEXT("Missing-table failure returns a diagnostic"),
+		!Error.Diagnostic.IsEmpty());
 
 	UDataTable* WrongTable = LoadObject<UDataTable>(nullptr, WrongRuntimeTablePath);
 	if (!TestNotNull(TEXT("The wrong-row-type fixture table loads"), WrongTable))
@@ -556,7 +612,10 @@ bool FBattleRuntimeDataSourceFailClosedTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("A table with the wrong row struct is rejected"),
 		WrongSource.TryCreateInitialBattle(Bundle, Error));
 	TestFalse(TEXT("Wrong-row failure leaves no partial bundle"), Bundle.IsValid());
-	TestTrue(TEXT("Wrong-row failure returns a diagnostic"), !Error.IsEmpty());
+	TestEqual(TEXT("Wrong-row failure is typed"), Error.Code,
+		EBattleSelectionErrorCode::ContradictoryMoveData);
+	TestTrue(TEXT("Wrong-row failure returns a diagnostic"),
+		!Error.Diagnostic.IsEmpty());
 	return true;
 }
 

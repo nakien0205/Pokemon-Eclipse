@@ -3,11 +3,13 @@
 #include "Battle/BattleBagItem.h"
 #include "Battle/BattleDisplayNameResolver.h"
 #include "Battle/BattleEngine.h"
+#include "Battle/BattleMoveDisplayResolver.h"
 #include "Battle/BattleRandom.h"
 #include "BattleTestFactories.h"
 #include "Misc/AutomationTest.h"
 #include "UI/BattleCommandWidget.h"
 #include "UI/BattleHUDDisplayState.h"
+#include "UI/BattleMoveSelectorState.h"
 #include "UI/BattlePresentationAdapter.h"
 
 namespace BattlePresentationAdapterTests
@@ -57,6 +59,60 @@ namespace BattlePresentationAdapterTests
 
 	private:
 		bool bCanResolve = true;
+	};
+
+	class FPresentationMoveDisplayResolver final
+		: public IBattleMoveDisplayResolver
+	{
+	public:
+		FPresentationMoveDisplayResolver()
+		{
+			CatalogReference = {
+				MakeDefinitionId<FDefinitionId>(TEXT("Catalog.UI.Presentation")),
+				1};
+			Facts.MoveId = MakeDefinitionId<FMoveId>(MoveName);
+			Facts.Type = EPokemonType::Normal;
+			Facts.Category = EBattleMoveCategory::Physical;
+			Facts.Power = 40;
+			Facts.BasePP = 20;
+			Facts.Accuracy = 100;
+			Facts.Text.DisplayName = FText::FromString(TEXT("Presentation Move"));
+			Facts.Text.ShortDescription =
+				FText::FromString(TEXT("Presentation move description."));
+			StruggleText.DisplayName = FText::FromString(TEXT("Presentation Struggle"));
+			StruggleText.ShortDescription =
+				FText::FromString(TEXT("Presentation Struggle description."));
+		}
+
+		virtual FBattleSnapshotReference GetCatalogReference() const override
+		{
+			return CatalogReference;
+		}
+
+		virtual bool TryResolveOrdinaryMove(
+			const FMoveId MoveId,
+			FBattleOrdinaryMoveDisplayFacts& OutFacts) const override
+		{
+			OutFacts = FBattleOrdinaryMoveDisplayFacts();
+			if (!bResolveOrdinary || MoveId != MakeDefinitionId<FMoveId>(MoveName))
+			{
+				return false;
+			}
+			OutFacts = Facts;
+			return true;
+		}
+
+		virtual bool TryResolveStruggle(
+			FBattleMovePresentationText& OutText) const override
+		{
+			OutText = StruggleText;
+			return StruggleText.IsValid();
+		}
+
+		FBattleSnapshotReference CatalogReference;
+		FBattleOrdinaryMoveDisplayFacts Facts;
+		FBattleMovePresentationText StruggleText;
+		bool bResolveOrdinary = true;
 	};
 
 	TArray<FBattleTypeChartEntry> MakePresentationTypeChart()
@@ -266,6 +322,65 @@ namespace BattlePresentationAdapterTests
 	{
 		return MakeActiveSlotId(EBattleSide::Player, EBattlePosition::Left);
 	}
+
+	template <typename ElementType>
+	void CopyView(
+		const TConstArrayView<ElementType> Source,
+		TArray<ElementType>& Destination)
+	{
+		Destination.Reset(Source.Num());
+		Destination.Append(Source.GetData(), Source.Num());
+	}
+
+	FBattleDecisionRequestSpec CopyRequestSpec(
+		const FBattleDecisionRequest& Request)
+	{
+		FBattleDecisionRequestSpec Spec;
+		Spec.StateVersion = Request.GetStateVersion();
+		Spec.RequestKind = Request.GetRequestKind();
+		Spec.DecisionOwnerTrainerId = Request.GetDecisionOwnerTrainerId();
+		Spec.ActingBattlerId = Request.GetActingBattlerId();
+		Spec.ActingSlotId = Request.GetActingSlotId();
+		CopyView(Request.GetLegalActionKinds(), Spec.LegalActionKinds);
+		CopyView(Request.GetLegalMoveIds(), Spec.LegalMoveIds);
+		CopyView(
+			Request.GetAutomaticallyTargetedMoveIds(),
+			Spec.AutomaticallyTargetedMoveIds);
+		CopyView(Request.GetLegalSwitchPartySlots(), Spec.LegalSwitchPartySlots);
+		CopyView(Request.GetLegalItemIds(), Spec.LegalItemIds);
+		CopyView(Request.GetLegalActiveTargets(), Spec.LegalActiveTargets);
+		CopyView(Request.GetLegalPartyTargets(), Spec.LegalPartyTargets);
+		CopyView(Request.GetLegalMoveTargets(), Spec.LegalMoveTargets);
+		CopyView(Request.GetLegalItemPartyTargets(), Spec.LegalItemPartyTargets);
+		CopyView(Request.GetLegalItemActiveTargets(), Spec.LegalItemActiveTargets);
+		CopyView(Request.GetUnavailableOptions(), Spec.UnavailableOptions);
+		return Spec;
+	}
+
+	FBattleDecisionRequest MakeRequest(
+		const FBattleDecisionRequestSpec& Spec)
+	{
+		FBattleDecisionRequest Request;
+		FBattleRejection Rejection;
+		check(FBattleDecisionRequest::TryCreate(Spec, Request, Rejection));
+		return Request;
+	}
+
+	FBattleDecisionRequest MakeUnavailableMoveRequest(
+		const FBattleDecisionRequest& Request)
+	{
+		FBattleDecisionRequestSpec Spec = CopyRequestSpec(Request);
+		Spec.LegalActionKinds.Remove(EBattleActionKind::Fight);
+		Spec.LegalMoveIds.Reset();
+		Spec.AutomaticallyTargetedMoveIds.Reset();
+		Spec.LegalMoveTargets.Reset();
+		FBattleUnavailableDecisionOption Unavailable;
+		Unavailable.Kind = EBattleDecisionOptionKind::Move;
+		Unavailable.Reason = EBattleOptionUnavailableReason::NoPP;
+		Unavailable.MoveId = MakeDefinitionId<FMoveId>(MoveName);
+		Spec.UnavailableOptions.Add(Unavailable);
+		return MakeRequest(Spec);
+	}
 }
 
 class FBattlePresentationAdapterTestFixture
@@ -280,6 +395,81 @@ public:
 			ActionKind,
 			Reason,
 			OutText);
+	}
+
+	static void ReplacePendingRequest(
+		FBattleSnapshot& Snapshot,
+		const FBattleDecisionRequest& Request)
+	{
+		Snapshot.PendingDecisionRequests = {Request};
+		Snapshot.PendingDecision = Request;
+	}
+
+	static void RemoveActingBattler(
+		FBattleSnapshot& Snapshot,
+		const FBattlerId BattlerId)
+	{
+		Snapshot.ObservedBattlers.RemoveAll(
+			[BattlerId](const FBattleObservedBattler& Battler)
+			{
+				return Battler.BattlerId == BattlerId;
+			});
+	}
+
+	static void DisableActingSlot(
+		FBattleSnapshot& Snapshot,
+		const FActiveSlotId SlotId)
+	{
+		if (FBattleObservedActiveSlot* Slot =
+			Snapshot.ObservedActiveSlots.FindByPredicate(
+				[SlotId](const FBattleObservedActiveSlot& Candidate)
+				{
+					return Candidate.ActiveSlotId == SlotId;
+				}))
+		{
+			Slot->bAvailable = false;
+		}
+	}
+
+	static void SetAssignedMoveSlotIndex(
+		FBattleSnapshot& Snapshot,
+		const FBattlerId BattlerId,
+		const uint8 SlotIndex)
+	{
+		if (FBattleObservedBattler* Battler =
+			Snapshot.ObservedBattlers.FindByPredicate(
+				[BattlerId](const FBattleObservedBattler& Candidate)
+				{
+					return Candidate.BattlerId == BattlerId;
+				});
+			Battler && !Battler->Moves.IsEmpty())
+		{
+			Battler->Moves[0].SlotIndex = SlotIndex;
+		}
+	}
+
+	static void SetAssignedMovePP(
+		FBattleSnapshot& Snapshot,
+		const FBattlerId BattlerId,
+		const int32 CurrentPP,
+		const int32 MaxPP)
+	{
+		if (FBattleObservedBattler* Battler =
+			Snapshot.ObservedBattlers.FindByPredicate(
+				[BattlerId](const FBattleObservedBattler& Candidate)
+				{
+					return Candidate.BattlerId == BattlerId;
+				});
+			Battler && !Battler->Moves.IsEmpty())
+		{
+			Battler->Moves[0].CurrentPP = CurrentPP;
+			Battler->Moves[0].MaxPP = MaxPP;
+		}
+	}
+
+	static void ClearEffectiveness(FBattleSnapshot& Snapshot)
+	{
+		Snapshot.MoveEffectivenessKnowledge.Reset();
 	}
 
 };
@@ -565,6 +755,205 @@ namespace BattlePresentationAdapterTests
 			TEXT("The missing-request rejection is explicit"),
 			Error,
 			FString(TEXT("No pending decision request matches the acting active slot.")));
+		return true;
+	}
+
+	IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+		FBattleMoveProjectionCompositionTest,
+		"PokemonSolarus.Battle.Step1.Presentation.Adapter.CompleteProjection",
+		EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+	bool FBattleMoveProjectionCompositionTest::RunTest(const FString& Parameters)
+	{
+		(void)Parameters;
+		const FBattleSnapshot Snapshot =
+			MakeSelectingObserverSnapshot(FPresentationScenario());
+		const TConstArrayView<FBattleDecisionRequest> Requests =
+			Snapshot.GetPendingDecisionRequests();
+		if (!TestEqual(TEXT("One exact player request is available"), Requests.Num(), 1))
+		{
+			return false;
+		}
+
+		const FPresentationMoveDisplayResolver Resolver;
+		FBattleMoveSelectorProjection Projection;
+		FBattleSelectionError Error;
+		if (!TestTrue(TEXT("The complete observer request composes four slots"),
+			FBattlePresentationAdapter::TryBuildMoveSelectorProjection(
+				Snapshot,
+				Requests[0],
+				Resolver,
+				Projection,
+				Error)))
+		{
+			AddError(Error.Diagnostic);
+			return false;
+		}
+		TestFalse(TEXT("Successful composition exposes no typed error"), Error.IsSet());
+		TestEqual(TEXT("The selector projection always has four positions"),
+			Projection.Slots.Num(), 4);
+		if (Projection.Slots.Num() == 4)
+		{
+			const FBattleMoveSelectorSlotState& Move = Projection.Slots[0];
+			TestEqual(TEXT("The assigned move remains first"),
+				Move.Kind, EBattleMoveSelectorSlotKind::Ordinary);
+			TestEqual(TEXT("The assigned authored slot remains zero"),
+				Move.EquippedSlotIndex, 0);
+			TestEqual(TEXT("The displayed current PP is observer-authoritative"),
+				Move.PP.CurrentPP, 10);
+			TestEqual(TEXT("The displayed maximum PP matches the resolver"),
+				Move.PP.MaxPP, 20);
+			TestTrue(TEXT("The legal move owns one exact prevalidated decision"),
+				Move.bLegal && Move.BoundDecision.IsValid());
+			TestEqual(TEXT("Private effectiveness remains typed Unknown"),
+				Move.Effectiveness,
+				EBattleMoveDisplayEffectiveness::Unknown);
+			for (int32 Index = 1; Index < Projection.Slots.Num(); ++Index)
+			{
+				TestEqual(TEXT("Every unassigned position remains a real blank"),
+					Projection.Slots[Index].Kind,
+					EBattleMoveSelectorSlotKind::Blank);
+			}
+		}
+		TestTrue(TEXT("The projection retains the exact immutable request"),
+			AreBattleDecisionRequestsExactlyEqual(Projection.Request, Requests[0]));
+		return true;
+	}
+
+	IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+		FBattleMoveProjectionMismatchMatrixTest,
+		"PokemonSolarus.Battle.Step1.Presentation.Adapter.MismatchMatrixFailsClosed",
+		EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+	bool FBattleMoveProjectionMismatchMatrixTest::RunTest(const FString& Parameters)
+	{
+		(void)Parameters;
+		const FBattleSnapshot BaseSnapshot =
+			MakeSelectingObserverSnapshot(FPresentationScenario());
+		const TConstArrayView<FBattleDecisionRequest> Requests =
+			BaseSnapshot.GetPendingDecisionRequests();
+		if (!TestEqual(TEXT("One exact player request is available"), Requests.Num(), 1))
+		{
+			return false;
+		}
+		const FBattleDecisionRequest BaseRequest = Requests[0];
+
+		auto ExpectFailure = [this](
+			const TCHAR* Label,
+			const FBattleSnapshot& Snapshot,
+			const FBattleDecisionRequest& Request,
+			const IBattleMoveDisplayResolver& Resolver)
+		{
+			FBattleMoveSelectorProjection Projection;
+			Projection.Slots.AddDefaulted();
+			Projection.Slots[0].PresentationPosition = 99;
+			FBattleSelectionError Error;
+			const bool bBuilt =
+				FBattlePresentationAdapter::TryBuildMoveSelectorProjection(
+					Snapshot,
+					Request,
+					Resolver,
+					Projection,
+					Error);
+			TestFalse(Label, bBuilt);
+			TestTrue(
+				*FString::Printf(TEXT("%s returns one typed error"), Label),
+				Error.IsSet());
+			TestEqual(
+				*FString::Printf(TEXT("%s exposes no partial slots"), Label),
+				Projection.Slots.Num(),
+				0);
+		};
+
+		{
+			FPresentationMoveDisplayResolver Resolver;
+			Resolver.CatalogReference = {
+				MakeDefinitionId<FDefinitionId>(TEXT("Catalog.UI.Mismatch")), 1};
+			ExpectFailure(TEXT("Catalog identity mismatch"),
+				BaseSnapshot, BaseRequest, Resolver);
+		}
+		{
+			FBattleDecisionRequestSpec Spec = CopyRequestSpec(BaseRequest);
+			++Spec.StateVersion;
+			const FPresentationMoveDisplayResolver Resolver;
+			ExpectFailure(TEXT("Exact request identity mismatch"),
+				BaseSnapshot, MakeRequest(Spec), Resolver);
+		}
+		{
+			FBattleSnapshot Snapshot = BaseSnapshot;
+			FBattlePresentationAdapterTestFixture::RemoveActingBattler(
+				Snapshot, BaseRequest.GetActingBattlerId());
+			const FPresentationMoveDisplayResolver Resolver;
+			ExpectFailure(TEXT("Acting battler mismatch"),
+				Snapshot, BaseRequest, Resolver);
+		}
+		{
+			FBattleSnapshot Snapshot = BaseSnapshot;
+			FBattlePresentationAdapterTestFixture::DisableActingSlot(
+				Snapshot, BaseRequest.GetActingSlotId());
+			const FPresentationMoveDisplayResolver Resolver;
+			ExpectFailure(TEXT("Acting slot mismatch"),
+				Snapshot, BaseRequest, Resolver);
+		}
+		{
+			FBattleSnapshot Snapshot = BaseSnapshot;
+			FBattlePresentationAdapterTestFixture::SetAssignedMoveSlotIndex(
+				Snapshot, BaseRequest.GetActingBattlerId(), 1);
+			const FPresentationMoveDisplayResolver Resolver;
+			ExpectFailure(TEXT("Authored move-slot mismatch"),
+				Snapshot, BaseRequest, Resolver);
+		}
+		{
+			FPresentationMoveDisplayResolver Resolver;
+			Resolver.Facts.MoveId =
+				MakeDefinitionId<FMoveId>(TEXT("Move.UI.Mismatch"));
+			ExpectFailure(TEXT("Resolver Move ID mismatch"),
+				BaseSnapshot, BaseRequest, Resolver);
+		}
+		{
+			FBattleSnapshot Snapshot = BaseSnapshot;
+			FBattlePresentationAdapterTestFixture::SetAssignedMovePP(
+				Snapshot, BaseRequest.GetActingBattlerId(), 21, 20);
+			const FPresentationMoveDisplayResolver Resolver;
+			ExpectFailure(TEXT("Observed PP bounds mismatch"),
+				Snapshot, BaseRequest, Resolver);
+		}
+		{
+			FBattleSnapshot Snapshot = BaseSnapshot;
+			const FBattleDecisionRequest UnavailableRequest =
+				MakeUnavailableMoveRequest(BaseRequest);
+			FBattlePresentationAdapterTestFixture::ReplacePendingRequest(
+				Snapshot, UnavailableRequest);
+			const FPresentationMoveDisplayResolver Resolver;
+			ExpectFailure(TEXT("Unavailable reason and PP mismatch"),
+				Snapshot, UnavailableRequest, Resolver);
+		}
+		{
+			FBattleSnapshot Snapshot = BaseSnapshot;
+			FBattlePresentationAdapterTestFixture::ClearEffectiveness(Snapshot);
+			const FPresentationMoveDisplayResolver Resolver;
+			ExpectFailure(TEXT("Effectiveness record mismatch"),
+				Snapshot, BaseRequest, Resolver);
+		}
+		{
+			FPresentationMoveDisplayResolver Resolver;
+			Resolver.bResolveOrdinary = false;
+			ExpectFailure(TEXT("Missing resolver record"),
+				BaseSnapshot, BaseRequest, Resolver);
+		}
+		{
+			FPresentationMoveDisplayResolver Resolver;
+			Resolver.Facts.Text.ShortDescription = FText::GetEmpty();
+			ExpectFailure(TEXT("Incomplete resolver text"),
+				BaseSnapshot, BaseRequest, Resolver);
+		}
+		{
+			FPresentationMoveDisplayResolver Resolver;
+			Resolver.Facts.bAlwaysHits = true;
+			Resolver.Facts.Accuracy = 100;
+			ExpectFailure(TEXT("Contradictory accuracy typing"),
+				BaseSnapshot, BaseRequest, Resolver);
+		}
 		return true;
 	}
 

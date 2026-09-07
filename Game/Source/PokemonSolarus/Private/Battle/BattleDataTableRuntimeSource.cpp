@@ -1,9 +1,11 @@
 #include "Battle/BattleDataTableRuntimeSource.h"
 
 #include "Battle/BattleDataTableAdapter.h"
+#include "Battle/BattleMoveDisplayResolver.h"
 #include "Battle/BattleRandom.h"
 #include "Battle/BattleRuntimeDataTableRows.h"
 #include "Battle/BattleStatCalculator.h"
+#include "BattleMoveDisplayResolverFactory.h"
 #include "Engine/DataTable.h"
 
 namespace
@@ -40,6 +42,19 @@ namespace
 	bool Fail(const FString& Error, FString& OutError)
 	{
 		OutError = Error;
+		return false;
+	}
+
+	bool FailSelection(
+		const EBattleSelectionErrorCode Code,
+		const FString& Diagnostic,
+		FBattleSelectionError& OutError,
+		const FMoveId MoveId = FMoveId())
+	{
+		OutError.Reset();
+		OutError.Code = Code;
+		OutError.MoveId = MoveId;
+		OutError.Diagnostic = Diagnostic;
 		return false;
 	}
 
@@ -513,6 +528,113 @@ namespace
 		}
 		OutResolver = MakeShared<FDataTableBattleDisplayNameResolver>(MoveTemp(SpeciesNames));
 		return true;
+	}
+
+	bool TryCopyMovePresentationRows(
+		const UDataTable& PresentationTable,
+		TArray<FBattleMovePresentationSourceRecord>& OutRecords,
+		FString& OutError)
+	{
+		OutRecords.Reset();
+		TArray<FName> RowNames = PresentationTable.GetRowNames();
+		RowNames.Sort(FNameLexicalLess());
+		for (const FName RowName : RowNames)
+		{
+			FMoveId MoveId;
+			if (!TryParseDefinitionId(
+				RowName,
+				FString::Printf(TEXT("Move presentation row '%s' identity"), *RowName.ToString()),
+				MoveId,
+				OutError))
+			{
+				return false;
+			}
+
+			const FBattleMovePresentationTableRow* Row =
+				PresentationTable.FindRow<FBattleMovePresentationTableRow>(
+					RowName,
+					TEXT("Initial Battle move presentations"),
+					false);
+			if (Row == nullptr)
+			{
+				return Fail(
+					FString::Printf(TEXT("Move presentation row '%s' could not be copied."), *RowName.ToString()),
+					OutError);
+			}
+
+			FBattleMovePresentationSourceRecord& Record = OutRecords.AddDefaulted_GetRef();
+			Record.MoveId = MoveId;
+			Record.Text.DisplayName = Row->DisplayName;
+			Record.Text.ShortDescription = Row->ShortDescription;
+		}
+		return true;
+	}
+
+	bool TryBuildMoveDisplayResolver(
+		const FBattleRuntimeScenarioTableRow& Scenario,
+		const FBattleDefinitionCatalog& Catalog,
+		const FBattleSetup& Setup,
+		TSharedPtr<const IBattleMoveDisplayResolver>& OutResolver,
+		FBattleSelectionError& OutError)
+	{
+		OutResolver.Reset();
+		OutError.Reset();
+
+		TArray<FMoveId> RequiredMoveIds;
+		for (const FBattlePartyEntrySetup& PartyEntry : Setup.GetPartyEntries())
+		{
+			TArray<FMoveId> SeenMoveIds;
+			for (const FBattleMoveSlotSetup& MoveSlot : PartyEntry.Moves)
+			{
+				if (SeenMoveIds.Contains(MoveSlot.MoveId))
+				{
+					OutError.Code = EBattleSelectionErrorCode::DuplicateAssignedMove;
+					OutError.MoveId = MoveSlot.MoveId;
+					OutError.SourcePokemonId = PartyEntry.SourcePokemonId;
+					OutError.BattlerId = PartyEntry.BattlerId;
+					OutError.SlotIndex = MoveSlot.SlotIndex;
+					OutError.Diagnostic = TEXT("One party entry assigns the same move more than once.");
+					return false;
+				}
+				SeenMoveIds.Add(MoveSlot.MoveId);
+				RequiredMoveIds.AddUnique(MoveSlot.MoveId);
+			}
+		}
+
+		UDataTable* PresentationTable = nullptr;
+		FString LoadError;
+		if (!TryLoadTypedTable<FBattleMovePresentationTableRow>(
+			Scenario.MovePresentations,
+			TEXT("Move presentations table"),
+			PresentationTable,
+			LoadError))
+		{
+			return FailSelection(
+				EBattleSelectionErrorCode::MissingMovePresentation,
+				LoadError,
+				OutError);
+		}
+
+		TArray<FBattleMovePresentationSourceRecord> Records;
+		if (!TryCopyMovePresentationRows(*PresentationTable, Records, LoadError))
+		{
+			return FailSelection(
+				EBattleSelectionErrorCode::ShowcaseAssignmentsMismatch,
+				LoadError,
+				OutError);
+		}
+
+		FBattleMovePresentationText StruggleText;
+		StruggleText.DisplayName = Scenario.StruggleDisplayName;
+		StruggleText.ShortDescription = Scenario.StruggleShortDescription;
+		return TryCreateBattleMoveDisplayResolver(
+			Catalog,
+			Setup.GetCatalogReference(),
+			RequiredMoveIds,
+			Records,
+			StruggleText,
+			OutResolver,
+			OutError);
 	}
 
 	bool TryInitializeSnapshotReferences(
@@ -1093,7 +1215,7 @@ FBattleDataTableRuntimeSource::FBattleDataTableRuntimeSource(
 
 bool FBattleDataTableRuntimeSource::TryCreateInitialBattle(
 	FBattleRuntimeBundle& OutBundle,
-	FString& OutError) const
+	FBattleSelectionError& OutError) const
 {
 	OutBundle.Reset();
 	OutError.Reset();
@@ -1101,32 +1223,58 @@ bool FBattleDataTableRuntimeSource::TryCreateInitialBattle(
 	FBattleRuntimeScenarioTableRow Scenario;
 	FBattleDefinitionCatalog Catalog;
 	TSharedPtr<const IBattleDisplayNameResolver> DisplayNames;
+	TSharedPtr<const IBattleMoveDisplayResolver> MoveDisplays;
 	FBattleSetup Setup;
 	FTrainerId LocalTrainerId;
 	uint64 Seed = 0;
-	if (!TryLoadScenario(RuntimeTable, Scenario, OutError)
-		|| !TryBuildCatalog(Scenario, Catalog, OutError)
-		|| !TryBuildDisplayNameResolver(Scenario, Catalog, DisplayNames, OutError)
-		|| !TryBuildSetup(Scenario, Catalog, Setup, LocalTrainerId, Seed, OutError))
+	FString Diagnostic;
+	if (!TryLoadScenario(RuntimeTable, Scenario, Diagnostic)
+		|| !TryBuildCatalog(Scenario, Catalog, Diagnostic)
+		|| !TryBuildDisplayNameResolver(Scenario, Catalog, DisplayNames, Diagnostic)
+		|| !TryBuildSetup(Scenario, Catalog, Setup, LocalTrainerId, Seed, Diagnostic))
+	{
+		return FailSelection(
+			EBattleSelectionErrorCode::ContradictoryMoveData,
+			Diagnostic,
+			OutError);
+	}
+	if (!TryBuildMoveDisplayResolver(Scenario, Catalog, Setup, MoveDisplays, OutError))
 	{
 		return false;
 	}
 
 	TUniquePtr<FBattleEngine> Engine;
-	if (!TryCreateEngine(Setup, Catalog, Seed, Engine, OutError))
+	if (!TryCreateEngine(Setup, Catalog, Seed, Engine, Diagnostic))
 	{
-		return false;
+		return FailSelection(
+			EBattleSelectionErrorCode::ContradictoryMoveData,
+			Diagnostic,
+			OutError);
 	}
 
 	FBattleRuntimeBundle Bundle;
 	Bundle.Engine = MoveTemp(Engine);
 	Bundle.LocalTrainerId = LocalTrainerId;
 	Bundle.DisplayNames = MoveTemp(DisplayNames);
+	Bundle.MoveDisplays = MoveTemp(MoveDisplays);
 	if (!Bundle.IsValid())
 	{
-		return Fail(TEXT("Initial Battle runtime bundle is incomplete."), OutError);
+		return FailSelection(
+			EBattleSelectionErrorCode::ContradictoryMoveData,
+			TEXT("Initial Battle runtime bundle is incomplete."),
+			OutError);
 	}
 
 	OutBundle = MoveTemp(Bundle);
 	return true;
+}
+
+bool FBattleDataTableRuntimeSource::TryCreateInitialBattle(
+	FBattleRuntimeBundle& OutBundle,
+	FString& OutError) const
+{
+	FBattleSelectionError TypedError;
+	const bool bCreated = TryCreateInitialBattle(OutBundle, TypedError);
+	OutError = TypedError.Diagnostic;
+	return bCreated;
 }

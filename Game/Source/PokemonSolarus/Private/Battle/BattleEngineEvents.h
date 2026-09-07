@@ -16,6 +16,27 @@ namespace BattleEngineEventsPrivate
 		const FBattleTriggerSubject& Owner,
 		const FConditionId& ConditionId);
 
+	/** Builds one event against a bounded local ordinal without touching Battle state. */
+	bool TryCreateEventWithLocalOrdinal(
+		uint64& InOutEventOrdinal,
+		FBattleEventSpec Spec,
+		FBattleEvent& OutEvent);
+
+	/** Rebuilds prepared queue-event data against a bounded local ordinal. */
+	bool TryReissueEventWithLocalOrdinal(
+		uint64& InOutEventOrdinal,
+		const FBattleEvent& Existing,
+		FBattleEvent& OutEvent);
+
+	/** Builds one queue-order event without advancing the live state counter. */
+	bool TryMakeActionOrderLockedEventWithLocalOrdinal(
+		const FBattleEngineState& State,
+		uint64& InOutEventOrdinal,
+		FResolutionId ResolutionId,
+		const FBattleLockedActionState& Action,
+		bool bReverseSpeed,
+		FBattleEvent& OutEvent);
+
 	template <typename TState>
 	FBattleEvent MakeEvent(
 		TState& State,

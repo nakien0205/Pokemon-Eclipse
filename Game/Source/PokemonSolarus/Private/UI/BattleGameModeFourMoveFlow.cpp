@@ -1,0 +1,812 @@
+#include "UI/BattleGameMode.h"
+
+#include "Battle/BattleDecision.h"
+#include "Battle/BattleEngine.h"
+#include "Battle/BattleSnapshot.h"
+#include "UI/BattleHUDDisplayState.h"
+#include "UI/BattleHUDWidget.h"
+#include "UI/BattleMoveSelectorState.h"
+#include "UI/BattlePlayerController.h"
+#include "UI/BattlePresentationAdapter.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogBattleGameMode, Log, All);
+
+namespace BattleGameModePrivate
+{
+	constexpr int32 MaxLockedActionSteps = 8;
+}
+
+void ABattleGameMode::HandleBattleCommandRequested(
+	const EBattleUICommand RequestedCommand)
+{
+	if (bBattleRuntimeFailed)
+	{
+		return;
+	}
+	ABattlePlayerController* PlayerController = BattlePlayerController.Get();
+	UBattleHUDWidget* HUD = PlayerController
+		? PlayerController->GetBattleHUDWidget()
+		: nullptr;
+	if (bBattleTurnInProgress || !PlayerController
+		|| !PlayerController->IsBattleHUDAvailable()
+		|| BoundBattleHUD.Get() != HUD)
+	{
+		UE_LOG(LogBattleGameMode, Warning,
+			TEXT("Ignored a Battle command while the Step 1 HUD or turn flow was unavailable."));
+		return;
+	}
+	if (RequestedCommand != EBattleUICommand::Fight || !HUD->OpenMoveSelector())
+	{
+		FailBattleRuntime(TEXT("The playable Step 1 command did not open Fight selection."));
+	}
+}
+
+void ABattleGameMode::HandleBattleMoveSelectionRequested(
+	const FBattleMoveSelectionIntent& Intent)
+{
+	if (bBattleRuntimeFailed || bBattleTurnInProgress)
+	{
+		return;
+	}
+
+	ABattlePlayerController* PlayerController = BattlePlayerController.Get();
+	FBattleSnapshot Snapshot;
+	FBattleDecisionRequest Request;
+	FString Error;
+	if (!PlayerController
+		|| !TryGetCurrentPresentationContext(Snapshot, Request, Error))
+	{
+		FailBattleRuntime(Error.IsEmpty()
+			? TEXT("The current player move request is unavailable.")
+			: Error);
+		return;
+	}
+
+	if (!IsSamePresentedRequest(
+			Request, PlayerController->GetBattleHUDPresentationGeneration())
+		|| !AreBattleDecisionRequestsExactlyEqual(Intent.Request, Request))
+	{
+		ResetPresentedRequest();
+		if (!RefreshBattleHUDPresentation(true))
+		{
+			FailBattleRuntime(
+				TEXT("A stale player move intent could not refresh the current request."));
+		}
+		return;
+	}
+
+	TGuardValue<bool> TurnGuard(bBattleTurnInProgress, true);
+	FBattleSelectionError SelectionError;
+	if (!TryResolveRequestedTurn(Intent, SelectionError, Error))
+	{
+		if (SelectionError.IsSet())
+		{
+			FailBattleRuntime(SelectionError);
+		}
+		else
+		{
+			FailBattleRuntime(Error);
+		}
+	}
+}
+
+void ABattleGameMode::HandleBattleMoveSelectionCanceled()
+{
+	// The HUD owns the local return to Command Selection. No Battle call occurs.
+}
+
+void ABattleGameMode::HandleBattleMoveSelectionError(
+	const FBattleSelectionError& Error)
+{
+	if (!bBattleRuntimeFailed && Error.IsSet())
+	{
+		FailBattleRuntime(Error);
+	}
+}
+
+bool ABattleGameMode::TryResolveRequestedTurn(
+	const FBattleMoveSelectionIntent& Intent,
+	FBattleSelectionError& OutSelectionError,
+	FString& OutError)
+{
+	OutSelectionError.Reset();
+	OutError.Reset();
+	ABattlePlayerController* PlayerController = BattlePlayerController.Get();
+	if (!BattleEngine || !PlayerController
+		|| !PlayerController->IsBattleHUDAvailable()
+		|| BoundBattleHUD.Get() != PlayerController->GetBattleHUDWidget())
+	{
+		OutError = TEXT("The Battle runtime or bound HUD is unavailable for a move selection.");
+		return false;
+	}
+
+	FBattleSnapshot Snapshot;
+	FBattleDecisionRequest Request;
+	if (!TryGetCurrentPresentationContext(Snapshot, Request, OutError))
+	{
+		return false;
+	}
+	if (!IsSamePresentedRequest(
+			Request, PlayerController->GetBattleHUDPresentationGeneration())
+		|| !AreBattleDecisionRequestsExactlyEqual(Intent.Request, Request))
+	{
+		OutSelectionError.Code = EBattleSelectionErrorCode::ContradictoryMoveData;
+		OutSelectionError.MoveId = Intent.MoveId;
+		OutSelectionError.RequestStateVersion = Intent.Request.GetStateVersion();
+		OutSelectionError.Diagnostic =
+			TEXT("The selected move intent is stale or does not match the presented request.");
+		return false;
+	}
+	if (!TrySubmitPlayerAndOpponentDecisions(
+		Intent, Request, OutSelectionError, OutError))
+	{
+		return false;
+	}
+
+	ResetPresentedRequest();
+	return TryAdvanceLockedFightTurn(OutError)
+		&& TryPresentPostTurnState(OutError);
+}
+
+bool ABattleGameMode::TrySubmitPlayerAndOpponentDecisions(
+	const FBattleMoveSelectionIntent& Intent,
+	const FBattleDecisionRequest& CurrentRequest,
+	FBattleSelectionError& OutSelectionError,
+	FString& OutError)
+{
+	OutSelectionError.Reset();
+	OutError.Reset();
+	if (!BattleEngine)
+	{
+		OutError = TEXT("The Battle engine is unavailable for move submission.");
+		return false;
+	}
+	if (!Intent.IsValid()
+		|| !CurrentRequest.IsValid()
+		|| !AreBattleDecisionRequestsExactlyEqual(
+			Intent.Request, CurrentRequest))
+	{
+		OutSelectionError.Code = EBattleSelectionErrorCode::ContradictoryMoveData;
+		OutSelectionError.MoveId = Intent.MoveId;
+		OutSelectionError.RequestStateVersion = Intent.Request.GetStateVersion();
+		OutSelectionError.Diagnostic =
+			TEXT("The selected move intent is stale or does not match the current request.");
+		return false;
+	}
+
+	FBattleRejection IntentRejection;
+	if (!CurrentRequest.Allows(Intent.Decision, IntentRejection))
+	{
+		OutSelectionError.Code = EBattleSelectionErrorCode::ContradictoryMoveData;
+		OutSelectionError.MoveId = Intent.MoveId;
+		OutSelectionError.RejectionReason = IntentRejection.Reason;
+		OutSelectionError.RequestStateVersion = Intent.Request.GetStateVersion();
+		OutSelectionError.Diagnostic =
+			TEXT("The current request rejected the selector's prevalidated decision.");
+		return false;
+	}
+	const FBattleResolution PlayerSubmission =
+		BattleEngine->SubmitDecision(Intent.Decision);
+	if (!PlayerSubmission.WasAccepted())
+	{
+		OutSelectionError.Code = EBattleSelectionErrorCode::ContradictoryMoveData;
+		OutSelectionError.MoveId = Intent.MoveId;
+		OutSelectionError.RejectionReason = PlayerSubmission.GetRejection().Reason;
+		OutSelectionError.RequestStateVersion = Intent.Request.GetStateVersion();
+		OutSelectionError.Diagnostic =
+			TEXT("BattleEngine rejected a decision that matched the current request.");
+		return false;
+	}
+	UE_LOG(LogBattleGameMode, Log,
+		TEXT("Accepted the selected player Fight move %s."),
+		*Intent.MoveId.GetDefinitionId().GetName().ToString());
+
+	const FBattleOpponentPolicyResult OpponentResult =
+		BattleEngine->RunSingleOpponentUniformPolicy();
+	if (OpponentResult.GetStatus() == EBattleOpponentPolicyStatus::Failed)
+	{
+		OutSelectionError = OpponentResult.GetError().IsSet()
+			? OpponentResult.GetError().GetValue()
+			: FBattleSelectionError{
+				EBattleSelectionErrorCode::OpponentPolicyInternalFailure};
+		return false;
+	}
+	if (OpponentResult.GetStatus() != EBattleOpponentPolicyStatus::Accepted
+		|| !OpponentResult.GetAcceptedResolution().IsSet()
+		|| !OpponentResult.GetAcceptedResolution()->WasAccepted()
+		|| !BattleEngine->GetPendingDecisionRequests().IsEmpty()
+		|| BattleEngine->GetSnapshot().GetPhase() != EBattlePhase::Locked)
+	{
+		OutSelectionError.Code = EBattleSelectionErrorCode::OpponentPolicyInternalFailure;
+		OutSelectionError.Diagnostic =
+			TEXT("The opponent policy did not atomically lock the expected Single Battle turn.");
+		return false;
+	}
+	return true;
+}
+
+
+bool ABattleGameMode::TryAdvanceLockedFightTurn(FString& OutError)
+{
+	OutError.Reset();
+	if (!BattleEngine)
+	{
+		OutError = TEXT("The Battle engine is unavailable for turn advancement.");
+		return false;
+	}
+
+	int32 StepCount = 0;
+	while (BattleEngine->GetSnapshot().GetPhase() == EBattlePhase::Locked
+		|| BattleEngine->GetSnapshot().GetPhase() == EBattlePhase::Resolving)
+	{
+		if (StepCount++ >= BattleGameModePrivate::MaxLockedActionSteps)
+		{
+			OutError = TEXT("The Battle turn exceeded the guarded locked-action limit.");
+			return false;
+		}
+		if (!BattleEngine->GetPendingDecisionRequests().IsEmpty())
+		{
+			OutError = TEXT("An unexpected decision request interrupted locked-action resolution.");
+			return false;
+		}
+
+		const FBattleResolution ActionStart = BattleEngine->BeginNextLockedAction();
+		if (!ActionStart.WasAccepted())
+		{
+			OutError = FString::Printf(
+				TEXT("BeginNextLockedAction was rejected (reason %d)."),
+				static_cast<int32>(ActionStart.GetRejection().Reason));
+			return false;
+		}
+		const TOptional<FBattleLockedAction> CurrentAction =
+			BattleEngine->GetCurrentLockedAction();
+		if (!CurrentAction.IsSet())
+		{
+			continue;
+		}
+		if (CurrentAction->Decision.GetActionKind() != EBattleActionKind::Fight)
+		{
+			OutError = TEXT("The playable Fight turn contained a non-Fight locked action.");
+			return false;
+		}
+
+		const FBattleResolution MoveCommit =
+			BattleEngine->CommitCurrentMoveAfterPreMoveGates();
+		if (!MoveCommit.WasAccepted())
+		{
+			OutError = FString::Printf(
+				TEXT("CommitCurrentMoveAfterPreMoveGates was rejected (reason %d)."),
+				static_cast<int32>(MoveCommit.GetRejection().Reason));
+			return false;
+		}
+		if (!BattleEngine->GetCurrentLockedAction().IsSet())
+		{
+			continue;
+		}
+
+		const FBattleResolution TargetResolution =
+			BattleEngine->ResolveCurrentMoveTargets();
+		if (!TargetResolution.WasAccepted())
+		{
+			OutError = FString::Printf(
+				TEXT("ResolveCurrentMoveTargets was rejected (reason %d)."),
+				static_cast<int32>(TargetResolution.GetRejection().Reason));
+			return false;
+		}
+		if (!BattleEngine->GetCurrentLockedAction().IsSet())
+		{
+			continue;
+		}
+
+		const FBattleResolution EffectResolution =
+			BattleEngine->ExecuteCurrentMoveEffects();
+		if (!EffectResolution.WasAccepted())
+		{
+			OutError = FString::Printf(
+				TEXT("ExecuteCurrentMoveEffects was rejected (reason %d)."),
+				static_cast<int32>(EffectResolution.GetRejection().Reason));
+			return false;
+		}
+	}
+
+	const EBattlePhase BoundaryPhase = BattleEngine->GetSnapshot().GetPhase();
+	if (BoundaryPhase == EBattlePhase::Terminal)
+	{
+		return true;
+	}
+	if (BoundaryPhase != EBattlePhase::EndOfTurn)
+	{
+		OutError = TEXT("The locked actions reached neither an end-turn nor terminal boundary.");
+		return false;
+	}
+	const FBattleResolution EndTurnResolution = BattleEngine->ResolveEndTurn();
+	if (!EndTurnResolution.WasAccepted())
+	{
+		OutError = FString::Printf(
+			TEXT("ResolveEndTurn was rejected (reason %d)."),
+			static_cast<int32>(EndTurnResolution.GetRejection().Reason));
+		return false;
+	}
+	return true;
+}
+
+bool ABattleGameMode::TryPresentPostTurnState(FString& OutError)
+{
+	OutError.Reset();
+	if (!BattleEngine || !LocalTrainerId.IsValid())
+	{
+		OutError = TEXT("The Battle runtime is unavailable after turn resolution.");
+		return false;
+	}
+
+	const FBattleSnapshot Snapshot =
+		BattleEngine->GetSnapshotForObserver(LocalTrainerId);
+	if (!Snapshot.IsValid())
+	{
+		OutError = TEXT("The Battle engine returned an invalid post-turn snapshot.");
+		return false;
+	}
+	if (Snapshot.GetOutcome() == EBattleOutcome::InProgress)
+	{
+		if (Snapshot.GetPhase() != EBattlePhase::Selecting)
+		{
+			OutError = TEXT("An active Battle did not return to command selection.");
+			return false;
+		}
+		ResetPresentedRequest();
+		if (!RefreshBattleHUDPresentation())
+		{
+			OutError = TEXT("The next Battle command request could not be presented.");
+			return false;
+		}
+		UE_LOG(LogBattleGameMode, Log,
+			TEXT("Completed one Battle turn and presented the next Fight request."));
+		return true;
+	}
+
+	if (Snapshot.GetPhase() != EBattlePhase::Terminal)
+	{
+		OutError = TEXT("A completed Battle outcome was published outside Terminal phase.");
+		return false;
+	}
+	return TryPresentTerminalState(Snapshot, OutError);
+}
+
+bool ABattleGameMode::TryPresentTerminalState(
+	const FBattleSnapshot& Snapshot,
+	FString& OutError)
+{
+	OutError.Reset();
+	if (!DisplayedPlayerBattlerId.IsValid()
+		|| !DisplayedOpponentBattlerId.IsValid())
+	{
+		OutError = TEXT("The terminal presentation has no remembered displayed battlers.");
+		return false;
+	}
+	ABattlePlayerController* PlayerController = BattlePlayerController.Get();
+	UBattleHUDWidget* HUD = PlayerController
+		? PlayerController->GetBattleHUDWidget()
+		: nullptr;
+	if (!PlayerController || !PlayerController->IsBattleHUDAvailable()
+		|| !IsValid(HUD) || !HUD->IsPresentationVisible())
+	{
+		OutError = TEXT("The Battle HUD is unavailable for the terminal presentation.");
+		return false;
+	}
+	FBattleHUDDisplayState LastDisplayState;
+	if (!HUD->TryGetLastValidatedDisplayState(LastDisplayState))
+	{
+		OutError = TEXT("The Battle HUD has no validated state to preserve at terminal outcome.");
+		return false;
+	}
+
+	const FBattleObservedBattler* PlayerBattler =
+		Snapshot.FindObservedBattler(DisplayedPlayerBattlerId);
+	const FBattleObservedBattler* OpponentBattler =
+		Snapshot.FindObservedBattler(DisplayedOpponentBattlerId);
+	FBattleSnapshot CompleteSnapshot;
+	if (!PlayerBattler || !OpponentBattler)
+	{
+		// Observer projections omit removed opponents. Read only the already-displayed
+		// battlers' final health from the matching complete public snapshot.
+		CompleteSnapshot = BattleEngine->GetSnapshot();
+		if (!CompleteSnapshot.IsValid()
+			|| CompleteSnapshot.GetStateVersion() != Snapshot.GetStateVersion()
+			|| CompleteSnapshot.GetBattleId() != Snapshot.GetBattleId())
+		{
+			OutError = TEXT("The terminal Battle state is unavailable for displayed health.");
+			return false;
+		}
+		PlayerBattler = PlayerBattler
+			? PlayerBattler
+			: CompleteSnapshot.FindObservedBattler(DisplayedPlayerBattlerId);
+		OpponentBattler = OpponentBattler
+			? OpponentBattler
+			: CompleteSnapshot.FindObservedBattler(DisplayedOpponentBattlerId);
+	}
+	if (!PlayerBattler || !OpponentBattler
+		|| PlayerBattler->MaxHP <= 0 || OpponentBattler->MaxHP <= 0
+		|| PlayerBattler->CurrentHP < 0
+		|| PlayerBattler->CurrentHP > PlayerBattler->MaxHP
+		|| OpponentBattler->CurrentHP < 0
+		|| OpponentBattler->CurrentHP > OpponentBattler->MaxHP
+		|| PlayerBattler->bFainted != (PlayerBattler->CurrentHP == 0)
+		|| OpponentBattler->bFainted != (OpponentBattler->CurrentHP == 0))
+	{
+		OutError = TEXT("The terminal Battle state has invalid displayed battler health.");
+		return false;
+	}
+	if (!HUD->InitializeHealthPanels(
+		LastDisplayState.Player.PokemonName,
+		PlayerBattler->CurrentHP,
+		PlayerBattler->MaxHP,
+		LastDisplayState.Opponent.PokemonName,
+		OpponentBattler->CurrentHP,
+		OpponentBattler->MaxHP))
+	{
+		OutError = TEXT("The Battle HUD rejected authoritative terminal health.");
+		return false;
+	}
+
+	FText ResultText;
+	if (Snapshot.GetOutcome() == EBattleOutcome::Victory)
+	{
+		ResultText = NSLOCTEXT("BattleGameMode", "PlayerVictory", "You won.");
+	}
+	else if (Snapshot.GetOutcome() == EBattleOutcome::Defeat)
+	{
+		ResultText = NSLOCTEXT("BattleGameMode", "PlayerDefeat", "You lost.");
+	}
+	else
+	{
+		OutError = FString::Printf(
+			TEXT("The playable prototype reached unsupported terminal outcome %d."),
+			static_cast<int32>(Snapshot.GetOutcome()));
+		return false;
+	}
+	if (!HUD->PresentBattleStatusText(ResultText))
+	{
+		OutError = TEXT("The Battle HUD rejected the terminal result text.");
+		return false;
+	}
+
+	ResetPresentedRequest();
+	UE_LOG(LogBattleGameMode, Log,
+		TEXT("Completed the playable Battle with outcome %d."),
+		static_cast<int32>(Snapshot.GetOutcome()));
+	return true;
+}
+
+void ABattleGameMode::FailBattleRuntime(const FString& Error)
+{
+	bBattleRuntimeFailed = true;
+	ResetPresentedRequest();
+	UE_LOG(LogBattleGameMode, Error,
+		TEXT("Battle runtime advancement stopped: %s"), *Error);
+
+	ABattlePlayerController* PlayerController = BattlePlayerController.Get();
+	if (!PlayerController)
+	{
+		return;
+	}
+	PlayerController->DisableBattleHUDInputPreservingPresentation();
+	if (UBattleHUDWidget* HUD = PlayerController->GetBattleHUDWidget();
+		IsValid(HUD) && HUD->IsPresentationVisible()
+		&& !HUD->PresentBattleStatusText(
+			NSLOCTEXT("BattleGameMode", "BattleError", "Battle error.")))
+	{
+		UE_LOG(LogBattleGameMode, Error,
+			TEXT("The Battle HUD could not present the runtime failure text."));
+	}
+}
+
+void ABattleGameMode::FailBattleRuntime(
+	const FBattleSelectionError& Error)
+{
+	bBattleRuntimeFailed = true;
+	ResetPresentedRequest();
+	UE_LOG(LogBattleGameMode, Error,
+		TEXT("Battle Step 1 advancement stopped: %s"),
+		*Error.Diagnostic);
+
+	ABattlePlayerController* PlayerController = BattlePlayerController.Get();
+	if (!PlayerController)
+	{
+		return;
+	}
+	PlayerController->DisableBattleHUDInputPreservingPresentation();
+	if (UBattleHUDWidget* HUD = PlayerController->GetBattleHUDWidget();
+		IsValid(HUD) && HUD->IsPresentationVisible()
+		&& !HUD->PresentSelectionError(Error))
+	{
+		UE_LOG(LogBattleGameMode, Error,
+			TEXT("The Battle HUD could not present the typed Step 1 failure."));
+	}
+}
+
+bool ABattleGameMode::TryFindLocalActionRequest(
+	const FBattleSnapshot& Snapshot,
+	const FBattleDecisionRequest*& OutRequest,
+	FString& OutError) const
+{
+	OutRequest = nullptr;
+	for (const FBattleDecisionRequest& Request : Snapshot.GetPendingDecisionRequests())
+	{
+		if (Request.GetRequestKind() != EBattleDecisionRequestKind::Action
+			|| Request.GetDecisionOwnerTrainerId() != LocalTrainerId)
+		{
+			continue;
+		}
+		if (OutRequest != nullptr)
+		{
+			OutError = TEXT("The local Trainer has multiple pending action requests.");
+			return false;
+		}
+		OutRequest = &Request;
+	}
+	if (OutRequest == nullptr)
+	{
+		OutError = TEXT("The local Trainer has no pending action request.");
+		return false;
+	}
+	return true;
+}
+
+bool ABattleGameMode::TryGetCurrentPresentationContext(
+	FBattleSnapshot& OutSnapshot,
+	FBattleDecisionRequest& OutRequest,
+	FString& OutError) const
+{
+	OutSnapshot = FBattleSnapshot();
+	OutRequest = FBattleDecisionRequest();
+	OutError.Reset();
+	if (!BattleEngine || !LocalTrainerId.IsValid()
+		|| !BattleDisplayNames.IsValid()
+		|| !BattleMoveDisplays.IsValid())
+	{
+		OutError = TEXT("The Battle runtime presentation dependencies are invalid.");
+		return false;
+	}
+
+	FBattleSnapshot Snapshot = BattleEngine->GetSnapshotForObserver(LocalTrainerId);
+	if (!Snapshot.IsValid()
+		|| Snapshot.GetPhase() != EBattlePhase::Selecting
+		|| Snapshot.GetOutcome() != EBattleOutcome::InProgress)
+	{
+		OutError = TEXT("The Battle runtime is not awaiting a local action selection.");
+		return false;
+	}
+
+	const FBattleDecisionRequest* Request = nullptr;
+	if (!TryFindLocalActionRequest(Snapshot, Request, OutError))
+	{
+		return false;
+	}
+	OutRequest = *Request;
+	OutSnapshot = MoveTemp(Snapshot);
+	return true;
+}
+
+void ABattleGameMode::DisableInvalidPresentation(
+	ABattlePlayerController& PlayerController)
+{
+	PlayerController.DisableBattleHUDInputPreservingPresentation();
+	ResetPresentedRequest();
+}
+
+bool ABattleGameMode::RejectPresentationUpdate(
+	ABattlePlayerController& PlayerController,
+	const FString& Error)
+{
+	UE_LOG(LogBattleGameMode, Warning,
+		TEXT("The Battle HUD update was rejected: %s"), *Error);
+	DisableInvalidPresentation(PlayerController);
+	return false;
+}
+
+bool ABattleGameMode::RejectPresentationUpdate(
+	ABattlePlayerController& PlayerController,
+	const FBattleSelectionError& Error)
+{
+	UE_LOG(LogBattleGameMode, Warning,
+		TEXT("The Battle selector update was rejected: %s"),
+		*Error.Diagnostic);
+	DisableInvalidPresentation(PlayerController);
+	if (UBattleHUDWidget* HUD = PlayerController.GetBattleHUDWidget();
+		IsValid(HUD) && HUD->IsPresentationVisible())
+	{
+		(void)HUD->PresentSelectionError(Error);
+	}
+	return false;
+}
+
+bool ABattleGameMode::TryApplyHUDDisplayState(
+	ABattlePlayerController& PlayerController,
+	const FBattleSnapshot& Snapshot,
+	const FBattleDecisionRequest& Request,
+	const bool bActivateMoveSelector,
+	FBattleSelectionError& OutSelectionError,
+	FString& OutError)
+{
+	OutSelectionError.Reset();
+	FBattlerId PlayerBattlerId;
+	FBattlerId OpponentBattlerId;
+	if (!TryResolveDisplayedBattlers(
+		Snapshot,
+		Request,
+		PlayerBattlerId,
+		OpponentBattlerId,
+		OutError))
+	{
+		return false;
+	}
+
+	FBattleHUDDisplayState DisplayState;
+	if (!FBattlePresentationAdapter::TryBuildHUDDisplayState(
+		Snapshot, Request.GetActingSlotId(), *BattleDisplayNames,
+		DisplayState, OutError))
+	{
+		return false;
+	}
+
+	FBattleMoveSelectorProjection MoveProjection;
+	if (!FBattlePresentationAdapter::TryBuildMoveSelectorProjection(
+		Snapshot,
+		Request,
+		*BattleMoveDisplays,
+		MoveProjection,
+		OutSelectionError))
+	{
+		return false;
+	}
+	if (!PlayerController.ApplyStep1BattleHUDDisplayState(
+		DisplayState,
+		MoveProjection,
+		bActivateMoveSelector,
+		OutSelectionError))
+	{
+		if (!OutSelectionError.IsSet())
+		{
+			OutError = TEXT("The Battle controller rejected a complete Step 1 HUD display state.");
+		}
+		return false;
+	}
+	DisplayedPlayerBattlerId = PlayerBattlerId;
+	DisplayedOpponentBattlerId = OpponentBattlerId;
+	return true;
+}
+
+bool ABattleGameMode::TryResolveDisplayedBattlers(
+	const FBattleSnapshot& Snapshot,
+	const FBattleDecisionRequest& Request,
+	FBattlerId& OutPlayerBattlerId,
+	FBattlerId& OutOpponentBattlerId,
+	FString& OutError) const
+{
+	OutPlayerBattlerId = FBattlerId();
+	OutOpponentBattlerId = FBattlerId();
+	OutError.Reset();
+	if (Snapshot.GetFormat() != EBattleFormat::Single
+		|| Request.GetDecisionOwnerTrainerId() != LocalTrainerId
+		|| !Request.GetActingBattlerId().IsValid()
+		|| !Request.GetActingSlotId().IsValid())
+	{
+		OutError = TEXT("The playable HUD requires one valid local Single Battle request.");
+		return false;
+	}
+
+	const EBattleSide PlayerSide = Request.GetActingSlotId().GetSide();
+	int32 OpponentSlotCount = 0;
+	for (const FBattleObservedActiveSlot& Slot : Snapshot.GetObservedActiveSlots())
+	{
+		if (!Slot.bAvailable || Slot.ActiveSlotId.GetSide() == PlayerSide)
+		{
+			continue;
+		}
+		OutOpponentBattlerId = Slot.BattlerId;
+		++OpponentSlotCount;
+	}
+	if (OpponentSlotCount != 1 || !OutOpponentBattlerId.IsValid())
+	{
+		OutError = FString::Printf(
+			TEXT("The playable HUD requires exactly one displayed opponent, but found %d."),
+			OpponentSlotCount);
+		return false;
+	}
+
+	OutPlayerBattlerId = Request.GetActingBattlerId();
+	return true;
+}
+
+bool ABattleGameMode::RefreshBattleHUDPresentation()
+{
+	return RefreshBattleHUDPresentation(false);
+}
+
+bool ABattleGameMode::RefreshBattleHUDPresentation(
+	const bool bRequireMoveSelector)
+{
+	ABattlePlayerController* PlayerController = BattlePlayerController.Get();
+	if (PlayerController == nullptr || !PlayerController->IsBattleHUDAvailable())
+	{
+		return false;
+	}
+
+	FBattleSnapshot Snapshot;
+	FBattleDecisionRequest Request;
+	FString PresentationError;
+	if (!TryGetCurrentPresentationContext(Snapshot, Request, PresentationError))
+	{
+		return RejectPresentationUpdate(*PlayerController, PresentationError);
+	}
+
+	const uint64 HUDGeneration =
+		PlayerController->GetBattleHUDPresentationGeneration();
+	if (HUDGeneration == 0)
+	{
+		return RejectPresentationUpdate(
+			*PlayerController, TEXT("The available Battle HUD has no generation."));
+	}
+	if (IsSamePresentedRequest(Request, HUDGeneration))
+	{
+		return true;
+	}
+
+	const bool bRestoreMoveSelector = bRequireMoveSelector
+		|| PlayerController->IsBattleMoveSelectorInputReady();
+	FBattleSelectionError SelectionError;
+	if (!TryApplyHUDDisplayState(
+		*PlayerController,
+		Snapshot,
+		Request,
+		bRestoreMoveSelector,
+		SelectionError,
+		PresentationError))
+	{
+		return SelectionError.IsSet()
+			? RejectPresentationUpdate(*PlayerController, SelectionError)
+			: RejectPresentationUpdate(*PlayerController, PresentationError);
+	}
+
+	RememberPresentedRequest(Request, HUDGeneration);
+	return true;
+}
+
+bool ABattleGameMode::RefreshCommandSelectionPresentation()
+{
+	return RefreshBattleHUDPresentation();
+}
+
+bool ABattleGameMode::IsSamePresentedRequest(
+	const FBattleDecisionRequest& Request,
+	const uint64 HUDGeneration) const
+{
+	return bHasPresentedRequest
+		&& PresentedHUDGeneration == HUDGeneration
+		&& PresentedStateVersion == Request.GetStateVersion()
+		&& PresentedTrainerId == Request.GetDecisionOwnerTrainerId()
+		&& PresentedBattlerId == Request.GetActingBattlerId()
+		&& PresentedActiveSlotId == Request.GetActingSlotId();
+}
+
+void ABattleGameMode::RememberPresentedRequest(
+	const FBattleDecisionRequest& Request,
+	const uint64 HUDGeneration)
+{
+	bHasPresentedRequest = true;
+	PresentedHUDGeneration = HUDGeneration;
+	PresentedStateVersion = Request.GetStateVersion();
+	PresentedTrainerId = Request.GetDecisionOwnerTrainerId();
+	PresentedBattlerId = Request.GetActingBattlerId();
+	PresentedActiveSlotId = Request.GetActingSlotId();
+}
+
+void ABattleGameMode::ResetPresentedRequest()
+{
+	bHasPresentedRequest = false;
+	PresentedHUDGeneration = 0;
+	PresentedStateVersion = 0;
+	PresentedTrainerId = FTrainerId();
+	PresentedBattlerId = FBattlerId();
+	PresentedActiveSlotId = FActiveSlotId();
+}

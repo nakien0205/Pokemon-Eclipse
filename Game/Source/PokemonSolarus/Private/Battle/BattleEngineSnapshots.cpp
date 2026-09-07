@@ -475,31 +475,202 @@ FBattleSnapshot FBattleEngine::BuildSnapshot(const FTrainerId* ObserverTrainerId
 
 	if (bFiltered)
 	{
+		const TArray<FBattleTargetPositionFacts> TargetPositions =
+			BuildBattleEngineTargetPositions(*State);
 		for (const FBattleDecisionRequest& Request : Snapshot.PendingDecisionRequests)
 		{
-			for (const FMoveId& MoveId : Request.GetLegalMoveIds())
+			const FBattleBattlerState* ActingBattler = State->FindBattler(Request.GetActingBattlerId());
+			if (ActingBattler == nullptr)
 			{
-				TArray<EBattleEffectivenessKnowledge> TargetValues;
-				for (const FBattleMoveTargetOption& Pair : Request.GetLegalMoveTargets())
-				{
-					if (Pair.MoveId != MoveId)
+				Snapshot.bValid = false;
+				Snapshot.SelectionError.Code = EBattleSelectionErrorCode::ContradictoryMoveData;
+				Snapshot.SelectionError.TrainerId = Request.GetDecisionOwnerTrainerId();
+				Snapshot.SelectionError.BattlerId = Request.GetActingBattlerId();
+				Snapshot.SelectionError.ActiveSlotId = Request.GetActingSlotId();
+				Snapshot.SelectionError.RequestStateVersion = Request.GetStateVersion();
+				Snapshot.SelectionError.Diagnostic = TEXT("The acting battler is absent from battle state.");
+				return Snapshot;
+			}
+
+			const FMoveId StruggleMoveId = FBattleBuiltInMoveDefinitions::GetStruggleMoveId();
+			const bool bStruggleRequested = Request.GetLegalMoveIds().Contains(StruggleMoveId);
+			TArray<FBattleMoveSlotState> AssignedMoves = ActingBattler->Moves;
+			AssignedMoves.Sort([](const FBattleMoveSlotState& Left, const FBattleMoveSlotState& Right)
+			{
+				return Left.SlotIndex < Right.SlotIndex;
+			});
+
+			TArray<FMoveId> ProjectedMoveIds;
+			auto InvalidateMoveData = [&](const EBattleSelectionErrorCode Code,
+				const FMoveId MoveId,
+				const int32 SlotIndex,
+				const TCHAR* Diagnostic)
+			{
+				Snapshot.bValid = false;
+				Snapshot.SelectionError.Code = Code;
+				Snapshot.SelectionError.MoveId = MoveId;
+				Snapshot.SelectionError.TrainerId = Request.GetDecisionOwnerTrainerId();
+				Snapshot.SelectionError.BattlerId = Request.GetActingBattlerId();
+				Snapshot.SelectionError.ActiveSlotId = Request.GetActingSlotId();
+				Snapshot.SelectionError.SlotIndex = SlotIndex;
+				Snapshot.SelectionError.RequestStateVersion = Request.GetStateVersion();
+				Snapshot.SelectionError.Diagnostic = Diagnostic;
+			};
+
+			auto ProjectMove = [&](const FMoveId MoveId, const int32 SlotIndex) -> bool
+			{
+				const bool bLegal = Request.GetLegalMoveIds().Contains(MoveId);
+				const bool bAutomatic = Request.GetAutomaticallyTargetedMoveIds().Contains(MoveId);
+				const bool bUnavailable = Request.GetUnavailableOptions().ContainsByPredicate(
+					[MoveId](const FBattleUnavailableDecisionOption& Option)
 					{
-						continue;
-					}
-					const EBattleEffectivenessKnowledge Value = CalculateEffectivenessKnowledge(
-						*State,
-						*ObserverTrainerId,
+						return Option.Kind == EBattleDecisionOptionKind::Move
+							&& Option.MoveId == MoveId;
+					});
+				if (!bLegal && !bUnavailable)
+				{
+					InvalidateMoveData(
+						EBattleSelectionErrorCode::ContradictoryMoveData,
 						MoveId,
-						Pair.ActiveSlotId);
-					TargetValues.Add(Value);
-					Snapshot.TargetEffectivenessKnowledge.Add({MoveId, Pair.ActiveSlotId, Value});
+						SlotIndex,
+						TEXT("An assigned move is neither legal nor represented as unavailable."));
+					return false;
 				}
-				const FBattleMoveDefinition* Move = State->Catalog.FindMove(MoveId);
-				const EBattleEffectivenessKnowledge Summary = Move != nullptr
-					&& Move->Category == EBattleMoveCategory::Status
+
+				const FBattleMoveDefinition* Move = MoveId == StruggleMoveId
+					? &FBattleBuiltInMoveDefinitions::GetStruggle()
+					: State->Catalog.FindMove(MoveId);
+				if (Move == nullptr)
+				{
+					InvalidateMoveData(
+						EBattleSelectionErrorCode::MissingMoveDefinition,
+						MoveId,
+						SlotIndex,
+						TEXT("An assigned move has no definition in the current catalog."));
+					return false;
+				}
+
+				TArray<FActiveSlotId> TargetSlotIds;
+				bool bTargetProjectionSucceeded = true;
+				bool bHadResolvedTarget = false;
+				if (bLegal && !bAutomatic)
+				{
+					for (const FBattleMoveTargetOption& Pair : Request.GetLegalMoveTargets())
+					{
+						if (Pair.MoveId == MoveId)
+						{
+							TargetSlotIds.Add(Pair.ActiveSlotId);
+						}
+					}
+					bHadResolvedTarget = !TargetSlotIds.IsEmpty();
+				}
+				else
+				{
+					FBattleTargetSelectionSpec SelectionSpec;
+					SelectionSpec.TargetClass = Move->TargetClass;
+					SelectionSpec.UserSlotId = Request.GetActingSlotId();
+					SelectionSpec.UserBattlerId = Request.GetActingBattlerId();
+					SelectionSpec.Positions = TargetPositions;
+
+					FBattleTargetSelectionResult SelectionResult;
+					EBattleTargetingError TargetingError = EBattleTargetingError::None;
+					bTargetProjectionSucceeded = FBattleTargetResolver::TryBuildSelection(
+						SelectionSpec,
+						SelectionResult,
+						TargetingError);
+					if (bTargetProjectionSucceeded)
+					{
+						if (bAutomatic)
+						{
+							bHadResolvedTarget = !SelectionResult.AutomaticTargets.IsEmpty();
+							for (const FBattleResolvedTarget& Target : SelectionResult.AutomaticTargets)
+							{
+								if (Target.GetKind() == EBattleResolvedTargetKind::Battler)
+								{
+									TargetSlotIds.Add(Target.GetBattler().ActiveSlotId);
+								}
+							}
+						}
+						else
+						{
+							bHadResolvedTarget = SelectionResult.bHasLegalTarget;
+							for (const FBattleBattlerTarget& Target : SelectionResult.BattlerCandidates)
+							{
+								TargetSlotIds.Add(Target.ActiveSlotId);
+							}
+						}
+					}
+				}
+
+				const bool bDeterministicAutomatic = bAutomatic
+					&& Move->TargetClass != EBattleTargetClass::RandomLegalOpponent;
+				if (bLegal
+					&& (!bTargetProjectionSucceeded
+						|| (!bHadResolvedTarget
+							&& (!bAutomatic || bDeterministicAutomatic))))
+				{
+					InvalidateMoveData(
+						EBattleSelectionErrorCode::ContradictoryMoveData,
+						MoveId,
+						SlotIndex,
+						TEXT("A legal move has no valid target projection."));
+					return false;
+				}
+
+				TArray<EBattleEffectivenessKnowledge> TargetValues;
+				if (bTargetProjectionSucceeded)
+				{
+					for (const FActiveSlotId TargetSlotId : TargetSlotIds)
+					{
+						const EBattleEffectivenessKnowledge Value = CalculateEffectivenessKnowledge(
+							*State,
+							*ObserverTrainerId,
+							MoveId,
+							TargetSlotId);
+						TargetValues.Add(Value);
+						Snapshot.TargetEffectivenessKnowledge.Add({MoveId, TargetSlotId, Value});
+					}
+				}
+
+				const EBattleEffectivenessKnowledge Summary = Move->Category == EBattleMoveCategory::Status
 					? EBattleEffectivenessKnowledge::NotApplicable
-					: SummarizeEffectiveness(TargetValues);
+					: (!bLegal && (!bTargetProjectionSucceeded || TargetValues.IsEmpty())
+						? EBattleEffectivenessKnowledge::Unknown
+						: SummarizeEffectiveness(TargetValues));
 				Snapshot.MoveEffectivenessKnowledge.Add({MoveId, Summary});
+				ProjectedMoveIds.Add(MoveId);
+				return true;
+			};
+
+			if (bStruggleRequested)
+			{
+				if (!ProjectMove(StruggleMoveId, INDEX_NONE))
+				{
+					return Snapshot;
+				}
+			}
+			else
+			{
+				for (const FBattleMoveSlotState& AssignedMove : AssignedMoves)
+				{
+					if (!ProjectMove(AssignedMove.MoveId, AssignedMove.SlotIndex))
+					{
+						return Snapshot;
+					}
+				}
+			}
+
+			for (const FMoveId LegalMoveId : Request.GetLegalMoveIds())
+			{
+				if (!ProjectedMoveIds.Contains(LegalMoveId))
+				{
+					InvalidateMoveData(
+						EBattleSelectionErrorCode::ContradictoryMoveData,
+						LegalMoveId,
+						INDEX_NONE,
+						TEXT("A legal move is not present in the acting battler's authored slots."));
+					return Snapshot;
+				}
 			}
 		}
 	}

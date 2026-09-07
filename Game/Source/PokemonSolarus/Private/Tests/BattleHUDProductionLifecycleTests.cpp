@@ -10,6 +10,7 @@
 #include "UI/BattleGameMode.h"
 #include "UI/BattleHUDDisplayState.h"
 #include "UI/BattleHUDWidget.h"
+#include "UI/BattleMoveSelectorWidget.h"
 #include "UI/BattlePlayerController.h"
 #include "UI/BattlePokemonHealthPanel.h"
 
@@ -280,6 +281,9 @@ namespace BattleHUDProductionLifecycleTests
 
 			UBattleCommandWidget* CommandUI = Cast<UBattleCommandWidget>(
 				HUD.GetWidgetFromName(TEXT("CommandUI")));
+			UBattleMoveSelectorWidget* MoveSelector =
+				Cast<UBattleMoveSelectorWidget>(
+					HUD.GetWidgetFromName(TEXT("MoveSelector")));
 			UBattlePokemonHealthPanel* PlayerHealthPanel =
 				Cast<UBattlePokemonHealthPanel>(
 					HUD.GetWidgetFromName(TEXT("HealthPanel_Player")));
@@ -289,13 +293,16 @@ namespace BattleHUDProductionLifecycleTests
 			Test.TestNotNull(
 				TEXT("The real WBP_BattleHUD generated the command child"),
 				CommandUI);
+			Test.TestNotNull(
+				TEXT("The real WBP_BattleHUD generated the required move selector child"),
+				MoveSelector);
 			Test.TestTrue(
 				TEXT("The real player health panel completed NativeConstruct"),
 				PlayerHealthPanel && PlayerHealthPanel->IsStructurallyReady());
 			Test.TestTrue(
 				TEXT("The real opponent health panel completed NativeConstruct"),
 				OpponentHealthPanel && OpponentHealthPanel->IsStructurallyReady());
-			if (!CommandUI)
+			if (!CommandUI || !MoveSelector)
 			{
 				return;
 			}
@@ -320,6 +327,15 @@ namespace BattleHUDProductionLifecycleTests
 				CommandUI->OnCommandRequested.Contains(
 					&HUD,
 					FName(TEXT("HandleCommandRequested"))));
+			Test.TestTrue(
+				TEXT("NativeConstruct bound unavailable move feedback to the HUD facade"),
+				MoveSelector->OnUnavailableMoveAttempted.Contains(
+					&HUD,
+					FName(TEXT("HandleMoveUnavailableAttempted"))));
+			Test.TestTrue(
+				TEXT("NativeConstruct bound native move selection to the HUD facade"),
+				MoveSelector->GetSelectionRequestedNativeDelegate()
+					.IsBoundToObject(&HUD));
 
 			EBattleUICommand FocusedCommand = EBattleUICommand::Run;
 			FText BattleText;
@@ -543,15 +559,20 @@ namespace BattleHUDProductionLifecycleTests
 
 			UBattleCommandWidget* CommandUI = Cast<UBattleCommandWidget>(
 				HUD->GetWidgetFromName(TEXT("CommandUI")));
-			if (!IsValid(CommandUI))
+			UBattleMoveSelectorWidget* MoveSelector =
+				Cast<UBattleMoveSelectorWidget>(
+					HUD->GetWidgetFromName(TEXT("MoveSelector")));
+			if (!IsValid(CommandUI) || !IsValid(MoveSelector))
 			{
-				Test.AddError(TEXT("The production HUD has no real CommandUI child."));
+				Test.AddError(
+					TEXT("The production HUD has no real CommandUI or MoveSelector child."));
 				return true;
 			}
 
 			PlayerControllerUnderTest = PlayerController;
 			HUDUnderTest = HUD;
 			CommandUIUnderTest = CommandUI;
+			MoveSelectorUnderTest = MoveSelector;
 			OriginalDisplayState = DisplayState;
 			OriginalPresentationGeneration =
 				PlayerController->GetBattleHUDPresentationGeneration();
@@ -591,6 +612,16 @@ namespace BattleHUDProductionLifecycleTests
 				TEXT("The initial request facade has exactly one HUD binding"),
 				CountBindingsForObject(CommandUI->OnCommandRequested, *HUD),
 				1);
+			Test.TestEqual(
+				TEXT("The initial unavailable-move facade has exactly one HUD binding"),
+				CountBindingsForObject(
+					MoveSelector->OnUnavailableMoveAttempted,
+					*HUD),
+				1);
+			Test.TestTrue(
+				TEXT("The initial native selection facade is bound to the HUD"),
+				MoveSelector->GetSelectionRequestedNativeDelegate()
+					.IsBoundToObject(HUD));
 
 			HUD->RemoveFromParent();
 			Test.TestEqual(
@@ -617,6 +648,16 @@ namespace BattleHUDProductionLifecycleTests
 				TEXT("NativeDestruct unbinds the focus facade"),
 				CountBindingsForObject(CommandUI->OnCommandFocusChanged, *HUD),
 				0);
+			Test.TestEqual(
+				TEXT("NativeDestruct unbinds unavailable-move feedback"),
+				CountBindingsForObject(
+					MoveSelector->OnUnavailableMoveAttempted,
+					*HUD),
+				0);
+			Test.TestFalse(
+				TEXT("NativeDestruct unbinds native move selection"),
+				MoveSelector->GetSelectionRequestedNativeDelegate()
+					.IsBoundToObject(HUD));
 			Test.TestEqual(
 				TEXT("NativeDestruct leaves the accepted presentation generation unchanged"),
 				PlayerController->GetBattleHUDPresentationGeneration(),
@@ -658,7 +699,9 @@ namespace BattleHUDProductionLifecycleTests
 			ABattlePlayerController* PlayerController = PlayerControllerUnderTest.Get();
 			UBattleHUDWidget* HUD = HUDUnderTest.Get();
 			UBattleCommandWidget* CommandUI = CommandUIUnderTest.Get();
-			if (!IsValid(PlayerController) || !IsValid(HUD) || !IsValid(CommandUI)
+			UBattleMoveSelectorWidget* MoveSelector = MoveSelectorUnderTest.Get();
+			if (!IsValid(PlayerController) || !IsValid(HUD)
+				|| !IsValid(CommandUI) || !IsValid(MoveSelector)
 				|| PlayerController->GetWorld() != &World)
 			{
 				CleanupObservers();
@@ -715,6 +758,16 @@ namespace BattleHUDProductionLifecycleTests
 				CountBindingsForObject(CommandUI->OnCommandRequested, *HUD),
 				1);
 			Test.TestEqual(
+				TEXT("The reconstructed unavailable-move facade has one HUD binding"),
+				CountBindingsForObject(
+					MoveSelector->OnUnavailableMoveAttempted,
+					*HUD),
+				1);
+			Test.TestTrue(
+				TEXT("The reconstructed native selection facade is bound once"),
+				MoveSelector->GetSelectionRequestedNativeDelegate()
+					.IsBoundToObject(HUD));
+			Test.TestEqual(
 				TEXT("The lifecycle emitted exactly one repeated NativeConstruct"),
 				Observations->NativeConstructCount,
 				1);
@@ -764,6 +817,7 @@ namespace BattleHUDProductionLifecycleTests
 		TWeakObjectPtr<ABattlePlayerController> PlayerControllerUnderTest;
 		TWeakObjectPtr<UBattleHUDWidget> HUDUnderTest;
 		TWeakObjectPtr<UBattleCommandWidget> CommandUIUnderTest;
+		TWeakObjectPtr<UBattleMoveSelectorWidget> MoveSelectorUnderTest;
 		FBattleHUDDisplayState OriginalDisplayState;
 		FDelegateHandle ConstructedHandle;
 		FDelegateHandle DestructHandle;

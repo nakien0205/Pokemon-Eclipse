@@ -8,12 +8,15 @@ class FBattlePresentationAdapterTestFixture;
 #endif
 class FBattleDecisionRequest;
 class IBattleDisplayNameResolver;
+class IBattleMoveDisplayResolver;
 class FBattleSnapshot;
 enum class EBattleActionKind : uint8;
 enum class EBattleOptionUnavailableReason : uint8;
 struct FBattleCommandAvailability;
 struct FBattleCommandDisplayState;
 struct FBattleHUDDisplayState;
+struct FBattleMoveSelectorProjection;
+struct FBattleSelectionError;
 
 /** Stateless conversion from observer-safe Battle facts to display-ready Battle UI state. */
 class POKEMONSOLARUS_API FBattlePresentationAdapter final
@@ -41,6 +44,17 @@ public:
 		const IBattleDisplayNameResolver& DisplayNameResolver,
 		FBattleHUDDisplayState& OutDisplayState,
 		FString& OutError);
+
+	/**
+	 * Builds all four selector slots from one exact observer request and immutable
+	 * move resolver. No partial projection escapes on failure.
+	 */
+	[[nodiscard]] static bool TryBuildMoveSelectorProjection(
+		const FBattleSnapshot& ObserverSnapshot,
+		const FBattleDecisionRequest& PresentedRequest,
+		const IBattleMoveDisplayResolver& MoveDisplayResolver,
+		FBattleMoveSelectorProjection& OutProjection,
+		FBattleSelectionError& OutError);
 
 private:
 #if WITH_DEV_AUTOMATION_TESTS
