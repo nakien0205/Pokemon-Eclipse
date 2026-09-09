@@ -99,8 +99,7 @@ UENUM(BlueprintType)
 enum class EBattleMoveSelectorMode : uint8
 {
 	Selection,
-	Details,
-	BattleInfo
+	Details
 };
 
 /** Typed display-ready accuracy. NumericValue is meaningful only for NumericPercent. */

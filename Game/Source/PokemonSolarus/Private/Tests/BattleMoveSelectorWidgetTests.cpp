@@ -293,23 +293,6 @@ namespace BattleMoveSelectorWidgetTests
 		TestFalse(TEXT("Canceled navigation gesture has no release action"),
 			Widget->HandleConfirmCompleted());
 
-		TestTrue(TEXT("Battle Info opens from Selection"),
-			Widget->ToggleBattleInfo());
-		Widget->TryGetDisplayState(State);
-		TestEqual(TEXT("Battle Info mode is exposed"),
-			State.Mode, EBattleMoveSelectorMode::BattleInfo);
-		TestFalse(TEXT("Battle Info freezes selector navigation"),
-			Widget->Navigate(FVector2D(0.0, 1.0)));
-		TestFalse(TEXT("Battle Info freezes Confirm"),
-			Widget->HandleConfirmStarted());
-		TestTrue(TEXT("Battle Info closes on toggle"),
-			Widget->ToggleBattleInfo());
-		Widget->TryGetDisplayState(State);
-		TestEqual(TEXT("Battle Info restores prior Selection mode"),
-			State.Mode, EBattleMoveSelectorMode::Selection);
-		TestEqual(TEXT("Battle Info restores prior focus"),
-			State.FocusedPresentationPosition, 2);
-
 		Widget->Navigate(FVector2D(0.0, 1.0));
 		Widget->HandleConfirmStarted();
 		Widget->AdvanceConfirmHold(0.5f);

@@ -274,9 +274,6 @@ bool UBattleMoveSelectorWidget::ApplyProjection(
 	}
 
 	ResetGestureState(false);
-	BattleInfoRequest = FBattleDecisionRequest();
-	BattleInfoMoveId = FMoveId();
-	BattleInfoRestoreMode = EBattleMoveSelectorMode::Selection;
 	Projection = InProjection;
 	DisplayState = FBattleMoveSelectorDisplayState();
 	DisplayState.Slots = Projection.Slots;
@@ -336,8 +333,6 @@ void UBattleMoveSelectorWidget::DeactivateSelector()
 	{
 		DisplayState.Mode = EBattleMoveSelectorMode::Selection;
 		DisplayState.bInputEnabled = false;
-		BattleInfoRequest = FBattleDecisionRequest();
-		BattleInfoMoveId = FMoveId();
 		BroadcastState();
 	}
 }
@@ -348,8 +343,6 @@ void UBattleMoveSelectorWidget::RejectProjection(
 	CancelActiveConfirmGesture();
 	DisplayState.Mode = EBattleMoveSelectorMode::Selection;
 	DisplayState.bInputEnabled = false;
-	BattleInfoRequest = FBattleDecisionRequest();
-	BattleInfoMoveId = FMoveId();
 	BroadcastState();
 	if (Error.IsSet())
 	{
@@ -395,8 +388,7 @@ int32 UBattleMoveSelectorWidget::FindInitialFocusArrayIndex() const
 bool UBattleMoveSelectorWidget::Navigate(
 	const FVector2D& CardinalDirection)
 {
-	if (!DisplayState.bInputEnabled
-		|| DisplayState.Mode == EBattleMoveSelectorMode::BattleInfo)
+	if (!DisplayState.bInputEnabled)
 	{
 		return false;
 	}
@@ -429,9 +421,7 @@ bool UBattleMoveSelectorWidget::Navigate(
 
 bool UBattleMoveSelectorWidget::HandleConfirmStarted()
 {
-	if (!DisplayState.bInputEnabled
-		|| DisplayState.Mode == EBattleMoveSelectorMode::BattleInfo
-		|| bConfirmGestureActive)
+	if (!DisplayState.bInputEnabled || bConfirmGestureActive)
 	{
 		return false;
 	}
@@ -562,10 +552,6 @@ bool UBattleMoveSelectorWidget::HandleCancel()
 		return false;
 	}
 	CancelActiveConfirmGesture();
-	if (DisplayState.Mode == EBattleMoveSelectorMode::BattleInfo)
-	{
-		return ToggleBattleInfo();
-	}
 	if (DisplayState.Mode == EBattleMoveSelectorMode::Details)
 	{
 		SetMode(EBattleMoveSelectorMode::Selection);
@@ -575,56 +561,6 @@ bool UBattleMoveSelectorWidget::HandleCancel()
 	DisplayState.bInputEnabled = false;
 	BroadcastState();
 	SelectionCanceledNative.Broadcast();
-	return true;
-}
-
-bool UBattleMoveSelectorWidget::ToggleBattleInfo()
-{
-	if (!DisplayState.bInputEnabled || !bHasValidatedProjection)
-	{
-		return false;
-	}
-	CancelActiveConfirmGesture();
-	if (DisplayState.Mode != EBattleMoveSelectorMode::BattleInfo)
-	{
-		const int32 FocusedIndex = FindFocusedSlotArrayIndex();
-		if (!Projection.Slots.IsValidIndex(FocusedIndex))
-		{
-			return false;
-		}
-		BattleInfoRequest = Projection.Request;
-		BattleInfoMoveId = Projection.Slots[FocusedIndex].NativeMoveId;
-		BattleInfoRestoreMode = DisplayState.Mode;
-		SetMode(EBattleMoveSelectorMode::BattleInfo);
-		return true;
-	}
-
-	if (!AreBattleDecisionRequestsExactlyEqual(BattleInfoRequest, Projection.Request))
-	{
-		FBattleSelectionError Error;
-		SetSelectorError(
-			Error,
-			EBattleSelectionErrorCode::ContradictoryMoveData,
-			TEXT("Battle Info cannot restore a replaced request."));
-		RejectProjection(Error);
-		return false;
-	}
-	const int32 RestoreIndex = FindSlotArrayIndexByMoveId(BattleInfoMoveId);
-	if (!Projection.Slots.IsValidIndex(RestoreIndex))
-	{
-		FBattleSelectionError Error;
-		SetSelectorError(
-			Error,
-			EBattleSelectionErrorCode::ContradictoryMoveData,
-			TEXT("Battle Info cannot restore its focused move."),
-			BattleInfoMoveId);
-		RejectProjection(Error);
-		return false;
-	}
-	SetFocusedSlotArrayIndex(RestoreIndex);
-	SetMode(BattleInfoRestoreMode);
-	BattleInfoRequest = FBattleDecisionRequest();
-	BattleInfoMoveId = FMoveId();
 	return true;
 }
 

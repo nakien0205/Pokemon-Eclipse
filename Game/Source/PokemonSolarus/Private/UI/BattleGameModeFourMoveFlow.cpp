@@ -9,7 +9,7 @@
 #include "UI/BattlePlayerController.h"
 #include "UI/BattlePresentationAdapter.h"
 
-DEFINE_LOG_CATEGORY_STATIC(LogBattleGameMode, Log, All);
+DEFINE_LOG_CATEGORY_STATIC(LogBattleGameModeFourMoveFlow, Log, All);
 
 namespace BattleGameModePrivate
 {
@@ -31,7 +31,7 @@ void ABattleGameMode::HandleBattleCommandRequested(
 		|| !PlayerController->IsBattleHUDAvailable()
 		|| BoundBattleHUD.Get() != HUD)
 	{
-		UE_LOG(LogBattleGameMode, Warning,
+		UE_LOG(LogBattleGameModeFourMoveFlow, Warning,
 			TEXT("Ignored a Battle command while the Step 1 HUD or turn flow was unavailable."));
 		return;
 	}
@@ -197,7 +197,7 @@ bool ABattleGameMode::TrySubmitPlayerAndOpponentDecisions(
 			TEXT("BattleEngine rejected a decision that matched the current request.");
 		return false;
 	}
-	UE_LOG(LogBattleGameMode, Log,
+	UE_LOG(LogBattleGameModeFourMoveFlow, Log,
 		TEXT("Accepted the selected player Fight move %s."),
 		*Intent.MoveId.GetDefinitionId().GetName().ToString());
 
@@ -359,7 +359,7 @@ bool ABattleGameMode::TryPresentPostTurnState(FString& OutError)
 			OutError = TEXT("The next Battle command request could not be presented.");
 			return false;
 		}
-		UE_LOG(LogBattleGameMode, Log,
+		UE_LOG(LogBattleGameModeFourMoveFlow, Log,
 			TEXT("Completed one Battle turn and presented the next Fight request."));
 		return true;
 	}
@@ -471,7 +471,7 @@ bool ABattleGameMode::TryPresentTerminalState(
 	}
 
 	ResetPresentedRequest();
-	UE_LOG(LogBattleGameMode, Log,
+	UE_LOG(LogBattleGameModeFourMoveFlow, Log,
 		TEXT("Completed the playable Battle with outcome %d."),
 		static_cast<int32>(Snapshot.GetOutcome()));
 	return true;
@@ -481,7 +481,7 @@ void ABattleGameMode::FailBattleRuntime(const FString& Error)
 {
 	bBattleRuntimeFailed = true;
 	ResetPresentedRequest();
-	UE_LOG(LogBattleGameMode, Error,
+	UE_LOG(LogBattleGameModeFourMoveFlow, Error,
 		TEXT("Battle runtime advancement stopped: %s"), *Error);
 
 	ABattlePlayerController* PlayerController = BattlePlayerController.Get();
@@ -495,7 +495,7 @@ void ABattleGameMode::FailBattleRuntime(const FString& Error)
 		&& !HUD->PresentBattleStatusText(
 			NSLOCTEXT("BattleGameMode", "BattleError", "Battle error.")))
 	{
-		UE_LOG(LogBattleGameMode, Error,
+		UE_LOG(LogBattleGameModeFourMoveFlow, Error,
 			TEXT("The Battle HUD could not present the runtime failure text."));
 	}
 }
@@ -505,7 +505,7 @@ void ABattleGameMode::FailBattleRuntime(
 {
 	bBattleRuntimeFailed = true;
 	ResetPresentedRequest();
-	UE_LOG(LogBattleGameMode, Error,
+	UE_LOG(LogBattleGameModeFourMoveFlow, Error,
 		TEXT("Battle Step 1 advancement stopped: %s"),
 		*Error.Diagnostic);
 
@@ -519,7 +519,7 @@ void ABattleGameMode::FailBattleRuntime(
 		IsValid(HUD) && HUD->IsPresentationVisible()
 		&& !HUD->PresentSelectionError(Error))
 	{
-		UE_LOG(LogBattleGameMode, Error,
+		UE_LOG(LogBattleGameModeFourMoveFlow, Error,
 			TEXT("The Battle HUD could not present the typed Step 1 failure."));
 	}
 }
@@ -598,7 +598,7 @@ bool ABattleGameMode::RejectPresentationUpdate(
 	ABattlePlayerController& PlayerController,
 	const FString& Error)
 {
-	UE_LOG(LogBattleGameMode, Warning,
+	UE_LOG(LogBattleGameModeFourMoveFlow, Warning,
 		TEXT("The Battle HUD update was rejected: %s"), *Error);
 	DisableInvalidPresentation(PlayerController);
 	return false;
@@ -608,7 +608,7 @@ bool ABattleGameMode::RejectPresentationUpdate(
 	ABattlePlayerController& PlayerController,
 	const FBattleSelectionError& Error)
 {
-	UE_LOG(LogBattleGameMode, Warning,
+	UE_LOG(LogBattleGameModeFourMoveFlow, Warning,
 		TEXT("The Battle selector update was rejected: %s"),
 		*Error.Diagnostic);
 	DisableInvalidPresentation(PlayerController);

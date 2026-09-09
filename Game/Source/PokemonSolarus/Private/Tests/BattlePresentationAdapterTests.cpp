@@ -32,6 +32,7 @@ namespace BattlePresentationAdapterTests
 	{
 		bool bHasReserve = true;
 		bool bHasUsableItem = true;
+		EBattleTargetClass MoveTargetClass = EBattleTargetClass::SelectedOpponent;
 	};
 
 	class FPresentationDisplayNameResolver final
@@ -139,7 +140,8 @@ namespace BattlePresentationAdapterTests
 		return Entries;
 	}
 
-	FBattleDefinitionCatalog MakePresentationCatalog()
+	FBattleDefinitionCatalog MakePresentationCatalog(
+		const FPresentationScenario& Scenario)
 	{
 		FBattleDefinitionCatalogInput Input;
 		Input.TypeChartEntries = MakePresentationTypeChart();
@@ -160,10 +162,14 @@ namespace BattlePresentationAdapterTests
 		Move.Power = 40;
 		Move.Accuracy = 100;
 		Move.BasePP = 20;
-		Move.TargetClass = EBattleTargetClass::SelectedOpponent;
+		Move.TargetClass = Scenario.MoveTargetClass;
 		FBattleMoveEffectDescriptor Damage;
 		Damage.Kind = EBattleMoveEffectKind::Damage;
-		Damage.Target = EBattleEffectTarget::ResolvedTarget;
+		Damage.Target =
+			Scenario.MoveTargetClass == EBattleTargetClass::FixedSpreadSet
+			|| Scenario.MoveTargetClass == EBattleTargetClass::FixedOpponentSpreadSet
+				? EBattleEffectTarget::AllResolvedTargets
+				: EBattleEffectTarget::ResolvedTarget;
 		Move.Effects.Add(Damage);
 		Input.Moves.Add(Move);
 
@@ -301,7 +307,7 @@ namespace BattlePresentationAdapterTests
 		FBattleRejection Rejection;
 		check(FBattleEngine::TryCreate(
 			MakePresentationSetup(Scenario),
-			MakePresentationCatalog(),
+			MakePresentationCatalog(Scenario),
 			MakeUnique<FSeededBattleRandom>(8100),
 			Engine,
 			Rejection));
@@ -817,6 +823,75 @@ namespace BattlePresentationAdapterTests
 		}
 		TestTrue(TEXT("The projection retains the exact immutable request"),
 			AreBattleDecisionRequestsExactlyEqual(Projection.Request, Requests[0]));
+		return true;
+	}
+
+	IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+		FBattleAutomaticMoveProjectionCompositionTest,
+		"PokemonSolarus.Battle.Step1.Presentation.Adapter.AutomaticTargets",
+		EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+	bool FBattleAutomaticMoveProjectionCompositionTest::RunTest(
+		const FString& Parameters)
+	{
+		(void)Parameters;
+		const EBattleTargetClass AutomaticTargetClasses[] = {
+			EBattleTargetClass::FixedOpponentSpreadSet,
+			EBattleTargetClass::FixedSpreadSet,
+		};
+
+		for (const EBattleTargetClass TargetClass : AutomaticTargetClasses)
+		{
+			FPresentationScenario Scenario;
+			Scenario.MoveTargetClass = TargetClass;
+			const FBattleSnapshot Snapshot = MakeSelectingObserverSnapshot(Scenario);
+			const TConstArrayView<FBattleDecisionRequest> Requests =
+				Snapshot.GetPendingDecisionRequests();
+			if (!TestEqual(TEXT("One automatic-target request is available"),
+				Requests.Num(), 1))
+			{
+				return false;
+			}
+
+			const FMoveId MoveId = MakeDefinitionId<FMoveId>(MoveName);
+			TestTrue(TEXT("The request marks the move as automatically targeted"),
+				Requests[0].GetAutomaticallyTargetedMoveIds().Contains(MoveId));
+			TestTrue(TEXT("The request retains automatic target candidates"),
+				Requests[0].GetLegalMoveTargets().ContainsByPredicate(
+					[MoveId](const FBattleMoveTargetOption& Option)
+					{
+						return Option.MoveId == MoveId;
+					}));
+
+			const FPresentationMoveDisplayResolver Resolver;
+			FBattleMoveSelectorProjection Projection;
+			FBattleSelectionError Error;
+			if (!TestTrue(TEXT("Automatic-target move projection succeeds"),
+				FBattlePresentationAdapter::TryBuildMoveSelectorProjection(
+					Snapshot,
+					Requests[0],
+					Resolver,
+					Projection,
+					Error)))
+			{
+				AddError(Error.Diagnostic);
+				return false;
+			}
+
+			if (!TestEqual(TEXT("Automatic projection keeps four positions"),
+				Projection.Slots.Num(), 4))
+			{
+				return false;
+			}
+			const FBattleMoveSelectorSlotState& Move = Projection.Slots[0];
+			TestTrue(TEXT("Automatic move owns a prevalidated decision"),
+				Move.bLegal && Move.BoundDecision.IsValid());
+			TestFalse(TEXT("Automatic decision carries no explicit target"),
+				Move.BoundDecision.GetActiveTargetId().IsValid());
+			FBattleRejection Rejection;
+			TestTrue(TEXT("The immutable request allows the automatic decision"),
+				Requests[0].Allows(Move.BoundDecision, Rejection));
+		}
 		return true;
 	}
 

@@ -14,6 +14,8 @@ class FBattleRuntimePresentationTestFixture;
 #endif
 class UBattleHUDWidget;
 class UBattlePokemonHealthPanel;
+class UWidget;
+class UTextBlock;
 DECLARE_MULTICAST_DELEGATE_OneParam(
 	FOnBattleHUDConstructedNative,
 	UBattleHUDWidget&);
@@ -116,8 +118,20 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Move")
 	bool CancelMoveSelector();
 
-	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Move")
-	bool ToggleBattleInfo();
+	/** Opens read-only Battle Info only while the top-level command menu is active. */
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Info")
+	bool OpenBattleInfo();
+
+	/** Closes Battle Info and resumes the exact frozen top-level command focus. */
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Info")
+	bool CloseBattleInfo();
+
+	/** Switches the single reusable panel between the player and sole opponent. */
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Info")
+	bool NavigateBattleInfo(const FVector2D& CardinalDirection);
+
+	UFUNCTION(BlueprintPure, BlueprintCosmetic, Category = "Battle|UI|Info")
+	bool IsBattleInfoOpen() const;
 
 	UFUNCTION(BlueprintPure, BlueprintCosmetic, Category = "Battle|UI|Move")
 	bool IsMoveSelectorActive() const;
@@ -211,6 +225,21 @@ protected:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UBattlePokemonHealthPanel> HealthPanel_Opponent = nullptr;
 
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UWidget> Canvas_BattleInfoModal = nullptr;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> Text_SelectedPokemonName = nullptr;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> Text_SelectedPokemonHealth = nullptr;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> Text_BattleInfoLeftArrow = nullptr;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> Text_BattleInfoRightArrow = nullptr;
+
 private:
 #if WITH_DEV_AUTOMATION_TESTS
 	friend class FBattleHUDProductionLifecycleTestFixture;
@@ -252,6 +281,11 @@ private:
 	void UnbindMoveSelectorDelegates();
 	void RefreshCommandFacade();
 	void InitializeHealthPanelVisibility();
+	void SetBattleInfoModalVisible(bool bVisible);
+	void RefreshBattleInfoProjection();
+	void SetBattleInfoArrowOutline(int32 PressedArrowIndex);
+	void ClearBattleInfoSession();
+	[[nodiscard]] int32 GetBattleInfoVisibleTargetCount() const;
 	[[nodiscard]] bool TryAdvanceNativeConstructionSerial();
 
 	FBattleHUDDisplayState LastValidatedDisplayState;
@@ -261,6 +295,9 @@ private:
 	bool bHasValidatedDisplayState = false;
 	bool bPresentationVisible = false;
 	bool bCommandInputEnabled = false;
+	bool bBattleInfoOpen = false;
+	int32 BattleInfoVisibleTargetIndex = 0;
+	EBattleUICommand BattleInfoRestoreFocus = EBattleUICommand::Fight;
 	FOnBattleHUDConstructedNative ConstructedNativeDelegate;
 	FBattleMoveSelectionRequestedNative MoveSelectionRequestedNative;
 	FBattleMoveSelectionCanceledNative MoveSelectionCanceledNative;

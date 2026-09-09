@@ -1,5 +1,7 @@
 #include "UI/BattleHUDWidget.h"
 
+#include "Components/Widget.h"
+#include "Components/TextBlock.h"
 #include "UI/BattlePokemonHealthPanel.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBattleHUDWidget, Log, All);
@@ -49,7 +51,12 @@ bool UBattleHUDWidget::IsStructurallyReady() const
 		&& IsValid(HealthPanel_Player)
 		&& HealthPanel_Player->IsStructurallyReady()
 		&& IsValid(HealthPanel_Opponent)
-		&& HealthPanel_Opponent->IsStructurallyReady();
+		&& HealthPanel_Opponent->IsStructurallyReady()
+		&& IsValid(Canvas_BattleInfoModal)
+		&& IsValid(Text_SelectedPokemonName)
+		&& IsValid(Text_SelectedPokemonHealth)
+		&& IsValid(Text_BattleInfoLeftArrow)
+		&& IsValid(Text_BattleInfoRightArrow);
 }
 
 bool UBattleHUDWidget::IsPresentationVisible() const
@@ -118,6 +125,7 @@ bool UBattleHUDWidget::ApplyValidatedHUDChildren(
 void UBattleHUDWidget::HideRootPresentation()
 {
 	SetVisibility(ESlateVisibility::Collapsed);
+	ClearBattleInfoSession();
 	bPresentationVisible = false;
 	bCommandInputEnabled = false;
 }
@@ -133,6 +141,16 @@ void UBattleHUDWidget::CollapsePresentation()
 	{
 		MoveSelector->DeactivateSelector();
 		MoveSelector->SetVisibility(ESlateVisibility::Collapsed);
+	}
+	ClearBattleInfoSession();
+}
+
+void UBattleHUDWidget::SetBattleInfoModalVisible(const bool bVisible)
+{
+	if (Canvas_BattleInfoModal)
+	{
+		Canvas_BattleInfoModal->SetVisibility(
+			bVisible ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	}
 }
 

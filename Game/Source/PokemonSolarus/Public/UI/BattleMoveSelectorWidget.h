@@ -80,13 +80,9 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Move")
 	void HandleConfirmCanceled();
 
-	/** Handles Details close, Battle Info close, or return to command selection. */
+	/** Handles Details close or return to command selection. */
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Move")
 	bool HandleCancel();
-
-	/** Opens or closes Battle Info while retaining the exact selector context. */
-	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Move")
-	bool ToggleBattleInfo();
 
 	/** Explicit cancellation used for application deactivation and controller detach. */
 	void CancelActiveConfirmGesture();
@@ -167,9 +163,6 @@ private:
 	FBattleDecision CapturedDecision;
 	FMoveId CapturedMoveId;
 	EBattleMoveSelectorMode CapturedMode = EBattleMoveSelectorMode::Selection;
-	FBattleDecisionRequest BattleInfoRequest;
-	FMoveId BattleInfoMoveId;
-	EBattleMoveSelectorMode BattleInfoRestoreMode = EBattleMoveSelectorMode::Selection;
 	float ConfirmHeldSeconds = 0.0f;
 	bool bHasValidatedProjection = false;
 	bool bConfirmGestureActive = false;

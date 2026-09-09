@@ -3,6 +3,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
+#include "Components/TextBlock.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/AutomationTest.h"
 #include "Tests/AutomationCommon.h"
@@ -398,6 +399,81 @@ namespace BattleHUDProductionLifecycleTests
 				BattleText.ToString(),
 				FString(TEXT("There are no usable items.")));
 
+			UTextBlock* BattleInfoName = Cast<UTextBlock>(
+				HUD.GetWidgetFromName(TEXT("Text_SelectedPokemonName")));
+			UTextBlock* BattleInfoLeftArrow = Cast<UTextBlock>(
+				HUD.GetWidgetFromName(TEXT("Text_BattleInfoLeftArrow")));
+			UTextBlock* BattleInfoRightArrow = Cast<UTextBlock>(
+				HUD.GetWidgetFromName(TEXT("Text_BattleInfoRightArrow")));
+			Test.TestNotNull(
+				TEXT("The real HUD generated the selected-Pokemon Battle Info name field"),
+				BattleInfoName);
+			Test.TestNotNull(
+				TEXT("The real HUD generated the Battle Info left navigation arrow"),
+				BattleInfoLeftArrow);
+			Test.TestNotNull(
+				TEXT("The real HUD generated the Battle Info right navigation arrow"),
+				BattleInfoRightArrow);
+			const bool bOpenedBattleInfo = HUD.OpenBattleInfo();
+			Test.TestTrue(
+				TEXT("Battle Info opens only from the active top-level command menu"),
+				bOpenedBattleInfo && HUD.IsBattleInfoOpen());
+			Test.TestFalse(
+				TEXT("Battle Info freezes underlying command navigation"),
+				HUD.NavigateCommandMenu(FVector2D(-1.0, 0.0)));
+			Test.TestFalse(
+				TEXT("Battle Info blocks underlying command confirmation"),
+				HUD.ConfirmCommandMenu());
+			if (BattleInfoName)
+			{
+				Test.TestEqual(
+					TEXT("Battle Info opens on the player active Pokemon"),
+					BattleInfoName->GetText().ToString(),
+					FString(TEXT("Charizard")));
+			}
+			Test.TestTrue(
+				TEXT("Left switches the reusable Battle Info panel to the sole opponent"),
+				HUD.NavigateBattleInfo(FVector2D(-1.0, 0.0)));
+			if (BattleInfoLeftArrow && BattleInfoRightArrow)
+			{
+				Test.TestTrue(
+					TEXT("Left navigation gives the left Battle Info arrow its red outline"),
+					BattleInfoLeftArrow->GetFont().OutlineSettings.OutlineColor.Equals(
+						FLinearColor::Red));
+				Test.TestTrue(
+					TEXT("Left navigation keeps the right Battle Info arrow outline black"),
+					BattleInfoRightArrow->GetFont().OutlineSettings.OutlineColor.Equals(
+						FLinearColor::Black));
+			}
+			if (BattleInfoName)
+			{
+				Test.TestEqual(
+					TEXT("The Battle Info panel presents the opponent projection"),
+					BattleInfoName->GetText().ToString(),
+					FString(TEXT("Venusaur")));
+			}
+			Test.TestTrue(
+				TEXT("Right returns the reusable Battle Info panel to the player"),
+				HUD.NavigateBattleInfo(FVector2D(1.0, 0.0)));
+			if (BattleInfoLeftArrow && BattleInfoRightArrow)
+			{
+				Test.TestTrue(
+					TEXT("Right navigation returns the left arrow outline to black"),
+					BattleInfoLeftArrow->GetFont().OutlineSettings.OutlineColor.Equals(
+						FLinearColor::Black));
+				Test.TestTrue(
+					TEXT("Right navigation gives the right Battle Info arrow its red outline"),
+					BattleInfoRightArrow->GetFont().OutlineSettings.OutlineColor.Equals(
+						FLinearColor::Red));
+			}
+			Test.TestTrue(
+				TEXT("Battle Info close restores top-level command input"),
+				HUD.CloseBattleInfo());
+			Test.TestTrue(
+				TEXT("Battle Info close preserves the exact prior Bag focus"),
+				HUD.TryGetFocusedCommand(FocusedCommand)
+					&& FocusedCommand == EBattleUICommand::Bag);
+
 			const bool bNavigatedToFight = HUD.NavigateCommandMenu(FVector2D(-1.0, 0.0));
 			const bool bReadFightFocus = HUD.TryGetFocusedCommand(FocusedCommand);
 			const bool bReadFightText = HUD.TryGetCurrentBattleText(BattleText);
@@ -439,8 +515,10 @@ namespace BattleHUDProductionLifecycleTests
 				RequestSignalCount,
 				1);
 			Test.TestTrue(
-				TEXT("Facade exercise does not submit or disable the top-level command request"),
-				HUD.IsCommandInputEnabled() && HUD.IsCommandMenuActive());
+				TEXT("Fight confirmation transfers input away from the top-level command menu"),
+				!HUD.IsCommandInputEnabled()
+					&& !HUD.IsCommandMenuActive()
+					&& HUD.IsMoveSelectorActive());
 		}
 
 		FAutomationTestBase& Test;

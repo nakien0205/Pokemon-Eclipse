@@ -208,8 +208,7 @@ namespace
 
 		if (bAutomatic)
 		{
-			if (MatchingTargetCount != 0
-				|| !FBattleDecision::TryCreateAutomaticallyTargetedFight(
+			if (!FBattleDecision::TryCreateAutomaticallyTargetedFight(
 					Request.GetStateVersion(),
 					Request.GetDecisionOwnerTrainerId(),
 					Request.GetActingBattlerId(),

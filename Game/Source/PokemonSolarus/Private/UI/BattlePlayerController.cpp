@@ -621,7 +621,11 @@ void ABattlePlayerController::HandleBattleNavigate(
 	{
 		return;
 	}
-	if (IsBattleMoveSelectorInputReady())
+	if (IsBattleHUDVisible() && BattleHUDWidget->IsBattleInfoOpen())
+	{
+		BattleHUDWidget->NavigateBattleInfo(CardinalDirection);
+	}
+	else if (IsBattleMoveSelectorInputReady())
 	{
 		BattleHUDWidget->NavigateMoveSelector(CardinalDirection);
 	}
@@ -666,7 +670,11 @@ void ABattlePlayerController::HandleBattleConfirmCanceled()
 
 void ABattlePlayerController::HandleBattleCancel()
 {
-	if (IsBattleHUDVisible() && BattleHUDWidget->IsAnyHPAnimating())
+	if (IsBattleHUDVisible() && BattleHUDWidget->IsBattleInfoOpen())
+	{
+		BattleHUDWidget->CloseBattleInfo();
+	}
+	else if (IsBattleHUDVisible() && BattleHUDWidget->IsAnyHPAnimating())
 	{
 		BattleHUDWidget->CompleteHPAnimations();
 		return;
@@ -684,9 +692,18 @@ void ABattlePlayerController::HandleBattleCancel()
 
 void ABattlePlayerController::HandleBattleInfo()
 {
-	if (IsBattleMoveSelectorInputReady())
+	if (!IsBattleHUDVisible())
 	{
-		BattleHUDWidget->ToggleBattleInfo();
+		return;
+	}
+
+	if (BattleHUDWidget->IsBattleInfoOpen())
+	{
+		BattleHUDWidget->CloseBattleInfo();
+	}
+	else if (IsBattleCommandInputReady())
+	{
+		BattleHUDWidget->OpenBattleInfo();
 	}
 }
 

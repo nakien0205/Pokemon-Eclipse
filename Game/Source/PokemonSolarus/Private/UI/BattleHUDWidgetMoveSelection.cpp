@@ -16,6 +16,7 @@ namespace
 
 void UBattleHUDWidget::DisableBattleInputPreservingPresentation()
 {
+	ClearBattleInfoSession();
 	bCommandInputEnabled = false;
 	if (MoveSelector)
 	{
@@ -190,12 +191,6 @@ bool UBattleHUDWidget::CancelMoveSelector()
 {
 	return IsMoveSelectorActive()
 		&& MoveSelector->HandleCancel();
-}
-
-bool UBattleHUDWidget::ToggleBattleInfo()
-{
-	return IsMoveSelectorActive()
-		&& MoveSelector->ToggleBattleInfo();
 }
 
 bool UBattleHUDWidget::IsMoveSelectorActive() const
