@@ -44,7 +44,8 @@ while documenting every intentional Solarus exception.”
   mechanics, state, input routing, data, adapters, and automated tests.
 - The current keyboard mapping is final for this milestone: Arrow keys navigate,
   `C` is Confirm, `X` is Cancel, and `V` is Battle Info. Throughout this
-  document, a **tap** means pressing and releasing `C` before `T_hold`; a
+  document, a **tap** means pressing and releasing `C` at or before `T_tap`; an
+  **attempted hold** means releasing after `T_tap` but before `T_hold`; and a
   **hold** means keeping that same `C` press active until `T_hold`. Agents must
   not reopen or ask review questions about these button decisions.
 - The opponent-policy candidate count is hard-capped to `1–4`. This limit is a
@@ -244,14 +245,18 @@ while documenting every intentional Solarus exception.”
 
 ### Move Details and Battle Info
 
-1. `T_hold` is the positive Confirm-hold threshold approved by the user as
-   `1.5` seconds before selector input implementation and validation.
+1. `T_tap` is the positive Confirm-tap threshold approved by the user as `0.2`
+   seconds. `T_hold` remains the approved Confirm-hold threshold of `1.5`
+   seconds, and `T_tap` must be less than `T_hold`.
 2. Pressing `C` (Confirm) captures the current request identity, focused Move
-   ID, and selector mode. Releasing `C` before `T_hold` is a tap. Keeping that
-   same press active until `T_hold` is a hold and triggers exactly once.
-3. During a hold that can open or close Move Details, code-behind exposes
+   ID, and selector mode. Releasing at or before `T_tap` is a tap. Releasing
+   after `T_tap` but before `T_hold` cancels the attempted hold and submits
+   nothing. Keeping that same press active until `T_hold` is a hold and triggers
+   exactly once.
+3. During a Confirm press that can open or close Move Details, code-behind exposes
    normalized progress `H` from `0` to `1` for a user-designed circular loading
-   cue. The cue's appearance remains user-owned.
+   cue. The cue straddles the focused tile's top-right edge and fills
+   anti-clockwise. Its remaining appearance remains user-owned.
 4. A tap in Move Selection submits the captured legal move. A tap on an
    unavailable move shows its engine-provided reason and submits nothing.
 5. A hold in Move Selection opens a persistent details panel. Releasing the
@@ -307,16 +312,19 @@ while documenting every intentional Solarus exception.”
 | Command selection | A player decision is required | Select Fight | Open move selection |
 | Move selection | Fight was selected | Up or Down | Move focus among assigned moves within the non-wrapping vertical list; blank slots are skipped |
 | Move selection | Any move focused | Press `C` (Confirm) | Capture the request and move; begin hold progress |
-| Move selection | Confirm released before `T_hold` | Tap | Submit a legal move, or show an unavailable reason |
+| Move selection | Confirm released at or before `T_tap` | Tap | Submit a legal move, or show an unavailable reason |
+| Move selection | Confirm released after `T_tap` but before `T_hold` | Attempted hold canceled | Reset progress and submit nothing |
 | Move selection | Confirm reaches `T_hold` | Hold | Open persistent Details without submitting |
 | Move details | Details are open | Up or Down | Change focus and update the same panel |
-| Move details | Confirm released before `T_hold` | Tap | Submit a legal move, or show an unavailable reason and stay open |
+| Move details | Confirm released at or before `T_tap` | Tap | Submit a legal move, or show an unavailable reason and stay open |
+| Move details | Confirm released after `T_tap` but before `T_hold` | Attempted hold canceled | Reset progress, keep Details open, and submit nothing |
 | Move details | Confirm reaches `T_hold` | Hold | Close Details without submitting |
 | Move details | Details are open | Cancel | Close Details immediately without the loading cue |
 | Move selection or details | Current request exists | Press `V` | Open Battle Info and freeze selector input |
 | Battle Info | Request remains current | `V` or Cancel | Restore the prior selector mode and focused Move ID |
 | Move selection | Any move focused | Cancel | Return to command selection without submitting |
-| Struggle selection | Confirm released before `T_hold` | Tap | Submit Struggle from slot 1; slots 2–4 stay blank |
+| Struggle selection | Confirm released at or before `T_tap` | Tap | Submit Struggle from slot 1; slots 2–4 stay blank |
+| Struggle selection | Confirm released after `T_tap` but before `T_hold` | Attempted hold canceled | Reset progress and submit nothing |
 | Struggle selection | Confirm reaches `T_hold` | Hold | Open persistent Struggle Details without submitting |
 | Choice accepted | Player move was accepted | None | Run the opponent-only atomic policy operation |
 | Policy refresh | First policy operation became stale | None | Roll back and allow at most one fresh operation against the current request |
@@ -452,7 +460,7 @@ the first matching code in the applicable precedence list:
    `OpponentPolicyStale`, `OpponentPolicyRandomFailure`,
    `OpponentPolicyRejected`, then `OpponentPolicyInternalFailure` as the
    catch-all.
-3. `InvalidHoldThreshold` belongs to hold-configuration validation and is
+3. `InvalidHoldThreshold` belongs to tap/hold-configuration validation and is
    emitted before selector input can activate.
 
 A terminal failure at an earlier operation stage prevents later stages from
@@ -469,7 +477,7 @@ and does not evaluate hypothetical later failures.
 | `UnsupportedMoveEffect` | An assigned move contains behavior outside this milestone | `This move uses an unsupported effect: {MoveId}.` |
 | `InvalidMoveAccuracy` | Ordinary accuracy is outside `1–100`, or `bAlwaysHits` data is contradictory | `This move has invalid accuracy data: {MoveId}.` |
 | `ContradictoryMoveData` | Catalog, snapshot, request, or presentation facts disagree | `Move information does not match the current battle data: {MoveId}.` |
-| `InvalidHoldThreshold` | `T_hold` is missing, non-finite, or not greater than zero | `Move Details hold time must be greater than zero.` |
+| `InvalidHoldThreshold` | `T_tap` or `T_hold` is non-finite or not positive, or `T_tap >= T_hold` | `Confirm tap and hold times are invalid.` |
 | `InvalidOpponentCandidateCount` | Candidate construction produces fewer than one or attempts more than four decisions | `Opponent legal-choice count must be between 1 and 4; received {N}.` |
 | `OpponentPolicyWrongOwner` | The policy decision owner does not match the request | `The opponent decision belongs to the wrong Trainer.` |
 | `OpponentPolicyIllegalTarget` | The policy returns a target not allowed by the request | `The opponent selected an illegal target.` |
@@ -542,10 +550,13 @@ The `confirm_hold_progress` formula is:
 | Variable | Symbol | Type | Range | Description |
 |---|---|---|---|---|
 | Held time | `t` | Seconds | `0` or greater | Monotonic time since the accepted Confirm press |
+| Tap threshold | `T_tap` | Seconds | Greater than `0` and less than `T_hold` | User-approved value: `0.2` seconds |
 | Hold threshold | `T_hold` | Seconds | Greater than `0` | User-approved value: `1.5` seconds |
 | Hold progress | `H` | Fraction | `0`–`1` | Code-behind value rendered by the circular loading cue |
 
-- Releasing while `t < T_hold` is a tap.
+- Releasing while `0 <= t <= T_tap` is a tap.
+- Releasing while `T_tap < t < T_hold` cancels the attempted hold without
+  submitting.
 - Reaching `t >= T_hold` triggers the hold action exactly once.
 - The release after a triggered hold performs no action.
 - Cancellation resets `t` and `H` without submitting a move.
@@ -634,11 +645,13 @@ The general learnset database is not a dependency of this step.
 
 ## Tuning Knobs
 
-This system introduces one input tuning value and no new balance values.
+This system introduces two input tuning values and no new balance values.
 
 - Move power, accuracy, PP, type, and effects remain owned by the existing
   catalog.
 - The showcase configuration owns the two assigned Move IDs per Pokémon.
+- `T_tap` is the positive Confirm-tap threshold. The user-approved value is
+  `0.2` seconds.
 - `T_hold` is the positive Confirm-hold threshold. The user-approved value is
   `1.5` seconds.
 - The temporary opponent policy is always uniform; it has no weights or
@@ -694,9 +707,9 @@ This keeps the selector reusable and prevents duplicate balance settings.
 | Unavailable move | Keep it focusable and show its engine-provided reason |
 | Struggle | Show it only when supplied as the legal fallback; PP displays as a dash; full Details use the built-in Physical Category, Power `50`, typed `AlwaysHits`, and localized system description |
 | Navigation | Up and Down only; traverse assigned moves including unavailable ones, skip blank slots, and stop at the top and bottom without wrapping |
-| Confirm | Release before `T_hold` to submit the captured legal move or show its unavailable reason |
+| Confirm | Release at or before `T_tap` to submit the captured legal move or show its unavailable reason; release after `T_tap` but before `T_hold` to cancel the attempted hold without submitting |
 | Cancel | Return to Command Selection before acceptance |
-| Confirm progress | Expose `H` to a user-designed circular cue for holds that open or close Details; Cancel closes Details immediately without the cue |
+| Confirm progress | Expose `H` to a circular cue that straddles the focused tile's top-right edge and fills anti-clockwise; Cancel closes Details immediately without the cue |
 | Move details | Reach `T_hold` to open; release keeps it open; Up/Down updates it; reach `T_hold` again or press Cancel to close it |
 | Detail content | For ordinary moves, resolve localized name and short description from move presentation data and combine them with catalog Category, Power, and typed numeric or `AlwaysHits` accuracy; for Struggle, combine its localized system presentation with its engine-owned built-in definition |
 | Battle Info | `V` opens it from Move Selection or Details; `V` or Cancel closes it; freeze selector input and restore the same current mode, request, and focus; the user verifies this manually and no automated key-binding test is required |
@@ -761,10 +774,13 @@ effectiveness, targeting, or opponent selection.
    leave focus unchanged; no navigation wraps. Blank slots show no text, open no
    Details, and accept no confirmation.
 
-7. **GIVEN** the user-approved positive `T_hold` and `C` as Confirm:
+7. **GIVEN** the user-approved positive `T_tap`, `T_hold`, and `C` as Confirm:
 
-   - **WHEN** Confirm is released while `t < T_hold`, **THEN** exactly one tap
+   - **WHEN** Confirm is released while `0 <= t <= T_tap`, **THEN** exactly one tap
      result occurs for the captured current request and Move ID.
+   - **WHEN** Confirm is released while `T_tap < t < T_hold`, **THEN** the
+     attempted hold and `H` reset, the current mode and focus remain, and no
+     decision is submitted.
    - **WHEN** Confirm reaches `t >= T_hold` in Move Selection, **THEN** `H`
      reaches `1`, Move Details opens once, and the following release submits
      nothing.
@@ -776,9 +792,10 @@ effectiveness, targeting, or opponent selection.
    - **WHEN** key repeats, focus changes, input is cancelled, the application
      loses focus, Battle Info opens, or the request becomes stale, **THEN** the
      pending gesture and `H` reset without submission.
-   - **GIVEN** `T_hold` is missing, non-finite, zero, or negative, **WHEN** hold
-     configuration validates, **THEN** it returns `InvalidHoldThreshold` before
-     selector input activates and no Confirm gesture can begin.
+   - **GIVEN** either threshold is non-finite or not positive, or `T_tap >=
+     T_hold`, **WHEN** tap/hold configuration validates, **THEN** it returns
+     `InvalidHoldThreshold` before selector input activates and no Confirm
+     gesture can begin.
 
 8. **GIVEN** Move Selection or Move Details on a current request, **WHEN** `V`
    opens Battle Info, **THEN** selector input is frozen and its mode, request,
@@ -884,11 +901,13 @@ effectiveness, targeting, or opponent selection.
     Cancel returns to Command Selection without a decision or Battle-state
     change.
 
-15. **GIVEN** the user-approved `T_hold` and completed selector in FoundationMap
+15. **GIVEN** the user-approved `T_tap`, `T_hold`, and completed selector in FoundationMap
     PIE:
 
     - **WHEN** Confirm is tapped on a legal focused move in Move Selection or
       Move Details, **THEN** exactly one decision is submitted on release.
+    - **WHEN** Confirm is released after `T_tap` but before `T_hold`, **THEN**
+      progress resets and no decision is submitted.
     - **WHEN** Confirm is held to `T_hold` in either mode, **THEN** progress
       reaches `H = 1`, Details opens or closes exactly once, and the following
       release submits nothing. Struggle Details show the exact system payload

@@ -13,6 +13,13 @@ public:
 	{
 		Widget.ConfirmHoldThresholdSeconds = Seconds;
 	}
+
+	static void SetTapThreshold(
+		UBattleMoveSelectorWidget& Widget,
+		const float Seconds)
+	{
+		Widget.ConfirmTapThresholdSeconds = Seconds;
+	}
 };
 
 namespace BattleMoveSelectorWidgetTests
@@ -252,7 +259,7 @@ namespace BattleMoveSelectorWidgetTests
 		TestEqual(TEXT("Details-close hold emits no selection"), SelectionCount, 0);
 
 		TestTrue(TEXT("Legal tap begins"), Widget->HandleConfirmStarted());
-		Widget->AdvanceConfirmHold(0.25f);
+		Widget->AdvanceConfirmHold(0.1f);
 		TestTrue(TEXT("Legal tap completes"), Widget->HandleConfirmCompleted());
 		TestEqual(TEXT("Legal tap emits exactly one intent"), SelectionCount, 1);
 		TestTrue(TEXT("Intent retains exact request and move"),
@@ -260,6 +267,20 @@ namespace BattleMoveSelectorWidgetTests
 				&& LastIntent.MoveId == LegalMove
 				&& AreBattleDecisionRequestsExactlyEqual(
 					LastIntent.Request, MakeProjection().Request));
+
+		TestTrue(TEXT("Fresh projection enables attempted-hold test"),
+			Widget->ApplyProjection(MakeProjection(42), true, Error));
+		TestTrue(TEXT("Attempted hold begins"), Widget->HandleConfirmStarted());
+		Widget->AdvanceConfirmHold(0.75f);
+		TestTrue(TEXT("Attempted-hold release is consumed"),
+			Widget->HandleConfirmCompleted());
+		Widget->TryGetDisplayState(State);
+		TestEqual(TEXT("Attempted-hold release submits nothing"),
+			SelectionCount, 1);
+		TestEqual(TEXT("Attempted-hold release stays in selection"),
+			State.Mode, EBattleMoveSelectorMode::Selection);
+		TestEqual(TEXT("Attempted-hold release resets progress"),
+			State.ConfirmHoldProgress, 0.0f);
 		return true;
 	}
 
@@ -305,6 +326,14 @@ namespace BattleMoveSelectorWidgetTests
 		TestFalse(TEXT("A non-positive hold threshold rejects activation"),
 			Widget->ApplyProjection(MakeProjection(42), true, Error));
 		TestEqual(TEXT("Hold threshold has its exact typed error"),
+			Error.Code,
+			EBattleSelectionErrorCode::InvalidHoldThreshold);
+
+		FBattleMoveSelectorWidgetTestFixture::SetHoldThreshold(*Widget, 1.5f);
+		FBattleMoveSelectorWidgetTestFixture::SetTapThreshold(*Widget, 1.5f);
+		TestFalse(TEXT("Tap threshold must remain below hold threshold"),
+			Widget->ApplyProjection(MakeProjection(43), true, Error));
+		TestEqual(TEXT("Contradictory tap threshold uses typed threshold error"),
 			Error.Code,
 			EBattleSelectionErrorCode::InvalidHoldThreshold);
 		return true;

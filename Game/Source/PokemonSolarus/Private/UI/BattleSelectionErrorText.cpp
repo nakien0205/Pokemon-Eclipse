@@ -99,7 +99,7 @@ bool TryBuildBattleSelectionErrorText(
 	case EBattleSelectionErrorCode::InvalidHoldThreshold:
 		OutText = LOCTEXT(
 			"InvalidHoldThreshold",
-			"Move Details hold time must be greater than zero.");
+			"Confirm tap and hold times are invalid.");
 		return true;
 	case EBattleSelectionErrorCode::InvalidOpponentCandidateCount:
 		OutText = FText::Format(

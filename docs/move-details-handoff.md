@@ -1,38 +1,52 @@
 # Move Details UMG Handoff
 
-**Status:** Incomplete; do not claim Blueprint compilation or PIE validation.
+**Status:** Native/input and hold-cue slice implemented; full PIE acceptance
+remains open.
+
+## Current owner-approved interaction
+
+- Arrow keys navigate; `C` confirms; `X` cancels; `V` opens Battle Info.
+- `T_tap = 0.2` seconds: releasing `C` at or before this time submits the
+  captured move.
+- Releasing after `T_tap` but before `T_hold = 1.5` seconds cancels the
+  attempted hold, resets progress, and submits nothing.
+- Reaching `T_hold` opens or closes Move Details exactly once; its release does
+  not submit a move.
+- The circular cue straddles the focused tile's top-right edge and fills
+  anti-clockwise.
 
 ## Verified live-editor state
 
 - Unreal MCP is connected and its `list_toolsets`, `describe_toolset`, and
   `call_tool` endpoints respond.
-- PIE was inactive when the work began.
-- `/Game/UI/Battle/WBP_BattleMoveDetails` exists only as an unsaved, dirty
-  editor asset. It does not exist yet as
-  `Game/Content/UI/Battle/WBP_BattleMoveDetails.uasset` on disk.
-- The new asset contains an initial reusable modal hierarchy: a full-screen
-  dimmer, a centered dialog, identity/statistics columns, and the component
-  names required by `design/ux/move-details.md`.
-- `WBP_BattleHUD` was clean and was not changed.
-- `WBP_BattleMoveSelector` was already dirty and was not changed or saved.
+- PIE was stopped after the last manual check.
+- `WBP_BattleMoveDetails`, `WBP_BattleMoveSelector`, and
+  `WBP_BattleMoveTile` are saved editor assets in the current working tree.
+- `M_BattleMoveHoldRing` is saved and its material compiles after the sweep
+  correction.
+- `WBP_BattleMoveTile` places the cue above the tile and shifts it by half its
+  size so its center sits on the tile's top-right corner.
 
-## Exact continuation point
+## Implementation log
 
-The new asset needs a presentation-only Blueprint function that accepts
-`FBattleMoveSelectorDisplayState`, hides itself outside `Details` mode, and
-maps the focused non-blank slot to its fields. The attempted Blueprint DSL
-graph was rejected before compilation because:
+The following work was performed in this session:
 
-1. A partial struct-output binding used the wrong positions; the full struct
-   order is required.
-2. `FormatText` exposes only its initial `Format` pin through this tool path,
-   so the current/max PP formatting needs a supported graph-node construction
-   or an editor-UI implementation.
-3. The DSL rejects sequential statements after an exec-branch node; the graph
-   must use an explicit supported flow layout.
+- Removed the diagnostic hard-coded `0.5` progress parameter from
+  `ApplyConfirmHoldProgress`; it now receives the actual normalized hold value.
+- Made the cue visible above the opaque tile surface and collapsed it when
+  unfocused or at zero progress.
+- Fixed the custom material UV input so the shader can compile.
+- Positioned the 46px cue at the tile's top-right edge.
+- Corrected the anti-clockwise sweep mapping. The prior reversed equation
+  consumed the missing lower-left quarter first, which caused the apparent
+  delay and the 60% maximum shown in the PIE screenshot.
+- Added `T_tap = 0.2` seconds to selector validation and input handling.
+- Added focused automation coverage for tap, abandoned hold, and invalid
+  threshold ordering.
+- Updated the Four-Move Battle Selection GDD and quick spec.
 
-No successful function graph, delegate binding, compile result, save result,
-or PIE result exists.
+The native editor build succeeded and the focused selector automation passed
+2/2. Final actual-size PIE validation remains an owner gate.
 
 ## Required constraints
 
@@ -40,20 +54,19 @@ or PIE result exists.
   `design/ux/move-details.md`, and the Move Details section of
   `design/gdd/four-move-battle-selection.md` first.
 - Use the `unreal-engine-mcp-codex` skill. Serialize every Unreal MCP call.
-- Preserve all existing dirty work. Do not modify or save
-  `WBP_BattleMoveSelector` unless its current unsaved content is inspected and
-  the owner explicitly confirms that it is safe to touch.
-- Keep the write set to `WBP_BattleMoveDetails`, `WBP_BattleHUD`, and only a
-  necessary selector binding. Do not modify C++, BattleEngine, input, source
-  data, tiles, Battle Info, or unrelated assets.
+- Preserve all existing dirty work. The authorized write set for this slice is
+  the selector input code/tests, `WBP_BattleMoveDetails`,
+  `WBP_BattleMoveSelector`, `WBP_BattleMoveTile`, and
+  `M_BattleMoveHoldRing`, plus the directly related design records.
+- Do not modify BattleEngine, source data, Battle Info, or unrelated assets.
 - Do not commit, stage, reset, checkout, branch, or publish.
 
 ## Completion evidence
 
-- The three permitted assets compile successfully, each result reported
-  separately.
-- In FoundationMap PIE at 1920x1080 and 1280x720, verify ordinary move and
-  Struggle contents, Up/Down refresh, open/close hold, Cancel, Battle Info
-  overlay and restoration, and stale-request refresh.
+- Confirm the affected widget/material assets compile successfully.
+- In FoundationMap PIE at 1920x1080 and 1280x720, verify the tap window,
+  abandoned-hold cancellation, full 1.5-second cue completion, ordinary move
+  and Struggle contents, Up/Down refresh, open/close hold, Cancel, Battle Info
+  overlay/restoration, and stale-request refresh.
 - Report PIE facts separately from Blueprint compilation. Do not claim Step 1
   acceptance, cook/package success, or unrelated validation.

@@ -141,6 +141,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Battle|UI|Move")
 	float ConfirmHoldThresholdSeconds = 1.5f;
 
+	/** Releases no later than this threshold count as taps; later pre-hold releases cancel. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Battle|UI|Move")
+	float ConfirmTapThresholdSeconds = 0.2f;
+
 private:
 #if WITH_DEV_AUTOMATION_TESTS
 	friend class FBattleMoveSelectorWidgetTestFixture;

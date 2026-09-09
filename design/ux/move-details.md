@@ -9,9 +9,11 @@
 ## Purpose
 
 Move Details presents the currently focused move's reference data without
-changing the active Battle decision. It opens after the existing 1.5-second
-Confirm hold and remains open until the existing close-hold, Cancel, Battle
-Info, or stale-request behavior closes it.
+changing the active Battle decision. It opens after the approved 1.5-second
+Confirm hold and remains open until the close-hold, Cancel, Battle Info, or
+stale-request behavior closes it. A Confirm release at or before `T_tap = 0.2`
+seconds is a tap and submits; a release after `T_tap` but before `T_hold` is an
+abandoned hold and submits nothing.
 
 ## Layout Specification
 
@@ -62,8 +64,8 @@ from `WBP_BattleMoveSelector`.
 - Selection mode, Cancel, completed close-hold, Battle Info, deactivation, and
   stale refresh hide the panel because the existing selector state leaves
   `Details`.
-- Existing tap submission, hold, Cancel, Battle Info, stale-request, and
-  input-freeze rules remain unchanged.
+- Existing Cancel, Battle Info, stale-request, and input-freeze rules remain
+  unchanged. The approved tap/abandoned-hold/hold timing above is authoritative.
 - The panel does not submit a move or alter BattleEngine state, PP, RNG, events,
   replay, or input contracts.
 
@@ -87,7 +89,7 @@ from `WBP_BattleMoveSelector`.
 
 ## Scope Boundary
 
-This work changes only `WBP_BattleMoveDetails`, `WBP_BattleHUD`,
-`WBP_BattleMoveSelector`, and this spec. It excludes C++ contracts,
-BattleEngine, source data, input mappings, move tiles, Battle Info, and all
+This work changes only the Move Details presentation, selector timing
+code-behind, selector/tile bindings, hold-cue material, and this spec. It
+excludes BattleEngine, source data, input mappings, Battle Info, and all
 unrelated assets.

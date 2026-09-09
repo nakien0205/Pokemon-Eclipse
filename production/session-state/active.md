@@ -4,13 +4,13 @@ Mode: PLAYABLE
 Epic: Battle System
 Roadmap: Fast reusable Battle roadmap through strategic opponent AI
 Milestone: Step 1 — Four-Move Battle Selection
-State: Design accepted; implementation not started
+State: Native Step 1 selector/cue slice implemented; full PIE acceptance open
 
 <!-- /STATUS -->
 
 # Active Project State
 
-**Updated:** 2026-09-07
+**Updated:** 2026-09-09
 
 ## Current Goal
 
@@ -86,10 +86,10 @@ The accepted Four-Move Battle Selection design currently requires:
 
 The temporary loadout is a selector proof, not the final strategic move set.
 
-## Required Architecture Work
+## Completed Architecture Work
 
-The accepted Step 1 GDD explicitly requires two architecture decisions before
-the affected implementation:
+The accepted Step 1 GDD required two bounded architecture decisions before the
+affected implementation. Both decisions are accepted:
 
 1. **Opponent-policy ADR**
 
@@ -105,8 +105,8 @@ the affected implementation:
      move presentation and observer-safe selector information.
    * Do not design a general future presentation framework.
 
-These ADRs are required because the accepted GDD currently requires them, not
-because all PLAYABLE work normally requires architecture review.
+These ADRs are complete prerequisites for the current implementation and must
+not be reopened for this cue/input correction.
 
 Use the lean review rule from `AGENTS.md`:
 
@@ -116,8 +116,12 @@ Do not continue architecture-review loops for advisory future concerns.
 
 ## Resolved User-Owned Decision
 
-The user approved the positive Confirm-hold threshold required by the accepted
-GDD: `T_hold = 1.5` seconds.
+The user approved the Confirm timing contract required by the current selector
+slice: `T_tap = 0.2` seconds and `T_hold = 1.5` seconds. A release at or before
+`T_tap` submits; a release after `T_tap` but before `T_hold` cancels without
+submitting; reaching `T_hold` opens or closes Move Details without submitting.
+The circular cue straddles the focused tile's top-right edge and fills
+anti-clockwise.
 
 The key mapping itself is already closed:
 
@@ -197,13 +201,9 @@ Neither is permission to implement later systems now.
 
 ## Next
 
-1. Complete the bounded opponent-policy ADR required by the accepted Step 1 GDD.
-2. Complete the bounded presentation-composition ADR required by the accepted
-   Step 1 GDD.
-3. Prepare and independently approve the scoped Step 1 implementation draft.
-4. Implement Step 1 in PLAYABLE mode.
-5. Run focused validation and a complete Step 1 PIE battle.
-6. Stop and obtain Step 1 acceptance before beginning roadmap Step 2.
+1. Owner-complete the affected Step 1 PIE checks at the required resolutions.
+2. Record the PIE result separately from native build and focused automation.
+3. Stop and obtain Step 1 acceptance before beginning roadmap Step 2.
 
 Historical Battle implementation/evidence remains available in the repository
 and Git history. It is not active-session context unless a current task needs it.

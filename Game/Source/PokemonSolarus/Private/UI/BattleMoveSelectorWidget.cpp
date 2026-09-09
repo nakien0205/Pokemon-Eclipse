@@ -101,13 +101,15 @@ bool UBattleMoveSelectorWidget::ValidateProjection(
 	FBattleSelectionError& OutError) const
 {
 	OutError.Reset();
-	if (!FMath::IsFinite(ConfirmHoldThresholdSeconds)
-		|| ConfirmHoldThresholdSeconds <= 0.0f)
+	if (!FMath::IsFinite(ConfirmTapThresholdSeconds)
+		|| !FMath::IsFinite(ConfirmHoldThresholdSeconds)
+		|| ConfirmTapThresholdSeconds <= 0.0f
+		|| ConfirmHoldThresholdSeconds <= ConfirmTapThresholdSeconds)
 	{
 		SetSelectorError(
 			OutError,
 			EBattleSelectionErrorCode::InvalidHoldThreshold,
-			TEXT("The selector hold threshold is not finite and positive."));
+			TEXT("The selector tap and hold thresholds are invalid."));
 		return false;
 	}
 	if (!InProjection.Request.IsValid()
@@ -490,12 +492,17 @@ bool UBattleMoveSelectorWidget::HandleConfirmCompleted()
 	}
 
 	const bool bWasHoldComplete = bConfirmHoldCompleted;
+	const float PressHeldSeconds = ConfirmHeldSeconds;
 	const FBattleDecisionRequest PressRequest = CapturedRequest;
 	const FBattleDecision PressDecision = CapturedDecision;
 	const FMoveId PressMoveId = CapturedMoveId;
 	const EBattleMoveSelectorMode PressMode = CapturedMode;
 	ResetGestureState(true);
 	if (bWasHoldComplete)
+	{
+		return true;
+	}
+	if (PressHeldSeconds > ConfirmTapThresholdSeconds)
 	{
 		return true;
 	}
