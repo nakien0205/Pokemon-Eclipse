@@ -4,7 +4,7 @@ Mode: PLAYABLE
 Epic: Battle System
 Roadmap: Fast reusable Battle roadmap through strategic opponent AI
 Milestone: Step 1 — Four-Move Battle Selection
-State: Native Step 1 selector/cue slice implemented; full PIE acceptance open
+State: Step 1 accepted by owner; ready to begin Step 2 planning
 
 <!-- /STATUS -->
 
@@ -201,9 +201,12 @@ Neither is permission to implement later systems now.
 
 ## Next
 
-1. Owner-complete the affected Step 1 PIE checks at the required resolutions.
-2. Record the PIE result separately from native build and focused automation.
-3. Stop and obtain Step 1 acceptance before beginning roadmap Step 2.
+1. Begin Step 2 planning from the roadmap and define its bounded playable goal.
+2. Preserve the Step 1 contracts and owner-approved input/cue behavior while
+   planning the next slice.
+3. Step 1 automation is now observed passing across two runs: 21/21 in the
+   first run and the corrected HUD fixture 1/1 in the follow-up run. The owner
+   has accepted the PIE gate and authorized moving forward.
 
 Historical Battle implementation/evidence remains available in the repository
 and Git history. It is not active-session context unless a current task needs it.

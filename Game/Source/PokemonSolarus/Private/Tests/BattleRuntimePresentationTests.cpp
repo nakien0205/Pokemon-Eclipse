@@ -125,6 +125,13 @@ public:
 		HUD.MoveSelector = MoveSelector;
 		HUD.HealthPanel_Player = PlayerHealthPanel;
 		HUD.HealthPanel_Opponent = OpponentHealthPanel;
+		// Keep the native HUD fixture aligned with the live required bindings,
+		// including the reusable Battle Info modal added after the original test.
+		HUD.Canvas_BattleInfoModal = NewObject<UTextBlock>(&HUD);
+		HUD.Text_SelectedPokemonName = NewObject<UTextBlock>(&HUD);
+		HUD.Text_SelectedPokemonHealth = NewObject<UTextBlock>(&HUD);
+		HUD.Text_BattleInfoLeftArrow = NewObject<UTextBlock>(&HUD);
+		HUD.Text_BattleInfoRightArrow = NewObject<UTextBlock>(&HUD);
 		HUD.LastValidatedDisplayState = FBattleHUDDisplayState();
 		HUD.bNativeConstructed = true;
 		HUD.bHasValidatedDisplayState = false;

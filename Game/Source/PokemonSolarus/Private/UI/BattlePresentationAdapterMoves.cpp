@@ -9,7 +9,7 @@
 
 namespace
 {
-	constexpr int32 SelectorCapacity = 4;
+	constexpr int32 PresentationSelectorCapacity = 4;
 
 	void SetError(
 		FBattleSelectionError& OutError,
@@ -532,7 +532,7 @@ bool FBattlePresentationAdapter::TryBuildMoveSelectorProjection(
 		&& PresentedRequest.GetLegalMoveIds()[0] == StruggleId;
 	FBattleMoveSelectorProjection Candidate;
 	Candidate.Request = PresentedRequest;
-	Candidate.Slots.Reserve(SelectorCapacity);
+	Candidate.Slots.Reserve(PresentationSelectorCapacity);
 
 	if (bStruggleRequest)
 	{
@@ -546,7 +546,7 @@ bool FBattlePresentationAdapter::TryBuildMoveSelectorProjection(
 	}
 	else
 	{
-		if (Battler->Moves.IsEmpty() || Battler->Moves.Num() > SelectorCapacity
+		if (Battler->Moves.IsEmpty() || Battler->Moves.Num() > PresentationSelectorCapacity
 			|| PresentedRequest.GetLegalMoveIds().Contains(StruggleId))
 		{
 			SetError(OutError, EBattleSelectionErrorCode::ContradictoryMoveData,
@@ -601,7 +601,7 @@ bool FBattlePresentationAdapter::TryBuildMoveSelectorProjection(
 		}
 	}
 
-	while (Candidate.Slots.Num() < SelectorCapacity)
+	while (Candidate.Slots.Num() < PresentationSelectorCapacity)
 	{
 		Candidate.Slots.Add(MakeBlankSlot(Candidate.Slots.Num() + 1));
 	}

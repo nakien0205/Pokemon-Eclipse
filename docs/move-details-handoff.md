@@ -1,7 +1,7 @@
 # Move Details UMG Handoff
 
-**Status:** Native/input and hold-cue slice implemented; full PIE acceptance
-remains open.
+**Status:** Native/input and hold-cue slice implemented; owner accepted the
+PIE gate on 2026-09-09. Step 1 may proceed to Step 2 planning.
 
 ## Current owner-approved interaction
 
@@ -17,8 +17,8 @@ remains open.
 
 ## Verified live-editor state
 
-- Unreal MCP is connected and its `list_toolsets`, `describe_toolset`, and
-  `call_tool` endpoints respond.
+- Unreal MCP responded during the pre-restart inspection; it became
+  unavailable after the editor restart used for the final fixture rebuild.
 - PIE was stopped after the last manual check.
 - `WBP_BattleMoveDetails`, `WBP_BattleMoveSelector`, and
   `WBP_BattleMoveTile` are saved editor assets in the current working tree.
@@ -46,7 +46,13 @@ The following work was performed in this session:
 - Updated the Four-Move Battle Selection GDD and quick spec.
 
 The native editor build succeeded and the focused selector automation passed
-2/2. Final actual-size PIE validation remains an owner gate.
+2/2. The owner accepted the final actual-size PIE result on 2026-09-09.
+
+Automation note: 21/22 tests were observed passing before the final HUD
+fixture correction. After replacing the abstract fixture placeholder with a
+concrete `UTextBlock`, the affected HUD test was rerun and passed (1/1).
+Together with the earlier 21 results, all 22 Step 1 automation tests are now
+observed passing across the two runs.
 
 ## Required constraints
 
@@ -68,5 +74,5 @@ The native editor build succeeded and the focused selector automation passed
   abandoned-hold cancellation, full 1.5-second cue completion, ordinary move
   and Struggle contents, Up/Down refresh, open/close hold, Cancel, Battle Info
   overlay/restoration, and stale-request refresh.
-- Report PIE facts separately from Blueprint compilation. Do not claim Step 1
-  acceptance, cook/package success, or unrelated validation.
+- Report PIE facts separately from Blueprint compilation. Step 1 acceptance is
+  now owner-approved; cook/package success remains unclaimed and out of scope.
