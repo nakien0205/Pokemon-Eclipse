@@ -3,8 +3,8 @@
 Mode: PLAYABLE
 Epic: Battle System
 Roadmap: Fast reusable Battle roadmap through strategic opponent AI
-Milestone: Step 1 — Four-Move Battle Selection
-State: Step 1 accepted by owner; ready to begin Step 2 planning
+Milestone: Step 2 — Command Child Flows
+State: Step 2 implemented, PIE-verified, and accepted by owner
 
 <!-- /STATUS -->
 
@@ -14,10 +14,10 @@ State: Step 1 accepted by owner; ready to begin Step 2 planning
 
 ## Current Goal
 
-Make **Four-Move Battle Selection** playable on top of the existing accepted
-one-Pokemon battle.
+Make **Command Child Flows** playable on top of the accepted Four-Move Battle
+Selection and existing one-Pokemon battle.
 
-The current milestone is Step 1 only.
+The current milestone is Step 2 only.
 
 Long-term Solarus scope and later Battle roadmap steps remain valid, but they do
 not create current implementation work.
@@ -26,7 +26,7 @@ not create current implementation work.
 
 Primary current design:
 
-* `design/gdd/four-move-battle-selection.md`
+* `design/gdd/command-child-flows.md`
 
 Roadmap:
 
@@ -62,9 +62,9 @@ It already proves:
 Treat the existing BattleEngine and completed Battle mechanics as a stable
 foundation.
 
-Do not redesign or improve that foundation unless Step 1 proves a specific gap.
+Do not redesign or improve that foundation unless Step 2 proves a specific gap.
 
-## Current Step 1 Scope
+## Completed Step 1 Scope
 
 The accepted Four-Move Battle Selection design currently requires:
 
@@ -134,9 +134,8 @@ Do not reopen those bindings.
 
 ## Explicitly Out of Scope
 
-Do not begin these while Step 1 is active:
+Do not begin these while Step 2 is active:
 
-* Command Child Flows / roadmap Step 2;
 * First Battle Item / Step 3;
 * Fifty-Pokemon Switching Set / Step 4;
 * broader Move Pools / Step 5;
@@ -147,12 +146,12 @@ Do not begin these while Step 1 is active:
 * C11A deferred catalog-gap closure;
 * Cry for Help or wild reinforcement;
 * unrelated BattleEngine refactoring;
-* replay or transaction improvement not required by Step 1;
+* replay or transaction improvement not required by Step 2;
 * unrelated test expansion;
 * visual redesign or user-owned art changes.
 
 Future requirements may be noted as technical debt or future work. They must not
-expand Step 1.
+expand Step 2.
 
 ## Existing Deferred State
 
@@ -164,14 +163,14 @@ Its six catalog gaps remain deferred until their required accepted data arrives.
 
 C11B is accepted complete.
 
-Neither state is part of the current Step 1 implementation unless new accepted
+Neither state is part of the current Step 2 implementation unless new accepted
 catalog data directly triggers one of the existing deferred guards.
 
-Do not rerun C11 release-gate work merely because Step 1 is active.
+Do not rerun C11 release-gate work merely because Step 2 is active.
 
 ## Validation Policy
 
-Use validation appropriate to Step 1.
+Use validation appropriate to Step 2.
 
 During implementation:
 
@@ -184,14 +183,14 @@ During implementation:
 
 Do not run the complete C11 production evidence process.
 
-At Step 1 completion, perform the accepted GDD's milestone validation and one
+At Step 2 completion, perform the accepted GDD's milestone validation and one
 broader regression/review appropriate to the shared code actually changed.
 
 ## Current Development Rule
 
-For Step 1:
+For Step 2:
 
-> Build only what is necessary to make Four-Move Battle Selection playable.
+> Build only what is necessary to make Command Child Flows playable.
 
 The full game vision remains valid.
 
@@ -201,12 +200,12 @@ Neither is permission to implement later systems now.
 
 ## Next
 
-1. Begin Step 2 planning from the roadmap and define its bounded playable goal.
-2. Preserve the Step 1 contracts and owner-approved input/cue behavior while
-   planning the next slice.
-3. Step 1 automation is now observed passing across two runs: 21/21 in the
-   first run and the corrected HUD fixture 1/1 in the follow-up run. The owner
-   has accepted the PIE gate and authorized moving forward.
+1. Start a fresh session to scope and design Step 3 — First Battle Item.
+2. Preserve the accepted Step 2 child-flow contracts while planning the Bag
+   item interaction and its BattleEngine transaction boundary.
+
+The completed implementation and validation record is
+`docs/command-child-flows-implementation.md`.
 
 Historical Battle implementation/evidence remains available in the repository
 and Git history. It is not active-session context unless a current task needs it.

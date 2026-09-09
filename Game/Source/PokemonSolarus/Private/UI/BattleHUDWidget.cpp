@@ -38,6 +38,7 @@ bool UBattleHUDWidget::ApplyHUDDisplayState(
 	bCommandInputEnabled = true;
 	MoveSelector->DeactivateSelector();
 	MoveSelector->SetVisibility(ESlateVisibility::Collapsed);
+	CollapseCommandChildFlows();
 	CommandUI->SetVisibility(ESlateVisibility::Visible);
 	SetVisibility(ESlateVisibility::Visible);
 	return true;
@@ -125,6 +126,7 @@ bool UBattleHUDWidget::ApplyValidatedHUDChildren(
 void UBattleHUDWidget::HideRootPresentation()
 {
 	SetVisibility(ESlateVisibility::Collapsed);
+	CollapseCommandChildFlows();
 	ClearBattleInfoSession();
 	bPresentationVisible = false;
 	bCommandInputEnabled = false;
@@ -142,6 +144,7 @@ void UBattleHUDWidget::CollapsePresentation()
 		MoveSelector->DeactivateSelector();
 		MoveSelector->SetVisibility(ESlateVisibility::Collapsed);
 	}
+	CollapseCommandChildFlows();
 	ClearBattleInfoSession();
 }
 
@@ -172,6 +175,7 @@ void UBattleHUDWidget::NativeConstruct()
 		MoveSelector->DeactivateSelector();
 		MoveSelector->SetVisibility(ESlateVisibility::Collapsed);
 	}
+	CollapseCommandChildFlows();
 	InitializeHealthPanelVisibility();
 	ConstructedNativeDelegate.Broadcast(*this);
 }

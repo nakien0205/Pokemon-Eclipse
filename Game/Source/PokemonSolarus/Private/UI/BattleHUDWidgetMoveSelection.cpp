@@ -17,6 +17,7 @@ namespace
 void UBattleHUDWidget::DisableBattleInputPreservingPresentation()
 {
 	ClearBattleInfoSession();
+	CollapseCommandChildFlows();
 	bCommandInputEnabled = false;
 	if (MoveSelector)
 	{

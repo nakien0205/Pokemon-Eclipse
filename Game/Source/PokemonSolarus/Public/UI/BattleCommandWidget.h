@@ -20,7 +20,7 @@ struct POKEMONSOLARUS_API FBattleCommandAvailability
 {
 	GENERATED_BODY()
 
-	/** Whether Confirm may emit a local request for this command. */
+	/** Whether Confirm may emit an engine-backed request; Bag/Pokemon local flows may still open when false. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Battle|UI|Command")
 	bool bAvailable = false;
 

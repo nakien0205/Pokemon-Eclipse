@@ -12,6 +12,12 @@ namespace
 	{
 		return !Text.ToString().TrimStartAndEnd().IsEmpty();
 	}
+
+	bool IsLocalChildFlowCommand(const EBattleUICommand Command)
+	{
+		return Command == EBattleUICommand::Bag
+			|| Command == EBattleUICommand::Pokemon;
+	}
 }
 
 UBattleCommandWidget::UBattleCommandWidget(const FObjectInitializer& ObjectInitializer)
@@ -147,7 +153,7 @@ bool UBattleCommandWidget::ConfirmFocusedCommand()
 		return false;
 	}
 
-	if (!Availability->bAvailable)
+	if (!Availability->bAvailable && !IsLocalChildFlowCommand(FocusedCommand))
 	{
 		CurrentBattleText = Availability->UnavailableReason;
 		BroadcastBattleText();

@@ -353,14 +353,12 @@ bool FBattleCommandReentrantDelegateTest::RunTest(const FString& Parameters)
 	}
 
 	FBattleCommandDisplayState TextNavigateState = MakeAvailableCommandState();
-	TextNavigateState.Bag.bAvailable = false;
-	TextNavigateState.Bag.UnavailableReason = FText::FromString(TEXT("Text Bag reason."));
+	TextNavigateState.Fight.bAvailable = false;
+	TextNavigateState.Fight.UnavailableReason = FText::FromString(TEXT("Text Fight reason."));
 	TextNavigateState.Run.bAvailable = false;
 	TextNavigateState.Run.UnavailableReason = FText::FromString(TEXT("Text Run reason."));
 	TestTrue(TEXT("The text-listener navigation test starts from valid state"),
 		TextNavigateWidget->ApplyDisplayState(TextNavigateState));
-	TestTrue(TEXT("The text-listener navigation test focuses unavailable Bag"),
-		TextNavigateWidget->Navigate(FVector2D(1.0, 0.0)));
 
 	TArray<FString> TextNavigateNotificationOrder;
 	bool bTextListenerNavigated = false;
@@ -381,10 +379,10 @@ bool FBattleCommandReentrantDelegateTest::RunTest(const FString& Parameters)
 				TEXT("Text:%s"),
 				*TextValue));
 			if (!bTextListenerNavigated
-				&& TextValue == TEXT("Text Bag reason."))
+				&& TextValue == TEXT("Text Fight reason."))
 			{
 				bTextListenerNavigated = true;
-				TextNavigateWidget->Navigate(FVector2D(0.0, -1.0));
+				TextNavigateWidget->Navigate(FVector2D(1.0, 0.0));
 			}
 		});
 
@@ -394,19 +392,20 @@ bool FBattleCommandReentrantDelegateTest::RunTest(const FString& Parameters)
 		TextNavigateNotificationOrder.Num(), 3);
 	if (TextNavigateNotificationOrder.Num() == 3)
 	{
-		TestEqual(TEXT("Unavailable Confirm first reaffirms the current Bag reason"),
-			TextNavigateNotificationOrder[0], FString(TEXT("Text:Text Bag reason.")));
-		TestEqual(TEXT("Listener navigation then publishes final Run focus"),
+		TestEqual(TEXT("Unavailable Confirm first reaffirms the current Fight reason"),
+			TextNavigateNotificationOrder[0], FString(TEXT("Text:Text Fight reason.")));
+		TestEqual(TEXT("Listener navigation then publishes final Bag focus"),
 			TextNavigateNotificationOrder[1], FString::Printf(
 				TEXT("Focus:%d"),
-				static_cast<int32>(EBattleUICommand::Run)));
-		TestEqual(TEXT("Listener navigation publishes matching Run text last"),
-			TextNavigateNotificationOrder[2], FString(TEXT("Text:Text Run reason.")));
+				static_cast<int32>(EBattleUICommand::Bag)));
+		TestEqual(TEXT("Listener navigation publishes matching Bag text last"),
+			TextNavigateNotificationOrder[2], FString::Printf(
+				TEXT("Text:%s"), *TextNavigateState.NormalPrompt.ToString()));
 	}
-	TestEqual(TEXT("Text-listener navigation leaves final focus on Run"),
-		GetFocusedCommand(*this, TextNavigateWidget), EBattleUICommand::Run);
-	TestEqual(TEXT("Text-listener navigation leaves final text consistent with Run"),
-		GetCurrentBattleText(*this, TextNavigateWidget), FString(TEXT("Text Run reason.")));
+	TestEqual(TEXT("Text-listener navigation leaves final focus on Bag"),
+		GetFocusedCommand(*this, TextNavigateWidget), EBattleUICommand::Bag);
+	TestEqual(TEXT("Text-listener navigation leaves final text consistent with Bag"),
+		GetCurrentBattleText(*this, TextNavigateWidget), TextNavigateState.NormalPrompt.ToString());
 
 	UBattleCommandWidget* LoopWidget = NewObject<UBattleCommandWidget>();
 	if (!TestNotNull(TEXT("The bounded re-entry widget exists"), LoopWidget))
@@ -535,14 +534,24 @@ bool FBattleCommandUnavailableActivationTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Focus publishes the unavailable reason once"),
 		TextSignalCount, SignalsAfterApply + 1);
 
-	TestFalse(TEXT("Unavailable Confirm does not activate"), Widget->ConfirmFocusedCommand());
-	TestEqual(TEXT("Unavailable Confirm emits no pressed signal"), PressedCount, 0);
-	TestEqual(TEXT("Unavailable Confirm emits no command request"), RequestCount, 0);
-	TestEqual(TEXT("Unavailable Confirm reaffirms the supplied reason"),
-		TextSignalCount, SignalsAfterApply + 2);
-	TestEqual(TEXT("The reaffirmed text remains the supplied reason"),
+	TestTrue(TEXT("Unavailable Bag opens its local child flow"), Widget->ConfirmFocusedCommand());
+	TestEqual(TEXT("Unavailable Bag emits one pressed signal"), PressedCount, 1);
+	TestEqual(TEXT("Unavailable Bag emits one local request"), RequestCount, 1);
+	TestEqual(TEXT("Local activation does not replace the supplied reason"),
+		TextSignalCount, SignalsAfterApply + 1);
+	TestEqual(TEXT("The cached text remains the supplied reason"),
 		GetCurrentBattleText(*this, Widget), FString(TEXT("There are no usable items.")));
 
+	State.Run.bAvailable = false;
+	State.Run.UnavailableReason = FText::FromString(TEXT("You cannot run."));
+	TestTrue(TEXT("Updated state remains valid"), Widget->ApplyDisplayState(State));
+	TestTrue(TEXT("Fight Down focuses Pokemon"), Widget->Navigate(FVector2D(0.0, -1.0)));
+	TestTrue(TEXT("Pokemon Right focuses unavailable Run"), Widget->Navigate(FVector2D(1.0, 0.0)));
+	TestFalse(TEXT("Unavailable Run does not activate"), Widget->ConfirmFocusedCommand());
+	TestEqual(TEXT("Unavailable Run emits no extra pressed signal"), PressedCount, 1);
+	TestEqual(TEXT("Unavailable Run emits no extra request"), RequestCount, 1);
+
+	TestTrue(TEXT("Run Up returns to Bag"), Widget->Navigate(FVector2D(0.0, 1.0)));
 	TestTrue(TEXT("Returning focus to Fight succeeds"), Widget->Navigate(FVector2D(-1.0, 0.0)));
 	TestEqual(TEXT("Available focus restores the normal prompt"),
 		GetCurrentBattleText(*this, Widget), State.NormalPrompt.ToString());

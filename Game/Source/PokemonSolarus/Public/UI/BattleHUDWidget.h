@@ -11,6 +11,7 @@
 class FBattleHUDProductionLifecycleTestFixture;
 class FBattlePresentationAdapterTestFixture;
 class FBattleRuntimePresentationTestFixture;
+class FBattleCommandChildFlowTestFixture;
 #endif
 class UBattleHUDWidget;
 class UBattlePokemonHealthPanel;
@@ -136,6 +137,14 @@ public:
 	UFUNCTION(BlueprintPure, BlueprintCosmetic, Category = "Battle|UI|Move")
 	bool IsMoveSelectorActive() const;
 
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Command")
+	bool OpenCommandChildFlow(EBattleUICommand RequestedCommand);
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Command")
+	bool CloseCommandChildFlow();
+	UFUNCTION(BlueprintPure, BlueprintCosmetic, Category = "Battle|UI|Command")
+	bool IsCommandChildFlowOpen() const;
+	bool TryGetOpenCommandChildFlow(EBattleUICommand& OutCommand) const;
+
 	/** Preserves the last valid visuals, disables input, and exposes exact typed text. */
 	bool PresentSelectionError(const FBattleSelectionError& Error);
 
@@ -228,6 +237,12 @@ protected:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UWidget> Canvas_BattleInfoModal = nullptr;
 
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UWidget> Canvas_BagOverlay = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UWidget> Canvas_PokemonOverlay = nullptr;
+
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> Text_SelectedPokemonName = nullptr;
 
@@ -245,6 +260,7 @@ private:
 	friend class FBattleHUDProductionLifecycleTestFixture;
 	friend class FBattlePresentationAdapterTestFixture;
 	friend class FBattleRuntimePresentationTestFixture;
+	friend class FBattleCommandChildFlowTestFixture;
 #endif
 
 	UFUNCTION()
@@ -285,6 +301,7 @@ private:
 	void RefreshBattleInfoProjection();
 	void SetBattleInfoArrowOutline(int32 PressedArrowIndex);
 	void ClearBattleInfoSession();
+	void CollapseCommandChildFlows();
 	[[nodiscard]] int32 GetBattleInfoVisibleTargetCount() const;
 	[[nodiscard]] bool TryAdvanceNativeConstructionSerial();
 
@@ -298,6 +315,7 @@ private:
 	bool bBattleInfoOpen = false;
 	int32 BattleInfoVisibleTargetIndex = 0;
 	EBattleUICommand BattleInfoRestoreFocus = EBattleUICommand::Fight;
+	TOptional<EBattleUICommand> OpenChildFlowCommand;
 	FOnBattleHUDConstructedNative ConstructedNativeDelegate;
 	FBattleMoveSelectionRequestedNative MoveSelectionRequestedNative;
 	FBattleMoveSelectionCanceledNative MoveSelectionCanceledNative;

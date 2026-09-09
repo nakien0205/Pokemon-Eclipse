@@ -437,8 +437,11 @@ namespace BattleEngineOpponentPolicyPrivate
 		const FBattleTrainerEncounterPolicy* Policy = Trainer != nullptr
 			? State.CompiledEncounterPolicies.FindTrainerPolicy(Trainer->TrainerId)
 			: nullptr;
+		const EBattleActionKind ActionKind = Decision.GetActionKind();
 		return Decision.IsValid()
-			&& Decision.GetActionKind() == EBattleActionKind::Fight
+			// Run uses this same policy to lock the opponent fallback action.
+			&& (ActionKind == EBattleActionKind::Fight
+				|| ActionKind == EBattleActionKind::Run)
 			&& Trainer != nullptr
 			&& Policy != nullptr
 			&& Trainer->Side == EBattleSide::Player

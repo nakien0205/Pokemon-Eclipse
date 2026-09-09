@@ -190,8 +190,8 @@ observing a complete battle result.
 | --- | --- | --- |
 | Victory | The opposing side has no usable Pokemon. | Supported |
 | Defeat | The player's side has no usable Pokemon. A future supported forfeit may also resolve as Defeat. | Supported for party exhaustion |
-| Capture | A wild Pokemon was successfully caught. | Not exposed by the current Trainer prototype |
-| Escape | The battle ended through a successful flee. | Not exposed by the current Trainer prototype |
+| Capture | A wild Pokemon was successfully caught. | Not exposed by the current wild-encounter prototype |
+| Escape | The battle ended through a successful flee. | Not exposed by the current wild-encounter prototype |
 
 Capture is a player-facing result category. BattleEngine continues to represent
 capture of the final wild opponent as `Victory` with a `Capture` cause; this

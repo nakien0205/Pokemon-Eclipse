@@ -153,7 +153,8 @@ namespace BattleOpponentPolicyTestSupport
 
 	inline FBattleSetup MakeSetup(
 		const int32 OpponentMoveCount,
-		const int32 OpponentCurrentPP = 20)
+		const int32 OpponentCurrentPP = 20,
+		const bool bEnablePlayerRun = false)
 	{
 		check(OpponentMoveCount >= 0 && OpponentMoveCount <= 4);
 		FBattleSetupInput Input;
@@ -162,10 +163,12 @@ namespace BattleOpponentPolicyTestSupport
 			MakeDefinitionId<FDefinitionId>(TEXT("Settings.Step1")), 1};
 		Input.CatalogReference = {
 			MakeDefinitionId<FDefinitionId>(TEXT("Catalog.Step1")), 1};
-		Input.EncounterKind = EBattleEncounterKind::Trainer;
+		Input.EncounterKind = bEnablePlayerRun
+			? EBattleEncounterKind::Wild
+			: EBattleEncounterKind::Trainer;
 		Input.Format = EBattleFormat::Single;
 		Input.Policies.bBagAllowed = false;
-		Input.Policies.bRunAllowed = false;
+		Input.Policies.bRunAllowed = bEnablePlayerRun;
 		Input.Policies.bCaptureAllowed = false;
 		Input.Policies.bShiftPromptEligible = false;
 		Input.Policies.WildFleeMode = EBattleWildFleeMode::Disabled;
@@ -245,12 +248,13 @@ namespace BattleOpponentPolicyTestSupport
 	inline TUniquePtr<FBattleEngine> MakeEngine(
 		const int32 OpponentMoveCount,
 		TUniquePtr<IBattleRandom>&& Random,
-		const int32 OpponentCurrentPP = 20)
+		const int32 OpponentCurrentPP = 20,
+		const bool bEnablePlayerRun = false)
 	{
 		TUniquePtr<FBattleEngine> Engine;
 		FBattleRejection Rejection;
 		check(FBattleEngine::TryCreate(
-			MakeSetup(OpponentMoveCount, OpponentCurrentPP),
+			MakeSetup(OpponentMoveCount, OpponentCurrentPP, bEnablePlayerRun),
 			MakeCatalog(),
 			MoveTemp(Random),
 			Engine,

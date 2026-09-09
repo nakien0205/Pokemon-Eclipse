@@ -117,6 +117,65 @@ bool FBattleOpponentPolicyPublicationOrderTest::RunTest(const FString& Parameter
 	return true;
 }
 
+// Step 2 extends the bounded policy input from Fight to Run.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleOpponentPolicyRunSelectionTest,
+	"PokemonSolarus.Battle.Step2.OpponentPolicy.RunAcceptedAndLockedFirst",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleOpponentPolicyRunSelectionTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	TUniquePtr<FBattleEngine> Engine = MakeEngine(
+		2,
+		MakeUnique<BattleTest::FSequenceBattleRandom>(TArray<uint32>{1}),
+		20,
+		true);
+	FBattleRejection Rejection;
+	if (!TestTrue(TEXT("Action selection begins"),
+			Engine->TryBeginActionDecisionSequence(Rejection))
+		|| !TestEqual(TEXT("The player request is current"),
+			Engine->GetPendingDecisionRequests().Num(), 1))
+	{
+		return false;
+	}
+
+	const FBattleDecisionRequest PlayerRequest = Engine->GetPendingDecisionRequests()[0];
+	FBattleDecision RunDecision;
+	if (!TestTrue(TEXT("The typed Run decision is constructed"),
+			FBattleDecision::TryCreateSimpleAction(
+				PlayerRequest.GetStateVersion(),
+				PlayerRequest.GetRequestKind(),
+				PlayerRequest.GetDecisionOwnerTrainerId(),
+				PlayerRequest.GetActingBattlerId(),
+				EBattleActionKind::Run,
+				RunDecision))
+		|| !TestTrue(TEXT("The player Run decision is accepted"),
+			Engine->SubmitDecisionBatch(
+				MakeSingleDecisionBatch(PlayerRequest, RunDecision)).WasAccepted()))
+	{
+		return false;
+	}
+
+	const FBattleOpponentPolicyResult Result = Engine->RunSingleOpponentUniformPolicy();
+	if (!TestTrue(TEXT("The opponent policy accepts a legal player Run"), Result.WasAccepted()))
+	{
+		return false;
+	}
+	TestEqual(TEXT("The complete Singles queue is locked"),
+		Engine->GetSnapshot().GetPhase(), EBattlePhase::Locked);
+	const TConstArrayView<FBattleLockedAction> Actions = Engine->GetLockedActions();
+	TestEqual(TEXT("Run and the opponent action are both retained"), Actions.Num(), 2);
+	if (Actions.Num() == 2)
+	{
+		TestEqual(TEXT("Run is locked first"),
+			Actions[0].Decision.GetActionKind(), EBattleActionKind::Run);
+		TestEqual(TEXT("The opponent Fight remains second if Run fails"),
+			Actions[1].Decision.GetActionKind(), EBattleActionKind::Fight);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FBattleOpponentPolicyStruggleAndNoDecisionTest,
 	"PokemonSolarus.Battle.Step1.OpponentPolicy.StruggleAndNoDecisionRequired",

@@ -35,10 +35,119 @@ void ABattleGameMode::HandleBattleCommandRequested(
 			TEXT("Ignored a Battle command while the Step 1 HUD or turn flow was unavailable."));
 		return;
 	}
-	if (RequestedCommand != EBattleUICommand::Fight || !HUD->OpenMoveSelector())
+	if (RequestedCommand == EBattleUICommand::Bag
+		|| RequestedCommand == EBattleUICommand::Pokemon)
 	{
-		FailBattleRuntime(TEXT("The playable Step 1 command did not open Fight selection."));
+		FBattleSnapshot Snapshot;
+		FBattleDecisionRequest Request;
+		FString Error;
+		if (!TryGetCurrentPresentationContext(Snapshot, Request, Error)
+			|| !IsSamePresentedRequest(
+				Request, PlayerController->GetBattleHUDPresentationGeneration()))
+		{
+			ResetPresentedRequest();
+			(void)RefreshBattleHUDPresentation(false);
+			return;
+		}
+		if (!HUD->OpenCommandChildFlow(RequestedCommand))
+		{
+			UE_LOG(LogBattleGameModeFourMoveFlow, Warning,
+				TEXT("Ignored a stale or invalid command child-flow request."));
+		}
+		return;
 	}
+	if (RequestedCommand == EBattleUICommand::Fight)
+	{
+		if (!HUD->OpenMoveSelector())
+		{
+			FailBattleRuntime(TEXT("The playable Step 1 command did not open Fight selection."));
+		}
+		return;
+	}
+	if (RequestedCommand == EBattleUICommand::Run)
+	{
+		FBattleSnapshot Snapshot;
+		FBattleDecisionRequest Request;
+		FString Error;
+		if (!TryGetCurrentPresentationContext(Snapshot, Request, Error)
+			|| !IsSamePresentedRequest(Request, PlayerController->GetBattleHUDPresentationGeneration()))
+		{
+			ResetPresentedRequest();
+			(void)RefreshBattleHUDPresentation(false);
+			return;
+		}
+		FBattleDecision Decision;
+		if (!FBattleDecision::TryCreateSimpleAction(
+			Request.GetStateVersion(), Request.GetRequestKind(),
+			Request.GetDecisionOwnerTrainerId(), Request.GetActingBattlerId(),
+			EBattleActionKind::Run, Decision))
+		{
+			FailBattleRuntime(TEXT("Could not construct the typed Run decision."));
+			return;
+		}
+		FBattleRejection Rejection;
+		if (!Request.Allows(Decision, Rejection))
+		{
+			ResetPresentedRequest();
+			(void)RefreshBattleHUDPresentation(false);
+			return;
+		}
+		TGuardValue<bool> TurnGuard(bBattleTurnInProgress, true);
+		const FBattleResolution PlayerResult = BattleEngine->SubmitDecision(Decision);
+		if (!PlayerResult.WasAccepted())
+		{
+			FailBattleRuntime(TEXT("BattleEngine rejected the current allowed Run decision."));
+			return;
+		}
+		const FBattleOpponentPolicyResult OpponentResult =
+			BattleEngine->RunSingleOpponentUniformPolicy();
+		if (OpponentResult.GetStatus() != EBattleOpponentPolicyStatus::Accepted
+			|| !OpponentResult.GetAcceptedResolution().IsSet()
+			|| !OpponentResult.GetAcceptedResolution()->WasAccepted()
+			|| BattleEngine->GetSnapshot().GetPhase() != EBattlePhase::Locked)
+		{
+			FailBattleRuntime(TEXT("The opponent policy did not lock the Run turn."));
+			return;
+		}
+		const FBattleResolution ActionStart = BattleEngine->BeginNextLockedAction();
+		if (!ActionStart.WasAccepted())
+		{
+			FailBattleRuntime(TEXT("The locked Run action could not begin."));
+			return;
+		}
+		const TOptional<FBattleLockedAction> CurrentAction = BattleEngine->GetCurrentLockedAction();
+		if (!CurrentAction.IsSet() || CurrentAction->Decision.GetActionKind() != EBattleActionKind::Run)
+		{
+			FailBattleRuntime(TEXT("The locked queue did not place Run first."));
+			return;
+		}
+		const FBattleResolution RunResult = BattleEngine->ExecuteCurrentWildAction();
+		if (!RunResult.WasAccepted())
+		{
+			FailBattleRuntime(TEXT("The current Run action was rejected."));
+			return;
+		}
+		const FBattleSnapshot FinalSnapshot = BattleEngine->GetSnapshot();
+		if (FinalSnapshot.GetOutcome() == EBattleOutcome::Escape)
+		{
+			ResetPresentedRequest();
+			if (!TryPresentTerminalState(FinalSnapshot, Error))
+			{
+				FailBattleRuntime(Error);
+			}
+			return;
+		}
+		ResetPresentedRequest();
+		if (!TryAdvanceLockedFightTurn(Error)
+			|| !TryPresentPostTurnState(Error))
+		{
+			FailBattleRuntime(Error.IsEmpty()
+				? TEXT("The Battle turn could not continue after a failed Run.")
+				: Error);
+		}
+		return;
+	}
+	FailBattleRuntime(TEXT("The Battle HUD requested an unsupported command."));
 }
 
 void ABattleGameMode::HandleBattleMoveSelectionRequested(
@@ -456,6 +565,10 @@ bool ABattleGameMode::TryPresentTerminalState(
 	else if (Snapshot.GetOutcome() == EBattleOutcome::Defeat)
 	{
 		ResultText = NSLOCTEXT("BattleGameMode", "PlayerDefeat", "You lost.");
+	}
+	else if (Snapshot.GetOutcome() == EBattleOutcome::Escape)
+	{
+		ResultText = NSLOCTEXT("BattleGameMode", "PlayerEscape", "You escaped.");
 	}
 	else
 	{
