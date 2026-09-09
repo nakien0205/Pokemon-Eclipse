@@ -8,11 +8,13 @@
 #   proposed  - named by a Proposed ADR; no implementation/use authorization yet
 #   approved  - approved by an Accepted decision for the stated exact scope
 #   deferred  - recorded for discovery only; no import/use authorization
+#   review_required - provenance is recorded, but rights clearance for the
+#                     stated use or public distribution is not established
 #   rejected  - evaluated and intentionally not usable
 #   deprecated - retained as history after replacement
 
 version: 1
-last_updated: "2026-08-26"
+last_updated: "2026-09-09"
 
 governance:
   source_site: "The Sounds Resource"
@@ -39,6 +41,92 @@ local_audit:
     mp3: "All 993 audited MP3 files passed header validation."
 
 assets:
+  - id: pokeapi_generation_v_animated_sprites
+    name: "PokeAPI Generation V animated Pokemon sprites"
+    status: review_required
+    use_scope: "Existing local development source atlases and derived Unreal sprite assets only."
+    authorization: "No new import, source-control addition, packaging, release, or public distribution is authorized pending a documented rights decision by the Project Owner."
+    decision_refs: []
+    local_asset_paths:
+      - "Game/SourceAssets/Pokemon/"
+      - "Game/Content/Art/Pokemon/"
+    local_inventory:
+      source_png_file_count: 826
+      source_metadata_file_count: 826
+      species_or_form_directory_count: 302
+      derived_unreal_asset_count: 262
+      derived_species:
+        - "Bulbasaur"
+        - "Charizard"
+        - "Venusaur"
+    source:
+      repository_url: "https://github.com/PokeAPI/sprites"
+      acquisition_method: "Project Owner confirmed a Git clone on 2026-09-09."
+      source_tree: "sprites/pokemon/versions/generation-v/black-white/animated"
+      pinned_source_commit: null
+    rights:
+      repository_notice: "The upstream LICENCE.txt states that all image contents are copyright The Pokemon Company and distributes the repository under CC0 1.0 Universal."
+      clearance: "Not established. The repository notice and CC0 statement do not establish that this project has rights to publicly redistribute Pokemon image contents or their derived atlases and Unreal assets."
+
+  - id: pokemon_assets_move_category_symbols
+    name: "pokemon-assets move category symbols"
+    status: review_required
+    use_scope: "Three local move-category assets only: physical, special, and status."
+    authorization: "No source-control addition, packaging, release, or public distribution is authorized pending a documented rights decision by the Project Owner."
+    decision_refs: []
+    local_asset_paths:
+      - "Game/Content/UI/Battle/assets/move-physical-home.uasset"
+      - "Game/Content/UI/Battle/assets/move-special-home.uasset"
+      - "Game/Content/UI/Battle/assets/move-status-home.uasset"
+    source:
+      repository_url: "https://github.com/hexparrot/pokemon-assets"
+      source_path: "assets/img/symbols"
+      acquisition_method: "Project Owner confirmed the source on 2026-09-09."
+    rights:
+      package_license: "MIT, copyright 2020 Javi Aguilar"
+      underlying_rights_notice: "The upstream README says its bundled data and graphics are extracted from Pokemon games and are Nintendo, Creatures Inc., and GAME FREAK intellectual property."
+      clearance: "Not established. The package MIT license does not establish public redistribution rights for the underlying Pokemon symbols."
+
+  - id: pokemon_assets_type_badges_preview
+    name: "pokemon-assets type badge SVGs"
+    status: approved
+    use_scope: "Temporary local Step 1 move-tile visualization only; eighteen type badges imported to /Game/UI/TypeIcons/."
+    authorization: "Project owner explicitly authorized local preview import on 2026-09-07. No public distribution, release packaging, or source-control inclusion is authorized. Remove or replace before any distribution decision."
+    decision_refs: []
+    local_folder_label: "pokemon-assets-0.6.0/assets/svg/types/badge"
+    local_inventory:
+      svg_file_count: 18
+      formats:
+        - svg
+      files:
+        - bug.svg: "4b5c54e8c5c76a5dfac0e6cb9f74edd5f9c863e8cd4b04764aecfce67da40714"
+        - dark.svg: "48b8a35cdee41abaff5c788b4c8eac645d49e9ff83584261cd2a3098c3c73dd3"
+        - dragon.svg: "0e871656ebb1b6ae6cef5d839bc712aa1b2b892ef792c21be945ad9a5a8b4cc5"
+        - electric.svg: "895a306c0289db73416a1e3ad8bc42aa0106d620f2a280b65b9662a104cd12b6"
+        - fairy.svg: "9cdd005bcc008cca62a227682ce7e3ec1884e1190e2398f8017d35d6cbb2a34b"
+        - fighting.svg: "dab2955b4fe01b7b054acf27f9784ea1608512aa467c9c4f47ff9909eabb4fa5"
+        - fire.svg: "91331f1cdda25ce832a27787697141d068bc1830982e8ff5615c9dbb7ffc3aa2"
+        - flying.svg: "cf264d796c297ad1ccc3e751657feb702ab7c8df419d176ddb43995d2d2da72b"
+        - ghost.svg: "526d303f40b83ec7b0044fae0ad435f96be4281c8a4ee264172b94310b87e609"
+        - grass.svg: "358ebdaaabe42e48c5cd86c68ee22b54962a6a34bf174affc621aa1379449d29"
+        - ground.svg: "4cca35c21517753d304c9e555994c6e14f2806576be12f4b658172e5da5dd744"
+        - ice.svg: "3814ced629fdf7293e458747ddbcbb96dc340627ee44d03e8332050f214f2b7d"
+        - normal.svg: "9c46f13296a68ea084ab0b3314a0a19b3d5011998e22df6ec2c4f230bd872dde"
+        - poison.svg: "7eb18557b67ea91426844c830c20b9777ea3c38ef94d0f514b60117eaaa09ea0"
+        - psychic.svg: "485df20c85a27f9fcacc3d7d684e46854c79556bedc0d75dca91ead7ce8c7666"
+        - rock.svg: "e4624583e55acc63b8bc19f3e0b9f6b977dc49227dc03aee733b8fdba2c99c3a"
+        - steel.svg: "7799df4371fdddadaa01fa9660285efcc4f3d9e77c1d3c38031227ac345ba878"
+        - water.svg: "c061187884d38bdd0945feabed469f827d17a8b3b20c5b50455d65f718783f2d"
+    source:
+      package: "pokemon-assets"
+      repository_url: "https://github.com/itsjavi/pokemon-assets"
+      svg_source_attribution: "zukan.pokemon.co.jp"
+      accessed_on: "2026-09-07"
+    rights:
+      package_license: "MIT, copyright 2020 Javi Aguilar"
+      underlying_rights_notice: "Package README identifies bundled Pokemon graphics as Nintendo, Creatures Inc., and GAME FREAK intellectual property."
+      clearance: "Not established. Approved only for the documented local preview scope by the project owner, who acknowledged the package disclaimer and legal risk."
+
   - id: pokemon_sun_moon_attack_move_sfx_tsr
     name: "Pokemon Sun/Moon Attack Move Sound Effects"
     status: proposed
@@ -87,9 +175,9 @@ assets:
 
   - id: pokemon_black_white_general_sfx_tsr
     name: "Pokemon Black/White Sound Effects"
-    status: deferred
-    use_scope: "None. Recorded for future discovery only; broad SFX are outside the current approved move-cue scope."
-    authorization: "Not approved for import, cook, playback, repository inclusion, or distribution."
+    status: review_required
+    use_scope: "Two local command-selection cues at Game/Content/UI/Battle/SFX/SEQ_SE_DECIDE1.uasset and Game/Content/UI/Battle/SFX/select.uasset; all other files remain discovery-only."
+    authorization: "The command-selection cues must remain untracked and excluded from source control, packaging, release, and public distribution. No other import or use is authorized."
     decision_refs: []
     local_folder_label: "Gen 5 SFX"
     local_inventory:
@@ -110,7 +198,8 @@ assets:
       accessed_on: "2026-08-26"
     rights:
       uploader_role: "Archive uploader provenance and optional courtesy credit."
-      clearance: "Not established by the archive or this registry."
+      owner_reported_site_policy: "The Project Owner reported that the archive permits fan-game use but does not permit redistribution; this statement was not independently re-verified on 2026-09-09 because the site returned HTTP 403."
+      clearance: "Not established by the archive or this registry. Keep the imported cue out of Git and all public distribution."
 
   - id: pokemon_ultra_sun_ultra_moon_cries_tsr
     name: "Pokemon Ultra Sun/Ultra Moon Pokemon Cries, Generations 1–7"

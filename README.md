@@ -62,6 +62,32 @@ roadmap package rather than a generic command copied from older evidence.
 
 ## Collaboration and ownership
 
+Contributions and pull requests are welcome. Pokémon Solarus uses a
+maintainer-led governance model: `@nakien0205`, the Project Owner, retains
+final authority over the official project, its roadmap, design, architecture,
+pull requests, releases, and contributor permissions.
+
+Pokémon Solarus is an AI-assisted Unreal Engine fangame. Coding agents may
+assist with implementation, but contributors remain responsible for
+understanding, reviewing, testing, and having the right to submit their work.
+
+Original Solarus code is offered under the [MIT License](LICENSE) only to the
+extent its contributors have the legal right to license it. Pokémon IP,
+third-party material, Unreal Engine technology, and other excluded material are
+not licensed by this repository.
+
+This is an unofficial fan project and is not affiliated with or endorsed by
+Nintendo, The Pokémon Company, Creatures Inc., or GAME FREAK.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md), [GOVERNANCE.md](GOVERNANCE.md),
+[LICENSE](LICENSE), [LEGAL.md](LEGAL.md), and
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) before contributing or
+redistributing material.
+
+Some local development assets are intentionally excluded from Git because their
+redistribution rights are not established. See
+[`docs/registry/restricted-assets.md`](docs/registry/restricted-assets.md).
+
 - Solarus uses `SPIKE`, `PLAYABLE`, and `PRODUCTION` development modes.
 - `PLAYABLE` is the default unless the active project state says otherwise.
 - Ordinary playable work follows:
