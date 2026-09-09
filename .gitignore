@@ -219,3 +219,14 @@ $RECYCLE.BIN/
 *.lnk
 Game/Content/Art/
 .agents/
+
+# === Restricted external / Pokémon-derived assets ===
+# Retained locally when needed for development, but intentionally excluded from
+# the public repository. See docs/registry/restricted-assets.md.
+Game/SourceAssets/Pokemon/
+Game/Content/Art/Pokemon/
+Game/Content/UI/Battle/SFX/
+Game/Content/UI/TypeIcons/
+Game/Content/UI/Battle/assets/move-physical-home.uasset
+Game/Content/UI/Battle/assets/move-special-home.uasset
+Game/Content/UI/Battle/assets/move-status-home.uasset
