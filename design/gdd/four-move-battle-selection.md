@@ -367,6 +367,20 @@ contract, or replay serialization.
    Vine Whip. Each record owns a non-empty localized display name and short
    description. Blank slots and the separate Struggle system presentation have
    no ordinary move-presentation record.
+
+   The owner approved the following English display text on 2026-09-08:
+
+   | Move ID | Display name | Short description |
+   |---|---|---|
+   | `Move.Swift` | Swift | Star-shaped rays are shot at the opposing Pokémon. This attack never misses. |
+   | `Move.Earthquake` | Earthquake | The user sets off an earthquake that strikes every Pokémon around it. |
+   | `Move.VineWhip` | Vine Whip | The target is struck with slender, whiplike vines to inflict damage. |
+   | Built-in Struggle | Struggle | This attack is used in desperation only if the user has no PP. It also damages the user a little. |
+
+   For later move records, use the move description from the
+   [Project Pokémon Ultra Sun and Ultra Moon move Pokédex](https://projectpokemon.org/home/pokedex/moves/usum/).
+   The display name is always the move's own name. This is a content-source
+   rule only; it does not expand the current Step 1 move set.
 2. Runtime composition validates the approved presentation records and exposes
    them through the immutable read-only resolver contract selected by the ADR.
    Gameplay move definitions remain free of localized UI text.
@@ -907,7 +921,7 @@ effectiveness, targeting, or opponent selection.
 | What positive value is `T_hold`? | User | Before selector input implementation and validation | Approved: `1.5` seconds |
 | What are the final dimensions, spacing values, styling, assets, and reference art for the approved vertical list? | User | Before move-selector visual implementation | Owner-only; agents must not ask or review |
 | What is the circular loading cue's appearance and motion treatment? | User | Before move-selector visual implementation | Owner-only; agents must not ask or review |
-| What approved localized short descriptions are used for Swift, Vine Whip, and Earthquake, and what description is used for the separate Struggle system presentation? | User | Before ordinary move-presentation content and Struggle system-presentation authoring | Owner-only; agents must not ask or review |
+| What approved localized short descriptions are used for Swift, Vine Whip, and Earthquake, and what description is used for the separate Struggle system presentation? | User | Before ordinary move-presentation content and Struggle system-presentation authoring | Resolved 2026-09-08: use the approved table and Project Pokémon source rule in Move Presentation Composition above |
 | What player-facing text or symbol renders the typed `AlwaysHits` value? | User | Before move-details visual implementation | Owner-only; agents must not ask or review |
 | What visual and audio treatment represents focus, Confirm, Cancel, and unavailable attempts? | User | During user-led UI work | Owner-only; agents must not ask or review |
 | Will Special Effects step 6 replace Swift with Flamethrower? | User | When designing step 6 | Deferred |

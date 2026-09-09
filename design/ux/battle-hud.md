@@ -726,8 +726,13 @@ project-wide accessibility certification.
 
 - Health-panel visual design is intentionally deferred.
 - Complete move-selector placement, tile height and spacing, held move details,
-  item, party, target-selection, status, and Battle Info UI designs are
-  intentionally deferred.
+  item, party, target-selection, and status UI designs are intentionally
+  deferred.
+- Battle Info's selected-Pokemon Single Battle visual backbone is complete:
+  one reusable dimmed modal panel, player/opponent navigation arrows, and the
+  pressed-arrow red outline cue. Gender, major status, type, and live stat
+  data remain deferred until their authoritative projections or assets are
+  approved. Resolution-specific PIE visual acceptance remains pending.
 - The eighteen L values, two colored effectiveness text fills and outlines,
   unavailable brightness, focus brackets, and neutral Struggle badge require
   user-authored actual-size visual tuning before implementation acceptance.
@@ -735,6 +740,21 @@ project-wide accessibility certification.
   confirmed FoundationMap Battle Camera scene after integration.
 - A formal project accessibility tier and screen-reader support remain
   undecided.
+
+## Battle Info Completion Record
+
+Owner acceptance: **Complete — 2026-09-08**.
+
+The reusable Single Battle Battle Info modal now has the approved dimmer and
+dialog treatment, observer-safe player/opponent name and HP projection, the
+collapsed gender and major-status placeholders, stat and shared-condition
+rows, and side navigation arrows. `V` opens it from the top-level command
+screen, `X` or `V` closes it and restores command focus, and horizontal
+navigation switches between the player and sole opponent. The pressed arrow
+gets a red outline while the inactive arrow remains black outlined.
+
+Multi-opponent navigation, live type/stat/status data, and final
+resolution-specific PIE evidence remain outside this completion record.
 
 ---
 
