@@ -106,6 +106,61 @@ class BattleSourceValidationTests(unittest.TestCase):
         )
         self.assertEqual(validation.EXPECTED_COUNTS, result.counts)
 
+    def test_step1_import_profile_is_valid(self):
+        result = self.validate(families=validation.STEP1_IMPORT_FAMILIES)
+        self.assertTrue(result.is_valid, result.diagnostics)
+        self.assertEqual(
+            validation.STEP1_IMPORT_FAMILIES,
+            result.import_families,
+        )
+
+    def test_move_presentation_text_is_exact_and_nonempty(self):
+        result = self.validate(
+            lambda docs: docs["move_presentations"][0].__setitem__(
+                "ShortDescription", ""
+            )
+        )
+        self.assert_diagnostic(
+            result,
+            family="move_presentations",
+            row="Move.Swift",
+            field="ShortDescription",
+            code="text.mismatch",
+        )
+
+    def test_assigned_move_requires_presentation_data(self):
+        def mutate(docs):
+            docs["move_presentations"][0]["Name"] = "Move.QuickAttack"
+
+        result = self.validate(mutate)
+        self.assertTrue(
+            any(
+                item.family == "runtime_scenario"
+                and item.field.endswith("MoveId")
+                and item.code == "reference.missing"
+                and "presentation" in item.message
+                for item in result.diagnostics
+            ),
+            result.diagnostics,
+        )
+
+    def test_step1_loadout_is_exact(self):
+        def mutate(docs):
+            docs["runtime_scenario"][0]["PartyEntries"][0]["Moves"][0][
+                "MoveId"
+            ] = "Move.QuickAttack"
+
+        result = self.validate(mutate)
+        self.assertTrue(
+            any(
+                item.family == "runtime_scenario"
+                and item.field == "PartyEntries[0].Moves"
+                and item.code == "loadout.mismatch"
+                for item in result.diagnostics
+            ),
+            result.diagnostics,
+        )
+
     def test_case_folded_duplicate_is_rejected(self):
         result = self.validate(
             lambda docs: docs["abilities"].__setitem__(
@@ -273,6 +328,20 @@ class BattleSourceValidationTests(unittest.TestCase):
             row="pinned",
             field="sha256",
             code="manifest.mismatch",
+        )
+
+    def test_step1_source_hashes_are_enforced(self):
+        result = self.validate(
+            raw_mutate=lambda raws: raws.__setitem__(
+                "move_presentations", raws["move_presentations"] + b" "
+            )
+        )
+        self.assert_diagnostic(
+            result,
+            family="move_presentations",
+            row="document",
+            field="sha256",
+            code="hash.mismatch",
         )
 
     def test_allowlist_rejects_unknown_duplicate_validate_only_and_incomplete(self):

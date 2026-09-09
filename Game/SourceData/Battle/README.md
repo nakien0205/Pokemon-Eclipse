@@ -40,6 +40,7 @@ Validation runs before live Unreal asset mutation.
 * `conditions.json`
 * `type_chart.json`
 * `display_names.json`
+* `move_presentations.json`
 * `runtime_scenario.json`
 
 For a Battle content change, begin with the relevant JSON family.
@@ -88,12 +89,24 @@ items
 conditions
 display_names
 
+Step 1 import profile:
+move_presentations
+runtime_scenario
+
 Validate-only in this importer:
 type_chart
-runtime_scenario
 ```
 
-Do not assume all nine source families are written by the same import operation.
+Select the Step 1 profile with `C10B_IMPORT_PROFILE=step1`. The default
+`canonical` profile retains the established seven-table import. Do not assume
+all source families are written by the same import operation.
+
+## Move presentation text authority
+
+For Step 1 move presentation rows, use the move descriptions from the
+[Project Pokémon Ultra Sun and Ultra Moon move Pokédex](https://projectpokemon.org/home/pokedex/moves/usum/).
+The player-facing display name is always the move's name. Owner approval is
+still required before new text is added to the source file.
 
 ### Tooling tests
 

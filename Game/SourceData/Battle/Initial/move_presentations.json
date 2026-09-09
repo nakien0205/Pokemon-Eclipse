@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "Move.Swift",
+    "DisplayName": "Swift",
+    "ShortDescription": "Star-shaped rays are shot at the opposing Pokémon. This attack never misses."
+  },
+  {
+    "Name": "Move.Earthquake",
+    "DisplayName": "Earthquake",
+    "ShortDescription": "The user sets off an earthquake that strikes every Pokémon around it."
+  },
+  {
+    "Name": "Move.VineWhip",
+    "DisplayName": "Vine Whip",
+    "ShortDescription": "The target is struck with slender, whiplike vines to inflict damage."
+  }
+]

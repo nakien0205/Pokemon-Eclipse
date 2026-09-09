@@ -63,10 +63,13 @@ TABLE_SPECS = {
         TableSpec("conditions", "conditions.json", "DT_InitialBattleConditions", "/Script/PokemonSolarus.BattleConditionTableRow"),
         TableSpec("type_chart", "type_chart.json", "DT_InitialBattleTypeChart", "/Script/PokemonSolarus.BattleTypeChartTableRow"),
         TableSpec("display_names", "display_names.json", "DT_InitialBattleDisplayNames", "/Script/PokemonSolarus.BattleDisplayNameTableRow"),
+        TableSpec("move_presentations", "move_presentations.json", "DT_InitialBattleMovePresentations", "/Script/PokemonSolarus.BattleMovePresentationTableRow"),
         TableSpec("runtime_scenario", "runtime_scenario.json", "DT_BattleRuntimeScenario", "/Script/PokemonSolarus.BattleRuntimeScenarioTableRow"),
     )
 }
 APPROVED_IMPORT_FAMILIES = validation.MUTABLE_FAMILIES
+STEP1_IMPORT_FAMILIES = validation.STEP1_IMPORT_FAMILIES
+IMPORTABLE_FAMILIES = validation.IMPORTABLE_FAMILIES
 VALIDATE_ONLY_FAMILIES = validation.VALIDATE_ONLY_FAMILIES
 IMPORT_SETTINGS = {
     "import_key_field": "Name",
@@ -358,7 +361,7 @@ def import_approved_tables(
     if not service.save_loaded_assets(tables):
         raise SaveFailure(
             "bundle",
-            "seven-approved-tables",
+            "approved-tables",
             "save",
             "save_loaded_assets returned false; stop Unreal and restore "
             "binary backups",
@@ -498,27 +501,44 @@ def _restore_verified_binary_files(
 
 
 def restore_binary_backups(evidence_root: Path) -> None:
-    """Restore seven baseline files after the Unreal process has stopped."""
+    """Restore the exact imported baseline files after Unreal has stopped."""
     root = _assert_evidence_root(evidence_root)
     manifest = json.loads(
         (root / "import-baseline-and-backups.json").read_text(
             encoding="utf-8"
         )
     )
+    families = tuple(manifest.get("mutableFamilies", ()))
+    diagnostics = validation.validate_import_allowlist(families)
+    if diagnostics:
+        raise RuntimeError(
+            "Backup manifest contains an unapproved import profile"
+        )
     expected = {
         entry["family"]: entry
         for entry in manifest["assets"]
-        if entry["family"] in APPROVED_IMPORT_FAMILIES
+        if entry["family"] in families
     }
     targets = {
         family: TABLE_SPECS[family].asset_file
-        for family in APPROVED_IMPORT_FAMILIES
+        for family in families
     }
     _restore_verified_binary_files(
         root / "asset-backups",
         expected,
         targets,
-        APPROVED_IMPORT_FAMILIES,
+        families,
+    )
+
+
+def selected_import_families() -> tuple[str, ...]:
+    profile = os.environ.get("C10B_IMPORT_PROFILE", "canonical").casefold()
+    if profile == "canonical":
+        return APPROVED_IMPORT_FAMILIES
+    if profile == "step1":
+        return STEP1_IMPORT_FAMILIES
+    raise RuntimeError(
+        "C10B_IMPORT_PROFILE must be 'canonical' or 'step1'"
     )
 
 
@@ -606,12 +626,13 @@ def main() -> None:
     import unreal
 
     service = UnrealTableService(unreal)
+    import_families = selected_import_families()
     if mode == "probe":
         _, documents, raws = _load_validated_bundle(
-            SOURCE_DIRECTORY, APPROVED_IMPORT_FAMILIES
+            SOURCE_DIRECTORY, import_families
         )
         prepared = stage_transient_tables(
-            service, documents, raws, APPROVED_IMPORT_FAMILIES
+            service, documents, raws, import_families
         )
         unreal.log(
             "C10B transient probe passed: "
@@ -626,7 +647,7 @@ def main() -> None:
     outcome = import_approved_tables(
         service,
         SOURCE_DIRECTORY,
-        APPROVED_IMPORT_FAMILIES,
+        import_families,
         before_live_load=lambda tables, result: capture_binary_backups(
             evidence_root,
             SOURCE_DIRECTORY,

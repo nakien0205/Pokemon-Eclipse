@@ -66,7 +66,7 @@ class FakeTableService:
         self.restore_fills = []
         self.save_calls = []
         self.tables = {}
-        for family in importer.APPROVED_IMPORT_FAMILIES:
+        for family in importer.IMPORTABLE_FAMILIES:
             spec = importer.TABLE_SPECS[family]
             self.tables[spec.asset_path] = FakeTable(
                 production=True,
@@ -167,11 +167,11 @@ class ImportInitialBattleDataTests(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
-    def run_import(self, service):
+    def run_import(self, service, families=None):
         return importer.import_approved_tables(
             service,
             self.source_directory,
-            importer.APPROVED_IMPORT_FAMILIES,
+            families or importer.APPROVED_IMPORT_FAMILIES,
         )
 
     def test_preflight_failure_performs_no_unreal_work(self):
@@ -202,7 +202,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual([], service.live_fills)
         self.assertEqual([], service.save_calls)
 
-    def test_allowlist_is_exactly_seven_and_excludes_validate_only(self):
+    def test_import_profiles_are_bounded_and_exclude_validate_only(self):
         self.assertEqual(
             (
                 "species_forms",
@@ -216,7 +216,11 @@ class ImportInitialBattleDataTests(unittest.TestCase):
             importer.APPROVED_IMPORT_FAMILIES,
         )
         self.assertEqual(
-            ("type_chart", "runtime_scenario"),
+            ("move_presentations", "runtime_scenario"),
+            importer.STEP1_IMPORT_FAMILIES,
+        )
+        self.assertEqual(
+            ("type_chart",),
             importer.VALIDATE_ONLY_FAMILIES,
         )
         self.assertTrue(
@@ -248,7 +252,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         with self.assertRaises(importer.SaveFailure) as raised:
             self.run_import(service)
         self.assertEqual("bundle", raised.exception.family)
-        self.assertEqual("seven-approved-tables", raised.exception.table)
+        self.assertEqual("approved-tables", raised.exception.table)
         self.assertEqual(1, len(service.save_calls))
         self.assertEqual(
             list(importer.APPROVED_IMPORT_FAMILIES),
@@ -323,6 +327,24 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         )
         self.assertNotIn("type_chart", service.live_fills)
         self.assertNotIn("runtime_scenario", service.live_fills)
+
+    def test_step1_profile_saves_only_presentations_and_runtime_scenario(self):
+        service = FakeTableService()
+        outcome = self.run_import(service, importer.STEP1_IMPORT_FAMILIES)
+        self.assertEqual(
+            list(importer.STEP1_IMPORT_FAMILIES),
+            [item.spec.family for item in outcome.prepared_tables],
+        )
+        self.assertTrue(outcome.validation_result.is_valid)
+        self.assertEqual(1, len(service.save_calls))
+        self.assertEqual(
+            list(importer.STEP1_IMPORT_FAMILIES),
+            [table.family for table in service.save_calls[0]],
+        )
+        self.assertEqual(
+            list(importer.STEP1_IMPORT_FAMILIES),
+            service.live_fills,
+        )
 
 
 if __name__ == "__main__":

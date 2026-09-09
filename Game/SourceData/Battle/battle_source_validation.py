@@ -27,6 +27,7 @@ SOURCE_FILES = MappingProxyType(
         "conditions": "conditions.json",
         "type_chart": "type_chart.json",
         "display_names": "display_names.json",
+        "move_presentations": "move_presentations.json",
         "runtime_scenario": "runtime_scenario.json",
     }
 )
@@ -39,7 +40,10 @@ MUTABLE_FAMILIES = (
     "conditions",
     "display_names",
 )
-VALIDATE_ONLY_FAMILIES = ("type_chart", "runtime_scenario")
+STEP1_IMPORT_FAMILIES = ("move_presentations", "runtime_scenario")
+IMPORTABLE_FAMILIES = MUTABLE_FAMILIES + STEP1_IMPORT_FAMILIES
+VALIDATE_ONLY_FAMILIES = ("type_chart",)
+APPROVED_IMPORT_PROFILES = (MUTABLE_FAMILIES, STEP1_IMPORT_FAMILIES)
 EXPECTED_COUNTS = MappingProxyType(
     {
         "species_forms": 8,
@@ -50,6 +54,7 @@ EXPECTED_COUNTS = MappingProxyType(
         "conditions": 40,
         "type_chart": 18,
         "display_names": 8,
+        "move_presentations": 3,
         "runtime_scenario": 1,
     }
 )
@@ -62,6 +67,15 @@ ACCEPTED_C10A_HASHES = MappingProxyType(
         "items": "78980395765FB8A465BDEA600B92A394C381433A38598E233C1EB395B760E378",
         "conditions": "2119768D8A4D43762DD90D7872EFA5AED4558DACD3B5611ECD69C9E28BD3AB27",
     }
+)
+ACCEPTED_STEP1_HASHES = MappingProxyType(
+    {
+        "move_presentations": "FFE11C0C53A8894E9977BAD73212EB6B8497F0E5EBF2C0C2A73EE5B75F412AC7",
+        "runtime_scenario": "0F138C14D983B0BAAFB860321E4B01AE50A7246E24FDBC132DBAE64B2475163D",
+    }
+)
+ACCEPTED_SOURCE_HASHES = MappingProxyType(
+    {**ACCEPTED_C10A_HASHES, **ACCEPTED_STEP1_HASHES}
 )
 ACCEPTED_PINNED_MANIFEST_SHA256 = (
     "721EE44EF5D0EF6B9522D4BA1A94546D7032D1F17E1CAE812D52C4EC8D986629"
@@ -112,7 +126,8 @@ CONDITION_KINDS = {"MajorStatus", "Volatile", "Weather", "Terrain", "Hazard", "S
 PREFIXES = {
     "species_forms": "Species.", "natures": "Nature.", "moves": "Move.",
     "abilities": "Ability.", "items": "Item.", "conditions": "Condition.",
-    "display_names": "Species.", "runtime_scenario": "",
+    "display_names": "Species.", "move_presentations": "Move.",
+    "runtime_scenario": "",
 }
 ROW_FIELDS = {
     "species_forms": {"Name", "PrimaryType", "SecondaryType", "BaseHP", "BaseAttack", "BaseDefense", "BaseSpecialAttack", "BaseSpecialDefense", "BaseSpeed", "CatchRate", "AbilityIds"},
@@ -123,6 +138,7 @@ ROW_FIELDS = {
     "conditions": {"Name", "Kind"},
     "type_chart": {"Name", "Entries"},
     "display_names": {"Name", "DisplayName"},
+    "move_presentations": {"Name", "DisplayName", "ShortDescription"},
 }
 EFFECT_FIELDS = {"Order", "Kind", "Target", "ConditionId", "ItemId", "HeldItemOperation", "Stat", "ChanceNumerator", "ChanceDenominator", "MagnitudeNumerator", "MagnitudeDenominator", "MinimumCount", "MaximumCount", "DurationTurns", "LayerCount", "Flags"}
 ID_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$")
@@ -228,10 +244,17 @@ def validate_import_allowlist(families: Sequence[str]) -> tuple[Diagnostic, ...]
         seen.add(family)
         if family in VALIDATE_ONLY_FAMILIES:
             _diag(items, "import", index, "family", "allowlist.validate_only", f"'{family}' is validate-only.")
-        elif family not in MUTABLE_FAMILIES:
+        elif family not in IMPORTABLE_FAMILIES:
             _diag(items, "import", index, "family", "allowlist.unknown", f"Unknown mutable family '{family}'.")
-    if tuple(families) != MUTABLE_FAMILIES:
-        _diag(items, "import", "allowlist", "families", "allowlist.incomplete", "The allowlist must contain the exact seven approved families in canonical order.")
+    if tuple(families) not in APPROVED_IMPORT_PROFILES:
+        _diag(
+            items,
+            "import",
+            "allowlist",
+            "families",
+            "allowlist.incomplete",
+            "The allowlist must match an approved import profile in canonical order.",
+        )
     return tuple(sorted(items))
 
 
@@ -691,6 +714,74 @@ def _validate_catalog_rows(items: list[Diagnostic], docs: Mapping[str, object], 
     _validate_moves(items, _rows_no_diag(docs.get("moves")), indexes["conditions"], item_ids)
 
 
+def _validate_move_presentations(
+    items: list[Diagnostic],
+    rows: list[dict[str, Any]],
+    move_ids: set[str],
+) -> None:
+    expected = {
+        "move.swift": (
+            "Swift",
+            "Star-shaped rays are shot at the opposing Pokémon. This attack never misses.",
+        ),
+        "move.earthquake": (
+            "Earthquake",
+            "The user sets off an earthquake that strikes every Pokémon around it.",
+        ),
+        "move.vinewhip": (
+            "Vine Whip",
+            "The target is struck with slender, whiplike vines to inflict damage.",
+        ),
+    }
+    actual_ids = {
+        str(row.get("Name")).casefold()
+        for row in rows
+        if isinstance(row.get("Name"), str)
+    }
+    if actual_ids != set(expected):
+        _diag(
+            items,
+            "move_presentations",
+            "document",
+            "Name",
+            "reference.mismatch",
+            "Expected exactly the Step 1 Swift, Earthquake, and Vine Whip rows.",
+        )
+    for index, row in enumerate(rows):
+        name = row.get("Name", index)
+        folded = str(name).casefold()
+        if folded not in move_ids:
+            _diag(
+                items,
+                "move_presentations",
+                name,
+                "Name",
+                "reference.missing",
+                "Presentation Move is not in the catalog.",
+            )
+        expected_text = expected.get(folded)
+        if expected_text is None:
+            continue
+        if row.get("DisplayName") != expected_text[0]:
+            _diag(
+                items,
+                "move_presentations",
+                name,
+                "DisplayName",
+                "text.mismatch",
+                "DisplayName must equal the owner-approved move name.",
+            )
+        if row.get("ShortDescription") != expected_text[1]:
+            _diag(
+                items,
+                "move_presentations",
+                name,
+                "ShortDescription",
+                "text.mismatch",
+                "ShortDescription must equal the owner-approved text.",
+            )
+
+
 def _rows_no_diag(value: object) -> list[dict[str, Any]]:
     return [row for row in value if isinstance(row, dict)] if isinstance(value, list) else []
 
@@ -730,7 +821,7 @@ def _validate_type_chart(items: list[Diagnostic], rows: list[dict[str, Any]]) ->
 
 
 def _scenario_fields() -> set[str]:
-    return {"Name", "SpeciesForms", "Natures", "Moves", "Abilities", "Items", "Conditions", "TypeChart", "DisplayNames", "Seed", "BattleId", "LocalTrainerId", "SettingsSnapshotId", "SettingsSchemaVersion", "CatalogSnapshotId", "CatalogSchemaVersion", "EncounterKind", "Format", "PartySlotsRemaining", "StorageSlotsRemaining", "Policies", "Trainers", "PartyEntries", "StartingActive", "ObedienceInputs"}
+    return {"Name", "SpeciesForms", "Natures", "Moves", "Abilities", "Items", "Conditions", "TypeChart", "DisplayNames", "MovePresentations", "StruggleDisplayName", "StruggleShortDescription", "Seed", "BattleId", "LocalTrainerId", "SettingsSnapshotId", "SettingsSchemaVersion", "CatalogSnapshotId", "CatalogSchemaVersion", "EncounterKind", "Format", "PartySlotsRemaining", "StorageSlotsRemaining", "Policies", "Trainers", "PartyEntries", "StartingActive", "ObedienceInputs"}
 
 
 def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], indexes: Mapping[str, Mapping[str, dict[str, Any]]]) -> None:
@@ -748,10 +839,25 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
         "Conditions": "/Game/Data/Battle/Initial/DT_InitialBattleConditions.DT_InitialBattleConditions",
         "TypeChart": "/Game/Data/Battle/Initial/DT_InitialBattleTypeChart.DT_InitialBattleTypeChart",
         "DisplayNames": "/Game/Data/Battle/Initial/DT_InitialBattleDisplayNames.DT_InitialBattleDisplayNames",
+        "MovePresentations": "/Game/Data/Battle/Initial/DT_InitialBattleMovePresentations.DT_InitialBattleMovePresentations",
     }
     for field, expected in expected_paths.items():
         if row.get(field) != expected:
             _diag(items, "runtime_scenario", name, field, "reference.invalid_asset", f"Expected '{expected}'.")
+    expected_struggle = {
+        "StruggleDisplayName": "Struggle",
+        "StruggleShortDescription": "This attack is used in desperation only if the user has no PP. It also damages the user a little.",
+    }
+    for field, expected in expected_struggle.items():
+        if row.get(field) != expected:
+            _diag(
+                items,
+                "runtime_scenario",
+                name,
+                field,
+                "text.mismatch",
+                "Expected the owner-approved Struggle text.",
+            )
     for field in ("Seed", "BattleId", "LocalTrainerId"):
         value = row.get(field)
         if not isinstance(value, str) or not value.isdecimal() or int(value) <= 0:
@@ -813,6 +919,10 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
                         _check_int(items, "runtime_scenario", name, f"{entry_field}.Count", entry.get("Count"), 1, 2_147_483_647)
     party = row.get("PartyEntries")
     battler_ids: set[str] = set()
+    expected_loadouts = {
+        "Species.Charizard": ((0, "Move.Swift", 0), (1, "Move.Earthquake", 0)),
+        "Species.Venusaur": ((0, "Move.VineWhip", 0), (1, "Move.Earthquake", 0)),
+    }
     if not isinstance(party, list) or not party:
         _diag(items, "runtime_scenario", name, "PartyEntries", "range.invalid", "At least one party entry is required.")
     else:
@@ -857,6 +967,7 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
                 _diag(items, "runtime_scenario", name, f"{key}.Moves", "range.invalid", "Expected one through four moves.")
             else:
                 slots: set[int] = set()
+                assigned_move_ids: set[str] = set()
                 for move_index, move in enumerate(moves):
                     move_field = f"{key}.Moves[{move_index}]"
                     if _check_fields(items, "runtime_scenario", name, move, move_fields, move_field):
@@ -869,7 +980,29 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
                         move_id = move.get("MoveId")
                         if _check_id(items, "runtime_scenario", name, f"{move_field}.MoveId", move_id, "Move.") and str(move_id).casefold() not in indexes["moves"]:
                             _diag(items, "runtime_scenario", name, f"{move_field}.MoveId", "reference.missing", "Move is not in the catalog.")
+                        folded_move_id = str(move_id).casefold()
+                        if folded_move_id in assigned_move_ids:
+                            _diag(items, "runtime_scenario", name, f"{move_field}.MoveId", "identity.duplicate", "Move is assigned more than once to this Pokémon.")
+                        assigned_move_ids.add(folded_move_id)
+                        if folded_move_id not in indexes["move_presentations"]:
+                            _diag(items, "runtime_scenario", name, f"{move_field}.MoveId", "reference.missing", "Assigned Move has no presentation row.")
                         _check_int(items, "runtime_scenario", name, f"{move_field}.PPUps", move.get("PPUps"), 0, 3)
+                expected_loadout = expected_loadouts.get(str(entry.get("SpeciesFormId")))
+                if expected_loadout is not None:
+                    actual_loadout = tuple(
+                        (move.get("SlotIndex"), move.get("MoveId"), move.get("PPUps"))
+                        for move in moves
+                        if isinstance(move, dict)
+                    )
+                    if actual_loadout != expected_loadout:
+                        _diag(
+                            items,
+                            "runtime_scenario",
+                            name,
+                            f"{key}.Moves",
+                            "loadout.mismatch",
+                            "Move assignments must match the approved Step 1 loadout.",
+                        )
     active = row.get("StartingActive")
     if not isinstance(active, list) or not active:
         _diag(items, "runtime_scenario", name, "StartingActive", "range.invalid", "Starting-active assignments are required.")
@@ -904,7 +1037,7 @@ def validate_documents(
     raw_documents: Mapping[str, bytes],
     import_families: Sequence[str] = MUTABLE_FAMILIES,
     *,
-    accepted_hashes: Mapping[str, str] = ACCEPTED_C10A_HASHES,
+    accepted_hashes: Mapping[str, str] = ACCEPTED_SOURCE_HASHES,
     pinned_manifest_sha256: str = ACCEPTED_PINNED_MANIFEST_SHA256,
 ) -> ValidationResult:
     """Validate a complete in-memory bundle without changing any caller input."""
@@ -924,6 +1057,11 @@ def validate_documents(
         _diag(items, "manifest", "pinned", "sha256", "manifest.mismatch", f"Expected pinned manifest SHA-256 {ACCEPTED_PINNED_MANIFEST_SHA256}.")
     indexes = _validate_simple_families(items, docs)
     _validate_catalog_rows(items, docs, indexes)
+    _validate_move_presentations(
+        items,
+        _rows_no_diag(docs.get("move_presentations")),
+        set(indexes["moves"]),
+    )
     _validate_type_chart(items, _rows_no_diag(docs.get("type_chart")))
     _validate_scenario(items, _rows_no_diag(docs.get("runtime_scenario")), indexes)
     counts = {family: len(value) if isinstance(value, list) else 0 for family, value in docs.items() if family in SOURCE_FILES}

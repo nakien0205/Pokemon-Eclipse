@@ -9,6 +9,9 @@
     "Conditions": "/Game/Data/Battle/Initial/DT_InitialBattleConditions.DT_InitialBattleConditions",
     "TypeChart": "/Game/Data/Battle/Initial/DT_InitialBattleTypeChart.DT_InitialBattleTypeChart",
     "DisplayNames": "/Game/Data/Battle/Initial/DT_InitialBattleDisplayNames.DT_InitialBattleDisplayNames",
+    "MovePresentations": "/Game/Data/Battle/Initial/DT_InitialBattleMovePresentations.DT_InitialBattleMovePresentations",
+    "StruggleDisplayName": "Struggle",
+    "StruggleShortDescription": "This attack is used in desperation only if the user has no PP. It also damages the user a little.",
     "Seed": "23449611999008083",
     "BattleId": "1001",
     "LocalTrainerId": "1",
@@ -79,7 +82,12 @@
         "Moves": [
           {
             "SlotIndex": 0,
-            "MoveId": "Move.QuickAttack",
+            "MoveId": "Move.Swift",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 1,
+            "MoveId": "Move.Earthquake",
             "PPUps": 0
           }
         ]
@@ -116,6 +124,11 @@
           {
             "SlotIndex": 0,
             "MoveId": "Move.VineWhip",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 1,
+            "MoveId": "Move.Earthquake",
             "PPUps": 0
           }
         ]
