@@ -61,7 +61,7 @@ its own scope, design, and approval.
 |---:|---|---|---|---|---|---|
 | 1 | Four-Move Battle Selection | Gameplay | Battle Vertical Slice | Approved | `design/gdd/four-move-battle-selection.md` | Existing BattleEngine, catalog, runtime driver, decision requests, HUD contract |
 | 2 | Command Child Flows | Gameplay / UI | Battle Vertical Slice | Approved | `design/gdd/command-child-flows.md` | Existing command and Battle decision contracts; step 1 is the delivery gate |
-| 3 | First Battle Item | Gameplay | Battle Vertical Slice | Not Started | — | Step 2 Bag flow |
+| 3 | First Battle Item | Gameplay | Battle Vertical Slice | Designed — implementation not authorized | `design/gdd/first-battle-item.md` | Step 2 Bag flow |
 | 4 | Fifty-Pokemon Switching Set | Content / Gameplay | Alpha | Not Started | — | Step 2 party and switching flow; step 3 is the delivery gate |
 | 5 | Move Pools for Selected Pokemon | Content / Gameplay | Alpha | Not Started | — | Step 1 move selector and step 4 Pokemon set |
 | 6 | Special-Effect Expansion | Gameplay / Presentation | Alpha | Not Started | — | Step 5 move pools and existing reusable effect and presentation boundaries |
@@ -205,11 +205,11 @@ scheduled by this index.
 | Metric | Count |
 |---|---:|
 | Total roadmap systems | 7 |
-| Design docs started | 2 |
+| Design docs started | 3 |
 | Design docs reviewed | 1 |
 | Design docs approved | 2 |
 | New MVP systems | 0 |
-| Battle Vertical Slice systems designed | 2 / 3 |
+| Battle Vertical Slice systems designed | 3 / 3 |
 | Alpha systems designed | 0 / 4 |
 
 ---
