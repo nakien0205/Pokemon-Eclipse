@@ -15,5 +15,6 @@ labels: proposal
 
 ## Alternatives considered
 
-Proposals are advisory. The Project Owner may accept, modify, postpone, reject,
-or revert any proposal.
+Maintainers will identify whether this is player-facing work or code/internal
+work and whether the proposal is eligible for a vote. Voting does not waive
+quality, validation, licensing, or release-safety requirements.

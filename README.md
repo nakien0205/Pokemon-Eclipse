@@ -62,10 +62,11 @@ roadmap package rather than a generic command copied from older evidence.
 
 ## Collaboration and ownership
 
-Contributions and pull requests are welcome. Pokémon Solarus uses a
-maintainer-led governance model: `@nakien0205`, the Project Owner, retains
-final authority over the official project, its roadmap, design, architecture,
-pull requests, releases, and contributor permissions.
+Contributions and pull requests are welcome. Pokémon Solarus uses two-track
+democratic governance: qualified contributors and maintainers may decide
+player-facing work, while maintainers decide code and other internal work.
+I remain responsible for the official project and may intervene for legal,
+security, safety, release, or serious stability issues.
 
 Pokémon Solarus is an AI-assisted Unreal Engine fangame. Coding agents may
 assist with implementation, but contributors remain responsible for
@@ -98,8 +99,8 @@ redistribution rights are not established. See
 - Do not stage, commit, push, create branches, reset, checkout, or alter Git
   history without explicit task-specific authorization.
 - Preserve unrelated dirty and untracked work.
-- The project owner exclusively controls visual/UI/UX design, styling, art,
-  materials, textures, composition, motion appearance, and audio treatment.
-- Codex owns functional code-behind, mechanics, state, input routing, data
-  contracts, adapters, validation, and automated tests unless a task grants an
-  exception.
+- Player-facing gameplay, art, UI/UX, story, and other surface work follows the
+  qualified-contributor decision track described in `GOVERNANCE.md`.
+- Code-behind, mechanics, state, input routing, data contracts, adapters,
+  validation, and automated tests follow the maintainer decision track unless a
+  proposal explicitly assigns a different review group.

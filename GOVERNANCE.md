@@ -1,36 +1,64 @@
 # Governance
 
-Pokémon Solarus uses a maintainer-led, BDFL-style governance model.
+Pokémon Solarus uses a two-track democratic governance model. The decision
+track depends on whether the proposed change is visible to players.
 
 ## Project Owner
 
-`@nakien0205` is the Project Owner.
+I am the Project Owner: `@nakien0205`.
 
-The Project Owner has final authority over the official Pokémon Solarus
-repository and official releases, including:
+I remain responsible for the official repository and releases, and I may
+enforce legal, licensing, security, safety, and release requirements. Outside
+those safeguards, decisions follow the applicable democratic track.
+
+I am also a maintainer and may open a vote. Another maintainer may open a vote
+for code or internal work.
+
+## Player-facing work
+
+Gameplay, mechanics, balance, content, art, audio, story, world-building, UI,
+UX, and other changes visible or directly experienced by players are open to
+qualified contributors and maintainers. A proposal may be decided by a vote of
+the eligible participants for that proposal.
+
+Participation is not an unrestricted right to submit spam or low-quality work.
+We may filter duplicate, abusive, rights-unclear, unsafe, or plainly
+unmaintainable proposals before a vote. We may also limit voting eligibility
+for a proposal to contributors with a relevant accepted contribution or an
+explicit maintainer invitation.
+
+## Code and internal work
+
+Code, tests, build systems, tools, data pipelines, architecture, infrastructure,
+security, and other work that players cannot see are decided by the
+maintainer group. A maintainer may open a vote, and the maintainers decide the
+result under the project's review and validation rules.
+
+I may accept, change, postpone, reject, or revert work when needed to address a
+legal, licensing, security, safety, release, or serious stability issue.
+
+## Project Owner responsibilities
+
+I retain responsibility for:
 
 - project direction and roadmap;
 - scope and priorities;
-- architecture and technical boundaries;
-- gameplay decisions;
-- UI, UX, visual design, art direction, and story/world design;
-- contributor permissions and maintainer delegation;
-- accepting, changing, postponing, rejecting, or reverting work;
-- merging or rejecting pull requests; and
+- ensuring the applicable decision track is used;
+- contributor permissions and maintainer delegation; and
 - designating official releases.
 
-The Project Owner may delegate responsibility to maintainers for a defined
-area. Delegation does not transfer final authority and may be changed or
-revoked.
+I may delegate responsibility to maintainers for a defined area. I may change
+or revoke that delegation.
 
-## Advisory participation
+## Participation and decisions
 
-Issues, pull requests, reviews, proposals, discussions, polls, and votes are
-advisory unless the Project Owner explicitly declares a specific decision
-binding before that process begins.
+Issues, pull requests, reviews, proposals, discussions, polls, and votes may
+be used to make a binding decision when the applicable eligible group and
+decision track are stated before voting begins. A discussion is advisory until
+that decision process is opened.
 
-Technical merit, community preference, or a favorable vote does not require the
-official project to adopt a proposal.
+Technical quality, project fit, validation, and legal rights remain required for
+acceptance even when a proposal receives a favorable vote.
 
 ## Contributions and forks
 

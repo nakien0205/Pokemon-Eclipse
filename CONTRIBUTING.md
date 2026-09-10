@@ -11,10 +11,13 @@ project state in `production/session-state/active.md` before starting work.
 
 Discuss large features, architectural changes, gameplay changes, visual/UI/UX
 changes, story/world changes, or third-party assets before implementing them.
+Use the decision track in [GOVERNANCE.md](GOVERNANCE.md): player-facing work
+may be voted on by qualified participants, while code and internal work is
+decided by maintainers.
 
-The Project Owner controls official scope, architecture, gameplay, visual
-direction, and acceptance. Unsolicited redesigns may be rejected even when they
-are technically sound.
+Maintainers may reject spam, duplicate proposals, trash code, contribution
+farming, unclear rights, unsafe changes, or work that cannot be maintained.
+Votes do not waive quality, testing, licensing, or release-safety requirements.
 
 Keep pull requests focused. Do not include unrelated refactors, generated
 folders, secrets, copyrighted material, or assets with unclear redistribution
@@ -54,5 +57,6 @@ See `docs/registry/external-assets.yaml` and
 Use the pull-request template. Include the problem addressed, test evidence,
 AI-assistance disclosure where applicable, and any licensing/provenance impact.
 
-The Project Owner may accept, modify, postpone, reject, or revert any
-contribution.
+The applicable vote may accept a contribution, subject to maintainer review,
+validation, licensing, and release requirements. I may still intervene for
+legal, licensing, security, safety, release, or serious stability issues.

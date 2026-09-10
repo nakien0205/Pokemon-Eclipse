@@ -6,8 +6,8 @@ Describe the problem and the change.
 
 - [ ] This is within an approved or discussed scope.
 - [ ] This avoids unrelated refactors and generated files.
-- [ ] This does not change owner-controlled visual/UI/UX, art, story, gameplay,
-      or architecture without prior discussion.
+- [ ] I identified the applicable governance track and discussed or opened a
+      vote when required.
 
 ## Validation
 
