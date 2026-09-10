@@ -3,6 +3,7 @@
 #include "Battle/BattleDataTableRuntimeSource.h"
 
 #include "Battle/BattleDataTableAdapter.h"
+#include "Battle/BattleBagItem.h"
 #include "Battle/BattleReplay.h"
 #include "Battle/BattleRuntimeDataTableRows.h"
 #include "Engine/DataTable.h"
@@ -16,7 +17,7 @@ namespace BattleRuntimeDataSourceTests
 		TEXT("/Game/Data/Battle/Initial/DT_BattleRuntimeScenario.DT_BattleRuntimeScenario");
 	const TCHAR* WrongRuntimeTablePath =
 		TEXT("/Game/Data/Battle/Initial/DT_InitialBattleSpeciesForms.DT_InitialBattleSpeciesForms");
-	constexpr uint64 ExpectedFirstRandomRawValue = 15634621701698845082ULL;
+	constexpr uint64 ExpectedFirstRandomRawValue = 14367423553614528513ULL;
 
 	template <typename IdType>
 	IdType MakeNumericId(const uint64 Value)
@@ -198,9 +199,9 @@ namespace BattleRuntimeDataSourceTests
 	void TestPolicies(FAutomationTestBase& Test, const FBattleSetup& Setup)
 	{
 		const FBattleEncounterPolicies& Policies = Setup.GetPolicies();
-		Test.TestFalse(TEXT("Trainer battle disallows Run"), Policies.bRunAllowed);
-		Test.TestFalse(TEXT("Trainer battle disallows capture"), Policies.bCaptureAllowed);
-		Test.TestTrue(TEXT("Trainer battle allows the Bag policy"), Policies.bBagAllowed);
+		Test.TestTrue(TEXT("Wild battle allows Run"), Policies.bRunAllowed);
+		Test.TestFalse(TEXT("Initial Wild battle disallows capture"), Policies.bCaptureAllowed);
+		Test.TestTrue(TEXT("Initial Wild battle allows the Bag policy"), Policies.bBagAllowed);
 		Test.TestFalse(TEXT("Initial battle disables Shift prompts"), Policies.bShiftPromptEligible);
 		Test.TestEqual(
 			TEXT("Initial battle disables wild fleeing"),
@@ -440,14 +441,16 @@ bool FBattleRuntimeProductionDataSourceTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The returned bundle is complete"), Bundle.IsValid());
 	TestTrue(TEXT("The immutable move-display resolver is required"),
 		Bundle.MoveDisplays.IsValid());
+	TestTrue(TEXT("The immutable item-display resolver is required"),
+		Bundle.ItemDisplays.IsValid());
 	TestEqual(TEXT("The local Trainer identity is data-driven"),
 		Bundle.LocalTrainerId, MakeNumericId<FTrainerId>(1));
 	const FBattleSnapshot Snapshot = Bundle.Engine->GetSnapshot();
 	TestTrue(TEXT("The engine exposes a valid setup snapshot"), Snapshot.IsValid());
 	TestEqual(TEXT("The Battle identity is data-driven"),
 		Snapshot.GetBattleId(), MakeNumericId<FBattleId>(1001));
-	TestEqual(TEXT("The encounter is a Trainer battle"),
-		Snapshot.GetEncounterKind(), EBattleEncounterKind::Trainer);
+	TestEqual(TEXT("The encounter is a Wild battle"),
+		Snapshot.GetEncounterKind(), EBattleEncounterKind::Wild);
 	TestEqual(TEXT("The format is Single"), Snapshot.GetFormat(), EBattleFormat::Single);
 
 	const FBattlePartyEntrySetup* Charizard =
@@ -490,6 +493,17 @@ bool FBattleRuntimeProductionDataSourceTest::RunTest(const FString& Parameters)
 		Bundle.MoveDisplays->TryResolveStruggle(StruggleText));
 	TestTrue(TEXT("The separate Struggle presentation text is complete"),
 		StruggleText.IsValid());
+	FBattleItemDisplayFacts HyperPotionFacts;
+	TestTrue(TEXT("Hyper Potion has immutable presentation facts"),
+		Bundle.ItemDisplays->TryResolveItem(
+			FBattleBagItemRules::GetHyperPotionId(), HyperPotionFacts));
+	TestEqual(TEXT("Hyper Potion uses the approved display name"),
+		HyperPotionFacts.DisplayName.ToString(), FString(TEXT("Hyper Potion")));
+	TestEqual(TEXT("Hyper Potion uses the approved exact description"),
+		HyperPotionFacts.Description.ToString(),
+		FString(TEXT("Restores a Pokémon's HP by 120 points")));
+	TestEqual(TEXT("Hyper Potion is in the Medicine tab"),
+		HyperPotionFacts.Category, EBattleBagCategory::Medicine);
 
 	static const TPair<const TCHAR*, const TCHAR*> ExpectedDisplayNames[] =
 	{

@@ -8,6 +8,7 @@ class FBattlePresentationAdapterTestFixture;
 #endif
 class FBattleDecisionRequest;
 class IBattleDisplayNameResolver;
+class IBattleItemDisplayResolver;
 class IBattleMoveDisplayResolver;
 class FBattleSnapshot;
 enum class EBattleActionKind : uint8;
@@ -15,6 +16,7 @@ enum class EBattleOptionUnavailableReason : uint8;
 struct FBattleCommandAvailability;
 struct FBattleCommandDisplayState;
 struct FBattleHUDDisplayState;
+struct FBattleBagProjection;
 struct FBattleMoveSelectorProjection;
 struct FBattleSelectionError;
 
@@ -55,6 +57,15 @@ public:
 		const IBattleMoveDisplayResolver& MoveDisplayResolver,
 		FBattleMoveSelectorProjection& OutProjection,
 		FBattleSelectionError& OutError);
+
+	/** Builds the Battle Bag inventory and party-target projection from one exact request. */
+	[[nodiscard]] static bool TryBuildBagProjection(
+		const FBattleSnapshot& ObserverSnapshot,
+		const FBattleDecisionRequest& PresentedRequest,
+		const IBattleDisplayNameResolver& DisplayNameResolver,
+		const IBattleItemDisplayResolver& ItemDisplayResolver,
+		FBattleBagProjection& OutProjection,
+		FString& OutError);
 
 private:
 #if WITH_DEV_AUTOMATION_TESTS

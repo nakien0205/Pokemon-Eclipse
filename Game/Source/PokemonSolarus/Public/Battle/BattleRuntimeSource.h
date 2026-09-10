@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Battle/BattleDisplayNameResolver.h"
 #include "Battle/BattleEngine.h"
+#include "Battle/BattleItemDisplayResolver.h"
 #include "Battle/BattleMoveDisplayResolver.h"
 #include "Battle/BattleSelectionError.h"
 
@@ -12,6 +13,7 @@ struct POKEMONSOLARUS_API FBattleRuntimeBundle
 	TUniquePtr<FBattleEngine> Engine;
 	FTrainerId LocalTrainerId;
 	TSharedPtr<const IBattleDisplayNameResolver> DisplayNames;
+	TSharedPtr<const IBattleItemDisplayResolver> ItemDisplays;
 	TSharedPtr<const IBattleMoveDisplayResolver> MoveDisplays;
 
 	/** Returns whether every required runtime dependency is present. */
@@ -20,6 +22,7 @@ struct POKEMONSOLARUS_API FBattleRuntimeBundle
 		return Engine.IsValid()
 			&& LocalTrainerId.IsValid()
 			&& DisplayNames.IsValid()
+			&& ItemDisplays.IsValid()
 			&& MoveDisplays.IsValid();
 	}
 
@@ -29,6 +32,7 @@ struct POKEMONSOLARUS_API FBattleRuntimeBundle
 		Engine.Reset();
 		LocalTrainerId = FTrainerId();
 		DisplayNames.Reset();
+		ItemDisplays.Reset();
 		MoveDisplays.Reset();
 	}
 };

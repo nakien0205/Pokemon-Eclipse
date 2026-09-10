@@ -1,6 +1,6 @@
 # Step 3 — First Battle Item
 
-> **Status:** Draft — owner decisions captured; implementation is not authorized
+> **Status:** Approved for the Step 3 playable implementation
 > **Mode:** PLAYABLE
 > **Depends on:** Accepted Step 2 Bag flow
 > **Scope:** One usable battle Bag item in the existing one-Pokemon Wild battle.
@@ -125,6 +125,20 @@ actual amount restored, calculated as:
 
 For example: `Hyper Potion restored 120 HP to Charizard!` at 1 HP, or `Hyper
 Potion restored 3 HP to Charizard!` at 150 / 153 HP.
+
+The success message remains visible until the player presses `C` or `X`.
+Acknowledging it immediately resolves Venusaur's actual queued BattleEngine
+action. Fight feedback is derived from that action's published events:
+
+* first show `Venusaur used {actual move}!`;
+* for an immunity, the next acknowledged message is
+  `It doesn't affect Charizard...`;
+* for a hit, animate Charizard's HP to the authoritative post-action value; and
+* restore the command menu only after all action feedback is acknowledged and
+  end-turn resolution creates the next real player request.
+
+The same event-driven move, immunity, miss, and HP feedback applies to normal
+Fight turns. The UI does not choose Venusaur's move or substitute fixed damage.
 
 ## Target-Picker Presentation Contract
 

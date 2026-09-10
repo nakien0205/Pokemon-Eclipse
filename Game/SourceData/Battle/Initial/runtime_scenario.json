@@ -10,6 +10,7 @@
     "TypeChart": "/Game/Data/Battle/Initial/DT_InitialBattleTypeChart.DT_InitialBattleTypeChart",
     "DisplayNames": "/Game/Data/Battle/Initial/DT_InitialBattleDisplayNames.DT_InitialBattleDisplayNames",
     "MovePresentations": "/Game/Data/Battle/Initial/DT_InitialBattleMovePresentations.DT_InitialBattleMovePresentations",
+    "ItemPresentations": "/Game/Data/Battle/Initial/DT_InitialBattleItemPresentations.DT_InitialBattleItemPresentations",
     "StruggleDisplayName": "Struggle",
     "StruggleShortDescription": "This attack is used in desperation only if the user has no PP. It also damages the user a little.",
     "Seed": "23449611999008084",
@@ -39,7 +40,12 @@
         "Role": "Player",
         "Controller": "Human",
         "SelectorProfileId": "Selector.LocalHuman",
-        "Bag": []
+        "Bag": [
+          {
+            "ItemId": "Item.HyperPotion",
+            "Count": 1
+          }
+        ]
       },
       {
         "TrainerId": "2",

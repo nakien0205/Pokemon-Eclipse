@@ -4,6 +4,7 @@
 #include "Blueprint/UserWidget.h"
 #include "UI/BattleCommandWidget.h"
 #include "UI/BattleHUDDisplayState.h"
+#include "UI/BattleBagFlowState.h"
 #include "UI/BattleMoveSelectorWidget.h"
 #include "BattleHUDWidget.generated.h"
 
@@ -12,14 +13,21 @@ class FBattleHUDProductionLifecycleTestFixture;
 class FBattlePresentationAdapterTestFixture;
 class FBattleRuntimePresentationTestFixture;
 class FBattleCommandChildFlowTestFixture;
+class FBattleBagFlowWidgetTestFixture;
 #endif
 class UBattleHUDWidget;
+class UBattleBagWidget;
+class UBattlePokemonTargetPickerWidget;
 class UBattlePokemonHealthPanel;
 class UWidget;
 class UTextBlock;
 DECLARE_MULTICAST_DELEGATE_OneParam(
 	FOnBattleHUDConstructedNative,
 	UBattleHUDWidget&);
+DECLARE_MULTICAST_DELEGATE_OneParam(
+	FBattleBagUseRequestedFromHUDNative,
+	const FBattleBagUseIntent&);
+DECLARE_MULTICAST_DELEGATE(FBattleFeedbackAcknowledgedNative);
 
 /** Native presentation seam for the reusable battle HUD. */
 UCLASS(BlueprintType, Blueprintable)
@@ -139,11 +147,35 @@ public:
 
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Command")
 	bool OpenCommandChildFlow(EBattleUICommand RequestedCommand);
+	bool OpenBattleBag(const FBattleBagProjection& Projection);
+	bool NavigateCommandChildFlow(const FVector2D& CardinalDirection);
+	bool ConfirmCommandChildFlow();
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Command")
 	bool CloseCommandChildFlow();
 	UFUNCTION(BlueprintPure, BlueprintCosmetic, Category = "Battle|UI|Command")
 	bool IsCommandChildFlowOpen() const;
 	bool TryGetOpenCommandChildFlow(EBattleUICommand& OutCommand) const;
+	bool PresentBagTargetRejection();
+	/** Shows one blocking, C/X-acknowledged Battle message. */
+	bool BeginBattleFeedback(const FText& FeedbackText);
+	/** Compatibility name retained for the Step 3 item-use caller and tests. */
+	bool BeginBagUseFeedback(const FText& FeedbackText)
+	{
+		return BeginBattleFeedback(FeedbackText);
+	}
+	bool AcknowledgeBattleFeedback();
+	bool IsBattleFeedbackAcknowledgementPending() const
+	{
+		return bBattleFeedbackAcknowledgementPending;
+	}
+	FBattleBagUseRequestedFromHUDNative& GetBagUseRequestedNativeDelegate()
+	{
+		return BagUseRequestedNative;
+	}
+	FBattleFeedbackAcknowledgedNative& GetFeedbackAcknowledgedNativeDelegate()
+	{
+		return FeedbackAcknowledgedNative;
+	}
 
 	/** Preserves the last valid visuals, disables input, and exposes exact typed text. */
 	bool PresentSelectionError(const FBattleSelectionError& Error);
@@ -243,6 +275,12 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UWidget> Canvas_PokemonOverlay = nullptr;
 
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UBattleBagWidget> BagBattleSkeleton = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UBattlePokemonTargetPickerWidget> PokemonTargetPicker = nullptr;
+
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> Text_SelectedPokemonName = nullptr;
 
@@ -261,6 +299,7 @@ private:
 	friend class FBattlePresentationAdapterTestFixture;
 	friend class FBattleRuntimePresentationTestFixture;
 	friend class FBattleCommandChildFlowTestFixture;
+	friend class FBattleBagFlowWidgetTestFixture;
 #endif
 
 	UFUNCTION()
@@ -302,6 +341,10 @@ private:
 	void SetBattleInfoArrowOutline(int32 PressedArrowIndex);
 	void ClearBattleInfoSession();
 	void CollapseCommandChildFlows();
+	void BindBagFlowDelegates();
+	void UnbindBagFlowDelegates();
+	void HandleBagItemSelected(const FBattleBagItemSelectionIntent& Intent);
+	void HandleBagUseRequested(const FBattleBagUseIntent& Intent);
 	[[nodiscard]] int32 GetBattleInfoVisibleTargetCount() const;
 	[[nodiscard]] bool TryAdvanceNativeConstructionSerial();
 
@@ -316,8 +359,13 @@ private:
 	int32 BattleInfoVisibleTargetIndex = 0;
 	EBattleUICommand BattleInfoRestoreFocus = EBattleUICommand::Fight;
 	TOptional<EBattleUICommand> OpenChildFlowCommand;
+	FBattleBagProjection ActiveBagProjection;
+	bool bBagTargetPickerOpen = false;
+	bool bBattleFeedbackAcknowledgementPending = false;
 	FOnBattleHUDConstructedNative ConstructedNativeDelegate;
 	FBattleMoveSelectionRequestedNative MoveSelectionRequestedNative;
 	FBattleMoveSelectionCanceledNative MoveSelectionCanceledNative;
 	FBattleMoveSelectionErrorNative MoveSelectionErrorNative;
+	FBattleBagUseRequestedFromHUDNative BagUseRequestedNative;
+	FBattleFeedbackAcknowledgedNative FeedbackAcknowledgedNative;
 };

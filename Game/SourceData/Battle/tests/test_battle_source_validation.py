@@ -114,6 +114,41 @@ class BattleSourceValidationTests(unittest.TestCase):
             result.import_families,
         )
 
+    def test_step3_import_profile_and_item_text_are_exact(self):
+        result = self.validate(families=validation.STEP3_IMPORT_FAMILIES)
+        self.assertTrue(result.is_valid, result.diagnostics)
+        self.assertEqual(validation.STEP3_IMPORT_FAMILIES, result.import_families)
+
+        changed = self.validate(
+            lambda docs: docs["item_presentations"][0].__setitem__(
+                "Description", "Restores HP"
+            ),
+            families=validation.STEP3_IMPORT_FAMILIES,
+        )
+        self.assert_diagnostic(
+            changed,
+            family="item_presentations",
+            row="Item.HyperPotion",
+            field="Description",
+            code="text.mismatch",
+        )
+
+    def test_step3_player_bag_is_exact(self):
+        def mutate(docs):
+            docs["runtime_scenario"][0]["Trainers"][0]["Bag"][0]["Count"] = 2
+
+        result = self.validate(
+            mutate,
+            families=validation.STEP3_IMPORT_FAMILIES,
+        )
+        self.assert_diagnostic(
+            result,
+            family="runtime_scenario",
+            row="InitialBattle",
+            field="Trainers.Player.Bag",
+            code="loadout.mismatch",
+        )
+
     def test_move_presentation_text_is_exact_and_nonempty(self):
         result = self.validate(
             lambda docs: docs["move_presentations"][0].__setitem__(

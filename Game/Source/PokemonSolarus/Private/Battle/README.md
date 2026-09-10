@@ -45,6 +45,23 @@ Important focused engine files include:
 
 Search `BattleEngine*` for the operation being changed instead of opening the whole family.
 
+### Event-driven action feedback boundary
+
+BattleEngine remains the sole producer of action events, authoritative HP, and
+turn-boundary state. The Step 3 UI consumer presents those facts in
+`Private/UI/BattleGameModeActionFeedback.cpp`; it does not add a BattleEngine
+rule or damage shortcut. For a feedback or acknowledgement issue, inspect the
+existing event producers first, then the UI consumer and its real-runtime tests:
+
+* `BattleEnginePreMove.cpp`, `BattleEngineMoveTargets.cpp`, and
+  `BattleEngineMoveEffects.cpp` — publish the resolved move, hit, immunity, miss,
+  damage, and HP facts;
+* `BattleEngineEndTurn.cpp` — creates the next selecting request after the
+  feedback-gated turn boundary; and
+* `Private/UI/BattleGameModeActionFeedback.cpp` plus
+  `Private/Tests/BattleActionFeedbackTests.cpp` — observer-safe presentation
+  and acknowledgement sequencing.
+
 ### Effect execution
 
 Start with the `BattleEffectExecutor*` family when the task concerns applying move effects or effect-driven state changes.

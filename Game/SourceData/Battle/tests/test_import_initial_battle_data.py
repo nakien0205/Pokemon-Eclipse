@@ -346,6 +346,19 @@ class ImportInitialBattleDataTests(unittest.TestCase):
             service.live_fills,
         )
 
+    def test_step3_profile_saves_only_item_presentation_and_runtime_scenario(self):
+        service = FakeTableService()
+        outcome = self.run_import(service, importer.STEP3_IMPORT_FAMILIES)
+        self.assertEqual(
+            list(importer.STEP3_IMPORT_FAMILIES),
+            [item.spec.family for item in outcome.prepared_tables],
+        )
+        self.assertTrue(outcome.validation_result.is_valid)
+        self.assertEqual(
+            list(importer.STEP3_IMPORT_FAMILIES),
+            [table.family for table in service.save_calls[0]],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

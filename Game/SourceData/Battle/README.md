@@ -41,6 +41,7 @@ Validation runs before live Unreal asset mutation.
 * `type_chart.json`
 * `display_names.json`
 * `move_presentations.json`
+* `item_presentations.json`
 * `runtime_scenario.json`
 
 For a Battle content change, begin with the relevant JSON family.

@@ -85,6 +85,9 @@ namespace BattleOpponentPolicyTestSupport
 			Input.Moves.Add(MakeMove(GetOpponentMoveId(Index)));
 		}
 		Input.Abilities.Add({MakeDefinitionId<FAbilityId>(TEXT("Ability.Step1"))});
+		Input.Items.Add({
+			MakeDefinitionId<FItemId>(TEXT("Item.HyperPotion")),
+			EBattleItemKind::Battle});
 		Input.SpeciesForms.Add(MakeSpecies(TEXT("Species.Step1.Player")));
 		Input.SpeciesForms.Add(MakeSpecies(TEXT("Species.Step1.Opponent")));
 
@@ -154,7 +157,8 @@ namespace BattleOpponentPolicyTestSupport
 	inline FBattleSetup MakeSetup(
 		const int32 OpponentMoveCount,
 		const int32 OpponentCurrentPP = 20,
-		const bool bEnablePlayerRun = false)
+		const bool bEnablePlayerRun = false,
+		const bool bEnablePlayerBag = false)
 	{
 		check(OpponentMoveCount >= 0 && OpponentMoveCount <= 4);
 		FBattleSetupInput Input;
@@ -167,22 +171,35 @@ namespace BattleOpponentPolicyTestSupport
 			? EBattleEncounterKind::Wild
 			: EBattleEncounterKind::Trainer;
 		Input.Format = EBattleFormat::Single;
-		Input.Policies.bBagAllowed = false;
+		Input.Policies.bBagAllowed = bEnablePlayerBag;
 		Input.Policies.bRunAllowed = bEnablePlayerRun;
 		Input.Policies.bCaptureAllowed = false;
 		Input.Policies.bShiftPromptEligible = false;
 		Input.Policies.WildFleeMode = EBattleWildFleeMode::Disabled;
-		Input.Trainers.Add(MakeTrainer(
+		FBattleTrainerSetup PlayerTrainer = MakeTrainer(
 			PlayerTrainerValue,
 			EBattleSide::Player,
 			EBattleTrainerRole::Player,
-			EBattleDecisionController::Human));
+			EBattleDecisionController::Human);
+		if (bEnablePlayerBag)
+		{
+			PlayerTrainer.Bag.Add({
+				MakeDefinitionId<FItemId>(TEXT("Item.HyperPotion")),
+				1});
+		}
+		Input.Trainers.Add(MoveTemp(PlayerTrainer));
 		Input.Trainers.Add(MakeTrainer(
 			OpponentTrainerValue,
 			EBattleSide::Opponent,
 			EBattleTrainerRole::Opponent,
 			EBattleDecisionController::EnemyAI));
-		Input.PartyEntries.Add(MakePartyEntry(true, OpponentMoveCount));
+		FBattlePartyEntrySetup PlayerPartyEntry =
+			MakePartyEntry(true, OpponentMoveCount);
+		if (bEnablePlayerBag)
+		{
+			PlayerPartyEntry.CurrentHP = 100;
+		}
+		Input.PartyEntries.Add(MoveTemp(PlayerPartyEntry));
 		Input.PartyEntries.Add(MakePartyEntry(false, OpponentMoveCount, OpponentCurrentPP));
 		Input.StartingActive.Add({
 			MakeActiveSlotId(EBattleSide::Player, EBattlePosition::Left),
@@ -249,12 +266,17 @@ namespace BattleOpponentPolicyTestSupport
 		const int32 OpponentMoveCount,
 		TUniquePtr<IBattleRandom>&& Random,
 		const int32 OpponentCurrentPP = 20,
-		const bool bEnablePlayerRun = false)
+		const bool bEnablePlayerRun = false,
+		const bool bEnablePlayerBag = false)
 	{
 		TUniquePtr<FBattleEngine> Engine;
 		FBattleRejection Rejection;
 		check(FBattleEngine::TryCreate(
-			MakeSetup(OpponentMoveCount, OpponentCurrentPP, bEnablePlayerRun),
+			MakeSetup(
+				OpponentMoveCount,
+				OpponentCurrentPP,
+				bEnablePlayerRun,
+				bEnablePlayerBag),
 			MakeCatalog(),
 			MoveTemp(Random),
 			Engine,
@@ -276,6 +298,45 @@ namespace BattleOpponentPolicyTestSupport
 		const TArray<FBattleDecisionRequest> Requests = Engine->GetPendingDecisionRequests();
 		check(Requests.Num() == 1);
 		const FBattleDecision PlayerDecision = MakeFirstFightDecision(Requests[0]);
+		check(Engine->SubmitDecisionBatch(
+			MakeSingleDecisionBatch(Requests[0], PlayerDecision)).WasAccepted());
+		check(Engine->GetPendingDecisionRequests().Num() == 1);
+		return Engine;
+	}
+
+	inline TUniquePtr<FBattleEngine> MakeEngineAwaitingOpponentAfterBag(
+		const int32 OpponentMoveCount,
+		TUniquePtr<IBattleRandom>&& Random)
+	{
+		TUniquePtr<FBattleEngine> Engine = MakeEngine(
+			OpponentMoveCount,
+			MoveTemp(Random),
+			20,
+			false,
+			true);
+		FBattleRejection Rejection;
+		check(Engine->TryBeginActionDecisionSequence(Rejection));
+		const TArray<FBattleDecisionRequest> Requests =
+			Engine->GetPendingDecisionRequests();
+		check(Requests.Num() == 1);
+		const FItemId HyperPotionId =
+			MakeDefinitionId<FItemId>(TEXT("Item.HyperPotion"));
+		const FBattleItemPartyTargetOption* Target =
+			Requests[0].GetLegalItemPartyTargets().FindByPredicate(
+				[HyperPotionId](const FBattleItemPartyTargetOption& Option)
+				{
+					return Option.ItemId == HyperPotionId;
+				});
+		check(Target != nullptr);
+		FBattleDecision PlayerDecision;
+		check(FBattleDecision::TryCreateBag(
+			Requests[0].GetStateVersion(),
+			Requests[0].GetDecisionOwnerTrainerId(),
+			Requests[0].GetActingBattlerId(),
+			HyperPotionId,
+			Target->PartySlotId,
+			FActiveSlotId(),
+			PlayerDecision));
 		check(Engine->SubmitDecisionBatch(
 			MakeSingleDecisionBatch(Requests[0], PlayerDecision)).WasAccepted());
 		check(Engine->GetPendingDecisionRequests().Num() == 1);

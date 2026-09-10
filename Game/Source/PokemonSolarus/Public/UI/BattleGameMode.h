@@ -11,15 +11,21 @@
 #if WITH_DEV_AUTOMATION_TESTS
 class FBattleFourMoveRuntimeFlowTestFixture;
 class FBattleRuntimePresentationTestFixture;
+class FBattleFirstItemRuntimeFlowTestFixture;
+class FBattleActionFeedbackTestFixture;
 #endif
 class ABattlePlayerController;
 class FBattleDecision;
 class FBattleDecisionRequest;
 class FBattleSnapshot;
+class FBattleEvent;
+struct FBattleLockedAction;
+class IBattleItemDisplayResolver;
 class UDataTable;
 class UBattleHUDWidget;
 struct FBattleHUDDisplayState;
 struct FBattleMoveSelectionIntent;
+struct FBattleBagUseIntent;
 struct FBattleSelectionError;
 
 /** Minimal GameMode for isolated battle levels. */
@@ -44,6 +50,8 @@ private:
 #if WITH_DEV_AUTOMATION_TESTS
 	friend class FBattleFourMoveRuntimeFlowTestFixture;
 	friend class FBattleRuntimePresentationTestFixture;
+	friend class FBattleFirstItemRuntimeFlowTestFixture;
+	friend class FBattleActionFeedbackTestFixture;
 #endif
 
 	[[nodiscard]] bool InitializeBattleRuntime();
@@ -64,6 +72,12 @@ private:
 		const FBattleMoveSelectionIntent& Intent);
 	void HandleBattleMoveSelectionCanceled();
 	void HandleBattleMoveSelectionError(const FBattleSelectionError& Error);
+	void HandleBattleBagUseRequested(const FBattleBagUseIntent& Intent);
+	void HandleBattleFeedbackAcknowledged();
+	[[nodiscard]] bool TryOpenBattleBag(FString& OutError);
+	[[nodiscard]] bool TryResolveBagUse(
+		const FBattleBagUseIntent& Intent,
+		FString& OutError);
 	[[nodiscard]] bool TryResolveRequestedTurn(
 		const FBattleMoveSelectionIntent& Intent,
 		FBattleSelectionError& OutSelectionError,
@@ -74,6 +88,19 @@ private:
 		FBattleSelectionError& OutSelectionError,
 		FString& OutError);
 	[[nodiscard]] bool TryAdvanceLockedFightTurn(FString& OutError);
+	[[nodiscard]] bool TryPresentFightActionFeedback(
+		const FBattleLockedAction& Action,
+		const FBattleSnapshot& BeforeSnapshot,
+		const FBattleSnapshot& AfterSnapshot,
+		TConstArrayView<FBattleEvent> Events,
+		FString& OutError);
+	[[nodiscard]] bool TryBuildFightActionFeedback(
+		const FBattleLockedAction& Action,
+		const FBattleSnapshot& BeforeSnapshot,
+		TConstArrayView<FBattleEvent> Events,
+		TArray<FText>& OutMessages,
+		FString& OutError) const;
+	[[nodiscard]] bool TryContinueFightTurnAfterFeedback(FString& OutError);
 	[[nodiscard]] bool TryPresentPostTurnState(FString& OutError);
 	[[nodiscard]] bool TryPresentTerminalState(
 		const FBattleSnapshot& Snapshot,
@@ -130,6 +157,7 @@ private:
 	TUniquePtr<FBattleEngine> BattleEngine;
 	FTrainerId LocalTrainerId;
 	TSharedPtr<const IBattleDisplayNameResolver> BattleDisplayNames;
+	TSharedPtr<const IBattleItemDisplayResolver> BattleItemDisplays;
 	TSharedPtr<const IBattleMoveDisplayResolver> BattleMoveDisplays;
 	TWeakObjectPtr<ABattlePlayerController> BattlePlayerController;
 	TWeakObjectPtr<UBattleHUDWidget> BoundBattleHUD;
@@ -138,6 +166,9 @@ private:
 	FBattlerId DisplayedPlayerBattlerId;
 	FBattlerId DisplayedOpponentBattlerId;
 	bool bBattleTurnInProgress = false;
+	bool bAwaitingBagUseFeedback = false;
+	bool bAwaitingFightActionFeedback = false;
+	TArray<FText> PendingFightActionFeedbackMessages;
 	bool bBattleRuntimeFailed = false;
 	bool bHasPresentedRequest = false;
 	uint64 PresentedHUDGeneration = 0;

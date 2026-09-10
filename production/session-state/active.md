@@ -3,21 +3,26 @@
 Mode: PLAYABLE
 Epic: Battle System
 Roadmap: Fast reusable Battle roadmap through strategic opponent AI
-Milestone: Step 2 — Command Child Flows
-State: Step 2 implemented, PIE-verified, and accepted by owner
+Milestone: Step 3 — First Battle Item
+State: Step 3 complete; owner-accepted in PIE
 
 <!-- /STATUS -->
 
 # Active Project State
 
-**Updated:** 2026-09-09
+**Updated:** 2026-09-10
 
 ## Current Goal
 
-Make **Command Child Flows** playable on top of the accepted Four-Move Battle
-Selection and existing one-Pokemon battle.
+**First Battle Item** is implemented on top of the accepted Command Child Flows
+and existing one-Pokemon Wild battle.
 
-The current milestone is Step 2 only.
+The approved Prototype-mode scope now supports opening the Battle Bag, selecting
+Hyper Potion, choosing Charizard, validating the exact current BattleEngine
+request, applying the existing atomic Bag transaction, showing feedback until
+`C` or `X`, and then resolving Venusaur's actual queued move. Normal Fight and
+post-item opponent actions now present event-derived move, immunity/miss, and
+HP feedback before the next command request is restored.
 
 Long-term Solarus scope and later Battle roadmap steps remain valid, but they do
 not create current implementation work.
@@ -26,7 +31,17 @@ not create current implementation work.
 
 Primary current design:
 
+* `design/gdd/first-battle-item.md`
+
+Approved UI backbone records:
+
+* `production/session-logs/2026-09-10-bag-menu-design.md`
+* `production/session-logs/2026-09-10-pokemon-menu-design.md`
+
+Accepted dependency:
+
 * `design/gdd/command-child-flows.md`
+* `docs/command-child-flows-implementation.md`
 
 Roadmap:
 
@@ -62,7 +77,7 @@ It already proves:
 Treat the existing BattleEngine and completed Battle mechanics as a stable
 foundation.
 
-Do not redesign or improve that foundation unless Step 2 proves a specific gap.
+Do not redesign or improve that foundation unless Step 3 proves a specific gap.
 
 ## Completed Step 1 Scope
 
@@ -134,9 +149,8 @@ Do not reopen those bindings.
 
 ## Explicitly Out of Scope
 
-Do not begin these while Step 2 is active:
+Do not begin these while Step 3 is active:
 
-* First Battle Item / Step 3;
 * Fifty-Pokemon Switching Set / Step 4;
 * broader Move Pools / Step 5;
 * Special-Effect Expansion / Step 6;
@@ -146,12 +160,12 @@ Do not begin these while Step 2 is active:
 * C11A deferred catalog-gap closure;
 * Cry for Help or wild reinforcement;
 * unrelated BattleEngine refactoring;
-* replay or transaction improvement not required by Step 2;
+* replay or transaction improvement not required by Step 3;
 * unrelated test expansion;
 * visual redesign or user-owned art changes.
 
 Future requirements may be noted as technical debt or future work. They must not
-expand Step 2.
+expand Step 3.
 
 ## Existing Deferred State
 
@@ -163,18 +177,20 @@ Its six catalog gaps remain deferred until their required accepted data arrives.
 
 C11B is accepted complete.
 
-Neither state is part of the current Step 2 implementation unless new accepted
+Neither state is part of the current Step 3 implementation unless new accepted
 catalog data directly triggers one of the existing deferred guards.
 
-Do not rerun C11 release-gate work merely because Step 2 is active.
+Do not rerun C11 release-gate work merely because Step 3 is active.
 
 ## Validation Policy
 
-Use validation appropriate to Step 2.
+Use validation appropriate to Step 3.
 
 During implementation:
 
-* run focused selector/policy/presentation tests for the responsibility changed;
+* run the existing Hyper Potion regression and focused Step 3
+  presentation/runtime tests for the responsibility changed;
+* validate and import the affected initial Battle source data;
 * run a normal `PokemonSolarusEditor Win64 Development` build when C++ changes;
 * rerun older Battle filters only when shared Battle code changed in a way that
   can affect them;
@@ -183,14 +199,14 @@ During implementation:
 
 Do not run the complete C11 production evidence process.
 
-At Step 2 completion, perform the accepted GDD's milestone validation and one
-broader regression/review appropriate to the shared code actually changed.
+Do not run the full Battle suite unless implementation changes a shared Battle
+contract in a way that can affect completed behavior.
 
 ## Current Development Rule
 
-For Step 2:
+For Step 3:
 
-> Build only what is necessary to make Command Child Flows playable.
+> Build only what is necessary to make one Hyper Potion interaction playable.
 
 The full game vision remains valid.
 
@@ -198,14 +214,20 @@ The later Battle roadmap remains valid.
 
 Neither is permission to implement later systems now.
 
+## Owner Acceptance
+
+The user confirmed that the complete Step 3 flow is correct in PIE and approved
+the PIE result on 2026-09-10. This closes Step 3.
+
 ## Next
 
-1. Start a fresh session to scope and design Step 3 — First Battle Item.
-2. Preserve the accepted Step 2 child-flow contracts while planning the Bag
-   item interaction and its BattleEngine transaction boundary.
+1. Step 4 design/planning is owner-approved, but implementation still requires
+   separate authorization and a scoped design.
 
-The completed implementation and validation record is
-`docs/command-child-flows-implementation.md`.
+The approved Step 3 implementation authority is
+`docs/first-battle-item-implementation-draft.md`. The editor build, all six
+Step 3 Automation tests, both affected Step 1 runtime-flow regressions, the
+existing Hyper Potion engine regression, and owner PIE validation pass.
 
 Historical Battle implementation/evidence remains available in the repository
 and Git history. It is not active-session context unless a current task needs it.

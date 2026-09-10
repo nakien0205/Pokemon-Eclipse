@@ -1,0 +1,243 @@
+#include "UI/BattleGameMode.h"
+
+#include "Battle/BattleActionQueue.h"
+#include "Battle/BattleDisplayNameResolver.h"
+#include "Battle/BattleEvent.h"
+#include "Battle/BattleMoveDisplayResolver.h"
+#include "Battle/BattleSnapshot.h"
+#include "UI/BattleHUDWidget.h"
+#include "UI/BattlePlayerController.h"
+
+namespace BattleGameModeActionFeedbackPrivate
+{
+	const FBattleObservedBattler* FindBattler(
+		const FBattleSnapshot& Primary,
+		const FBattleSnapshot& Fallback,
+		const FBattlerId BattlerId)
+	{
+		const FBattleObservedBattler* Battler = Primary.FindObservedBattler(BattlerId);
+		return Battler != nullptr ? Battler : Fallback.FindObservedBattler(BattlerId);
+	}
+
+	bool HasActionEvent(
+		const TConstArrayView<FBattleEvent> Events,
+		const FActionId ActionId,
+		const EBattleEventType Type)
+	{
+		return Events.ContainsByPredicate(
+			[ActionId, Type](const FBattleEvent& Event)
+			{
+				return Event.GetActionId() == ActionId && Event.GetType() == Type;
+			});
+	}
+}
+
+bool ABattleGameMode::TryBuildFightActionFeedback(
+	const FBattleLockedAction& Action,
+	const FBattleSnapshot& BeforeSnapshot,
+	const TConstArrayView<FBattleEvent> Events,
+	TArray<FText>& OutMessages,
+	FString& OutError) const
+{
+	using namespace BattleGameModeActionFeedbackPrivate;
+	OutMessages.Reset();
+	OutError.Reset();
+	const FBattleEvent* MoveUsedEvent = Events.FindByPredicate(
+		[&Action](const FBattleEvent& Event)
+		{
+			return Event.GetActionId() == Action.ActionId
+				&& Event.GetType() == EBattleEventType::MoveUsed;
+		});
+	if (!BattleDisplayNames.IsValid() || !BattleMoveDisplays.IsValid()
+		|| !BeforeSnapshot.IsValid()
+		|| Action.Decision.GetActionKind() != EBattleActionKind::Fight
+		|| !Action.ActionId.IsValid()
+		|| MoveUsedEvent == nullptr
+		|| MoveUsedEvent->GetSource().BattlerId
+			!= Action.Decision.GetActingBattlerId()
+		|| MoveUsedEvent->GetSource().DefinitionId
+			!= Action.Decision.GetMoveId().GetDefinitionId())
+	{
+		OutError = TEXT("The resolved Fight action lacks its presentation dependencies or MoveUsed event.");
+		return false;
+	}
+
+	const FBattleObservedBattler* Actor = BeforeSnapshot.FindObservedBattler(
+		Action.Decision.GetActingBattlerId());
+	FText ActorName;
+	if (Actor == nullptr
+		|| !BattleDisplayNames->TryResolveSpeciesName(Actor->SpeciesFormId, ActorName))
+	{
+		OutError = TEXT("The Fight action actor name could not be resolved.");
+		return false;
+	}
+
+	FText MoveName;
+	FBattleOrdinaryMoveDisplayFacts OrdinaryMove;
+	FBattleMovePresentationText StruggleText;
+	if (BattleMoveDisplays->TryResolveOrdinaryMove(
+			Action.Decision.GetMoveId(), OrdinaryMove))
+	{
+		MoveName = OrdinaryMove.Text.DisplayName;
+	}
+	else if (Action.Decision.GetMoveId()
+			== FBattleBuiltInMoveDefinitions::GetStruggleMoveId()
+		&& BattleMoveDisplays->TryResolveStruggle(StruggleText))
+	{
+		MoveName = StruggleText.DisplayName;
+	}
+	else
+	{
+		OutError = TEXT("The Fight action move name could not be resolved.");
+		return false;
+	}
+
+	OutMessages.Add(FText::Format(
+		NSLOCTEXT("BattleGameModeActionFeedback", "MoveUsed", "{0} used {1}!"),
+		ActorName,
+		MoveName));
+
+	const FBattleEvent* ImmunityEvent = Events.FindByPredicate(
+		[&Action](const FBattleEvent& Event)
+		{
+			return Event.GetActionId() == Action.ActionId
+				&& Event.GetType() == EBattleEventType::Immunity;
+		});
+	if (ImmunityEvent != nullptr)
+	{
+		if (ImmunityEvent->GetTargets().Num() != 1)
+		{
+			OutError = TEXT("The current Single Battle immunity event has no exact target.");
+			return false;
+		}
+		const FBattleObservedBattler* Target = BeforeSnapshot.FindObservedBattler(
+			ImmunityEvent->GetTargets()[0].BattlerId);
+		FText TargetName;
+		if (Target == nullptr
+			|| !BattleDisplayNames->TryResolveSpeciesName(
+				Target->SpeciesFormId, TargetName))
+		{
+			OutError = TEXT("The immune Fight target name could not be resolved.");
+			return false;
+		}
+		OutMessages.Add(FText::Format(
+			NSLOCTEXT("BattleGameModeActionFeedback", "MoveImmune",
+				"It doesn't affect {0}..."),
+			TargetName));
+	}
+	else if (HasActionEvent(Events, Action.ActionId, EBattleEventType::Missed))
+	{
+		OutMessages.Add(NSLOCTEXT(
+			"BattleGameModeActionFeedback", "MoveMissed", "The attack missed!"));
+	}
+
+	return true;
+}
+
+bool ABattleGameMode::TryPresentFightActionFeedback(
+	const FBattleLockedAction& Action,
+	const FBattleSnapshot& BeforeSnapshot,
+	const FBattleSnapshot& AfterSnapshot,
+	const TConstArrayView<FBattleEvent> Events,
+	FString& OutError)
+{
+	using namespace BattleGameModeActionFeedbackPrivate;
+	OutError.Reset();
+	ABattlePlayerController* PlayerController = BattlePlayerController.Get();
+	UBattleHUDWidget* HUD = PlayerController
+		? PlayerController->GetBattleHUDWidget()
+		: nullptr;
+	TArray<FText> Messages;
+	if (!HUD || BoundBattleHUD.Get() != HUD
+		|| !TryBuildFightActionFeedback(
+			Action, BeforeSnapshot, Events, Messages, OutError)
+		|| Messages.IsEmpty())
+	{
+		if (OutError.IsEmpty())
+		{
+			OutError = TEXT("The Battle HUD is unavailable for Fight feedback.");
+		}
+		return false;
+	}
+
+	auto AnimateChangedBattler = [HUD, &BeforeSnapshot, &AfterSnapshot](
+		const FBattlerId BattlerId,
+		const bool bPlayer)
+	{
+		const FBattleObservedBattler* Before = FindBattler(
+			BeforeSnapshot, AfterSnapshot, BattlerId);
+		const FBattleObservedBattler* After = FindBattler(
+			AfterSnapshot, BeforeSnapshot, BattlerId);
+		if (Before == nullptr || After == nullptr
+			|| Before->CurrentHP == After->CurrentHP)
+		{
+			return true;
+		}
+		return bPlayer
+			? HUD->AnimatePlayerHPTo(After->CurrentHP, After->MaxHP, 0.25f)
+			: HUD->AnimateOpponentHPTo(After->CurrentHP, After->MaxHP, 0.25f);
+	};
+	if (!AnimateChangedBattler(DisplayedPlayerBattlerId, true)
+		|| !AnimateChangedBattler(DisplayedOpponentBattlerId, false)
+		|| !HUD->BeginBattleFeedback(Messages[0]))
+	{
+		OutError = TEXT("The Battle HUD rejected the resolved Fight feedback.");
+		return false;
+	}
+
+	Messages.RemoveAt(0);
+	PendingFightActionFeedbackMessages = MoveTemp(Messages);
+	bAwaitingFightActionFeedback = true;
+	return true;
+}
+
+bool ABattleGameMode::TryContinueFightTurnAfterFeedback(FString& OutError)
+{
+	OutError.Reset();
+	if (!TryAdvanceLockedFightTurn(OutError))
+	{
+		return false;
+	}
+	return bAwaitingFightActionFeedback || TryPresentPostTurnState(OutError);
+}
+
+void ABattleGameMode::HandleBattleFeedbackAcknowledged()
+{
+	if (bBattleRuntimeFailed || bBattleTurnInProgress
+		|| (!bAwaitingBagUseFeedback && !bAwaitingFightActionFeedback))
+	{
+		return;
+	}
+
+	TGuardValue<bool> TurnGuard(bBattleTurnInProgress, true);
+	ABattlePlayerController* PlayerController = BattlePlayerController.Get();
+	UBattleHUDWidget* HUD = PlayerController
+		? PlayerController->GetBattleHUDWidget()
+		: nullptr;
+	FString Error;
+	if (HUD && BoundBattleHUD.Get() == HUD)
+	{
+		HUD->CompleteHPAnimations();
+	}
+	if (bAwaitingFightActionFeedback
+		&& !PendingFightActionFeedbackMessages.IsEmpty())
+	{
+		const FText NextMessage = PendingFightActionFeedbackMessages[0];
+		PendingFightActionFeedbackMessages.RemoveAt(0);
+		if (!HUD || BoundBattleHUD.Get() != HUD
+			|| !HUD->BeginBattleFeedback(NextMessage))
+		{
+			FailBattleRuntime(TEXT("The Battle HUD could not advance Fight feedback."));
+		}
+		return;
+	}
+
+	bAwaitingBagUseFeedback = false;
+	bAwaitingFightActionFeedback = false;
+	if (!TryContinueFightTurnAfterFeedback(Error))
+	{
+		FailBattleRuntime(Error.IsEmpty()
+			? TEXT("The Battle turn could not continue after feedback.")
+			: Error);
+	}
+}

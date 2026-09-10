@@ -1,6 +1,7 @@
 #include "Battle/BattleDataTableRuntimeSource.h"
 
 #include "Battle/BattleDataTableAdapter.h"
+#include "Battle/BattleItemDisplayResolver.h"
 #include "Battle/BattleMoveDisplayResolver.h"
 #include "Battle/BattleRandom.h"
 #include "Battle/BattleRuntimeDataTableRows.h"
@@ -37,6 +38,33 @@ namespace
 
 	private:
 		TMap<FSpeciesFormId, FText> SpeciesNames;
+	};
+
+	class FDataTableBattleItemDisplayResolver final : public IBattleItemDisplayResolver
+	{
+	public:
+		explicit FDataTableBattleItemDisplayResolver(
+			TMap<FItemId, FBattleItemDisplayFacts>&& InFacts)
+			: Facts(MoveTemp(InFacts))
+		{
+		}
+
+		virtual bool TryResolveItem(
+			const FItemId ItemId,
+			FBattleItemDisplayFacts& OutFacts) const override
+		{
+			OutFacts = FBattleItemDisplayFacts();
+			const FBattleItemDisplayFacts* Found = Facts.Find(ItemId);
+			if (!Found)
+			{
+				return false;
+			}
+			OutFacts = *Found;
+			return true;
+		}
+
+	private:
+		TMap<FItemId, FBattleItemDisplayFacts> Facts;
 	};
 
 	bool Fail(const FString& Error, FString& OutError)
@@ -528,6 +556,84 @@ namespace
 		}
 		OutResolver = MakeShared<FDataTableBattleDisplayNameResolver>(MoveTemp(SpeciesNames));
 		return true;
+	}
+
+	bool TryParseBagCategory(
+		const FName Source,
+		EBattleBagCategory& OutCategory)
+	{
+		if (Source == TEXT("Medicine"))
+		{
+			OutCategory = EBattleBagCategory::Medicine;
+			return true;
+		}
+		if (Source == TEXT("BattleItems"))
+		{
+			OutCategory = EBattleBagCategory::BattleItems;
+			return true;
+		}
+		if (Source == TEXT("Berries"))
+		{
+			OutCategory = EBattleBagCategory::Berries;
+			return true;
+		}
+		if (Source == TEXT("PokeBalls"))
+		{
+			OutCategory = EBattleBagCategory::PokeBalls;
+			return true;
+		}
+		return false;
+	}
+
+	bool TryBuildItemDisplayResolver(
+		const FBattleRuntimeScenarioTableRow& Scenario,
+		const FBattleDefinitionCatalog& Catalog,
+		TSharedPtr<const IBattleItemDisplayResolver>& OutResolver,
+		FString& OutError)
+	{
+		OutResolver.Reset();
+		UDataTable* PresentationTable = nullptr;
+		if (!TryLoadTypedTable<FBattleItemPresentationTableRow>(
+			Scenario.ItemPresentations,
+			TEXT("Item presentations table"),
+			PresentationTable,
+			OutError))
+		{
+			return false;
+		}
+
+		TMap<FItemId, FBattleItemDisplayFacts> Facts;
+		TArray<FName> RowNames = PresentationTable->GetRowNames();
+		RowNames.Sort(FNameLexicalLess());
+		for (const FName RowName : RowNames)
+		{
+			FItemId ItemId;
+			if (!TryParseDefinitionId(RowName,
+				FString::Printf(TEXT("Item presentation row '%s' identity"), *RowName.ToString()),
+				ItemId, OutError)
+				|| Catalog.FindItem(ItemId) == nullptr)
+			{
+				return false;
+			}
+			const FBattleItemPresentationTableRow* Row =
+				PresentationTable->FindRow<FBattleItemPresentationTableRow>(
+					RowName, TEXT("Initial Battle item presentations"), false);
+			FBattleItemDisplayFacts ItemFacts;
+			if (!Row || !TryParseBagCategory(Row->Category, ItemFacts.Category))
+			{
+				return Fail(TEXT("An item presentation row has an invalid category."), OutError);
+			}
+			ItemFacts.ItemId = ItemId;
+			ItemFacts.DisplayName = Row->DisplayName;
+			ItemFacts.Description = Row->Description;
+			if (!ItemFacts.IsValid() || Facts.Contains(ItemId))
+			{
+				return Fail(TEXT("An item presentation row is empty or duplicated."), OutError);
+			}
+			Facts.Add(ItemId, MoveTemp(ItemFacts));
+		}
+		OutResolver = MakeShared<FDataTableBattleItemDisplayResolver>(MoveTemp(Facts));
+		return OutResolver.IsValid();
 	}
 
 	bool TryCopyMovePresentationRows(
@@ -1223,6 +1329,7 @@ bool FBattleDataTableRuntimeSource::TryCreateInitialBattle(
 	FBattleRuntimeScenarioTableRow Scenario;
 	FBattleDefinitionCatalog Catalog;
 	TSharedPtr<const IBattleDisplayNameResolver> DisplayNames;
+	TSharedPtr<const IBattleItemDisplayResolver> ItemDisplays;
 	TSharedPtr<const IBattleMoveDisplayResolver> MoveDisplays;
 	FBattleSetup Setup;
 	FTrainerId LocalTrainerId;
@@ -1231,6 +1338,7 @@ bool FBattleDataTableRuntimeSource::TryCreateInitialBattle(
 	if (!TryLoadScenario(RuntimeTable, Scenario, Diagnostic)
 		|| !TryBuildCatalog(Scenario, Catalog, Diagnostic)
 		|| !TryBuildDisplayNameResolver(Scenario, Catalog, DisplayNames, Diagnostic)
+		|| !TryBuildItemDisplayResolver(Scenario, Catalog, ItemDisplays, Diagnostic)
 		|| !TryBuildSetup(Scenario, Catalog, Setup, LocalTrainerId, Seed, Diagnostic))
 	{
 		return FailSelection(
@@ -1256,6 +1364,7 @@ bool FBattleDataTableRuntimeSource::TryCreateInitialBattle(
 	Bundle.Engine = MoveTemp(Engine);
 	Bundle.LocalTrainerId = LocalTrainerId;
 	Bundle.DisplayNames = MoveTemp(DisplayNames);
+	Bundle.ItemDisplays = MoveTemp(ItemDisplays);
 	Bundle.MoveDisplays = MoveTemp(MoveDisplays);
 	if (!Bundle.IsValid())
 	{

@@ -28,6 +28,7 @@ SOURCE_FILES = MappingProxyType(
         "type_chart": "type_chart.json",
         "display_names": "display_names.json",
         "move_presentations": "move_presentations.json",
+        "item_presentations": "item_presentations.json",
         "runtime_scenario": "runtime_scenario.json",
     }
 )
@@ -41,9 +42,10 @@ MUTABLE_FAMILIES = (
     "display_names",
 )
 STEP1_IMPORT_FAMILIES = ("move_presentations", "runtime_scenario")
-IMPORTABLE_FAMILIES = MUTABLE_FAMILIES + STEP1_IMPORT_FAMILIES
+STEP3_IMPORT_FAMILIES = ("item_presentations", "runtime_scenario")
+IMPORTABLE_FAMILIES = MUTABLE_FAMILIES + ("move_presentations", "item_presentations", "runtime_scenario")
 VALIDATE_ONLY_FAMILIES = ("type_chart",)
-APPROVED_IMPORT_PROFILES = (MUTABLE_FAMILIES, STEP1_IMPORT_FAMILIES)
+APPROVED_IMPORT_PROFILES = (MUTABLE_FAMILIES, STEP1_IMPORT_FAMILIES, STEP3_IMPORT_FAMILIES)
 EXPECTED_COUNTS = MappingProxyType(
     {
         "species_forms": 8,
@@ -55,6 +57,7 @@ EXPECTED_COUNTS = MappingProxyType(
         "type_chart": 18,
         "display_names": 8,
         "move_presentations": 3,
+        "item_presentations": 1,
         "runtime_scenario": 1,
     }
 )
@@ -74,8 +77,14 @@ ACCEPTED_STEP1_HASHES = MappingProxyType(
         "runtime_scenario": "904367D8D2A691624EF8F1A737AB97EB9BBBD4DE46565B13E39A8CB5A39DEC18",
     }
 )
+ACCEPTED_STEP3_HASHES = MappingProxyType(
+    {
+        "item_presentations": "E153635C0BF7D1B7490A198C4C7849B3059DE9DE06F28C9B580E292FBBFA9BA4",
+        "runtime_scenario": "82CDD97BEF17D3445DFAE6BD02F0C2CC335BC250D66E29C74B264EF0EC4F74EC",
+    }
+)
 ACCEPTED_SOURCE_HASHES = MappingProxyType(
-    {**ACCEPTED_C10A_HASHES, **ACCEPTED_STEP1_HASHES}
+    {**ACCEPTED_C10A_HASHES, **ACCEPTED_STEP1_HASHES, **ACCEPTED_STEP3_HASHES}
 )
 ACCEPTED_PINNED_MANIFEST_SHA256 = (
     "721EE44EF5D0EF6B9522D4BA1A94546D7032D1F17E1CAE812D52C4EC8D986629"
@@ -127,6 +136,7 @@ PREFIXES = {
     "species_forms": "Species.", "natures": "Nature.", "moves": "Move.",
     "abilities": "Ability.", "items": "Item.", "conditions": "Condition.",
     "display_names": "Species.", "move_presentations": "Move.",
+    "item_presentations": "Item.",
     "runtime_scenario": "",
 }
 ROW_FIELDS = {
@@ -139,6 +149,7 @@ ROW_FIELDS = {
     "type_chart": {"Name", "Entries"},
     "display_names": {"Name", "DisplayName"},
     "move_presentations": {"Name", "DisplayName", "ShortDescription"},
+    "item_presentations": {"Name", "Category", "DisplayName", "Description"},
 }
 EFFECT_FIELDS = {"Order", "Kind", "Target", "ConditionId", "ItemId", "HeldItemOperation", "Stat", "ChanceNumerator", "ChanceDenominator", "MagnitudeNumerator", "MagnitudeDenominator", "MinimumCount", "MaximumCount", "DurationTurns", "LayerCount", "Flags"}
 ID_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$")
@@ -782,6 +793,29 @@ def _validate_move_presentations(
             )
 
 
+def _validate_item_presentations(
+    items: list[Diagnostic],
+    rows: list[dict[str, Any]],
+    item_ids: set[str],
+) -> None:
+    expected = {
+        "Name": "Item.HyperPotion",
+        "Category": "Medicine",
+        "DisplayName": "Hyper Potion",
+        "Description": "Restores a Pokémon's HP by 120 points",
+    }
+    if len(rows) != 1:
+        _diag(items, "item_presentations", "document", "Name", "count.mismatch", "Expected exactly one Hyper Potion presentation row.")
+        return
+    row = rows[0]
+    name = row.get("Name", "unknown")
+    if str(name).casefold() not in item_ids:
+        _diag(items, "item_presentations", name, "Name", "reference.missing", "Presentation Item is not in the catalog.")
+    for field, value in expected.items():
+        if row.get(field) != value:
+            _diag(items, "item_presentations", name, field, "text.mismatch", f"Expected {field} to equal the approved Step 3 value.")
+
+
 def _rows_no_diag(value: object) -> list[dict[str, Any]]:
     return [row for row in value if isinstance(row, dict)] if isinstance(value, list) else []
 
@@ -821,7 +855,7 @@ def _validate_type_chart(items: list[Diagnostic], rows: list[dict[str, Any]]) ->
 
 
 def _scenario_fields() -> set[str]:
-    return {"Name", "SpeciesForms", "Natures", "Moves", "Abilities", "Items", "Conditions", "TypeChart", "DisplayNames", "MovePresentations", "StruggleDisplayName", "StruggleShortDescription", "Seed", "BattleId", "LocalTrainerId", "SettingsSnapshotId", "SettingsSchemaVersion", "CatalogSnapshotId", "CatalogSchemaVersion", "EncounterKind", "Format", "PartySlotsRemaining", "StorageSlotsRemaining", "Policies", "Trainers", "PartyEntries", "StartingActive", "ObedienceInputs"}
+    return {"Name", "SpeciesForms", "Natures", "Moves", "Abilities", "Items", "Conditions", "TypeChart", "DisplayNames", "MovePresentations", "ItemPresentations", "StruggleDisplayName", "StruggleShortDescription", "Seed", "BattleId", "LocalTrainerId", "SettingsSnapshotId", "SettingsSchemaVersion", "CatalogSnapshotId", "CatalogSchemaVersion", "EncounterKind", "Format", "PartySlotsRemaining", "StorageSlotsRemaining", "Policies", "Trainers", "PartyEntries", "StartingActive", "ObedienceInputs"}
 
 
 def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], indexes: Mapping[str, Mapping[str, dict[str, Any]]]) -> None:
@@ -840,6 +874,7 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
         "TypeChart": "/Game/Data/Battle/Initial/DT_InitialBattleTypeChart.DT_InitialBattleTypeChart",
         "DisplayNames": "/Game/Data/Battle/Initial/DT_InitialBattleDisplayNames.DT_InitialBattleDisplayNames",
         "MovePresentations": "/Game/Data/Battle/Initial/DT_InitialBattleMovePresentations.DT_InitialBattleMovePresentations",
+        "ItemPresentations": "/Game/Data/Battle/Initial/DT_InitialBattleItemPresentations.DT_InitialBattleItemPresentations",
     }
     for field, expected in expected_paths.items():
         if row.get(field) != expected:
@@ -917,6 +952,21 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
                         if _check_id(items, "runtime_scenario", name, f"{entry_field}.ItemId", entry.get("ItemId"), "Item.") and str(entry.get("ItemId")).casefold() not in indexes["items"]:
                             _diag(items, "runtime_scenario", name, f"{entry_field}.ItemId", "reference.missing", "Bag Item is not in the catalog.")
                         _check_int(items, "runtime_scenario", name, f"{entry_field}.Count", entry.get("Count"), 1, 2_147_483_647)
+        player_trainers = [
+            trainer
+            for trainer in trainers
+            if isinstance(trainer, dict) and trainer.get("Role") == "Player"
+        ]
+        expected_player_bag = [{"ItemId": "Item.HyperPotion", "Count": 1}]
+        if len(player_trainers) != 1 or player_trainers[0].get("Bag") != expected_player_bag:
+            _diag(
+                items,
+                "runtime_scenario",
+                name,
+                "Trainers.Player.Bag",
+                "loadout.mismatch",
+                "Expected the Step 3 player Bag to contain exactly one Hyper Potion.",
+            )
     party = row.get("PartyEntries")
     battler_ids: set[str] = set()
     expected_loadouts = {
@@ -1061,6 +1111,11 @@ def validate_documents(
         items,
         _rows_no_diag(docs.get("move_presentations")),
         set(indexes["moves"]),
+    )
+    _validate_item_presentations(
+        items,
+        _rows_no_diag(docs.get("item_presentations")),
+        set(indexes["items"]),
     )
     _validate_type_chart(items, _rows_no_diag(docs.get("type_chart")))
     _validate_scenario(items, _rows_no_diag(docs.get("runtime_scenario")), indexes)

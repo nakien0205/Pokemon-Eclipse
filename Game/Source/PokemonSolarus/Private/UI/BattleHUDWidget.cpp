@@ -33,6 +33,7 @@ bool UBattleHUDWidget::ApplyHUDDisplayState(
 
 	LastValidatedDisplayState = DisplayState;
 	PresentedBattleStatusText = FText::GetEmpty();
+	bBattleFeedbackAcknowledgementPending = false;
 	bHasValidatedDisplayState = true;
 	bPresentationVisible = true;
 	bCommandInputEnabled = true;
@@ -170,6 +171,7 @@ void UBattleHUDWidget::NativeConstruct()
 	bNativeConstructed = true;
 	BindCommandDelegates();
 	BindMoveSelectorDelegates();
+	BindBagFlowDelegates();
 	if (MoveSelector)
 	{
 		MoveSelector->DeactivateSelector();
@@ -249,6 +251,8 @@ void UBattleHUDWidget::NativeDestruct()
 {
 	HideRootPresentation();
 	bNativeConstructed = false;
+	bBattleFeedbackAcknowledgementPending = false;
+	UnbindBagFlowDelegates();
 	UnbindMoveSelectorDelegates();
 	UnbindCommandDelegates();
 	Super::NativeDestruct();

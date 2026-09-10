@@ -439,9 +439,10 @@ namespace BattleEngineOpponentPolicyPrivate
 			: nullptr;
 		const EBattleActionKind ActionKind = Decision.GetActionKind();
 		return Decision.IsValid()
-			// Run uses this same policy to lock the opponent fallback action.
+			// Run and Bag use this same policy to lock the opponent's Fight action.
 			&& (ActionKind == EBattleActionKind::Fight
-				|| ActionKind == EBattleActionKind::Run)
+				|| ActionKind == EBattleActionKind::Run
+				|| ActionKind == EBattleActionKind::Bag)
 			&& Trainer != nullptr
 			&& Policy != nullptr
 			&& Trainer->Side == EBattleSide::Player

@@ -3,11 +3,13 @@
 #include "Battle/BattleBagItem.h"
 #include "Battle/BattleDisplayNameResolver.h"
 #include "Battle/BattleEngine.h"
+#include "Battle/BattleItemDisplayResolver.h"
 #include "Battle/BattleMoveDisplayResolver.h"
 #include "Battle/BattleRandom.h"
 #include "BattleTestFactories.h"
 #include "Misc/AutomationTest.h"
 #include "UI/BattleCommandWidget.h"
+#include "UI/BattleBagFlowState.h"
 #include "UI/BattleHUDDisplayState.h"
 #include "UI/BattleMoveSelectorState.h"
 #include "UI/BattlePresentationAdapter.h"
@@ -114,6 +116,31 @@ namespace BattlePresentationAdapterTests
 		FBattleOrdinaryMoveDisplayFacts Facts;
 		FBattleMovePresentationText StruggleText;
 		bool bResolveOrdinary = true;
+	};
+
+	class FPresentationItemDisplayResolver final
+		: public IBattleItemDisplayResolver
+	{
+	public:
+		virtual bool TryResolveItem(
+			const FItemId ItemId,
+			FBattleItemDisplayFacts& OutFacts) const override
+		{
+			OutFacts = FBattleItemDisplayFacts();
+			if (!bCanResolve
+				|| ItemId != FBattleBagItemRules::GetHyperPotionId())
+			{
+				return false;
+			}
+			OutFacts.ItemId = ItemId;
+			OutFacts.Category = EBattleBagCategory::Medicine;
+			OutFacts.DisplayName = FText::FromString(TEXT("Hyper Potion"));
+			OutFacts.Description = FText::FromString(
+				TEXT("Restores a Pokémon's HP by 120 points"));
+			return true;
+		}
+
+		bool bCanResolve = true;
 	};
 
 	TArray<FBattleTypeChartEntry> MakePresentationTypeChart()
@@ -478,10 +505,113 @@ public:
 		Snapshot.MoveEffectivenessKnowledge.Reset();
 	}
 
+	static void SetObservedBagItemCount(
+		FBattleSnapshot& Snapshot,
+		const FItemId ItemId,
+		const int32 Count)
+	{
+		for (FBattleObservedTrainer& Trainer : Snapshot.ObservedTrainers)
+		{
+			if (FBattleBagItemCount* Item = Trainer.Bag.FindByPredicate(
+				[ItemId](const FBattleBagItemCount& Candidate)
+				{
+					return Candidate.ItemId == ItemId;
+				}))
+			{
+				Item->Count = Count;
+				return;
+			}
+		}
+	}
+
 };
 
 namespace BattlePresentationAdapterTests
 {
+	IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+		FBattleBagProjectionTest,
+		"PokemonSolarus.Battle.Step3.Presentation.ObserverSafeBagProjection",
+		EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+	bool FBattleBagProjectionTest::RunTest(const FString& Parameters)
+	{
+		(void)Parameters;
+		const FBattleSnapshot Snapshot =
+			MakeSelectingObserverSnapshot(FPresentationScenario());
+		const TConstArrayView<FBattleDecisionRequest> Requests =
+			Snapshot.GetPendingDecisionRequests();
+		if (!TestEqual(TEXT("One local request is projected"), Requests.Num(), 1))
+		{
+			return false;
+		}
+
+		const FPresentationDisplayNameResolver DisplayNames;
+		const FPresentationItemDisplayResolver ItemDisplays;
+		FBattleBagProjection Projection;
+		FString Error;
+		TestTrue(TEXT("The observer-safe Bag projection builds"),
+			FBattlePresentationAdapter::TryBuildBagProjection(
+				Snapshot,
+				Requests[0],
+				DisplayNames,
+				ItemDisplays,
+				Projection,
+				Error));
+		TestTrue(TEXT("Successful projection has no diagnostic"), Error.IsEmpty());
+		TestEqual(TEXT("Exactly one carried item is shown"), Projection.Items.Num(), 1);
+		if (Projection.Items.Num() == 1)
+		{
+			TestEqual(TEXT("The count is projected from observed inventory"),
+				Projection.Items[0].Count, 1);
+			TestEqual(TEXT("The exact approved description is resolved"),
+				Projection.Items[0].Description.ToString(),
+				FString(TEXT("Restores a Pokémon's HP by 120 points")));
+		}
+		TestEqual(TEXT("The two visible local party entries are target cards"),
+			Projection.PartyTargets.Num(), 2);
+		if (Projection.PartyTargets.Num() == 2)
+		{
+			TestEqual(TEXT("Targets remain in party-slot order"),
+				Projection.PartyTargets[0].PartySlotIndex, 0);
+			TestEqual(TEXT("The active target name is display-resolved"),
+				Projection.PartyTargets[0].PokemonName.ToString(),
+				FString(TEXT("Presentation Pokemon")));
+		}
+
+		FBattleSnapshot ConsumedSnapshot = Snapshot;
+		FBattlePresentationAdapterTestFixture::SetObservedBagItemCount(
+			ConsumedSnapshot,
+			FBattleBagItemRules::GetHyperPotionId(),
+			0);
+		FBattleBagProjection EmptyProjection;
+		TestTrue(TEXT("A consumed zero-count item is omitted from the next Bag projection"),
+			FBattlePresentationAdapter::TryBuildBagProjection(
+				ConsumedSnapshot,
+				Requests[0],
+				DisplayNames,
+				ItemDisplays,
+				EmptyProjection,
+				Error));
+		TestTrue(TEXT("A zero-count omission has no diagnostic"), Error.IsEmpty());
+		TestTrue(TEXT("The consumed Bag projects as an empty item list"),
+			EmptyProjection.Items.IsEmpty());
+
+		FBattleDecisionRequestSpec StaleSpec = CopyRequestSpec(Requests[0]);
+		++StaleSpec.StateVersion;
+		FBattleBagProjection StaleProjection;
+		TestFalse(TEXT("A stale exact request is rejected"),
+			FBattlePresentationAdapter::TryBuildBagProjection(
+				Snapshot,
+				MakeRequest(StaleSpec),
+				DisplayNames,
+				ItemDisplays,
+				StaleProjection,
+				Error));
+		TestFalse(TEXT("A rejected projection exposes no partial data"),
+			StaleProjection.IsValid());
+		return true;
+	}
+
 	IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 		FBattlePresentationUnavailableReasonMatrixTest,
 		"PokemonSolarus.UI.Battle.Presentation.Adapter.UnavailableReasonMatrix",

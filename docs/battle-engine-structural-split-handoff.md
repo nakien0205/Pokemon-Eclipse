@@ -49,6 +49,22 @@ Automation reports override this historical record.
 | `BattleEngineBetweenActions.cpp` | `ApplyBetweenActionsStatRefresh` |
 | `BattleEngineReplay.cpp` | Replay export methods |
 
+## Step 3 event-consumer index
+
+Step 3 did not add a new BattleEngine state owner, rule, RNG owner, transaction,
+event producer, or replay boundary. The existing move and end-turn files above
+remain authoritative. The new consumer path is outside BattleEngine:
+
+| Consumer | Responsibility |
+|---|---|
+| `Game/Source/PokemonSolarus/Private/UI/BattleGameModeActionFeedback.cpp` | Convert the resolved action events and before/after observer snapshots into acknowledged move, immunity/miss, and HP feedback; gate end-turn continuation |
+| `Game/Source/PokemonSolarus/Private/UI/BattleGameModeFourMoveFlow.cpp` | Capture one resolved Fight action, pass its events to the consumer, and defer the next request until acknowledgement |
+| `Game/Source/PokemonSolarus/Private/Tests/BattleActionFeedbackTests.cpp` | Exercise authored runtime data and the real opponent policy for normal immunity and post-item damage feedback |
+
+This is a presentation/runtime-driver seam, not a change to the structural
+BattleEngine split. Future feedback changes should preserve BattleEngine's event,
+snapshot, RNG, replay, and end-turn ownership.
+
 Bag and Capture remain branches of `ExecuteCurrentBagItem`; Pivot continuation
 remains part of `SubmitDecision`. Splitting either further requires a separately
 reviewed internal seam, not mechanical relocation alone.

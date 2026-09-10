@@ -1,4 +1,4 @@
-"""Transactional seven-table importer for the approved C10B Battle bundle.
+"""Transactional DataTable importer for the approved Battle source bundle.
 
 The module is importable by ordinary CPython because Unreal is loaded only by
 the command entry point. Host-side tests exercise the coordinator with a fake
@@ -64,11 +64,13 @@ TABLE_SPECS = {
         TableSpec("type_chart", "type_chart.json", "DT_InitialBattleTypeChart", "/Script/PokemonSolarus.BattleTypeChartTableRow"),
         TableSpec("display_names", "display_names.json", "DT_InitialBattleDisplayNames", "/Script/PokemonSolarus.BattleDisplayNameTableRow"),
         TableSpec("move_presentations", "move_presentations.json", "DT_InitialBattleMovePresentations", "/Script/PokemonSolarus.BattleMovePresentationTableRow"),
+        TableSpec("item_presentations", "item_presentations.json", "DT_InitialBattleItemPresentations", "/Script/PokemonSolarus.BattleItemPresentationTableRow"),
         TableSpec("runtime_scenario", "runtime_scenario.json", "DT_BattleRuntimeScenario", "/Script/PokemonSolarus.BattleRuntimeScenarioTableRow"),
     )
 }
 APPROVED_IMPORT_FAMILIES = validation.MUTABLE_FAMILIES
 STEP1_IMPORT_FAMILIES = validation.STEP1_IMPORT_FAMILIES
+STEP3_IMPORT_FAMILIES = validation.STEP3_IMPORT_FAMILIES
 IMPORTABLE_FAMILIES = validation.IMPORTABLE_FAMILIES
 VALIDATE_ONLY_FAMILIES = validation.VALIDATE_ONLY_FAMILIES
 IMPORT_SETTINGS = {
@@ -537,8 +539,10 @@ def selected_import_families() -> tuple[str, ...]:
         return APPROVED_IMPORT_FAMILIES
     if profile == "step1":
         return STEP1_IMPORT_FAMILIES
+    if profile == "step3":
+        return STEP3_IMPORT_FAMILIES
     raise RuntimeError(
-        "C10B_IMPORT_PROFILE must be 'canonical' or 'step1'"
+        "C10B_IMPORT_PROFILE must be 'canonical', 'step1', or 'step3'"
     )
 
 

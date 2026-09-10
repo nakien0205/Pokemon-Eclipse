@@ -114,6 +114,7 @@ bool ABattleGameMode::InitializeBattleRuntime()
 {
 	if (BattleEngine && LocalTrainerId.IsValid()
 		&& BattleDisplayNames.IsValid()
+		&& BattleItemDisplays.IsValid()
 		&& BattleMoveDisplays.IsValid())
 	{
 		return true;
@@ -133,6 +134,7 @@ bool ABattleGameMode::InitializeBattleRuntime()
 	BattleEngine = MoveTemp(Bundle.Engine);
 	LocalTrainerId = Bundle.LocalTrainerId;
 	BattleDisplayNames = MoveTemp(Bundle.DisplayNames);
+	BattleItemDisplays = MoveTemp(Bundle.ItemDisplays);
 	BattleMoveDisplays = MoveTemp(Bundle.MoveDisplays);
 	ResetPresentedRequest();
 	if (ABattlePlayerController* PlayerController = BattlePlayerController.Get())
@@ -187,10 +189,14 @@ void ABattleGameMode::ResetBattleRuntime()
 	BattleEngine.Reset();
 	LocalTrainerId = FTrainerId();
 	BattleDisplayNames.Reset();
+	BattleItemDisplays.Reset();
 	BattleMoveDisplays.Reset();
 	DisplayedPlayerBattlerId = FBattlerId();
 	DisplayedOpponentBattlerId = FBattlerId();
 	bBattleTurnInProgress = false;
+	bAwaitingBagUseFeedback = false;
+	bAwaitingFightActionFeedback = false;
+	PendingFightActionFeedbackMessages.Reset();
 	bBattleRuntimeFailed = false;
 	ResetPresentedRequest();
 }
@@ -249,6 +255,12 @@ void ABattleGameMode::HandleBattleHUDAvailable(
 	}
 
 	BindBattleHUDCommandRequest(PlayerController);
+	if (bAwaitingBagUseFeedback || bAwaitingFightActionFeedback)
+	{
+		FailBattleRuntime(
+			TEXT("The Battle HUD was reconstructed during Battle feedback and cannot safely replay it."));
+		return;
+	}
 	ResetPresentedRequest();
 	RefreshBattleHUDPresentation();
 }
@@ -281,6 +293,12 @@ void ABattleGameMode::BindBattleHUDCommandRequest(
 	HUD->GetMoveSelectionErrorNativeDelegate().AddUObject(
 		this,
 		&ABattleGameMode::HandleBattleMoveSelectionError);
+	HUD->GetBagUseRequestedNativeDelegate().AddUObject(
+		this,
+		&ABattleGameMode::HandleBattleBagUseRequested);
+	HUD->GetFeedbackAcknowledgedNativeDelegate().AddUObject(
+		this,
+		&ABattleGameMode::HandleBattleFeedbackAcknowledged);
 }
 
 void ABattleGameMode::UnbindBattleHUDCommandRequest()
@@ -293,6 +311,8 @@ void ABattleGameMode::UnbindBattleHUDCommandRequest()
 		HUD->GetMoveSelectionRequestedNativeDelegate().RemoveAll(this);
 		HUD->GetMoveSelectionCanceledNativeDelegate().RemoveAll(this);
 		HUD->GetMoveSelectionErrorNativeDelegate().RemoveAll(this);
+		HUD->GetBagUseRequestedNativeDelegate().RemoveAll(this);
+		HUD->GetFeedbackAcknowledgedNativeDelegate().RemoveAll(this);
 	}
 	BoundBattleHUD.Reset();
 }

@@ -204,6 +204,32 @@ namespace BattleAtomicOpponentPolicyTests
 	}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleOpponentPolicyBagDecisionTest,
+	"PokemonSolarus.Battle.Step3.OpponentPolicy.AcceptsBagPlayerDecision",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleOpponentPolicyBagDecisionTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	TUniquePtr<FBattleEngine> Engine = MakeEngineAwaitingOpponentAfterBag(
+		2,
+		MakeUnique<FSeededBattleRandom>(803ULL));
+	const FBattleOpponentPolicyResult Result =
+		Engine->RunSingleOpponentUniformPolicy();
+	TestTrue(TEXT("A legal player Bag decision accepts one opponent Fight choice"),
+		Result.WasAccepted());
+	TestTrue(TEXT("The Bag turn locks exactly two actions with Bag first"),
+		Engine->GetSnapshot().GetPhase() == EBattlePhase::Locked
+			&& Engine->GetPendingDecisionRequests().IsEmpty()
+			&& Engine->GetLockedActions().Num() == 2
+			&& Engine->GetLockedActions()[0].Decision.GetActionKind()
+				== EBattleActionKind::Bag
+			&& Engine->GetLockedActions()[1].Decision.GetActionKind()
+				== EBattleActionKind::Fight);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FBattleOpponentPolicyRandomFailureRollbackTest,
 	"PokemonSolarus.Battle.Step1.OpponentPolicy.Atomic.RandomFailureRollback",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)

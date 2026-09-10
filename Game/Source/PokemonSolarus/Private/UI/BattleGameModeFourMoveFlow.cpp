@@ -2,6 +2,7 @@
 
 #include "Battle/BattleDecision.h"
 #include "Battle/BattleEngine.h"
+#include "Battle/BattleEvent.h"
 #include "Battle/BattleSnapshot.h"
 #include "UI/BattleHUDDisplayState.h"
 #include "UI/BattleHUDWidget.h"
@@ -35,8 +36,16 @@ void ABattleGameMode::HandleBattleCommandRequested(
 			TEXT("Ignored a Battle command while the Step 1 HUD or turn flow was unavailable."));
 		return;
 	}
-	if (RequestedCommand == EBattleUICommand::Bag
-		|| RequestedCommand == EBattleUICommand::Pokemon)
+	if (RequestedCommand == EBattleUICommand::Bag)
+	{
+		FString Error;
+		if (!TryOpenBattleBag(Error) && !Error.IsEmpty())
+		{
+			FailBattleRuntime(Error);
+		}
+		return;
+	}
+	if (RequestedCommand == EBattleUICommand::Pokemon)
 	{
 		FBattleSnapshot Snapshot;
 		FBattleDecisionRequest Request;
@@ -138,8 +147,7 @@ void ABattleGameMode::HandleBattleCommandRequested(
 			return;
 		}
 		ResetPresentedRequest();
-		if (!TryAdvanceLockedFightTurn(Error)
-			|| !TryPresentPostTurnState(Error))
+		if (!TryContinueFightTurnAfterFeedback(Error))
 		{
 			FailBattleRuntime(Error.IsEmpty()
 				? TEXT("The Battle turn could not continue after a failed Run.")
@@ -253,8 +261,7 @@ bool ABattleGameMode::TryResolveRequestedTurn(
 	}
 
 	ResetPresentedRequest();
-	return TryAdvanceLockedFightTurn(OutError)
-		&& TryPresentPostTurnState(OutError);
+	return TryContinueFightTurnAfterFeedback(OutError);
 }
 
 bool ABattleGameMode::TrySubmitPlayerAndOpponentDecisions(
@@ -378,6 +385,18 @@ bool ABattleGameMode::TryAdvanceLockedFightTurn(FString& OutError)
 			OutError = TEXT("The playable Fight turn contained a non-Fight locked action.");
 			return false;
 		}
+		const FBattleSnapshot BeforeSnapshot =
+			BattleEngine->GetSnapshotForObserver(LocalTrainerId);
+		if (!BeforeSnapshot.IsValid())
+		{
+			OutError = TEXT("The Battle engine returned an invalid pre-action snapshot.");
+			return false;
+		}
+		TArray<FBattleEvent> ActionEvents;
+		auto AppendEvents = [&ActionEvents](const FBattleResolution& Resolution)
+		{
+			ActionEvents.Append(Resolution.GetEvents().GetData(), Resolution.GetEvents().Num());
+		};
 
 		const FBattleResolution MoveCommit =
 			BattleEngine->CommitCurrentMoveAfterPreMoveGates();
@@ -388,9 +407,11 @@ bool ABattleGameMode::TryAdvanceLockedFightTurn(FString& OutError)
 				static_cast<int32>(MoveCommit.GetRejection().Reason));
 			return false;
 		}
+		AppendEvents(MoveCommit);
 		if (!BattleEngine->GetCurrentLockedAction().IsSet())
 		{
-			continue;
+			OutError = TEXT("The playable Fight action ended before publishing move feedback.");
+			return false;
 		}
 
 		const FBattleResolution TargetResolution =
@@ -402,9 +423,11 @@ bool ABattleGameMode::TryAdvanceLockedFightTurn(FString& OutError)
 				static_cast<int32>(TargetResolution.GetRejection().Reason));
 			return false;
 		}
+		AppendEvents(TargetResolution);
 		if (!BattleEngine->GetCurrentLockedAction().IsSet())
 		{
-			continue;
+			OutError = TEXT("The playable Fight action ended before effect feedback.");
+			return false;
 		}
 
 		const FBattleResolution EffectResolution =
@@ -416,6 +439,24 @@ bool ABattleGameMode::TryAdvanceLockedFightTurn(FString& OutError)
 				static_cast<int32>(EffectResolution.GetRejection().Reason));
 			return false;
 		}
+		AppendEvents(EffectResolution);
+		const FBattleSnapshot AfterSnapshot =
+			BattleEngine->GetSnapshotForObserver(LocalTrainerId);
+		if (!AfterSnapshot.IsValid()
+			|| !TryPresentFightActionFeedback(
+				CurrentAction.GetValue(),
+				BeforeSnapshot,
+				AfterSnapshot,
+				ActionEvents,
+				OutError))
+		{
+			if (OutError.IsEmpty())
+			{
+				OutError = TEXT("The resolved Fight action could not present feedback.");
+			}
+			return false;
+		}
+		return true;
 	}
 
 	const EBattlePhase BoundaryPhase = BattleEngine->GetSnapshot().GetPhase();

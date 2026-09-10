@@ -1,0 +1,8 @@
+[
+  {
+    "Name": "Item.HyperPotion",
+    "Category": "Medicine",
+    "DisplayName": "Hyper Potion",
+    "Description": "Restores a Pokémon's HP by 120 points"
+  }
+]

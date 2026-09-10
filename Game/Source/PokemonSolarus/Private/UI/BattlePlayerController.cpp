@@ -623,6 +623,7 @@ void ABattlePlayerController::HandleBattleNavigate(
 	}
 	if (IsBattleHUDVisible() && BattleHUDWidget->IsCommandChildFlowOpen())
 	{
+		BattleHUDWidget->NavigateCommandChildFlow(CardinalDirection);
 		return;
 	}
 	if (IsBattleHUDVisible() && BattleHUDWidget->IsBattleInfoOpen())
@@ -646,8 +647,15 @@ void ABattlePlayerController::HandleBattleNavigateEnded()
 
 void ABattlePlayerController::HandleBattleConfirmStarted()
 {
+	if (IsBattleHUDVisible()
+		&& BattleHUDWidget->IsBattleFeedbackAcknowledgementPending())
+	{
+		BattleHUDWidget->AcknowledgeBattleFeedback();
+		return;
+	}
 	if (IsBattleHUDVisible() && BattleHUDWidget->IsCommandChildFlowOpen())
 	{
+		BattleHUDWidget->ConfirmCommandChildFlow();
 		return;
 	}
 	if (IsBattleMoveSelectorInputReady())
@@ -662,7 +670,9 @@ void ABattlePlayerController::HandleBattleConfirmStarted()
 
 void ABattlePlayerController::HandleBattleConfirmCompleted()
 {
-	if (IsBattleHUDVisible() && BattleHUDWidget->IsCommandChildFlowOpen())
+	if (IsBattleHUDVisible()
+		&& (BattleHUDWidget->IsCommandChildFlowOpen()
+			|| BattleHUDWidget->IsBattleFeedbackAcknowledgementPending()))
 	{
 		return;
 	}
@@ -674,7 +684,9 @@ void ABattlePlayerController::HandleBattleConfirmCompleted()
 
 void ABattlePlayerController::HandleBattleConfirmCanceled()
 {
-	if (IsBattleHUDVisible() && BattleHUDWidget->IsCommandChildFlowOpen())
+	if (IsBattleHUDVisible()
+		&& (BattleHUDWidget->IsCommandChildFlowOpen()
+			|| BattleHUDWidget->IsBattleFeedbackAcknowledgementPending()))
 	{
 		return;
 	}
@@ -686,6 +698,13 @@ void ABattlePlayerController::HandleBattleConfirmCanceled()
 
 void ABattlePlayerController::HandleBattleCancel()
 {
+	if (IsBattleHUDVisible()
+		&& BattleHUDWidget->IsBattleFeedbackAcknowledgementPending())
+	{
+		BattleHUDWidget->AcknowledgeBattleFeedback();
+		LastBattleNavigateDirection = FVector2D::ZeroVector;
+		return;
+	}
 	if (IsBattleHUDVisible() && BattleHUDWidget->IsCommandChildFlowOpen())
 	{
 		BattleHUDWidget->CloseCommandChildFlow();
