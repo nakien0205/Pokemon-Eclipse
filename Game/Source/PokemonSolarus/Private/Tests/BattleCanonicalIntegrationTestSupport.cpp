@@ -900,7 +900,7 @@ bool ValidateCoverageManifest(FAutomationTestBase &Test, const FBattleDefinition
 {
 	using namespace BattleCanonicalIntegrationSupportPrivate;
 	const TArray<FName> Species =
-		Names({TEXT("Species.Charizard"), TEXT("Species.Clefable"), TEXT("Species.Espathra"), TEXT("Species.Excadrill"), TEXT("Species.Gyarados"), TEXT("Species.Pelipper"), TEXT("Species.Rotom"), TEXT("Species.Venusaur")});
+		Names({TEXT("Species.Charizard"), TEXT("Species.Clefable"), TEXT("Species.Excadrill"), TEXT("Species.Gyarados"), TEXT("Species.Pelipper"), TEXT("Species.Rotom"), TEXT("Species.Venusaur")});
 	const TArray<FName> Natures =
 		Names({TEXT("Nature.Adamant"), TEXT("Nature.Bashful"), TEXT("Nature.Bold"),	 TEXT("Nature.Brave"),	 TEXT("Nature.Calm"),	TEXT("Nature.Careful"), TEXT("Nature.Docile"), TEXT("Nature.Gentle"), TEXT("Nature.Hardy"),
 			   TEXT("Nature.Hasty"),   TEXT("Nature.Impish"),  TEXT("Nature.Jolly"), TEXT("Nature.Lax"),	 TEXT("Nature.Lonely"), TEXT("Nature.Mild"),	TEXT("Nature.Modest"), TEXT("Nature.Naive"),  TEXT("Nature.Naughty"),

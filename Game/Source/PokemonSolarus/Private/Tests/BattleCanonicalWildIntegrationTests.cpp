@@ -23,7 +23,7 @@ FSetupSpec MakeWildSpec(const uint64 BattleValue, const EBattleFormat Format = E
 	Spec.Trainers = {{1, EBattleSide::Player, EBattleTrainerRole::Player, EBattleDecisionController::Human, {{TEXT("Item.PokeBall"), 4}}},
 		{2, EBattleSide::Opponent, EBattleTrainerRole::Opponent, EBattleDecisionController::EnemyAI, {}}};
 	Spec.Battlers.Add({1, 11, 0, TEXT("Species.Clefable"), TEXT("Nature.Hardy"), TEXT("Ability.MagicGuard"), {TEXT("Move.SwordsDance"), TEXT("Move.Protect")}});
-	Spec.Battlers.Add({2, 21, 0, TEXT("Species.Espathra"), TEXT("Nature.Hardy"), TEXT("Ability.SpeedBoost"), {TEXT("Move.SwordsDance"), TEXT("Move.Protect")}});
+	Spec.Battlers.Add({2, 21, 0, TEXT("Species.Clefable"), TEXT("Nature.Hardy"), TEXT("Ability.SpeedBoost"), {TEXT("Move.SwordsDance"), TEXT("Move.Protect")}});
 	Spec.Active = {{EBattleSide::Player, EBattlePosition::Left, 1, 11}, {EBattleSide::Opponent, EBattlePosition::Left, 2, 21}};
 	if (Format == EBattleFormat::Double)
 	{

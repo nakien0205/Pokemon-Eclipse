@@ -114,7 +114,6 @@ names/localization.
 - Gyarados — Intimidate.
 - Rotom base form — Levitate.
 - Pelipper — Drizzle.
-- Espathra — Speed Boost.
 - Clefable — Magic Guard.
 - Excadrill — Mold Breaker.
 
@@ -265,7 +264,7 @@ The final source and reflected table contain exactly eight species names.
 | new `Game/SourceData/Battle/tests/test_battle_source_validation.py` | Pure-validator success, diagnostic, count, hash/manifest, semantic-shape, and allowlist coverage. |
 | new `Game/SourceData/Battle/tests/test_import_initial_battle_data.py` | Fake-service transaction, rollback, save/post-save failure, exact save set, and binary-restore coverage. |
 | `Game/SourceData/Battle/import_initial_battle_data.py` | Two-phase Unreal import coordinator: complete preflight first, then mutate/save only the approved table allowlist, with in-memory rollback on failure. |
-| `Game/SourceData/Battle/Initial/display_names.json` | Add only Gyarados, Rotom, Pelipper, Espathra, Clefable, and Excadrill display names required by the live runtime resolver. |
+| `Game/SourceData/Battle/Initial/display_names.json` | Add only Gyarados, Rotom, Pelipper, Clefable, and Excadrill display names required by the live runtime resolver. |
 | new `Game/Source/PokemonSolarus/Private/Tests/BattleCanonicalContentTests.cpp` | Focused imported-catalog inventory, source-equivalence, descriptor, diagnostics, frozen-catalog, and deterministic-summary evidence. |
 | `Game/Source/PokemonSolarus/Private/Tests/BattleRuntimeDataSourceTests.cpp` | Replace the obsolete two-species/two-move catalog expectations with the complete imported catalog while retaining the existing runtime bundle, deterministic RNG, and fail-closed tests. |
 

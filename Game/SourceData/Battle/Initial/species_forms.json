@@ -75,21 +75,6 @@
     ]
   },
   {
-    "Name": "Species.Espathra",
-    "PrimaryType": "Psychic",
-    "SecondaryType": "None",
-    "BaseHP": 95,
-    "BaseAttack": 60,
-    "BaseDefense": 60,
-    "BaseSpecialAttack": 101,
-    "BaseSpecialDefense": 60,
-    "BaseSpeed": 105,
-    "CatchRate": 60,
-    "AbilityIds": [
-      "Ability.SpeedBoost"
-    ]
-  },
-  {
     "Name": "Species.Clefable",
     "PrimaryType": "Fairy",
     "SecondaryType": "None",

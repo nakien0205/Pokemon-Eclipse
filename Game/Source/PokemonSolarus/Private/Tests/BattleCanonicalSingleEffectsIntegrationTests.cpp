@@ -20,7 +20,7 @@ namespace BattleCanonicalSingleEffectsPrivate
 		{TEXT("Species.Gyarados"), TEXT("Ability.Intimidate")},
 		{TEXT("Species.Rotom"), TEXT("Ability.Levitate")},
 		{TEXT("Species.Pelipper"), TEXT("Ability.Drizzle")},
-		{TEXT("Species.Espathra"), TEXT("Ability.SpeedBoost")},
+		{TEXT("Species.Clefable"), TEXT("Ability.SpeedBoost")},
 		{TEXT("Species.Clefable"), TEXT("Ability.MagicGuard")},
 		{TEXT("Species.Excadrill"), TEXT("Ability.MoldBreaker")}};
 
@@ -603,7 +603,7 @@ namespace BattleCanonicalSingleEffectsPrivate
 			&& EntryEvidence.Replay.GetFinalSnapshot().GetWeather()->ConditionId == MakeDefinitionId<FConditionId>(TEXT("Condition.Rain")));
 
 		FSetupSpec Residual = InteractionSpec(11251, {TEXT("Move.SwordsDance")}, {TEXT("Move.Sandstorm")}, TEXT("Ability.SpeedBoost"), TEXT("Ability.MagicGuard"));
-		Residual.Battlers[0].SpeciesId = TEXT("Species.Espathra"); Residual.Battlers[1].SpeciesId = TEXT("Species.Clefable");
+		Residual.Battlers[0].SpeciesId = TEXT("Species.Clefable"); Residual.Battlers[1].SpeciesId = TEXT("Species.Clefable");
 		FBattleSetup ResidualSetup;
 		if (!TryBuildSetup(Fixture.Catalog, Residual, ResidualSetup, Error)) { Test.AddError(Error); return false; }
 		const FDriveFunction ResidualDrive = [](FBattleEngine& Engine, FRunEvidence& Evidence, FString& DriveError)

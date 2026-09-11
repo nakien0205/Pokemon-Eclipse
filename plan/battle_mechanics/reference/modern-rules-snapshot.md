@@ -58,7 +58,6 @@ The approved C10 species catch rates are:
 | Gyarados | 45 |
 | Rotom base form | 45 |
 | Pelipper | 45 |
-| Espathra | 60 |
 | Clefable | 25 |
 | Excadrill | 60 |
 

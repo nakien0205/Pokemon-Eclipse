@@ -286,7 +286,7 @@ evidence subsequently proved the rows through imported Data Tables.
   data/v2/csv/pokemon_species.csv, raw-byte SHA-256
   9878f19c0637095cdd9a4134b4aac8fb2b64776d3bdc599aa68f15c3a011b87c.
 - Approved values are Charizard 45, Venusaur 45, Gyarados 45, Rotom 45,
-  Pelipper 45, Espathra 60, Clefable 25, and Excadrill 60.
+  Pelipper 45, Clefable 25, and Excadrill 60.
 - Scope rule: use this PokeAPI source for `capture_rate` only. Showdown remains
   the source for the other selected species facts.
 

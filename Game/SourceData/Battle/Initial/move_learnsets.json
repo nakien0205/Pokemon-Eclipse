@@ -1,0 +1,4309 @@
+[
+  {
+    "Name": "Learnset.Charizard.USUM",
+    "SpeciesFormId": "Species.Charizard",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.AirSlash"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.DragonClaw"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.Ember"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.FlareBlitz"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 1,
+        "Order": 5,
+        "MoveId": "Move.HeatWave"
+      },
+      {
+        "Level": 1,
+        "Order": 6,
+        "MoveId": "Move.Scratch"
+      },
+      {
+        "Level": 1,
+        "Order": 7,
+        "MoveId": "Move.ShadowClaw"
+      },
+      {
+        "Level": 1,
+        "Order": 8,
+        "MoveId": "Move.WingAttack"
+      },
+      {
+        "Level": 7,
+        "Order": 9,
+        "MoveId": "Move.Ember"
+      },
+      {
+        "Level": 10,
+        "Order": 10,
+        "MoveId": "Move.Smokescreen"
+      },
+      {
+        "Level": 17,
+        "Order": 11,
+        "MoveId": "Move.DragonRage"
+      },
+      {
+        "Level": 21,
+        "Order": 12,
+        "MoveId": "Move.ScaryFace"
+      },
+      {
+        "Level": 28,
+        "Order": 13,
+        "MoveId": "Move.FireFang"
+      },
+      {
+        "Level": 32,
+        "Order": 14,
+        "MoveId": "Move.FlameBurst"
+      },
+      {
+        "Level": 41,
+        "Order": 15,
+        "MoveId": "Move.Slash"
+      },
+      {
+        "Level": 47,
+        "Order": 16,
+        "MoveId": "Move.Flamethrower"
+      },
+      {
+        "Level": 56,
+        "Order": 17,
+        "MoveId": "Move.FireSpin"
+      },
+      {
+        "Level": 62,
+        "Order": 18,
+        "MoveId": "Move.Inferno"
+      },
+      {
+        "Level": 71,
+        "Order": 19,
+        "MoveId": "Move.HeatWave"
+      },
+      {
+        "Level": 77,
+        "Order": 20,
+        "MoveId": "Move.FlareBlitz"
+      }
+    ],
+    "EvolutionMoves": [
+      {
+        "Order": 0,
+        "MoveId": "Move.WingAttack"
+      }
+    ]
+  },
+  {
+    "Name": "Learnset.Venusaur.USUM",
+    "SpeciesFormId": "Species.Venusaur",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.LeechSeed"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.PetalDance"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.Tackle"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.VineWhip"
+      },
+      {
+        "Level": 3,
+        "Order": 5,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 7,
+        "Order": 6,
+        "MoveId": "Move.LeechSeed"
+      },
+      {
+        "Level": 9,
+        "Order": 7,
+        "MoveId": "Move.VineWhip"
+      },
+      {
+        "Level": 13,
+        "Order": 8,
+        "MoveId": "Move.PoisonPowder"
+      },
+      {
+        "Level": 13,
+        "Order": 9,
+        "MoveId": "Move.SleepPowder"
+      },
+      {
+        "Level": 15,
+        "Order": 10,
+        "MoveId": "Move.TakeDown"
+      },
+      {
+        "Level": 20,
+        "Order": 11,
+        "MoveId": "Move.RazorLeaf"
+      },
+      {
+        "Level": 23,
+        "Order": 12,
+        "MoveId": "Move.SweetScent"
+      },
+      {
+        "Level": 28,
+        "Order": 13,
+        "MoveId": "Move.Growth"
+      },
+      {
+        "Level": 31,
+        "Order": 14,
+        "MoveId": "Move.DoubleEdge"
+      },
+      {
+        "Level": 39,
+        "Order": 15,
+        "MoveId": "Move.WorrySeed"
+      },
+      {
+        "Level": 45,
+        "Order": 16,
+        "MoveId": "Move.Synthesis"
+      },
+      {
+        "Level": 50,
+        "Order": 17,
+        "MoveId": "Move.PetalBlizzard"
+      },
+      {
+        "Level": 53,
+        "Order": 18,
+        "MoveId": "Move.SolarBeam"
+      }
+    ],
+    "EvolutionMoves": [
+      {
+        "Order": 0,
+        "MoveId": "Move.PetalDance"
+      }
+    ]
+  },
+  {
+    "Name": "Learnset.Gyarados.USUM",
+    "SpeciesFormId": "Species.Gyarados",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Bite"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Thrash"
+      },
+      {
+        "Level": 21,
+        "Order": 2,
+        "MoveId": "Move.Leer"
+      },
+      {
+        "Level": 24,
+        "Order": 3,
+        "MoveId": "Move.Twister"
+      },
+      {
+        "Level": 27,
+        "Order": 4,
+        "MoveId": "Move.IceFang"
+      },
+      {
+        "Level": 30,
+        "Order": 5,
+        "MoveId": "Move.AquaTail"
+      },
+      {
+        "Level": 33,
+        "Order": 6,
+        "MoveId": "Move.ScaryFace"
+      },
+      {
+        "Level": 36,
+        "Order": 7,
+        "MoveId": "Move.DragonRage"
+      },
+      {
+        "Level": 39,
+        "Order": 8,
+        "MoveId": "Move.Crunch"
+      },
+      {
+        "Level": 42,
+        "Order": 9,
+        "MoveId": "Move.HydroPump"
+      },
+      {
+        "Level": 45,
+        "Order": 10,
+        "MoveId": "Move.DragonDance"
+      },
+      {
+        "Level": 48,
+        "Order": 11,
+        "MoveId": "Move.Hurricane"
+      },
+      {
+        "Level": 51,
+        "Order": 12,
+        "MoveId": "Move.RainDance"
+      },
+      {
+        "Level": 54,
+        "Order": 13,
+        "MoveId": "Move.HyperBeam"
+      }
+    ],
+    "EvolutionMoves": [
+      {
+        "Order": 0,
+        "MoveId": "Move.Bite"
+      }
+    ]
+  },
+  {
+    "Name": "Learnset.Rotom.USUM",
+    "SpeciesFormId": "Species.Rotom",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Astonish"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Charge"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.ConfuseRay"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.Discharge"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.ThunderShock"
+      },
+      {
+        "Level": 1,
+        "Order": 5,
+        "MoveId": "Move.ThunderWave"
+      },
+      {
+        "Level": 1,
+        "Order": 6,
+        "MoveId": "Move.Trick"
+      },
+      {
+        "Level": 8,
+        "Order": 7,
+        "MoveId": "Move.Uproar"
+      },
+      {
+        "Level": 15,
+        "Order": 8,
+        "MoveId": "Move.DoubleTeam"
+      },
+      {
+        "Level": 22,
+        "Order": 9,
+        "MoveId": "Move.ShockWave"
+      },
+      {
+        "Level": 29,
+        "Order": 10,
+        "MoveId": "Move.OminousWind"
+      },
+      {
+        "Level": 36,
+        "Order": 11,
+        "MoveId": "Move.Substitute"
+      },
+      {
+        "Level": 43,
+        "Order": 12,
+        "MoveId": "Move.ElectroBall"
+      },
+      {
+        "Level": 50,
+        "Order": 13,
+        "MoveId": "Move.Hex"
+      },
+      {
+        "Level": 57,
+        "Order": 14,
+        "MoveId": "Move.Charge"
+      },
+      {
+        "Level": 64,
+        "Order": 15,
+        "MoveId": "Move.Discharge"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Pelipper.USUM",
+    "SpeciesFormId": "Species.Pelipper",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Hurricane"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.HydroPump"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.Protect"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.Soak"
+      },
+      {
+        "Level": 1,
+        "Order": 5,
+        "MoveId": "Move.Tailwind"
+      },
+      {
+        "Level": 1,
+        "Order": 6,
+        "MoveId": "Move.WaterGun"
+      },
+      {
+        "Level": 1,
+        "Order": 7,
+        "MoveId": "Move.WaterSport"
+      },
+      {
+        "Level": 1,
+        "Order": 8,
+        "MoveId": "Move.WingAttack"
+      },
+      {
+        "Level": 5,
+        "Order": 9,
+        "MoveId": "Move.Supersonic"
+      },
+      {
+        "Level": 8,
+        "Order": 10,
+        "MoveId": "Move.WingAttack"
+      },
+      {
+        "Level": 12,
+        "Order": 11,
+        "MoveId": "Move.Mist"
+      },
+      {
+        "Level": 15,
+        "Order": 12,
+        "MoveId": "Move.WaterPulse"
+      },
+      {
+        "Level": 19,
+        "Order": 13,
+        "MoveId": "Move.Payback"
+      },
+      {
+        "Level": 22,
+        "Order": 14,
+        "MoveId": "Move.Brine"
+      },
+      {
+        "Level": 28,
+        "Order": 15,
+        "MoveId": "Move.Fling"
+      },
+      {
+        "Level": 33,
+        "Order": 16,
+        "MoveId": "Move.SpitUp"
+      },
+      {
+        "Level": 33,
+        "Order": 17,
+        "MoveId": "Move.Stockpile"
+      },
+      {
+        "Level": 33,
+        "Order": 18,
+        "MoveId": "Move.Swallow"
+      },
+      {
+        "Level": 39,
+        "Order": 19,
+        "MoveId": "Move.Roost"
+      },
+      {
+        "Level": 44,
+        "Order": 20,
+        "MoveId": "Move.Tailwind"
+      },
+      {
+        "Level": 50,
+        "Order": 21,
+        "MoveId": "Move.HydroPump"
+      },
+      {
+        "Level": 55,
+        "Order": 22,
+        "MoveId": "Move.Hurricane"
+      }
+    ],
+    "EvolutionMoves": [
+      {
+        "Order": 0,
+        "MoveId": "Move.Protect"
+      }
+    ]
+  },
+  {
+    "Name": "Learnset.Clefable.USUM",
+    "SpeciesFormId": "Species.Clefable",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.DisarmingVoice"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.DoubleSlap"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.Metronome"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.Minimize"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.Sing"
+      },
+      {
+        "Level": 1,
+        "Order": 5,
+        "MoveId": "Move.Spotlight"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Excadrill.USUM",
+    "SpeciesFormId": "Species.Excadrill",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.HornDrill"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.MudSlap"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.MudSport"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.RapidSpin"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.Rototiller"
+      },
+      {
+        "Level": 1,
+        "Order": 5,
+        "MoveId": "Move.Scratch"
+      },
+      {
+        "Level": 5,
+        "Order": 6,
+        "MoveId": "Move.RapidSpin"
+      },
+      {
+        "Level": 8,
+        "Order": 7,
+        "MoveId": "Move.MudSlap"
+      },
+      {
+        "Level": 12,
+        "Order": 8,
+        "MoveId": "Move.FurySwipes"
+      },
+      {
+        "Level": 15,
+        "Order": 9,
+        "MoveId": "Move.MetalClaw"
+      },
+      {
+        "Level": 19,
+        "Order": 10,
+        "MoveId": "Move.Dig"
+      },
+      {
+        "Level": 22,
+        "Order": 11,
+        "MoveId": "Move.HoneClaws"
+      },
+      {
+        "Level": 26,
+        "Order": 12,
+        "MoveId": "Move.Slash"
+      },
+      {
+        "Level": 29,
+        "Order": 13,
+        "MoveId": "Move.RockSlide"
+      },
+      {
+        "Level": 36,
+        "Order": 14,
+        "MoveId": "Move.Earthquake"
+      },
+      {
+        "Level": 42,
+        "Order": 15,
+        "MoveId": "Move.SwordsDance"
+      },
+      {
+        "Level": 49,
+        "Order": 16,
+        "MoveId": "Move.Sandstorm"
+      },
+      {
+        "Level": 55,
+        "Order": 17,
+        "MoveId": "Move.DrillRun"
+      },
+      {
+        "Level": 62,
+        "Order": 18,
+        "MoveId": "Move.Fissure"
+      }
+    ],
+    "EvolutionMoves": [
+      {
+        "Order": 0,
+        "MoveId": "Move.HornDrill"
+      }
+    ]
+  },
+  {
+    "Name": "Learnset.Bulbasaur.USUM",
+    "SpeciesFormId": "Species.Bulbasaur",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Tackle"
+      },
+      {
+        "Level": 3,
+        "Order": 1,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 7,
+        "Order": 2,
+        "MoveId": "Move.LeechSeed"
+      },
+      {
+        "Level": 9,
+        "Order": 3,
+        "MoveId": "Move.VineWhip"
+      },
+      {
+        "Level": 13,
+        "Order": 4,
+        "MoveId": "Move.PoisonPowder"
+      },
+      {
+        "Level": 13,
+        "Order": 5,
+        "MoveId": "Move.SleepPowder"
+      },
+      {
+        "Level": 15,
+        "Order": 6,
+        "MoveId": "Move.TakeDown"
+      },
+      {
+        "Level": 19,
+        "Order": 7,
+        "MoveId": "Move.RazorLeaf"
+      },
+      {
+        "Level": 21,
+        "Order": 8,
+        "MoveId": "Move.SweetScent"
+      },
+      {
+        "Level": 25,
+        "Order": 9,
+        "MoveId": "Move.Growth"
+      },
+      {
+        "Level": 27,
+        "Order": 10,
+        "MoveId": "Move.DoubleEdge"
+      },
+      {
+        "Level": 31,
+        "Order": 11,
+        "MoveId": "Move.WorrySeed"
+      },
+      {
+        "Level": 33,
+        "Order": 12,
+        "MoveId": "Move.Synthesis"
+      },
+      {
+        "Level": 37,
+        "Order": 13,
+        "MoveId": "Move.SeedBomb"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Ivysaur.USUM",
+    "SpeciesFormId": "Species.Ivysaur",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.LeechSeed"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.Tackle"
+      },
+      {
+        "Level": 3,
+        "Order": 3,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 7,
+        "Order": 4,
+        "MoveId": "Move.LeechSeed"
+      },
+      {
+        "Level": 9,
+        "Order": 5,
+        "MoveId": "Move.VineWhip"
+      },
+      {
+        "Level": 13,
+        "Order": 6,
+        "MoveId": "Move.PoisonPowder"
+      },
+      {
+        "Level": 13,
+        "Order": 7,
+        "MoveId": "Move.SleepPowder"
+      },
+      {
+        "Level": 15,
+        "Order": 8,
+        "MoveId": "Move.TakeDown"
+      },
+      {
+        "Level": 20,
+        "Order": 9,
+        "MoveId": "Move.RazorLeaf"
+      },
+      {
+        "Level": 23,
+        "Order": 10,
+        "MoveId": "Move.SweetScent"
+      },
+      {
+        "Level": 28,
+        "Order": 11,
+        "MoveId": "Move.Growth"
+      },
+      {
+        "Level": 31,
+        "Order": 12,
+        "MoveId": "Move.DoubleEdge"
+      },
+      {
+        "Level": 36,
+        "Order": 13,
+        "MoveId": "Move.WorrySeed"
+      },
+      {
+        "Level": 39,
+        "Order": 14,
+        "MoveId": "Move.Synthesis"
+      },
+      {
+        "Level": 44,
+        "Order": 15,
+        "MoveId": "Move.SolarBeam"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Charmander.USUM",
+    "SpeciesFormId": "Species.Charmander",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Scratch"
+      },
+      {
+        "Level": 7,
+        "Order": 2,
+        "MoveId": "Move.Ember"
+      },
+      {
+        "Level": 10,
+        "Order": 3,
+        "MoveId": "Move.Smokescreen"
+      },
+      {
+        "Level": 16,
+        "Order": 4,
+        "MoveId": "Move.DragonRage"
+      },
+      {
+        "Level": 19,
+        "Order": 5,
+        "MoveId": "Move.ScaryFace"
+      },
+      {
+        "Level": 25,
+        "Order": 6,
+        "MoveId": "Move.FireFang"
+      },
+      {
+        "Level": 28,
+        "Order": 7,
+        "MoveId": "Move.FlameBurst"
+      },
+      {
+        "Level": 34,
+        "Order": 8,
+        "MoveId": "Move.Slash"
+      },
+      {
+        "Level": 37,
+        "Order": 9,
+        "MoveId": "Move.Flamethrower"
+      },
+      {
+        "Level": 43,
+        "Order": 10,
+        "MoveId": "Move.FireSpin"
+      },
+      {
+        "Level": 46,
+        "Order": 11,
+        "MoveId": "Move.Inferno"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Charmeleon.USUM",
+    "SpeciesFormId": "Species.Charmeleon",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Ember"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.Scratch"
+      },
+      {
+        "Level": 7,
+        "Order": 3,
+        "MoveId": "Move.Ember"
+      },
+      {
+        "Level": 10,
+        "Order": 4,
+        "MoveId": "Move.Smokescreen"
+      },
+      {
+        "Level": 17,
+        "Order": 5,
+        "MoveId": "Move.DragonRage"
+      },
+      {
+        "Level": 21,
+        "Order": 6,
+        "MoveId": "Move.ScaryFace"
+      },
+      {
+        "Level": 28,
+        "Order": 7,
+        "MoveId": "Move.FireFang"
+      },
+      {
+        "Level": 32,
+        "Order": 8,
+        "MoveId": "Move.FlameBurst"
+      },
+      {
+        "Level": 39,
+        "Order": 9,
+        "MoveId": "Move.Slash"
+      },
+      {
+        "Level": 43,
+        "Order": 10,
+        "MoveId": "Move.Flamethrower"
+      },
+      {
+        "Level": 50,
+        "Order": 11,
+        "MoveId": "Move.FireSpin"
+      },
+      {
+        "Level": 54,
+        "Order": 12,
+        "MoveId": "Move.Inferno"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Squirtle.USUM",
+    "SpeciesFormId": "Species.Squirtle",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Tackle"
+      },
+      {
+        "Level": 4,
+        "Order": 1,
+        "MoveId": "Move.TailWhip"
+      },
+      {
+        "Level": 7,
+        "Order": 2,
+        "MoveId": "Move.WaterGun"
+      },
+      {
+        "Level": 10,
+        "Order": 3,
+        "MoveId": "Move.Withdraw"
+      },
+      {
+        "Level": 13,
+        "Order": 4,
+        "MoveId": "Move.Bubble"
+      },
+      {
+        "Level": 16,
+        "Order": 5,
+        "MoveId": "Move.Bite"
+      },
+      {
+        "Level": 19,
+        "Order": 6,
+        "MoveId": "Move.RapidSpin"
+      },
+      {
+        "Level": 22,
+        "Order": 7,
+        "MoveId": "Move.Protect"
+      },
+      {
+        "Level": 25,
+        "Order": 8,
+        "MoveId": "Move.WaterPulse"
+      },
+      {
+        "Level": 28,
+        "Order": 9,
+        "MoveId": "Move.AquaTail"
+      },
+      {
+        "Level": 31,
+        "Order": 10,
+        "MoveId": "Move.SkullBash"
+      },
+      {
+        "Level": 34,
+        "Order": 11,
+        "MoveId": "Move.IronDefense"
+      },
+      {
+        "Level": 37,
+        "Order": 12,
+        "MoveId": "Move.RainDance"
+      },
+      {
+        "Level": 40,
+        "Order": 13,
+        "MoveId": "Move.HydroPump"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Wartortle.USUM",
+    "SpeciesFormId": "Species.Wartortle",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Tackle"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.TailWhip"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.WaterGun"
+      },
+      {
+        "Level": 4,
+        "Order": 3,
+        "MoveId": "Move.TailWhip"
+      },
+      {
+        "Level": 7,
+        "Order": 4,
+        "MoveId": "Move.WaterGun"
+      },
+      {
+        "Level": 10,
+        "Order": 5,
+        "MoveId": "Move.Withdraw"
+      },
+      {
+        "Level": 13,
+        "Order": 6,
+        "MoveId": "Move.Bubble"
+      },
+      {
+        "Level": 17,
+        "Order": 7,
+        "MoveId": "Move.Bite"
+      },
+      {
+        "Level": 21,
+        "Order": 8,
+        "MoveId": "Move.RapidSpin"
+      },
+      {
+        "Level": 25,
+        "Order": 9,
+        "MoveId": "Move.Protect"
+      },
+      {
+        "Level": 29,
+        "Order": 10,
+        "MoveId": "Move.WaterPulse"
+      },
+      {
+        "Level": 33,
+        "Order": 11,
+        "MoveId": "Move.AquaTail"
+      },
+      {
+        "Level": 37,
+        "Order": 12,
+        "MoveId": "Move.SkullBash"
+      },
+      {
+        "Level": 41,
+        "Order": 13,
+        "MoveId": "Move.IronDefense"
+      },
+      {
+        "Level": 45,
+        "Order": 14,
+        "MoveId": "Move.RainDance"
+      },
+      {
+        "Level": 49,
+        "Order": 15,
+        "MoveId": "Move.HydroPump"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Blastoise.USUM",
+    "SpeciesFormId": "Species.Blastoise",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.FlashCannon"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Tackle"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.TailWhip"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.WaterGun"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.Withdraw"
+      },
+      {
+        "Level": 4,
+        "Order": 5,
+        "MoveId": "Move.TailWhip"
+      },
+      {
+        "Level": 7,
+        "Order": 6,
+        "MoveId": "Move.WaterGun"
+      },
+      {
+        "Level": 10,
+        "Order": 7,
+        "MoveId": "Move.Withdraw"
+      },
+      {
+        "Level": 13,
+        "Order": 8,
+        "MoveId": "Move.Bubble"
+      },
+      {
+        "Level": 17,
+        "Order": 9,
+        "MoveId": "Move.Bite"
+      },
+      {
+        "Level": 21,
+        "Order": 10,
+        "MoveId": "Move.RapidSpin"
+      },
+      {
+        "Level": 25,
+        "Order": 11,
+        "MoveId": "Move.Protect"
+      },
+      {
+        "Level": 29,
+        "Order": 12,
+        "MoveId": "Move.WaterPulse"
+      },
+      {
+        "Level": 33,
+        "Order": 13,
+        "MoveId": "Move.AquaTail"
+      },
+      {
+        "Level": 40,
+        "Order": 14,
+        "MoveId": "Move.SkullBash"
+      },
+      {
+        "Level": 47,
+        "Order": 15,
+        "MoveId": "Move.IronDefense"
+      },
+      {
+        "Level": 54,
+        "Order": 16,
+        "MoveId": "Move.RainDance"
+      },
+      {
+        "Level": 60,
+        "Order": 17,
+        "MoveId": "Move.HydroPump"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Caterpie.USUM",
+    "SpeciesFormId": "Species.Caterpie",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.StringShot"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Tackle"
+      },
+      {
+        "Level": 9,
+        "Order": 2,
+        "MoveId": "Move.BugBite"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Metapod.USUM",
+    "SpeciesFormId": "Species.Metapod",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Harden"
+      }
+    ],
+    "EvolutionMoves": [
+      {
+        "Order": 0,
+        "MoveId": "Move.Harden"
+      }
+    ]
+  },
+  {
+    "Name": "Learnset.Butterfree.USUM",
+    "SpeciesFormId": "Species.Butterfree",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Confusion"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Gust"
+      },
+      {
+        "Level": 11,
+        "Order": 2,
+        "MoveId": "Move.Confusion"
+      },
+      {
+        "Level": 13,
+        "Order": 3,
+        "MoveId": "Move.PoisonPowder"
+      },
+      {
+        "Level": 13,
+        "Order": 4,
+        "MoveId": "Move.SleepPowder"
+      },
+      {
+        "Level": 13,
+        "Order": 5,
+        "MoveId": "Move.StunSpore"
+      },
+      {
+        "Level": 17,
+        "Order": 6,
+        "MoveId": "Move.Psybeam"
+      },
+      {
+        "Level": 19,
+        "Order": 7,
+        "MoveId": "Move.SilverWind"
+      },
+      {
+        "Level": 23,
+        "Order": 8,
+        "MoveId": "Move.Supersonic"
+      },
+      {
+        "Level": 25,
+        "Order": 9,
+        "MoveId": "Move.Safeguard"
+      },
+      {
+        "Level": 29,
+        "Order": 10,
+        "MoveId": "Move.Whirlwind"
+      },
+      {
+        "Level": 31,
+        "Order": 11,
+        "MoveId": "Move.BugBuzz"
+      },
+      {
+        "Level": 35,
+        "Order": 12,
+        "MoveId": "Move.RagePowder"
+      },
+      {
+        "Level": 37,
+        "Order": 13,
+        "MoveId": "Move.Captivate"
+      },
+      {
+        "Level": 41,
+        "Order": 14,
+        "MoveId": "Move.Tailwind"
+      },
+      {
+        "Level": 43,
+        "Order": 15,
+        "MoveId": "Move.AirSlash"
+      },
+      {
+        "Level": 47,
+        "Order": 16,
+        "MoveId": "Move.QuiverDance"
+      }
+    ],
+    "EvolutionMoves": [
+      {
+        "Order": 0,
+        "MoveId": "Move.Gust"
+      }
+    ]
+  },
+  {
+    "Name": "Learnset.Weedle.USUM",
+    "SpeciesFormId": "Species.Weedle",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.PoisonSting"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.StringShot"
+      },
+      {
+        "Level": 9,
+        "Order": 2,
+        "MoveId": "Move.BugBite"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Kakuna.USUM",
+    "SpeciesFormId": "Species.Kakuna",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Harden"
+      }
+    ],
+    "EvolutionMoves": [
+      {
+        "Order": 0,
+        "MoveId": "Move.Harden"
+      }
+    ]
+  },
+  {
+    "Name": "Learnset.Beedrill.USUM",
+    "SpeciesFormId": "Species.Beedrill",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.FuryAttack"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Twineedle"
+      },
+      {
+        "Level": 11,
+        "Order": 2,
+        "MoveId": "Move.FuryAttack"
+      },
+      {
+        "Level": 14,
+        "Order": 3,
+        "MoveId": "Move.Rage"
+      },
+      {
+        "Level": 17,
+        "Order": 4,
+        "MoveId": "Move.Pursuit"
+      },
+      {
+        "Level": 20,
+        "Order": 5,
+        "MoveId": "Move.FocusEnergy"
+      },
+      {
+        "Level": 23,
+        "Order": 6,
+        "MoveId": "Move.Venoshock"
+      },
+      {
+        "Level": 26,
+        "Order": 7,
+        "MoveId": "Move.Assurance"
+      },
+      {
+        "Level": 29,
+        "Order": 8,
+        "MoveId": "Move.ToxicSpikes"
+      },
+      {
+        "Level": 32,
+        "Order": 9,
+        "MoveId": "Move.PinMissile"
+      },
+      {
+        "Level": 35,
+        "Order": 10,
+        "MoveId": "Move.PoisonJab"
+      },
+      {
+        "Level": 38,
+        "Order": 11,
+        "MoveId": "Move.Agility"
+      },
+      {
+        "Level": 41,
+        "Order": 12,
+        "MoveId": "Move.Endeavor"
+      },
+      {
+        "Level": 44,
+        "Order": 13,
+        "MoveId": "Move.FellStinger"
+      }
+    ],
+    "EvolutionMoves": [
+      {
+        "Order": 0,
+        "MoveId": "Move.Twineedle"
+      }
+    ]
+  },
+  {
+    "Name": "Learnset.Pidgey.USUM",
+    "SpeciesFormId": "Species.Pidgey",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Tackle"
+      },
+      {
+        "Level": 5,
+        "Order": 1,
+        "MoveId": "Move.SandAttack"
+      },
+      {
+        "Level": 9,
+        "Order": 2,
+        "MoveId": "Move.Gust"
+      },
+      {
+        "Level": 13,
+        "Order": 3,
+        "MoveId": "Move.QuickAttack"
+      },
+      {
+        "Level": 17,
+        "Order": 4,
+        "MoveId": "Move.Whirlwind"
+      },
+      {
+        "Level": 21,
+        "Order": 5,
+        "MoveId": "Move.Twister"
+      },
+      {
+        "Level": 25,
+        "Order": 6,
+        "MoveId": "Move.FeatherDance"
+      },
+      {
+        "Level": 29,
+        "Order": 7,
+        "MoveId": "Move.Agility"
+      },
+      {
+        "Level": 33,
+        "Order": 8,
+        "MoveId": "Move.WingAttack"
+      },
+      {
+        "Level": 37,
+        "Order": 9,
+        "MoveId": "Move.Roost"
+      },
+      {
+        "Level": 41,
+        "Order": 10,
+        "MoveId": "Move.Tailwind"
+      },
+      {
+        "Level": 45,
+        "Order": 11,
+        "MoveId": "Move.MirrorMove"
+      },
+      {
+        "Level": 49,
+        "Order": 12,
+        "MoveId": "Move.AirSlash"
+      },
+      {
+        "Level": 53,
+        "Order": 13,
+        "MoveId": "Move.Hurricane"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Pidgeotto.USUM",
+    "SpeciesFormId": "Species.Pidgeotto",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Gust"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.SandAttack"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.Tackle"
+      },
+      {
+        "Level": 5,
+        "Order": 3,
+        "MoveId": "Move.SandAttack"
+      },
+      {
+        "Level": 9,
+        "Order": 4,
+        "MoveId": "Move.Gust"
+      },
+      {
+        "Level": 13,
+        "Order": 5,
+        "MoveId": "Move.QuickAttack"
+      },
+      {
+        "Level": 17,
+        "Order": 6,
+        "MoveId": "Move.Whirlwind"
+      },
+      {
+        "Level": 22,
+        "Order": 7,
+        "MoveId": "Move.Twister"
+      },
+      {
+        "Level": 27,
+        "Order": 8,
+        "MoveId": "Move.FeatherDance"
+      },
+      {
+        "Level": 32,
+        "Order": 9,
+        "MoveId": "Move.Agility"
+      },
+      {
+        "Level": 37,
+        "Order": 10,
+        "MoveId": "Move.WingAttack"
+      },
+      {
+        "Level": 42,
+        "Order": 11,
+        "MoveId": "Move.Roost"
+      },
+      {
+        "Level": 47,
+        "Order": 12,
+        "MoveId": "Move.Tailwind"
+      },
+      {
+        "Level": 52,
+        "Order": 13,
+        "MoveId": "Move.MirrorMove"
+      },
+      {
+        "Level": 57,
+        "Order": 14,
+        "MoveId": "Move.AirSlash"
+      },
+      {
+        "Level": 62,
+        "Order": 15,
+        "MoveId": "Move.Hurricane"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Pidgeot.USUM",
+    "SpeciesFormId": "Species.Pidgeot",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Gust"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Hurricane"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.QuickAttack"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.SandAttack"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.Tackle"
+      },
+      {
+        "Level": 5,
+        "Order": 5,
+        "MoveId": "Move.SandAttack"
+      },
+      {
+        "Level": 9,
+        "Order": 6,
+        "MoveId": "Move.Gust"
+      },
+      {
+        "Level": 13,
+        "Order": 7,
+        "MoveId": "Move.QuickAttack"
+      },
+      {
+        "Level": 17,
+        "Order": 8,
+        "MoveId": "Move.Whirlwind"
+      },
+      {
+        "Level": 22,
+        "Order": 9,
+        "MoveId": "Move.Twister"
+      },
+      {
+        "Level": 27,
+        "Order": 10,
+        "MoveId": "Move.FeatherDance"
+      },
+      {
+        "Level": 32,
+        "Order": 11,
+        "MoveId": "Move.Agility"
+      },
+      {
+        "Level": 38,
+        "Order": 12,
+        "MoveId": "Move.WingAttack"
+      },
+      {
+        "Level": 44,
+        "Order": 13,
+        "MoveId": "Move.Roost"
+      },
+      {
+        "Level": 50,
+        "Order": 14,
+        "MoveId": "Move.Tailwind"
+      },
+      {
+        "Level": 56,
+        "Order": 15,
+        "MoveId": "Move.MirrorMove"
+      },
+      {
+        "Level": 62,
+        "Order": 16,
+        "MoveId": "Move.AirSlash"
+      },
+      {
+        "Level": 68,
+        "Order": 17,
+        "MoveId": "Move.Hurricane"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Rattata.USUM",
+    "SpeciesFormId": "Species.Rattata",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Tackle"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.TailWhip"
+      },
+      {
+        "Level": 4,
+        "Order": 2,
+        "MoveId": "Move.QuickAttack"
+      },
+      {
+        "Level": 7,
+        "Order": 3,
+        "MoveId": "Move.FocusEnergy"
+      },
+      {
+        "Level": 10,
+        "Order": 4,
+        "MoveId": "Move.Bite"
+      },
+      {
+        "Level": 13,
+        "Order": 5,
+        "MoveId": "Move.Pursuit"
+      },
+      {
+        "Level": 16,
+        "Order": 6,
+        "MoveId": "Move.HyperFang"
+      },
+      {
+        "Level": 19,
+        "Order": 7,
+        "MoveId": "Move.Assurance"
+      },
+      {
+        "Level": 22,
+        "Order": 8,
+        "MoveId": "Move.Crunch"
+      },
+      {
+        "Level": 25,
+        "Order": 9,
+        "MoveId": "Move.SuckerPunch"
+      },
+      {
+        "Level": 28,
+        "Order": 10,
+        "MoveId": "Move.SuperFang"
+      },
+      {
+        "Level": 31,
+        "Order": 11,
+        "MoveId": "Move.DoubleEdge"
+      },
+      {
+        "Level": 34,
+        "Order": 12,
+        "MoveId": "Move.Endeavor"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Raticate.USUM",
+    "SpeciesFormId": "Species.Raticate",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.FocusEnergy"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.QuickAttack"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.ScaryFace"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.SwordsDance"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.Tackle"
+      },
+      {
+        "Level": 1,
+        "Order": 5,
+        "MoveId": "Move.TailWhip"
+      },
+      {
+        "Level": 4,
+        "Order": 6,
+        "MoveId": "Move.QuickAttack"
+      },
+      {
+        "Level": 7,
+        "Order": 7,
+        "MoveId": "Move.FocusEnergy"
+      },
+      {
+        "Level": 10,
+        "Order": 8,
+        "MoveId": "Move.Bite"
+      },
+      {
+        "Level": 13,
+        "Order": 9,
+        "MoveId": "Move.Pursuit"
+      },
+      {
+        "Level": 16,
+        "Order": 10,
+        "MoveId": "Move.HyperFang"
+      },
+      {
+        "Level": 19,
+        "Order": 11,
+        "MoveId": "Move.Assurance"
+      },
+      {
+        "Level": 24,
+        "Order": 12,
+        "MoveId": "Move.Crunch"
+      },
+      {
+        "Level": 29,
+        "Order": 13,
+        "MoveId": "Move.SuckerPunch"
+      },
+      {
+        "Level": 34,
+        "Order": 14,
+        "MoveId": "Move.SuperFang"
+      },
+      {
+        "Level": 39,
+        "Order": 15,
+        "MoveId": "Move.DoubleEdge"
+      },
+      {
+        "Level": 44,
+        "Order": 16,
+        "MoveId": "Move.Endeavor"
+      }
+    ],
+    "EvolutionMoves": [
+      {
+        "Order": 0,
+        "MoveId": "Move.ScaryFace"
+      }
+    ]
+  },
+  {
+    "Name": "Learnset.Spearow.USUM",
+    "SpeciesFormId": "Species.Spearow",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Peck"
+      },
+      {
+        "Level": 4,
+        "Order": 2,
+        "MoveId": "Move.Leer"
+      },
+      {
+        "Level": 8,
+        "Order": 3,
+        "MoveId": "Move.Pursuit"
+      },
+      {
+        "Level": 11,
+        "Order": 4,
+        "MoveId": "Move.FuryAttack"
+      },
+      {
+        "Level": 15,
+        "Order": 5,
+        "MoveId": "Move.AerialAce"
+      },
+      {
+        "Level": 18,
+        "Order": 6,
+        "MoveId": "Move.MirrorMove"
+      },
+      {
+        "Level": 22,
+        "Order": 7,
+        "MoveId": "Move.Assurance"
+      },
+      {
+        "Level": 25,
+        "Order": 8,
+        "MoveId": "Move.Agility"
+      },
+      {
+        "Level": 29,
+        "Order": 9,
+        "MoveId": "Move.FocusEnergy"
+      },
+      {
+        "Level": 32,
+        "Order": 10,
+        "MoveId": "Move.Roost"
+      },
+      {
+        "Level": 36,
+        "Order": 11,
+        "MoveId": "Move.DrillPeck"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Fearow.USUM",
+    "SpeciesFormId": "Species.Fearow",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.DrillRun"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.Leer"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.Peck"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.Pluck"
+      },
+      {
+        "Level": 1,
+        "Order": 5,
+        "MoveId": "Move.Pursuit"
+      },
+      {
+        "Level": 4,
+        "Order": 6,
+        "MoveId": "Move.Leer"
+      },
+      {
+        "Level": 8,
+        "Order": 7,
+        "MoveId": "Move.Pursuit"
+      },
+      {
+        "Level": 11,
+        "Order": 8,
+        "MoveId": "Move.FuryAttack"
+      },
+      {
+        "Level": 15,
+        "Order": 9,
+        "MoveId": "Move.AerialAce"
+      },
+      {
+        "Level": 18,
+        "Order": 10,
+        "MoveId": "Move.MirrorMove"
+      },
+      {
+        "Level": 23,
+        "Order": 11,
+        "MoveId": "Move.Assurance"
+      },
+      {
+        "Level": 27,
+        "Order": 12,
+        "MoveId": "Move.Agility"
+      },
+      {
+        "Level": 32,
+        "Order": 13,
+        "MoveId": "Move.FocusEnergy"
+      },
+      {
+        "Level": 36,
+        "Order": 14,
+        "MoveId": "Move.Roost"
+      },
+      {
+        "Level": 41,
+        "Order": 15,
+        "MoveId": "Move.DrillPeck"
+      },
+      {
+        "Level": 45,
+        "Order": 16,
+        "MoveId": "Move.DrillRun"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Ekans.USUM",
+    "SpeciesFormId": "Species.Ekans",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Leer"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Wrap"
+      },
+      {
+        "Level": 4,
+        "Order": 2,
+        "MoveId": "Move.PoisonSting"
+      },
+      {
+        "Level": 9,
+        "Order": 3,
+        "MoveId": "Move.Bite"
+      },
+      {
+        "Level": 12,
+        "Order": 4,
+        "MoveId": "Move.Glare"
+      },
+      {
+        "Level": 17,
+        "Order": 5,
+        "MoveId": "Move.Screech"
+      },
+      {
+        "Level": 20,
+        "Order": 6,
+        "MoveId": "Move.Acid"
+      },
+      {
+        "Level": 25,
+        "Order": 7,
+        "MoveId": "Move.SpitUp"
+      },
+      {
+        "Level": 25,
+        "Order": 8,
+        "MoveId": "Move.Stockpile"
+      },
+      {
+        "Level": 25,
+        "Order": 9,
+        "MoveId": "Move.Swallow"
+      },
+      {
+        "Level": 28,
+        "Order": 10,
+        "MoveId": "Move.AcidSpray"
+      },
+      {
+        "Level": 33,
+        "Order": 11,
+        "MoveId": "Move.MudBomb"
+      },
+      {
+        "Level": 36,
+        "Order": 12,
+        "MoveId": "Move.GastroAcid"
+      },
+      {
+        "Level": 38,
+        "Order": 13,
+        "MoveId": "Move.Belch"
+      },
+      {
+        "Level": 41,
+        "Order": 14,
+        "MoveId": "Move.Haze"
+      },
+      {
+        "Level": 44,
+        "Order": 15,
+        "MoveId": "Move.Coil"
+      },
+      {
+        "Level": 49,
+        "Order": 16,
+        "MoveId": "Move.GunkShot"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Arbok.USUM",
+    "SpeciesFormId": "Species.Arbok",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Bite"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Crunch"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.FireFang"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.IceFang"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.Leer"
+      },
+      {
+        "Level": 1,
+        "Order": 5,
+        "MoveId": "Move.PoisonSting"
+      },
+      {
+        "Level": 1,
+        "Order": 6,
+        "MoveId": "Move.ThunderFang"
+      },
+      {
+        "Level": 1,
+        "Order": 7,
+        "MoveId": "Move.Wrap"
+      },
+      {
+        "Level": 4,
+        "Order": 8,
+        "MoveId": "Move.PoisonSting"
+      },
+      {
+        "Level": 9,
+        "Order": 9,
+        "MoveId": "Move.Bite"
+      },
+      {
+        "Level": 12,
+        "Order": 10,
+        "MoveId": "Move.Glare"
+      },
+      {
+        "Level": 17,
+        "Order": 11,
+        "MoveId": "Move.Screech"
+      },
+      {
+        "Level": 20,
+        "Order": 12,
+        "MoveId": "Move.Acid"
+      },
+      {
+        "Level": 27,
+        "Order": 13,
+        "MoveId": "Move.SpitUp"
+      },
+      {
+        "Level": 27,
+        "Order": 14,
+        "MoveId": "Move.Stockpile"
+      },
+      {
+        "Level": 27,
+        "Order": 15,
+        "MoveId": "Move.Swallow"
+      },
+      {
+        "Level": 32,
+        "Order": 16,
+        "MoveId": "Move.AcidSpray"
+      },
+      {
+        "Level": 39,
+        "Order": 17,
+        "MoveId": "Move.MudBomb"
+      },
+      {
+        "Level": 44,
+        "Order": 18,
+        "MoveId": "Move.GastroAcid"
+      },
+      {
+        "Level": 48,
+        "Order": 19,
+        "MoveId": "Move.Belch"
+      },
+      {
+        "Level": 51,
+        "Order": 20,
+        "MoveId": "Move.Haze"
+      },
+      {
+        "Level": 56,
+        "Order": 21,
+        "MoveId": "Move.Coil"
+      },
+      {
+        "Level": 63,
+        "Order": 22,
+        "MoveId": "Move.GunkShot"
+      }
+    ],
+    "EvolutionMoves": [
+      {
+        "Order": 0,
+        "MoveId": "Move.Crunch"
+      }
+    ]
+  },
+  {
+    "Name": "Learnset.Pikachu.USUM",
+    "SpeciesFormId": "Species.Pikachu",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.TailWhip"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.ThunderShock"
+      },
+      {
+        "Level": 5,
+        "Order": 2,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 7,
+        "Order": 3,
+        "MoveId": "Move.PlayNice"
+      },
+      {
+        "Level": 10,
+        "Order": 4,
+        "MoveId": "Move.QuickAttack"
+      },
+      {
+        "Level": 13,
+        "Order": 5,
+        "MoveId": "Move.ElectroBall"
+      },
+      {
+        "Level": 18,
+        "Order": 6,
+        "MoveId": "Move.ThunderWave"
+      },
+      {
+        "Level": 21,
+        "Order": 7,
+        "MoveId": "Move.Feint"
+      },
+      {
+        "Level": 23,
+        "Order": 8,
+        "MoveId": "Move.DoubleTeam"
+      },
+      {
+        "Level": 26,
+        "Order": 9,
+        "MoveId": "Move.Spark"
+      },
+      {
+        "Level": 29,
+        "Order": 10,
+        "MoveId": "Move.Nuzzle"
+      },
+      {
+        "Level": 34,
+        "Order": 11,
+        "MoveId": "Move.Discharge"
+      },
+      {
+        "Level": 37,
+        "Order": 12,
+        "MoveId": "Move.Slam"
+      },
+      {
+        "Level": 42,
+        "Order": 13,
+        "MoveId": "Move.Thunderbolt"
+      },
+      {
+        "Level": 45,
+        "Order": 14,
+        "MoveId": "Move.Agility"
+      },
+      {
+        "Level": 50,
+        "Order": 15,
+        "MoveId": "Move.WildCharge"
+      },
+      {
+        "Level": 53,
+        "Order": 16,
+        "MoveId": "Move.LightScreen"
+      },
+      {
+        "Level": 58,
+        "Order": 17,
+        "MoveId": "Move.Thunder"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Raichu.USUM",
+    "SpeciesFormId": "Species.Raichu",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.QuickAttack"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.TailWhip"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.ThunderShock"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.Thunderbolt"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Sandshrew.USUM",
+    "SpeciesFormId": "Species.Sandshrew",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.DefenseCurl"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Scratch"
+      },
+      {
+        "Level": 3,
+        "Order": 2,
+        "MoveId": "Move.SandAttack"
+      },
+      {
+        "Level": 5,
+        "Order": 3,
+        "MoveId": "Move.PoisonSting"
+      },
+      {
+        "Level": 7,
+        "Order": 4,
+        "MoveId": "Move.Rollout"
+      },
+      {
+        "Level": 9,
+        "Order": 5,
+        "MoveId": "Move.RapidSpin"
+      },
+      {
+        "Level": 11,
+        "Order": 6,
+        "MoveId": "Move.FuryCutter"
+      },
+      {
+        "Level": 14,
+        "Order": 7,
+        "MoveId": "Move.Magnitude"
+      },
+      {
+        "Level": 17,
+        "Order": 8,
+        "MoveId": "Move.Swift"
+      },
+      {
+        "Level": 20,
+        "Order": 9,
+        "MoveId": "Move.FurySwipes"
+      },
+      {
+        "Level": 23,
+        "Order": 10,
+        "MoveId": "Move.SandTomb"
+      },
+      {
+        "Level": 26,
+        "Order": 11,
+        "MoveId": "Move.Slash"
+      },
+      {
+        "Level": 30,
+        "Order": 12,
+        "MoveId": "Move.Dig"
+      },
+      {
+        "Level": 34,
+        "Order": 13,
+        "MoveId": "Move.GyroBall"
+      },
+      {
+        "Level": 38,
+        "Order": 14,
+        "MoveId": "Move.SwordsDance"
+      },
+      {
+        "Level": 42,
+        "Order": 15,
+        "MoveId": "Move.Sandstorm"
+      },
+      {
+        "Level": 46,
+        "Order": 16,
+        "MoveId": "Move.Earthquake"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Sandslash.USUM",
+    "SpeciesFormId": "Species.Sandslash",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.CrushClaw"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.DefenseCurl"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.PoisonSting"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.SandAttack"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.Scratch"
+      },
+      {
+        "Level": 3,
+        "Order": 5,
+        "MoveId": "Move.SandAttack"
+      },
+      {
+        "Level": 5,
+        "Order": 6,
+        "MoveId": "Move.PoisonSting"
+      },
+      {
+        "Level": 7,
+        "Order": 7,
+        "MoveId": "Move.Rollout"
+      },
+      {
+        "Level": 9,
+        "Order": 8,
+        "MoveId": "Move.RapidSpin"
+      },
+      {
+        "Level": 11,
+        "Order": 9,
+        "MoveId": "Move.FuryCutter"
+      },
+      {
+        "Level": 14,
+        "Order": 10,
+        "MoveId": "Move.Magnitude"
+      },
+      {
+        "Level": 17,
+        "Order": 11,
+        "MoveId": "Move.Swift"
+      },
+      {
+        "Level": 20,
+        "Order": 12,
+        "MoveId": "Move.FurySwipes"
+      },
+      {
+        "Level": 24,
+        "Order": 13,
+        "MoveId": "Move.SandTomb"
+      },
+      {
+        "Level": 28,
+        "Order": 14,
+        "MoveId": "Move.Slash"
+      },
+      {
+        "Level": 33,
+        "Order": 15,
+        "MoveId": "Move.Dig"
+      },
+      {
+        "Level": 38,
+        "Order": 16,
+        "MoveId": "Move.GyroBall"
+      },
+      {
+        "Level": 43,
+        "Order": 17,
+        "MoveId": "Move.SwordsDance"
+      },
+      {
+        "Level": 48,
+        "Order": 18,
+        "MoveId": "Move.Sandstorm"
+      },
+      {
+        "Level": 53,
+        "Order": 19,
+        "MoveId": "Move.Earthquake"
+      }
+    ],
+    "EvolutionMoves": [
+      {
+        "Order": 0,
+        "MoveId": "Move.CrushClaw"
+      }
+    ]
+  },
+  {
+    "Name": "Learnset.NidoranF.USUM",
+    "SpeciesFormId": "Species.NidoranF",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Scratch"
+      },
+      {
+        "Level": 7,
+        "Order": 2,
+        "MoveId": "Move.TailWhip"
+      },
+      {
+        "Level": 9,
+        "Order": 3,
+        "MoveId": "Move.DoubleKick"
+      },
+      {
+        "Level": 13,
+        "Order": 4,
+        "MoveId": "Move.PoisonSting"
+      },
+      {
+        "Level": 19,
+        "Order": 5,
+        "MoveId": "Move.FurySwipes"
+      },
+      {
+        "Level": 21,
+        "Order": 6,
+        "MoveId": "Move.Bite"
+      },
+      {
+        "Level": 25,
+        "Order": 7,
+        "MoveId": "Move.HelpingHand"
+      },
+      {
+        "Level": 31,
+        "Order": 8,
+        "MoveId": "Move.ToxicSpikes"
+      },
+      {
+        "Level": 33,
+        "Order": 9,
+        "MoveId": "Move.Flatter"
+      },
+      {
+        "Level": 37,
+        "Order": 10,
+        "MoveId": "Move.Crunch"
+      },
+      {
+        "Level": 43,
+        "Order": 11,
+        "MoveId": "Move.Captivate"
+      },
+      {
+        "Level": 45,
+        "Order": 12,
+        "MoveId": "Move.PoisonFang"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Nidorina.USUM",
+    "SpeciesFormId": "Species.Nidorina",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Scratch"
+      },
+      {
+        "Level": 7,
+        "Order": 2,
+        "MoveId": "Move.TailWhip"
+      },
+      {
+        "Level": 9,
+        "Order": 3,
+        "MoveId": "Move.DoubleKick"
+      },
+      {
+        "Level": 13,
+        "Order": 4,
+        "MoveId": "Move.PoisonSting"
+      },
+      {
+        "Level": 20,
+        "Order": 5,
+        "MoveId": "Move.FurySwipes"
+      },
+      {
+        "Level": 23,
+        "Order": 6,
+        "MoveId": "Move.Bite"
+      },
+      {
+        "Level": 28,
+        "Order": 7,
+        "MoveId": "Move.HelpingHand"
+      },
+      {
+        "Level": 35,
+        "Order": 8,
+        "MoveId": "Move.ToxicSpikes"
+      },
+      {
+        "Level": 38,
+        "Order": 9,
+        "MoveId": "Move.Flatter"
+      },
+      {
+        "Level": 43,
+        "Order": 10,
+        "MoveId": "Move.Crunch"
+      },
+      {
+        "Level": 50,
+        "Order": 11,
+        "MoveId": "Move.Captivate"
+      },
+      {
+        "Level": 58,
+        "Order": 12,
+        "MoveId": "Move.PoisonFang"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Nidoqueen.USUM",
+    "SpeciesFormId": "Species.Nidoqueen",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.DoubleKick"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.PoisonSting"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.Scratch"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.Superpower"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.TailWhip"
+      },
+      {
+        "Level": 23,
+        "Order": 5,
+        "MoveId": "Move.ChipAway"
+      },
+      {
+        "Level": 35,
+        "Order": 6,
+        "MoveId": "Move.BodySlam"
+      },
+      {
+        "Level": 43,
+        "Order": 7,
+        "MoveId": "Move.EarthPower"
+      },
+      {
+        "Level": 58,
+        "Order": 8,
+        "MoveId": "Move.Superpower"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.NidoranM.USUM",
+    "SpeciesFormId": "Species.NidoranM",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Leer"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Peck"
+      },
+      {
+        "Level": 7,
+        "Order": 2,
+        "MoveId": "Move.FocusEnergy"
+      },
+      {
+        "Level": 9,
+        "Order": 3,
+        "MoveId": "Move.DoubleKick"
+      },
+      {
+        "Level": 13,
+        "Order": 4,
+        "MoveId": "Move.PoisonSting"
+      },
+      {
+        "Level": 19,
+        "Order": 5,
+        "MoveId": "Move.FuryAttack"
+      },
+      {
+        "Level": 21,
+        "Order": 6,
+        "MoveId": "Move.HornAttack"
+      },
+      {
+        "Level": 25,
+        "Order": 7,
+        "MoveId": "Move.HelpingHand"
+      },
+      {
+        "Level": 31,
+        "Order": 8,
+        "MoveId": "Move.ToxicSpikes"
+      },
+      {
+        "Level": 33,
+        "Order": 9,
+        "MoveId": "Move.Flatter"
+      },
+      {
+        "Level": 37,
+        "Order": 10,
+        "MoveId": "Move.PoisonJab"
+      },
+      {
+        "Level": 43,
+        "Order": 11,
+        "MoveId": "Move.Captivate"
+      },
+      {
+        "Level": 45,
+        "Order": 12,
+        "MoveId": "Move.HornDrill"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Nidorino.USUM",
+    "SpeciesFormId": "Species.Nidorino",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Leer"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Peck"
+      },
+      {
+        "Level": 7,
+        "Order": 2,
+        "MoveId": "Move.FocusEnergy"
+      },
+      {
+        "Level": 9,
+        "Order": 3,
+        "MoveId": "Move.DoubleKick"
+      },
+      {
+        "Level": 13,
+        "Order": 4,
+        "MoveId": "Move.PoisonSting"
+      },
+      {
+        "Level": 20,
+        "Order": 5,
+        "MoveId": "Move.FuryAttack"
+      },
+      {
+        "Level": 23,
+        "Order": 6,
+        "MoveId": "Move.HornAttack"
+      },
+      {
+        "Level": 28,
+        "Order": 7,
+        "MoveId": "Move.HelpingHand"
+      },
+      {
+        "Level": 35,
+        "Order": 8,
+        "MoveId": "Move.ToxicSpikes"
+      },
+      {
+        "Level": 38,
+        "Order": 9,
+        "MoveId": "Move.Flatter"
+      },
+      {
+        "Level": 43,
+        "Order": 10,
+        "MoveId": "Move.PoisonJab"
+      },
+      {
+        "Level": 50,
+        "Order": 11,
+        "MoveId": "Move.Captivate"
+      },
+      {
+        "Level": 58,
+        "Order": 12,
+        "MoveId": "Move.HornDrill"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Nidoking.USUM",
+    "SpeciesFormId": "Species.Nidoking",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.DoubleKick"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.FocusEnergy"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.Megahorn"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.Peck"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.PoisonSting"
+      },
+      {
+        "Level": 23,
+        "Order": 5,
+        "MoveId": "Move.ChipAway"
+      },
+      {
+        "Level": 35,
+        "Order": 6,
+        "MoveId": "Move.Thrash"
+      },
+      {
+        "Level": 43,
+        "Order": 7,
+        "MoveId": "Move.EarthPower"
+      },
+      {
+        "Level": 58,
+        "Order": 8,
+        "MoveId": "Move.Megahorn"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Clefairy.USUM",
+    "SpeciesFormId": "Species.Clefairy",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.DisarmingVoice"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Encore"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.Pound"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.Spotlight"
+      },
+      {
+        "Level": 7,
+        "Order": 5,
+        "MoveId": "Move.Sing"
+      },
+      {
+        "Level": 10,
+        "Order": 6,
+        "MoveId": "Move.DoubleSlap"
+      },
+      {
+        "Level": 13,
+        "Order": 7,
+        "MoveId": "Move.DefenseCurl"
+      },
+      {
+        "Level": 16,
+        "Order": 8,
+        "MoveId": "Move.FollowMe"
+      },
+      {
+        "Level": 19,
+        "Order": 9,
+        "MoveId": "Move.Bestow"
+      },
+      {
+        "Level": 22,
+        "Order": 10,
+        "MoveId": "Move.WakeUpSlap"
+      },
+      {
+        "Level": 25,
+        "Order": 11,
+        "MoveId": "Move.Minimize"
+      },
+      {
+        "Level": 28,
+        "Order": 12,
+        "MoveId": "Move.StoredPower"
+      },
+      {
+        "Level": 31,
+        "Order": 13,
+        "MoveId": "Move.Metronome"
+      },
+      {
+        "Level": 34,
+        "Order": 14,
+        "MoveId": "Move.CosmicPower"
+      },
+      {
+        "Level": 37,
+        "Order": 15,
+        "MoveId": "Move.LuckyChant"
+      },
+      {
+        "Level": 40,
+        "Order": 16,
+        "MoveId": "Move.BodySlam"
+      },
+      {
+        "Level": 43,
+        "Order": 17,
+        "MoveId": "Move.Moonlight"
+      },
+      {
+        "Level": 46,
+        "Order": 18,
+        "MoveId": "Move.Moonblast"
+      },
+      {
+        "Level": 49,
+        "Order": 19,
+        "MoveId": "Move.Gravity"
+      },
+      {
+        "Level": 50,
+        "Order": 20,
+        "MoveId": "Move.MeteorMash"
+      },
+      {
+        "Level": 55,
+        "Order": 21,
+        "MoveId": "Move.HealingWish"
+      },
+      {
+        "Level": 58,
+        "Order": 22,
+        "MoveId": "Move.AfterYou"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Vulpix.USUM",
+    "SpeciesFormId": "Species.Vulpix",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Ember"
+      },
+      {
+        "Level": 4,
+        "Order": 1,
+        "MoveId": "Move.TailWhip"
+      },
+      {
+        "Level": 7,
+        "Order": 2,
+        "MoveId": "Move.Roar"
+      },
+      {
+        "Level": 9,
+        "Order": 3,
+        "MoveId": "Move.BabyDollEyes"
+      },
+      {
+        "Level": 10,
+        "Order": 4,
+        "MoveId": "Move.QuickAttack"
+      },
+      {
+        "Level": 12,
+        "Order": 5,
+        "MoveId": "Move.ConfuseRay"
+      },
+      {
+        "Level": 15,
+        "Order": 6,
+        "MoveId": "Move.FireSpin"
+      },
+      {
+        "Level": 18,
+        "Order": 7,
+        "MoveId": "Move.Payback"
+      },
+      {
+        "Level": 20,
+        "Order": 8,
+        "MoveId": "Move.WillOWisp"
+      },
+      {
+        "Level": 23,
+        "Order": 9,
+        "MoveId": "Move.FeintAttack"
+      },
+      {
+        "Level": 26,
+        "Order": 10,
+        "MoveId": "Move.Hex"
+      },
+      {
+        "Level": 28,
+        "Order": 11,
+        "MoveId": "Move.FlameBurst"
+      },
+      {
+        "Level": 31,
+        "Order": 12,
+        "MoveId": "Move.Extrasensory"
+      },
+      {
+        "Level": 34,
+        "Order": 13,
+        "MoveId": "Move.Safeguard"
+      },
+      {
+        "Level": 36,
+        "Order": 14,
+        "MoveId": "Move.Flamethrower"
+      },
+      {
+        "Level": 39,
+        "Order": 15,
+        "MoveId": "Move.Imprison"
+      },
+      {
+        "Level": 42,
+        "Order": 16,
+        "MoveId": "Move.FireBlast"
+      },
+      {
+        "Level": 44,
+        "Order": 17,
+        "MoveId": "Move.Grudge"
+      },
+      {
+        "Level": 47,
+        "Order": 18,
+        "MoveId": "Move.Captivate"
+      },
+      {
+        "Level": 50,
+        "Order": 19,
+        "MoveId": "Move.Inferno"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Ninetales.USUM",
+    "SpeciesFormId": "Species.Ninetales",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.ConfuseRay"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Flamethrower"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.Imprison"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.NastyPlot"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.QuickAttack"
+      },
+      {
+        "Level": 1,
+        "Order": 5,
+        "MoveId": "Move.Safeguard"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Jigglypuff.USUM",
+    "SpeciesFormId": "Species.Jigglypuff",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Sing"
+      },
+      {
+        "Level": 3,
+        "Order": 1,
+        "MoveId": "Move.DefenseCurl"
+      },
+      {
+        "Level": 5,
+        "Order": 2,
+        "MoveId": "Move.Pound"
+      },
+      {
+        "Level": 9,
+        "Order": 3,
+        "MoveId": "Move.PlayNice"
+      },
+      {
+        "Level": 11,
+        "Order": 4,
+        "MoveId": "Move.DisarmingVoice"
+      },
+      {
+        "Level": 14,
+        "Order": 5,
+        "MoveId": "Move.Disable"
+      },
+      {
+        "Level": 17,
+        "Order": 6,
+        "MoveId": "Move.DoubleSlap"
+      },
+      {
+        "Level": 20,
+        "Order": 7,
+        "MoveId": "Move.Rollout"
+      },
+      {
+        "Level": 22,
+        "Order": 8,
+        "MoveId": "Move.Round"
+      },
+      {
+        "Level": 25,
+        "Order": 9,
+        "MoveId": "Move.SpitUp"
+      },
+      {
+        "Level": 25,
+        "Order": 10,
+        "MoveId": "Move.Stockpile"
+      },
+      {
+        "Level": 25,
+        "Order": 11,
+        "MoveId": "Move.Swallow"
+      },
+      {
+        "Level": 27,
+        "Order": 12,
+        "MoveId": "Move.WakeUpSlap"
+      },
+      {
+        "Level": 30,
+        "Order": 13,
+        "MoveId": "Move.Rest"
+      },
+      {
+        "Level": 32,
+        "Order": 14,
+        "MoveId": "Move.BodySlam"
+      },
+      {
+        "Level": 35,
+        "Order": 15,
+        "MoveId": "Move.GyroBall"
+      },
+      {
+        "Level": 38,
+        "Order": 16,
+        "MoveId": "Move.Mimic"
+      },
+      {
+        "Level": 41,
+        "Order": 17,
+        "MoveId": "Move.HyperVoice"
+      },
+      {
+        "Level": 45,
+        "Order": 18,
+        "MoveId": "Move.DoubleEdge"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Wigglytuff.USUM",
+    "SpeciesFormId": "Species.Wigglytuff",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.DefenseCurl"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Disable"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.DoubleEdge"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.DoubleSlap"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.PlayRough"
+      },
+      {
+        "Level": 1,
+        "Order": 5,
+        "MoveId": "Move.Sing"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Zubat.USUM",
+    "SpeciesFormId": "Species.Zubat",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Absorb"
+      },
+      {
+        "Level": 5,
+        "Order": 1,
+        "MoveId": "Move.Supersonic"
+      },
+      {
+        "Level": 7,
+        "Order": 2,
+        "MoveId": "Move.Astonish"
+      },
+      {
+        "Level": 11,
+        "Order": 3,
+        "MoveId": "Move.Bite"
+      },
+      {
+        "Level": 13,
+        "Order": 4,
+        "MoveId": "Move.WingAttack"
+      },
+      {
+        "Level": 17,
+        "Order": 5,
+        "MoveId": "Move.ConfuseRay"
+      },
+      {
+        "Level": 19,
+        "Order": 6,
+        "MoveId": "Move.AirCutter"
+      },
+      {
+        "Level": 23,
+        "Order": 7,
+        "MoveId": "Move.Swift"
+      },
+      {
+        "Level": 25,
+        "Order": 8,
+        "MoveId": "Move.PoisonFang"
+      },
+      {
+        "Level": 29,
+        "Order": 9,
+        "MoveId": "Move.MeanLook"
+      },
+      {
+        "Level": 31,
+        "Order": 10,
+        "MoveId": "Move.LeechLife"
+      },
+      {
+        "Level": 35,
+        "Order": 11,
+        "MoveId": "Move.Haze"
+      },
+      {
+        "Level": 37,
+        "Order": 12,
+        "MoveId": "Move.Venoshock"
+      },
+      {
+        "Level": 41,
+        "Order": 13,
+        "MoveId": "Move.AirSlash"
+      },
+      {
+        "Level": 43,
+        "Order": 14,
+        "MoveId": "Move.QuickGuard"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Golbat.USUM",
+    "SpeciesFormId": "Species.Golbat",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Absorb"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Astonish"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.Bite"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.Screech"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.Supersonic"
+      },
+      {
+        "Level": 5,
+        "Order": 5,
+        "MoveId": "Move.Supersonic"
+      },
+      {
+        "Level": 7,
+        "Order": 6,
+        "MoveId": "Move.Astonish"
+      },
+      {
+        "Level": 11,
+        "Order": 7,
+        "MoveId": "Move.Bite"
+      },
+      {
+        "Level": 13,
+        "Order": 8,
+        "MoveId": "Move.WingAttack"
+      },
+      {
+        "Level": 17,
+        "Order": 9,
+        "MoveId": "Move.ConfuseRay"
+      },
+      {
+        "Level": 19,
+        "Order": 10,
+        "MoveId": "Move.AirCutter"
+      },
+      {
+        "Level": 24,
+        "Order": 11,
+        "MoveId": "Move.Swift"
+      },
+      {
+        "Level": 27,
+        "Order": 12,
+        "MoveId": "Move.PoisonFang"
+      },
+      {
+        "Level": 32,
+        "Order": 13,
+        "MoveId": "Move.MeanLook"
+      },
+      {
+        "Level": 35,
+        "Order": 14,
+        "MoveId": "Move.LeechLife"
+      },
+      {
+        "Level": 40,
+        "Order": 15,
+        "MoveId": "Move.Haze"
+      },
+      {
+        "Level": 43,
+        "Order": 16,
+        "MoveId": "Move.Venoshock"
+      },
+      {
+        "Level": 48,
+        "Order": 17,
+        "MoveId": "Move.AirSlash"
+      },
+      {
+        "Level": 51,
+        "Order": 18,
+        "MoveId": "Move.QuickGuard"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Oddish.USUM",
+    "SpeciesFormId": "Species.Oddish",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Absorb"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Growth"
+      },
+      {
+        "Level": 5,
+        "Order": 2,
+        "MoveId": "Move.SweetScent"
+      },
+      {
+        "Level": 9,
+        "Order": 3,
+        "MoveId": "Move.Acid"
+      },
+      {
+        "Level": 13,
+        "Order": 4,
+        "MoveId": "Move.PoisonPowder"
+      },
+      {
+        "Level": 14,
+        "Order": 5,
+        "MoveId": "Move.StunSpore"
+      },
+      {
+        "Level": 15,
+        "Order": 6,
+        "MoveId": "Move.SleepPowder"
+      },
+      {
+        "Level": 19,
+        "Order": 7,
+        "MoveId": "Move.MegaDrain"
+      },
+      {
+        "Level": 23,
+        "Order": 8,
+        "MoveId": "Move.LuckyChant"
+      },
+      {
+        "Level": 27,
+        "Order": 9,
+        "MoveId": "Move.Moonlight"
+      },
+      {
+        "Level": 31,
+        "Order": 10,
+        "MoveId": "Move.GigaDrain"
+      },
+      {
+        "Level": 35,
+        "Order": 11,
+        "MoveId": "Move.Toxic"
+      },
+      {
+        "Level": 39,
+        "Order": 12,
+        "MoveId": "Move.NaturalGift"
+      },
+      {
+        "Level": 43,
+        "Order": 13,
+        "MoveId": "Move.Moonblast"
+      },
+      {
+        "Level": 47,
+        "Order": 14,
+        "MoveId": "Move.GrassyTerrain"
+      },
+      {
+        "Level": 51,
+        "Order": 15,
+        "MoveId": "Move.PetalDance"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Gloom.USUM",
+    "SpeciesFormId": "Species.Gloom",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Absorb"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Acid"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.Growth"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.SweetScent"
+      },
+      {
+        "Level": 5,
+        "Order": 4,
+        "MoveId": "Move.SweetScent"
+      },
+      {
+        "Level": 9,
+        "Order": 5,
+        "MoveId": "Move.Acid"
+      },
+      {
+        "Level": 13,
+        "Order": 6,
+        "MoveId": "Move.PoisonPowder"
+      },
+      {
+        "Level": 14,
+        "Order": 7,
+        "MoveId": "Move.StunSpore"
+      },
+      {
+        "Level": 15,
+        "Order": 8,
+        "MoveId": "Move.SleepPowder"
+      },
+      {
+        "Level": 19,
+        "Order": 9,
+        "MoveId": "Move.MegaDrain"
+      },
+      {
+        "Level": 24,
+        "Order": 10,
+        "MoveId": "Move.LuckyChant"
+      },
+      {
+        "Level": 29,
+        "Order": 11,
+        "MoveId": "Move.Moonlight"
+      },
+      {
+        "Level": 34,
+        "Order": 12,
+        "MoveId": "Move.GigaDrain"
+      },
+      {
+        "Level": 39,
+        "Order": 13,
+        "MoveId": "Move.Toxic"
+      },
+      {
+        "Level": 44,
+        "Order": 14,
+        "MoveId": "Move.NaturalGift"
+      },
+      {
+        "Level": 49,
+        "Order": 15,
+        "MoveId": "Move.PetalBlizzard"
+      },
+      {
+        "Level": 54,
+        "Order": 16,
+        "MoveId": "Move.GrassyTerrain"
+      },
+      {
+        "Level": 59,
+        "Order": 17,
+        "MoveId": "Move.PetalDance"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Vileplume.USUM",
+    "SpeciesFormId": "Species.Vileplume",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Aromatherapy"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.MegaDrain"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.PoisonPowder"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.StunSpore"
+      },
+      {
+        "Level": 49,
+        "Order": 4,
+        "MoveId": "Move.PetalBlizzard"
+      },
+      {
+        "Level": 59,
+        "Order": 5,
+        "MoveId": "Move.PetalDance"
+      },
+      {
+        "Level": 69,
+        "Order": 6,
+        "MoveId": "Move.SolarBeam"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Paras.USUM",
+    "SpeciesFormId": "Species.Paras",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Scratch"
+      },
+      {
+        "Level": 6,
+        "Order": 1,
+        "MoveId": "Move.PoisonPowder"
+      },
+      {
+        "Level": 6,
+        "Order": 2,
+        "MoveId": "Move.StunSpore"
+      },
+      {
+        "Level": 11,
+        "Order": 3,
+        "MoveId": "Move.Absorb"
+      },
+      {
+        "Level": 17,
+        "Order": 4,
+        "MoveId": "Move.FuryCutter"
+      },
+      {
+        "Level": 22,
+        "Order": 5,
+        "MoveId": "Move.Spore"
+      },
+      {
+        "Level": 27,
+        "Order": 6,
+        "MoveId": "Move.Slash"
+      },
+      {
+        "Level": 33,
+        "Order": 7,
+        "MoveId": "Move.Growth"
+      },
+      {
+        "Level": 38,
+        "Order": 8,
+        "MoveId": "Move.GigaDrain"
+      },
+      {
+        "Level": 43,
+        "Order": 9,
+        "MoveId": "Move.Aromatherapy"
+      },
+      {
+        "Level": 49,
+        "Order": 10,
+        "MoveId": "Move.RagePowder"
+      },
+      {
+        "Level": 54,
+        "Order": 11,
+        "MoveId": "Move.XScissor"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Parasect.USUM",
+    "SpeciesFormId": "Species.Parasect",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Absorb"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.CrossPoison"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.PoisonPowder"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.Scratch"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.StunSpore"
+      },
+      {
+        "Level": 6,
+        "Order": 5,
+        "MoveId": "Move.PoisonPowder"
+      },
+      {
+        "Level": 6,
+        "Order": 6,
+        "MoveId": "Move.StunSpore"
+      },
+      {
+        "Level": 11,
+        "Order": 7,
+        "MoveId": "Move.Absorb"
+      },
+      {
+        "Level": 17,
+        "Order": 8,
+        "MoveId": "Move.FuryCutter"
+      },
+      {
+        "Level": 22,
+        "Order": 9,
+        "MoveId": "Move.Spore"
+      },
+      {
+        "Level": 29,
+        "Order": 10,
+        "MoveId": "Move.Slash"
+      },
+      {
+        "Level": 37,
+        "Order": 11,
+        "MoveId": "Move.Growth"
+      },
+      {
+        "Level": 44,
+        "Order": 12,
+        "MoveId": "Move.GigaDrain"
+      },
+      {
+        "Level": 51,
+        "Order": 13,
+        "MoveId": "Move.Aromatherapy"
+      },
+      {
+        "Level": 59,
+        "Order": 14,
+        "MoveId": "Move.RagePowder"
+      },
+      {
+        "Level": 66,
+        "Order": 15,
+        "MoveId": "Move.XScissor"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Venonat.USUM",
+    "SpeciesFormId": "Species.Venonat",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.Disable"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Foresight"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.Tackle"
+      },
+      {
+        "Level": 5,
+        "Order": 3,
+        "MoveId": "Move.Supersonic"
+      },
+      {
+        "Level": 11,
+        "Order": 4,
+        "MoveId": "Move.Confusion"
+      },
+      {
+        "Level": 13,
+        "Order": 5,
+        "MoveId": "Move.PoisonPowder"
+      },
+      {
+        "Level": 17,
+        "Order": 6,
+        "MoveId": "Move.Psybeam"
+      },
+      {
+        "Level": 23,
+        "Order": 7,
+        "MoveId": "Move.StunSpore"
+      },
+      {
+        "Level": 25,
+        "Order": 8,
+        "MoveId": "Move.SignalBeam"
+      },
+      {
+        "Level": 29,
+        "Order": 9,
+        "MoveId": "Move.SleepPowder"
+      },
+      {
+        "Level": 35,
+        "Order": 10,
+        "MoveId": "Move.LeechLife"
+      },
+      {
+        "Level": 37,
+        "Order": 11,
+        "MoveId": "Move.ZenHeadbutt"
+      },
+      {
+        "Level": 41,
+        "Order": 12,
+        "MoveId": "Move.PoisonFang"
+      },
+      {
+        "Level": 47,
+        "Order": 13,
+        "MoveId": "Move.Psychic"
+      }
+    ],
+    "EvolutionMoves": []
+  },
+  {
+    "Name": "Learnset.Venomoth.USUM",
+    "SpeciesFormId": "Species.Venomoth",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.BugBuzz"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Disable"
+      },
+      {
+        "Level": 1,
+        "Order": 2,
+        "MoveId": "Move.Foresight"
+      },
+      {
+        "Level": 1,
+        "Order": 3,
+        "MoveId": "Move.Gust"
+      },
+      {
+        "Level": 1,
+        "Order": 4,
+        "MoveId": "Move.QuiverDance"
+      },
+      {
+        "Level": 1,
+        "Order": 5,
+        "MoveId": "Move.SilverWind"
+      },
+      {
+        "Level": 1,
+        "Order": 6,
+        "MoveId": "Move.Supersonic"
+      },
+      {
+        "Level": 1,
+        "Order": 7,
+        "MoveId": "Move.Tackle"
+      },
+      {
+        "Level": 5,
+        "Order": 8,
+        "MoveId": "Move.Supersonic"
+      },
+      {
+        "Level": 11,
+        "Order": 9,
+        "MoveId": "Move.Confusion"
+      },
+      {
+        "Level": 13,
+        "Order": 10,
+        "MoveId": "Move.PoisonPowder"
+      },
+      {
+        "Level": 17,
+        "Order": 11,
+        "MoveId": "Move.Psybeam"
+      },
+      {
+        "Level": 23,
+        "Order": 12,
+        "MoveId": "Move.StunSpore"
+      },
+      {
+        "Level": 25,
+        "Order": 13,
+        "MoveId": "Move.SignalBeam"
+      },
+      {
+        "Level": 29,
+        "Order": 14,
+        "MoveId": "Move.SleepPowder"
+      },
+      {
+        "Level": 37,
+        "Order": 15,
+        "MoveId": "Move.LeechLife"
+      },
+      {
+        "Level": 41,
+        "Order": 16,
+        "MoveId": "Move.ZenHeadbutt"
+      },
+      {
+        "Level": 47,
+        "Order": 17,
+        "MoveId": "Move.PoisonFang"
+      },
+      {
+        "Level": 55,
+        "Order": 18,
+        "MoveId": "Move.Psychic"
+      },
+      {
+        "Level": 59,
+        "Order": 19,
+        "MoveId": "Move.BugBuzz"
+      },
+      {
+        "Level": 63,
+        "Order": 20,
+        "MoveId": "Move.QuiverDance"
+      }
+    ],
+    "EvolutionMoves": [
+      {
+        "Order": 0,
+        "MoveId": "Move.Gust"
+      }
+    ]
+  },
+  {
+    "Name": "Learnset.Diglett.USUM",
+    "SpeciesFormId": "Species.Diglett",
+    "RulesetId": "Ruleset.USUM",
+    "LevelUpMoves": [
+      {
+        "Level": 1,
+        "Order": 0,
+        "MoveId": "Move.SandAttack"
+      },
+      {
+        "Level": 1,
+        "Order": 1,
+        "MoveId": "Move.Scratch"
+      },
+      {
+        "Level": 4,
+        "Order": 2,
+        "MoveId": "Move.Growl"
+      },
+      {
+        "Level": 7,
+        "Order": 3,
+        "MoveId": "Move.Astonish"
+      },
+      {
+        "Level": 10,
+        "Order": 4,
+        "MoveId": "Move.MudSlap"
+      },
+      {
+        "Level": 14,
+        "Order": 5,
+        "MoveId": "Move.Magnitude"
+      },
+      {
+        "Level": 18,
+        "Order": 6,
+        "MoveId": "Move.Bulldoze"
+      },
+      {
+        "Level": 22,
+        "Order": 7,
+        "MoveId": "Move.SuckerPunch"
+      },
+      {
+        "Level": 25,
+        "Order": 8,
+        "MoveId": "Move.MudBomb"
+      },
+      {
+        "Level": 28,
+        "Order": 9,
+        "MoveId": "Move.EarthPower"
+      },
+      {
+        "Level": 31,
+        "Order": 10,
+        "MoveId": "Move.Dig"
+      },
+      {
+        "Level": 35,
+        "Order": 11,
+        "MoveId": "Move.Slash"
+      },
+      {
+        "Level": 39,
+        "Order": 12,
+        "MoveId": "Move.Earthquake"
+      },
+      {
+        "Level": 43,
+        "Order": 13,
+        "MoveId": "Move.Fissure"
+      }
+    ],
+    "EvolutionMoves": []
+  }
+]

@@ -563,7 +563,6 @@ bool FBattleRuntimeProductionDataSourceTest::RunTest(const FString& Parameters)
 		{TEXT("Species.Ninetales"), TEXT("Ninetales")},
 		{TEXT("Species.Rotom"), TEXT("Rotom")},
 		{TEXT("Species.Pelipper"), TEXT("Pelipper")},
-		{TEXT("Species.Espathra"), TEXT("Espathra")},
 		{TEXT("Species.Clefable"), TEXT("Clefable")},
 		{TEXT("Species.Excadrill"), TEXT("Excadrill")}
 	};

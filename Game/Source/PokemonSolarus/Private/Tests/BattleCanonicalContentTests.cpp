@@ -268,7 +268,7 @@ bool CheckDisplay(FAutomationTestBase& Test, const UDataTable* Table)
 		{TEXT("Species.Charizard"), TEXT("Charizard")}, {TEXT("Species.Venusaur"), TEXT("Venusaur")},
 		{TEXT("Species.Blastoise"), TEXT("Blastoise")}, {TEXT("Species.Ninetales"), TEXT("Ninetales")},
 		{TEXT("Species.Gyarados"), TEXT("Gyarados")}, {TEXT("Species.Rotom"), TEXT("Rotom")},
-		{TEXT("Species.Pelipper"), TEXT("Pelipper")}, {TEXT("Species.Espathra"), TEXT("Espathra")},
+		{TEXT("Species.Pelipper"), TEXT("Pelipper")},
 		{TEXT("Species.Clefable"), TEXT("Clefable")}, {TEXT("Species.Excadrill"), TEXT("Excadrill")}};
 	bool bValid = Test.TestNotNull(TEXT("Display-name table exists"), Table)
 		&& Test.TestEqual(TEXT("Fifty-five display-name rows"), Table->GetRowNames().Num(), 55);

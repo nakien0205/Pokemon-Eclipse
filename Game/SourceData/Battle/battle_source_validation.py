@@ -59,14 +59,14 @@ APPROVED_IMPORT_PROFILES = (
 )
 EXPECTED_COUNTS = MappingProxyType(
     {
-        "species_forms": 55,
+        "species_forms": 54,
         "natures": 25,
         "moves": 62,
         "abilities": 30,
         "items": 14,
         "conditions": 40,
         "type_chart": 18,
-        "display_names": 55,
+        "display_names": 54,
         "move_presentations": 3,
         "item_presentations": 1,
         "runtime_scenario": 1,
@@ -96,9 +96,9 @@ ACCEPTED_STEP3_HASHES = MappingProxyType(
 )
 ACCEPTED_STEP4_HASHES = MappingProxyType(
     {
-        "species_forms": "33FEE65C62BBD33FDD855BAFC9C2F31F6D6013220CD7DF546DBF491954A5B706",
+        "species_forms": "0992ED4F01BAF54EC45C58EA55E93A2BA0E7D96BCC56FABE11C2655F4C744155",
         "abilities": "8EE6C1B5C2E1179028F17529B53242135F58602C55E3AF4147D340CC62D1DD3E",
-        "display_names": "19DE7FEEEEEA2460A72BDB8A919B52F0D64E07569CF80ACC70007BF8B64E1C12",
+        "display_names": "8164FABF1A2D9CE596885BE6E90B0D3F3907138BB0790EE8D051B186663AFD5F",
         "runtime_scenario": "79D058A27A6FA308BE608AD5B20F3073341EFBDF6BAD90AAF084825DCA914B36",
     }
 )

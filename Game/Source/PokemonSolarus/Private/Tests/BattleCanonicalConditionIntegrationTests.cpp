@@ -285,7 +285,7 @@ namespace BattleCanonicalConditionPrivate
 			{TEXT("Move.StickyWeb"), TEXT("Move.SwordsDance")},
 			{bMistActive ? FName(TEXT("Move.Mist")) : FName(TEXT("Move.SwordsDance"))},
 			true);
-		Spec.Battlers[2].SpeciesId = TEXT("Species.Espathra");
+		Spec.Battlers[2].SpeciesId = TEXT("Species.Clefable");
 		Spec.Battlers[2].AbilityId = TEXT("Ability.SpeedBoost");
 		Spec.Battlers[2].CurrentHeldItemId = NAME_None;
 		Spec.Battlers[2].OriginalHeldItemId = NAME_None;
@@ -466,7 +466,7 @@ namespace BattleCanonicalConditionPrivate
 
 		FSetupSpec Sand = ConditionSpec(11434, {TEXT("Move.Sandstorm")}, {TEXT("Move.SwordsDance")});
 		FSetupSpec SandImmune = ConditionSpec(11435, {TEXT("Move.Sandstorm")}, {TEXT("Move.SwordsDance")});
-		SetPlayerSpecies(Sand, TEXT("Species.Espathra"), TEXT("Ability.SpeedBoost"));
+		SetPlayerSpecies(Sand, TEXT("Species.Clefable"), TEXT("Ability.SpeedBoost"));
 		SetPlayerSpecies(SandImmune, TEXT("Species.Excadrill"), TEXT("Ability.MoldBreaker"));
 		FBattleSetup SandSetup; FBattleSetup SandImmuneSetup;
 		FRunEvidence SandEvidence; FRunEvidence SandImmuneEvidence;
@@ -807,8 +807,8 @@ bool FC11AHazardGroundingSwitch::RunTest(const FString& Parameters)
 		{TEXT("Heavy-Duty Boots"), TEXT("Item.HeavyDutyBoots"), TEXT("Species.Venusaur"), TEXT("Ability.Overgrow"), INDEX_NONE},
 		{TEXT("Air Balloon"), TEXT("Item.AirBalloon"), TEXT("Species.Venusaur"), TEXT("Ability.Overgrow"), INDEX_NONE},
 		{TEXT("Levitate"), NAME_None, TEXT("Species.Rotom"), TEXT("Ability.Levitate"), INDEX_NONE},
-		{TEXT("ordinary grounded"), NAME_None, TEXT("Species.Espathra"), TEXT("Ability.SpeedBoost"), INDEX_NONE},
-		{TEXT("switch-in faint"), NAME_None, TEXT("Species.Espathra"), TEXT("Ability.SpeedBoost"), 1}};
+		{TEXT("ordinary grounded"), NAME_None, TEXT("Species.Clefable"), TEXT("Ability.SpeedBoost"), INDEX_NONE},
+		{TEXT("switch-in faint"), NAME_None, TEXT("Species.Clefable"), TEXT("Ability.SpeedBoost"), 1}};
 	bool bValid = true;
 	for (int32 CaseIndex = 0; CaseIndex < UE_ARRAY_COUNT(Cases); ++CaseIndex)
 	{
@@ -899,7 +899,7 @@ bool FC11AEndTurnOrdering::RunTest(const FString& Parameters)
 		{FName(TEXT("Move.Toxic")), FName(TEXT("Move.LeechSeed")),
 			FName(TEXT("Move.Sandstorm")), FName(TEXT("Move.SwordsDance"))},
 		{FName(TEXT("Move.SwordsDance"))});
-	Spec.Battlers[1].SpeciesId = TEXT("Species.Espathra");
+	Spec.Battlers[1].SpeciesId = TEXT("Species.Clefable");
 	Spec.Battlers[1].AbilityId = TEXT("Ability.SpeedBoost");
 	if (!Build(*this, Spec, Fixture, Setup)) return false;
 	const TArray<TPair<FName, FName>> Turns = {
