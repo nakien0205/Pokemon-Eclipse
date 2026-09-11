@@ -35,27 +35,30 @@ namespace BattleMovePresentationRuntimeTests
 		return Records;
 	}
 
-	FBattleDefinitionCatalog MakeUnsupportedEffectCatalog(
-		const FMoveId MoveId)
+	FBattleDefinitionCatalog MakeSimpleEffectCatalog(
+		const FMoveId MoveId, const bool bStatus)
 	{
 		FBattleDefinitionCatalogInput Input;
 		Input.TypeChartEntries = MakeNeutralTypeChart();
 		FBattleMoveDefinition Move = MakeMove(MoveId);
-		Move.Category = EBattleMoveCategory::Status;
-		Move.Power = 0;
-		Move.bAlwaysHits = true;
-		Move.Accuracy = 0;
-		Move.BasePP = 5;
-		Move.TargetClass = EBattleTargetClass::Self;
-		Move.Effects.Reset();
-		FBattleMoveEffectDescriptor Heal;
-		Heal.Order = 0;
-		Heal.Kind = EBattleMoveEffectKind::Heal;
-		Heal.Target = EBattleEffectTarget::User;
-		Heal.MagnitudeNumerator = 1;
-		Heal.MagnitudeDenominator = 2;
-		Heal.Flags = EBattleMoveEffectFlags::MinimumOne;
-		Move.Effects.Add(Heal);
+		if (bStatus)
+		{
+			Move.Category = EBattleMoveCategory::Status;
+			Move.Power = 0;
+			Move.bAlwaysHits = true;
+			Move.Accuracy = 0;
+			Move.TargetClass = EBattleTargetClass::Self;
+			Move.Effects.Reset();
+		}
+		FBattleMoveEffectDescriptor Stage;
+		Stage.Order = bStatus ? 0 : 1;
+		Stage.Kind = EBattleMoveEffectKind::ModifyStatStage;
+		Stage.Target = bStatus ? EBattleEffectTarget::User : EBattleEffectTarget::ResolvedTarget;
+		Stage.Stat = bStatus ? EBattleStat::SpecialAttack : EBattleStat::Defense;
+		Stage.MagnitudeNumerator = bStatus ? 2 : -1;
+		Stage.ChanceNumerator = bStatus ? 1 : 20;
+		Stage.ChanceDenominator = bStatus ? 1 : 100;
+		Move.Effects.Add(Stage);
 		Input.Moves.Add(Move);
 		Input.Abilities.Add({BattleTest::MakeDefinitionId<FAbilityId>(TEXT("Ability.Step1"))});
 		Input.SpeciesForms.Add(MakeSpecies(TEXT("Species.Step1.Player")));
@@ -80,7 +83,8 @@ bool FBattleMovePresentationResolverSuccessTest::RunTest(const FString& Paramete
 		GetPlayerMoveId(),
 		GetOpponentMoveId(0),
 		GetOpponentMoveId(1)};
-	const TArray<FBattleMovePresentationSourceRecord> Records = MakeRecords(Required);
+	TArray<FBattleMovePresentationSourceRecord> Records = MakeRecords(Required);
+	Records.Append(MakeRecords(TArray<FMoveId>{GetOpponentMoveId(4)}));
 	const FBattleMovePresentationText StruggleText =
 		MakeText(TEXT("Test Struggle"), TEXT("Test system description."));
 	TSharedPtr<const IBattleMoveDisplayResolver> Resolver;
@@ -121,12 +125,28 @@ bool FBattleMovePresentationResolverSuccessTest::RunTest(const FString& Paramete
 	}
 
 	FBattleOrdinaryMoveDisplayFacts MissingFacts;
-	TestFalse(TEXT("An unrequested catalog move is not exposed"),
+	TestFalse(TEXT("A retained unassigned presentation row is not exposed by the bounded resolver"),
 		Resolver->TryResolveOrdinaryMove(GetOpponentMoveId(4), MissingFacts));
 	FBattleMovePresentationText ResolvedStruggle;
 	TestTrue(TEXT("Separate Struggle text resolves"),
 		Resolver->TryResolveStruggle(ResolvedStruggle));
 	TestTrue(TEXT("Separate Struggle text remains complete"), ResolvedStruggle.IsValid());
+	for (const bool bStatus : {false, true})
+	{
+		const FMoveId MoveId = GetPlayerMoveId();
+		if (!TestTrue(TEXT("Catalog-backed secondary and status effects compose display facts"),
+			TryCreateBattleMoveDisplayResolver(MakeSimpleEffectCatalog(MoveId, bStatus),
+				CatalogReference, TArray<FMoveId>{MoveId}, MakeRecords(TArray<FMoveId>{MoveId}),
+				StruggleText, Resolver, Error))) return false;
+		FBattleOrdinaryMoveDisplayFacts Facts;
+		TestTrue(TEXT("The simple-effect move resolves without exposing its mechanics"),
+			Resolver->TryResolveOrdinaryMove(MoveId, Facts));
+		TestEqual(TEXT("The catalog category is retained"), Facts.Category,
+			bStatus ? EBattleMoveCategory::Status : EBattleMoveCategory::Physical);
+		TestEqual(TEXT("Status power remains zero; damage power is retained"), Facts.Power, bStatus ? 0 : 40);
+		TestEqual(TEXT("The simple-effect move keeps its PP"), Facts.BasePP, 20);
+		TestEqual(TEXT("Always-hit status accuracy remains typed"), Facts.bAlwaysHits, bStatus);
+	}
 	return true;
 }
 
@@ -204,20 +224,6 @@ bool FBattleMovePresentationResolverFailureTest::RunTest(const FString& Paramete
 	TestTrue(TEXT("The system Move ID is retained"),
 		Error.MoveId == FBattleBuiltInMoveDefinitions::GetStruggleMoveId());
 
-	TestFalse(TEXT("A valid nondamaging catalog move is outside Step 1"),
-		TryCreateBattleMoveDisplayResolver(
-			MakeUnsupportedEffectCatalog(First),
-			CatalogReference,
-			TArray<FMoveId>{First},
-			MakeRecords(TArray<FMoveId>{First}),
-			ValidStruggle,
-			Resolver,
-			Error));
-	TestEqual(TEXT("Unsupported effect shape uses the specific code"),
-		Error.Code,
-		EBattleSelectionErrorCode::UnsupportedMoveEffect);
-	TestTrue(TEXT("Unsupported effect failure retains the Move ID"),
-		Error.MoveId == First);
 	return true;
 }
 }

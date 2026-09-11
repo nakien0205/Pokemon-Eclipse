@@ -238,7 +238,7 @@ bool FBattlePokemonSwitchRuntimeFlowTest::RunTest(const FString& Parameters)
 			Bundle.Engine->GetPendingDecisionRequests();
 		FBattleDecision Attack;
 		if (TurnRequests.Num() != 1
-			|| !TryFindMoveDecision(TurnRequests[0], FName(TEXT("Move.Earthquake")), Attack)
+			|| !TryFindMoveDecision(TurnRequests[0], FName(TEXT("Move.Flamethrower")), Attack)
 			|| !Bundle.Engine->SubmitDecision(Attack).WasAccepted()
 			|| !Bundle.Engine->RunSingleOpponentUniformPolicy().WasAccepted()
 			|| !ResolveFightTurn(*Bundle.Engine))

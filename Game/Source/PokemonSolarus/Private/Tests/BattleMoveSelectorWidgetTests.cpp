@@ -200,6 +200,59 @@ namespace BattleMoveSelectorWidgetTests
 	}
 
 	IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+		FBattleMoveSelectorStatusMoveTest,
+		"PokemonSolarus.Battle.Step1.UI.Selector.StatusMoveSelectionAndDetails",
+		EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+	bool FBattleMoveSelectorStatusMoveTest::RunTest(const FString& Parameters)
+	{
+		(void)Parameters;
+		UBattleMoveSelectorWidget* Widget = NewObject<UBattleMoveSelectorWidget>();
+		if (!TestNotNull(TEXT("The native selector exists"), Widget)) return false;
+		FBattleMoveSelectorProjection Projection = MakeProjection();
+		for (int32 Index = 0; Index < 2; ++Index)
+		{
+			Projection.Slots[Index].Category = EBattleMoveDisplayCategory::Status;
+			Projection.Slots[Index].Power = 0;
+			Projection.Slots[Index].Effectiveness = EBattleMoveDisplayEffectiveness::NotApplicable;
+		}
+		FBattleSelectionError Error;
+		if (!TestTrue(TEXT("Legal and unavailable status moves apply"),
+			Widget->ApplyProjection(Projection, true, Error))) return false;
+		int32 SelectionCount = 0;
+		FBattleMoveSelectionIntent LastIntent;
+		Widget->GetSelectionRequestedNativeDelegate().AddLambda(
+			[&](const FBattleMoveSelectionIntent& Intent) { ++SelectionCount; LastIntent = Intent; });
+		Widget->HandleConfirmStarted();
+		Widget->AdvanceConfirmHold(1.5f);
+		FBattleMoveSelectorDisplayState State;
+		Widget->TryGetDisplayState(State);
+		TestEqual(TEXT("Holding Confirm opens status-move Details"), State.Mode, EBattleMoveSelectorMode::Details);
+		TestEqual(TEXT("Opening Details submits no action"), SelectionCount, 0);
+		Widget->HandleConfirmCompleted();
+		Widget->HandleConfirmStarted();
+		Widget->AdvanceConfirmHold(1.5f);
+		Widget->HandleConfirmCompleted();
+		Widget->HandleConfirmStarted();
+		Widget->HandleConfirmCompleted();
+		TestEqual(TEXT("A status-move tap emits exactly one intent"), SelectionCount, 1);
+		TestTrue(TEXT("The intent retains the approved move and immutable request"),
+			LastIntent.MoveId == LegalMove
+			&& AreBattleDecisionRequestsExactlyEqual(LastIntent.Request, Projection.Request));
+		for (int32 InvalidCase = 0; InvalidCase < 2; ++InvalidCase)
+		{
+			FBattleMoveSelectorProjection Invalid = Projection;
+			if (InvalidCase == 0) Invalid.Slots[0].Power = 40;
+			else Invalid.Slots[0].Effectiveness = EBattleMoveDisplayEffectiveness::Neutral;
+			TestFalse(TEXT("Contradictory status power or effectiveness fails closed"),
+				Widget->ApplyProjection(Invalid, true, Error));
+			Widget->TryGetDisplayState(State);
+			TestFalse(TEXT("Invalid status refresh disables input"), State.bInputEnabled);
+		}
+		return true;
+	}
+
+	IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 		FBattleMoveSelectorConfirmLifecycleTest,
 		"PokemonSolarus.Battle.Step1.UI.Selector.ConfirmLifecycle",
 		EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

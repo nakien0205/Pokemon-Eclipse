@@ -20,7 +20,7 @@ FSetupSpec MakeDoubleSpec(const uint64 BattleValue, const bool bReserves = false
 	FBattlerSpec PlayerLeft{1, 11, 0, TEXT("Species.Charizard"), TEXT("Nature.Jolly"), TEXT("Ability.Blaze"),
 		{TEXT("Move.QuickAttack"), TEXT("Move.FollowMe"), TEXT("Move.Earthquake"), TEXT("Move.Uturn")}};
 	PlayerLeft.EffortValues.Speed = 252;
-	FBattlerSpec PlayerRight{1, 12, 1, TEXT("Species.Clefable"), TEXT("Nature.Timid"), TEXT("Ability.SpeedBoost"),
+	FBattlerSpec PlayerRight{1, 12, 1, TEXT("Species.Clefable"), TEXT("Nature.Timid"), TEXT("Ability.MagicGuard"),
 		{TEXT("Move.Swift"), TEXT("Move.HelpingHand"), TEXT("Move.TrickRoom"), TEXT("Move.Protect")}};
 	PlayerRight.EffortValues.Speed = 252;
 	PlayerRight.OriginalHeldItemId = TEXT("Item.QuickClaw");
@@ -275,7 +275,7 @@ bool FC11ADoubleOrder::RunTest(const FString& Parameters)
 		for (TrickTurn = 0; TrickTurn < 2; ++TrickTurn)
 		{
 			if (!LockTurn(Engine, TrickProvider, TrickEvidence, Error)) return false;
-			if (TrickTurn == 1 && !HasExactActorOrder(Engine.GetLockedActions(), {22, 21, 11, 12}))
+			if (TrickTurn == 1 && !HasExactActorOrder(Engine.GetLockedActions(), {22, 21, 12, 11}))
 			{
 				Error = TEXT("Trick Room did not reverse the four production Speed values on the next lock.");
 				return false;

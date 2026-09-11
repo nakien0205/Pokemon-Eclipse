@@ -3,7 +3,7 @@
 #include "BattleMoveDisplayResolverFactory.h"
 #include "Battle/BattleActionQueue.h"
 
-namespace
+namespace BattleMoveDisplayResolverPrivate
 {
 	class FBattleMoveDisplayResolver final : public IBattleMoveDisplayResolver
 	{
@@ -66,40 +66,14 @@ namespace
 		OutError.Diagnostic = Diagnostic;
 	}
 
-	bool IsSupportedStep1Move(const FBattleMoveDefinition& Move)
+	bool HasOrdinaryDisplayShape(const FBattleMoveDefinition& Move)
 	{
-		if (Move.Effects.Num() != 1
-			|| Move.Category == EBattleMoveCategory::Status
-			|| Move.Power <= 0
-			|| !Move.bUsesPP
-			|| Move.BasePP <= 0)
-		{
-			return false;
-		}
-
-		const FBattleMoveEffectDescriptor& Effect = Move.Effects[0];
-		const bool bSupportedTarget =
-			(Move.TargetClass == EBattleTargetClass::SelectedOpponent
-				&& Effect.Target == EBattleEffectTarget::ResolvedTarget)
-			|| ((Move.TargetClass == EBattleTargetClass::FixedOpponentSpreadSet
-					|| Move.TargetClass == EBattleTargetClass::FixedSpreadSet)
-				&& Effect.Target == EBattleEffectTarget::AllResolvedTargets);
-		return Effect.Order == 0
-			&& Effect.Kind == EBattleMoveEffectKind::Damage
-			&& bSupportedTarget
-			&& !Effect.ConditionId.IsValid()
-			&& !Effect.ItemId.IsValid()
-			&& Effect.HeldItemOperation == EBattleMoveHeldItemOperation::None
-			&& Effect.Stat == static_cast<EBattleStat>(255)
-			&& Effect.ChanceNumerator == 1
-			&& Effect.ChanceDenominator == 1
-			&& Effect.MagnitudeNumerator == 0
-			&& Effect.MagnitudeDenominator == 1
-			&& Effect.MinimumCount == 0
-			&& Effect.MaximumCount == 0
-			&& Effect.DurationTurns == 0
-			&& Effect.LayerCount == 0
-			&& Effect.Flags == EBattleMoveEffectFlags::None;
+		// The validated catalog and BattleEngine own effects. The resolver copies
+		// only the bounded display facts needed by an ordinary equipped move.
+		return Move.bUsesPP && Move.BasePP > 0
+			&& ((Move.Category == EBattleMoveCategory::Status && Move.Power == 0)
+				|| ((Move.Category == EBattleMoveCategory::Physical
+					|| Move.Category == EBattleMoveCategory::Special) && Move.Power > 0));
 	}
 }
 
@@ -112,6 +86,7 @@ bool TryCreateBattleMoveDisplayResolver(
 	TSharedPtr<const IBattleMoveDisplayResolver>& OutResolver,
 	FBattleSelectionError& OutError)
 {
+	using namespace BattleMoveDisplayResolverPrivate;
 	OutResolver.Reset();
 	OutError.Reset();
 	if (!Catalog.IsValid() || !CatalogReference.IsValid())
@@ -196,13 +171,13 @@ bool TryCreateBattleMoveDisplayResolver(
 				TEXT("An assigned ordinary move has empty localized text."));
 			return false;
 		}
-		if (!IsSupportedStep1Move(*Move))
+		if (!HasOrdinaryDisplayShape(*Move))
 		{
 			SetError(
 				OutError,
 				EBattleSelectionErrorCode::UnsupportedMoveEffect,
 				MoveId,
-				TEXT("An assigned ordinary move is not a single direct-damage move."));
+				TEXT("An assigned ordinary move has unsupported category, power, or PP facts."));
 			return false;
 		}
 		if ((Move->bAlwaysHits && Move->Accuracy != 0)
@@ -227,16 +202,6 @@ bool TryCreateBattleMoveDisplayResolver(
 		DisplayFacts.Text = *Text;
 		Facts.Add(MoveId, MoveTemp(DisplayFacts));
 	}
-	if (TextByMove.Num() != UniqueRequiredMoves.Num())
-	{
-		SetError(
-			OutError,
-			EBattleSelectionErrorCode::ShowcaseAssignmentsMismatch,
-			FMoveId(),
-			TEXT("The ordinary presentation source contains an unassigned row."));
-		return false;
-	}
-
 	if (!StruggleText.IsValid())
 	{
 		SetError(

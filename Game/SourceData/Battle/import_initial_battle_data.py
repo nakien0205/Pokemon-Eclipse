@@ -72,6 +72,7 @@ APPROVED_IMPORT_FAMILIES = validation.MUTABLE_FAMILIES
 STEP1_IMPORT_FAMILIES = validation.STEP1_IMPORT_FAMILIES
 STEP3_IMPORT_FAMILIES = validation.STEP3_IMPORT_FAMILIES
 STEP4_IMPORT_FAMILIES = validation.STEP4_IMPORT_FAMILIES
+STEP5_IMPORT_FAMILIES = validation.STEP5_IMPORT_FAMILIES
 IMPORTABLE_FAMILIES = validation.IMPORTABLE_FAMILIES
 VALIDATE_ONLY_FAMILIES = validation.VALIDATE_ONLY_FAMILIES
 IMPORT_SETTINGS = {
@@ -177,7 +178,7 @@ def _load_validated_bundle(
         if current != digest:
             raise ImportFailure(
                 family,
-                TABLE_SPECS[family].asset_name,
+                TABLE_SPECS[family].asset_name if family in TABLE_SPECS else "none",
                 "preflight",
                 "source bytes changed after validation",
             )
@@ -544,8 +545,10 @@ def selected_import_families() -> tuple[str, ...]:
         return STEP3_IMPORT_FAMILIES
     if profile == "step4":
         return STEP4_IMPORT_FAMILIES
+    if profile == "step5":
+        return STEP5_IMPORT_FAMILIES
     raise RuntimeError(
-        "C10B_IMPORT_PROFILE must be 'canonical', 'step1', 'step3', or 'step4'"
+        "C10B_IMPORT_PROFILE must be 'canonical', 'step1', 'step3', 'step4', or 'step5'"
     )
 
 

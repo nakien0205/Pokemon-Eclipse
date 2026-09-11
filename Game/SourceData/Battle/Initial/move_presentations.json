@@ -13,5 +13,90 @@
     "Name": "Move.VineWhip",
     "DisplayName": "Vine Whip",
     "ShortDescription": "The target is struck with slender, whiplike vines to inflict damage."
+  },
+  {
+    "Name": "Move.Scratch",
+    "DisplayName": "Scratch",
+    "ShortDescription": "Hard, pointed, sharp claws rake the target to inflict damage."
+  },
+  {
+    "Name": "Move.Ember",
+    "DisplayName": "Ember",
+    "ShortDescription": "The target is attacked with small flames. This may also leave the target with a burn."
+  },
+  {
+    "Name": "Move.DragonClaw",
+    "DisplayName": "Dragon Claw",
+    "ShortDescription": "The user slashes the target with huge sharp claws."
+  },
+  {
+    "Name": "Move.Flamethrower",
+    "DisplayName": "Flamethrower",
+    "ShortDescription": "The target is scorched with an intense blast of fire. This may also leave the target with a burn."
+  },
+  {
+    "Name": "Move.PoisonPowder",
+    "DisplayName": "Poison Powder",
+    "ShortDescription": "The user scatters a cloud of poisonous dust that poisons the target."
+  },
+  {
+    "Name": "Move.SleepPowder",
+    "DisplayName": "Sleep Powder",
+    "ShortDescription": "The user scatters a big cloud of sleep-inducing dust around the target."
+  },
+  {
+    "Name": "Move.DoubleEdge",
+    "DisplayName": "Double-Edge",
+    "ShortDescription": "A reckless, life-risking tackle in which the user rushes the target. This also damages the user quite a lot."
+  },
+  {
+    "Name": "Move.Tackle",
+    "DisplayName": "Tackle",
+    "ShortDescription": "A physical attack in which the user charges and slams into the target with its whole body."
+  },
+  {
+    "Name": "Move.WaterGun",
+    "DisplayName": "Water Gun",
+    "ShortDescription": "The target is blasted with a forceful shot of water."
+  },
+  {
+    "Name": "Move.Bite",
+    "DisplayName": "Bite",
+    "ShortDescription": "The target is bitten with viciously sharp fangs. This may also make the target flinch."
+  },
+  {
+    "Name": "Move.WaterPulse",
+    "DisplayName": "Water Pulse",
+    "ShortDescription": "The user attacks the target with a pulsing blast of water. This may also confuse the target."
+  },
+  {
+    "Name": "Move.Leer",
+    "DisplayName": "Leer",
+    "ShortDescription": "The user gives opposing Pokémon an intimidating leer that lowers the Defense stat."
+  },
+  {
+    "Name": "Move.AquaTail",
+    "DisplayName": "Aqua Tail",
+    "ShortDescription": "The user attacks by swinging its tail as if it were a vicious wave in a raging storm."
+  },
+  {
+    "Name": "Move.Crunch",
+    "DisplayName": "Crunch",
+    "ShortDescription": "The user crunches up the target with sharp fangs. This may also lower the target’s Defense stat."
+  },
+  {
+    "Name": "Move.QuickAttack",
+    "DisplayName": "Quick Attack",
+    "ShortDescription": "The user lunges at the target at a speed that makes it almost invisible. This move always goes first."
+  },
+  {
+    "Name": "Move.ConfuseRay",
+    "DisplayName": "Confuse Ray",
+    "ShortDescription": "The target is exposed to a sinister ray that triggers confusion."
+  },
+  {
+    "Name": "Move.NastyPlot",
+    "DisplayName": "Nasty Plot",
+    "ShortDescription": "The user stimulates its brain by thinking bad thoughts. This sharply raises the user’s Sp. Atk stat."
   }
 ]

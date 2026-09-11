@@ -42,6 +42,7 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 {
 	using namespace BattleGameModeActionFeedbackPrivate;
 	OutMessages.Reset();
+	TArray<FText> Messages;
 	OutError.Reset();
 	const FBattleEvent* MoveUsedEvent = Events.FindByPredicate(
 		[&Action](const FBattleEvent& Event)
@@ -50,21 +51,47 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 				&& Event.GetType() == EBattleEventType::MoveUsed;
 		});
 	if (!BattleDisplayNames.IsValid() || !BattleMoveDisplays.IsValid()
-		|| !BeforeSnapshot.IsValid()
+		|| !BeforeSnapshot.IsValid() || !AfterSnapshot.IsValid()
 		|| Action.Decision.GetActionKind() != EBattleActionKind::Fight
-		|| !Action.ActionId.IsValid()
-		|| MoveUsedEvent == nullptr
-		|| MoveUsedEvent->GetSource().BattlerId
-			!= Action.Decision.GetActingBattlerId()
-		|| MoveUsedEvent->GetSource().DefinitionId
-			!= Action.Decision.GetMoveId().GetDefinitionId())
+		|| !Action.ActionId.IsValid())
 	{
-		OutError = TEXT("The resolved Fight action lacks its presentation dependencies or MoveUsed event.");
+		OutError = TEXT("The Fight action lacks valid presentation dependencies, identity, or snapshots.");
 		return false;
 	}
 
-	const FBattleObservedBattler* Actor = BeforeSnapshot.FindObservedBattler(
-		Action.Decision.GetActingBattlerId());
+	if (MoveUsedEvent != nullptr
+		&& (MoveUsedEvent->GetSource().BattlerId != Action.Decision.GetActingBattlerId()
+			|| MoveUsedEvent->GetSource().DefinitionId != Action.Decision.GetMoveId().GetDefinitionId()))
+	{
+		OutError = TEXT("The MoveUsed event conflicts with the locked Fight identity.");
+		return false;
+	}
+	if (MoveUsedEvent == nullptr)
+	{
+		int32 CanceledCount = 0;
+		for (const FBattleEvent& Event : Events)
+		{
+			if (Event.GetActionId() != Action.ActionId || Event.GetType() != EBattleEventType::ActionCanceled)
+			{
+				continue;
+			}
+			if (Event.GetVisibility().Level != EBattleVisibilityLevel::Public
+				|| Event.GetSource().BattlerId != Action.Decision.GetActingBattlerId())
+			{
+				OutError = TEXT("The cancellation fact is not public or conflicts with the Fight actor.");
+				return false;
+			}
+			++CanceledCount;
+		}
+		if (CanceledCount != 1)
+		{
+			OutError = TEXT("The Fight action requires one public cancellation fact when no MoveUsed exists.");
+			return false;
+		}
+	}
+
+	const FBattleObservedBattler* Actor = FindBattler(
+		BeforeSnapshot, AfterSnapshot, Action.Decision.GetActingBattlerId());
 	FText ActorName;
 	if (Actor == nullptr
 		|| !BattleDisplayNames->TryResolveSpeciesName(Actor->SpeciesFormId, ActorName))
@@ -73,63 +100,71 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 		return false;
 	}
 
-	FText MoveName;
-	FBattleOrdinaryMoveDisplayFacts OrdinaryMove;
-	FBattleMovePresentationText StruggleText;
-	if (BattleMoveDisplays->TryResolveOrdinaryMove(
-			Action.Decision.GetMoveId(), OrdinaryMove))
+	if (MoveUsedEvent == nullptr)
 	{
-		MoveName = OrdinaryMove.Text.DisplayName;
-	}
-	else if (Action.Decision.GetMoveId()
-			== FBattleBuiltInMoveDefinitions::GetStruggleMoveId()
-		&& BattleMoveDisplays->TryResolveStruggle(StruggleText))
-	{
-		MoveName = StruggleText.DisplayName;
+		Messages.Add(FText::Format(NSLOCTEXT(
+			"BattleGameModeActionFeedback", "ActionCanceled", "{0} couldn't move!"), ActorName));
 	}
 	else
 	{
-		OutError = TEXT("The Fight action move name could not be resolved.");
-		return false;
-	}
-
-	OutMessages.Add(FText::Format(
-		NSLOCTEXT("BattleGameModeActionFeedback", "MoveUsed", "{0} used {1}!"),
-		ActorName,
-		MoveName));
-
-	const FBattleEvent* ImmunityEvent = Events.FindByPredicate(
-		[&Action](const FBattleEvent& Event)
+		FText MoveName;
+		FBattleOrdinaryMoveDisplayFacts OrdinaryMove;
+		FBattleMovePresentationText StruggleText;
+		if (BattleMoveDisplays->TryResolveOrdinaryMove(
+				Action.Decision.GetMoveId(), OrdinaryMove))
 		{
-			return Event.GetActionId() == Action.ActionId
-				&& Event.GetType() == EBattleEventType::Immunity;
-		});
-	if (ImmunityEvent != nullptr)
-	{
-		if (ImmunityEvent->GetTargets().Num() != 1)
+			MoveName = OrdinaryMove.Text.DisplayName;
+		}
+		else if (Action.Decision.GetMoveId()
+				== FBattleBuiltInMoveDefinitions::GetStruggleMoveId()
+			&& BattleMoveDisplays->TryResolveStruggle(StruggleText))
 		{
-			OutError = TEXT("The current Single Battle immunity event has no exact target.");
+			MoveName = StruggleText.DisplayName;
+		}
+		else
+		{
+			OutError = TEXT("The Fight action move name could not be resolved.");
 			return false;
 		}
-		const FBattleObservedBattler* Target = BeforeSnapshot.FindObservedBattler(
-			ImmunityEvent->GetTargets()[0].BattlerId);
-		FText TargetName;
-		if (Target == nullptr
-			|| !BattleDisplayNames->TryResolveSpeciesName(
-				Target->SpeciesFormId, TargetName))
+
+		Messages.Add(FText::Format(
+			NSLOCTEXT("BattleGameModeActionFeedback", "MoveUsed", "{0} used {1}!"),
+			ActorName,
+			MoveName));
+
+		const FBattleEvent* ImmunityEvent = Events.FindByPredicate(
+			[&Action](const FBattleEvent& Event)
+			{
+				return Event.GetActionId() == Action.ActionId
+					&& Event.GetType() == EBattleEventType::Immunity;
+			});
+		if (ImmunityEvent != nullptr)
 		{
-			OutError = TEXT("The immune Fight target name could not be resolved.");
-			return false;
+			if (ImmunityEvent->GetTargets().Num() != 1)
+			{
+				OutError = TEXT("The current Single Battle immunity event has no exact target.");
+				return false;
+			}
+			const FBattleObservedBattler* Target = BeforeSnapshot.FindObservedBattler(
+				ImmunityEvent->GetTargets()[0].BattlerId);
+			FText TargetName;
+			if (Target == nullptr
+				|| !BattleDisplayNames->TryResolveSpeciesName(
+					Target->SpeciesFormId, TargetName))
+			{
+				OutError = TEXT("The immune Fight target name could not be resolved.");
+				return false;
+			}
+			Messages.Add(FText::Format(
+				NSLOCTEXT("BattleGameModeActionFeedback", "MoveImmune",
+					"It doesn't affect {0}..."),
+				TargetName));
 		}
-		OutMessages.Add(FText::Format(
-			NSLOCTEXT("BattleGameModeActionFeedback", "MoveImmune",
-				"It doesn't affect {0}..."),
-			TargetName));
-	}
-	else if (HasActionEvent(Events, Action.ActionId, EBattleEventType::Missed))
-	{
-		OutMessages.Add(NSLOCTEXT(
-			"BattleGameModeActionFeedback", "MoveMissed", "The attack missed!"));
+		else if (HasActionEvent(Events, Action.ActionId, EBattleEventType::Missed))
+		{
+			Messages.Add(NSLOCTEXT(
+				"BattleGameModeActionFeedback", "MoveMissed", "The attack missed!"));
+		}
 	}
 
 	TArray<FBattlerId> AnnouncedFaints;
@@ -159,7 +194,7 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 				OutError = TEXT("A Fainted event lacks observer-safe presentation facts.");
 				return false;
 			}
-			OutMessages.Add(FaintedBattler->TrainerId == LocalTrainerId
+			Messages.Add(FaintedBattler->TrainerId == LocalTrainerId
 				? FText::Format(NSLOCTEXT(
 					"BattleGameModeActionFeedback", "PlayerFainted", "{0} fainted!"),
 					PokemonName)
@@ -170,6 +205,7 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 		}
 	}
 
+	OutMessages = MoveTemp(Messages);
 	return true;
 }
 

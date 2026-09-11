@@ -43,6 +43,7 @@ Validation runs before live Unreal asset mutation.
 * `move_presentations.json`
 * `item_presentations.json`
 * `runtime_scenario.json`
+* `move_learnsets.json`
 
 For a Battle content change, begin with the relevant JSON family.
 
@@ -100,8 +101,16 @@ abilities
 display_names
 runtime_scenario
 
+Step 5 import profile:
+species_forms
+moves
+display_names
+move_presentations
+runtime_scenario
+
 Validate-only in this importer:
 type_chart
+move_learnsets
 ```
 
 Select the Step 1 profile with `C10B_IMPORT_PROFILE=step1`. The default
@@ -112,12 +121,38 @@ Select the bounded Step 4 profile with `C10B_IMPORT_PROFILE=step4`. It imports
 only the three expanded catalog/display families and the approved six-entry
 Trainer runtime scenario. It does not write presentation or visual assets.
 
+Select `C10B_IMPORT_PROFILE=step5` for the five-table move-pool import. It
+refreshes the 54 retained Gen 1–7 species and display names (excluding
+Espathra), 72 executable moves, 20 move presentations, and six exact four-move
+loadouts. All five tables use the existing transient preparation, verified
+backups, single save, post-save equality, and rollback boundary.
+
+`move_learnsets.json` is validated but never imported into a DataTable. Its
+54 USUM rows retain 762 level-up and 13 evolution acquisition facts. Move IDs
+need not be executable yet; assigned scenario moves must be both executable
+and present in that species' acquisition facts. Level-up entries keep their
+nondecreasing level and contiguous authored order; evolution entries have a
+separate contiguous order. Repeated moves at different levels remain valid.
+This prototype adds no leveling, evolution, reminder, TM/HM, or learnset runtime
+service. A later level-gain consumer uses `oldLevel < Level <= newLevel`, while
+a successful evolution uses the new species' evolution entries in order.
+
 ## Move presentation text authority
 
 For Step 1 move presentation rows, use the move descriptions from the
 [Project Pokémon Ultra Sun and Ultra Moon move Pokédex](https://projectpokemon.org/home/pokedex/moves/usum/).
 The player-facing display name is always the move's name. Owner approval is
 still required before new text is added to the source file.
+
+Step 5 adds the seventeen descriptions pinned in approved draft
+`STEP5-R3-4138159C-D46D9414`. Each pin hashes the page's `Description` value
+after trimming only leading/trailing Unicode whitespace, encoded as UTF-8
+without BOM; punctuation, apostrophes, accents, and Unicode normalization must
+not change. The owner authorized using the archived exact description bytes
+after the source URL repeatedly returned HTTP 502; all seventeen hashes were
+verified before authoring. `ACCEPTED_STEP5_HASHES` pins the resulting source
+bytes and the unchanged learnset. The historical C10A extraction-manifest hash
+remains unchanged and does not attest to the ten Step 5 move additions.
 
 ### Tooling tests
 

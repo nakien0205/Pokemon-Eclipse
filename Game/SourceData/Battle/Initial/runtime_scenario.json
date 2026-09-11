@@ -88,12 +88,22 @@
         "Moves": [
           {
             "SlotIndex": 0,
-            "MoveId": "Move.Swift",
+            "MoveId": "Move.Scratch",
             "PPUps": 0
           },
           {
             "SlotIndex": 1,
-            "MoveId": "Move.Earthquake",
+            "MoveId": "Move.Ember",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 2,
+            "MoveId": "Move.DragonClaw",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 3,
+            "MoveId": "Move.Flamethrower",
             "PPUps": 0
           }
         ]
@@ -134,7 +144,17 @@
           },
           {
             "SlotIndex": 1,
-            "MoveId": "Move.Earthquake",
+            "MoveId": "Move.PoisonPowder",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 2,
+            "MoveId": "Move.SleepPowder",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 3,
+            "MoveId": "Move.DoubleEdge",
             "PPUps": 0
           }
         ]
@@ -170,17 +190,22 @@
         "Moves": [
           {
             "SlotIndex": 0,
-            "MoveId": "Move.VineWhip",
+            "MoveId": "Move.Tackle",
             "PPUps": 0
           },
           {
             "SlotIndex": 1,
-            "MoveId": "Move.Swift",
+            "MoveId": "Move.WaterGun",
             "PPUps": 0
           },
           {
             "SlotIndex": 2,
-            "MoveId": "Move.Earthquake",
+            "MoveId": "Move.Bite",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 3,
+            "MoveId": "Move.WaterPulse",
             "PPUps": 0
           }
         ]
@@ -221,7 +246,17 @@
           },
           {
             "SlotIndex": 1,
-            "MoveId": "Move.Earthquake",
+            "MoveId": "Move.PoisonPowder",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 2,
+            "MoveId": "Move.SleepPowder",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 3,
+            "MoveId": "Move.DoubleEdge",
             "PPUps": 0
           }
         ]
@@ -257,17 +292,22 @@
         "Moves": [
           {
             "SlotIndex": 0,
-            "MoveId": "Move.VineWhip",
+            "MoveId": "Move.Bite",
             "PPUps": 0
           },
           {
             "SlotIndex": 1,
-            "MoveId": "Move.Swift",
+            "MoveId": "Move.Leer",
             "PPUps": 0
           },
           {
             "SlotIndex": 2,
-            "MoveId": "Move.Earthquake",
+            "MoveId": "Move.AquaTail",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 3,
+            "MoveId": "Move.Crunch",
             "PPUps": 0
           }
         ]
@@ -303,17 +343,22 @@
         "Moves": [
           {
             "SlotIndex": 0,
-            "MoveId": "Move.VineWhip",
+            "MoveId": "Move.QuickAttack",
             "PPUps": 0
           },
           {
             "SlotIndex": 1,
-            "MoveId": "Move.Swift",
+            "MoveId": "Move.Flamethrower",
             "PPUps": 0
           },
           {
             "SlotIndex": 2,
-            "MoveId": "Move.Earthquake",
+            "MoveId": "Move.ConfuseRay",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 3,
+            "MoveId": "Move.NastyPlot",
             "PPUps": 0
           }
         ]

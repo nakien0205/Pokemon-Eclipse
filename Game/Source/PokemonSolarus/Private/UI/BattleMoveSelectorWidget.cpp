@@ -1,6 +1,6 @@
 #include "UI/BattleMoveSelectorWidget.h"
 
-namespace
+namespace BattleMoveSelectorWidgetPrivate
 {
 	constexpr int32 SelectorCapacity = 4;
 
@@ -56,15 +56,16 @@ namespace
 			&& !Slot.DisplayName.IsEmptyOrWhitespace()
 			&& !Slot.ShortDescription.IsEmptyOrWhitespace()
 			&& Slot.Type != EBattleMoveDisplayType::None
-			&& (Slot.Category == EBattleMoveDisplayCategory::Physical
-				|| Slot.Category == EBattleMoveDisplayCategory::Special)
-			&& Slot.Power > 0
+			&& ((Slot.Category == EBattleMoveDisplayCategory::Status && Slot.Power == 0)
+				|| ((Slot.Category == EBattleMoveDisplayCategory::Physical
+					|| Slot.Category == EBattleMoveDisplayCategory::Special) && Slot.Power > 0))
 			&& IsAccuracyValid(Slot.Accuracy)
 			&& Slot.PP.Kind == EBattleMoveDisplayPPKind::Numeric
 			&& Slot.PP.MaxPP > 0
 			&& Slot.PP.CurrentPP >= 0
 			&& Slot.PP.CurrentPP <= Slot.PP.MaxPP
-			&& Slot.Effectiveness != EBattleMoveDisplayEffectiveness::NotApplicable;
+			&& ((Slot.Category == EBattleMoveDisplayCategory::Status)
+				== (Slot.Effectiveness == EBattleMoveDisplayEffectiveness::NotApplicable));
 	}
 
 	bool IsStruggleDisplayShapeValid(const FBattleMoveSelectorSlotState& Slot)
@@ -89,6 +90,8 @@ namespace
 			&& Slot.UnavailableReasonText.IsEmptyOrWhitespace();
 	}
 }
+
+using namespace BattleMoveSelectorWidgetPrivate;
 
 UBattleMoveSelectorWidget::UBattleMoveSelectorWidget(
 	const FObjectInitializer& ObjectInitializer)

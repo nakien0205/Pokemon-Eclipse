@@ -34,6 +34,7 @@ namespace BattlePresentationAdapterTests
 	{
 		bool bHasReserve = true;
 		bool bHasUsableItem = true;
+		bool bStatusMove = false;
 		EBattleTargetClass MoveTargetClass = EBattleTargetClass::SelectedOpponent;
 	};
 
@@ -198,6 +199,20 @@ namespace BattlePresentationAdapterTests
 				? EBattleEffectTarget::AllResolvedTargets
 				: EBattleEffectTarget::ResolvedTarget;
 		Move.Effects.Add(Damage);
+		if (Scenario.bStatusMove)
+		{
+			Move.Category = EBattleMoveCategory::Status;
+			Move.Power = 0;
+			Move.bAlwaysHits = Scenario.MoveTargetClass == EBattleTargetClass::Self;
+			Move.Accuracy = Move.bAlwaysHits ? 0 : 100;
+			FBattleMoveEffectDescriptor Stage;
+			Stage.Kind = EBattleMoveEffectKind::ModifyStatStage;
+			Stage.Target = Scenario.MoveTargetClass == EBattleTargetClass::Self
+				? EBattleEffectTarget::User : Damage.Target;
+			Stage.Stat = EBattleStat::SpecialAttack;
+			Stage.MagnitudeNumerator = 2;
+			Move.Effects = {Stage};
+		}
 		Input.Moves.Add(Move);
 
 		Input.Items.Add(
@@ -1021,6 +1036,56 @@ namespace BattlePresentationAdapterTests
 			FBattleRejection Rejection;
 			TestTrue(TEXT("The immutable request allows the automatic decision"),
 				Requests[0].Allows(Move.BoundDecision, Rejection));
+		}
+		return true;
+	}
+
+	IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+		FBattleStatusMoveProjectionTest,
+		"PokemonSolarus.Battle.Step1.Presentation.Adapter.StatusMoves",
+		EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+	bool FBattleStatusMoveProjectionTest::RunTest(const FString& Parameters)
+	{
+		(void)Parameters;
+		for (const EBattleTargetClass TargetClass : {EBattleTargetClass::Self,
+			EBattleTargetClass::SelectedOpponent, EBattleTargetClass::FixedOpponentSpreadSet})
+		{
+			FPresentationScenario Scenario;
+			Scenario.bStatusMove = true;
+			Scenario.MoveTargetClass = TargetClass;
+			const FBattleSnapshot Snapshot = MakeSelectingObserverSnapshot(Scenario);
+			const TConstArrayView<FBattleDecisionRequest> Requests = Snapshot.GetPendingDecisionRequests();
+			if (!TestEqual(TEXT("A real status-move request exists"), Requests.Num(), 1)) return false;
+			FPresentationMoveDisplayResolver Resolver;
+			Resolver.Facts.Category = EBattleMoveCategory::Status;
+			Resolver.Facts.Power = 0;
+			Resolver.Facts.bAlwaysHits = TargetClass == EBattleTargetClass::Self;
+			Resolver.Facts.Accuracy = Resolver.Facts.bAlwaysHits ? 0 : 100;
+			FBattleMoveSelectorProjection Projection;
+			FBattleSelectionError Error;
+			if (!TestTrue(TEXT("A status move composes from real observer facts"),
+				FBattlePresentationAdapter::TryBuildMoveSelectorProjection(
+					Snapshot, Requests[0], Resolver, Projection, Error)))
+			{
+				AddError(Error.Diagnostic);
+				return false;
+			}
+			if (!TestEqual(TEXT("Status projection retains all four positions"), Projection.Slots.Num(), 4)) return false;
+			const FBattleMoveSelectorSlotState& Slot = Projection.Slots[0];
+			TestEqual(TEXT("Status category is preserved"), Slot.Category, EBattleMoveDisplayCategory::Status);
+			TestEqual(TEXT("Status power is zero"), Slot.Power, 0);
+			TestEqual(TEXT("Status effectiveness comes from the engine"), Slot.Effectiveness,
+				EBattleMoveDisplayEffectiveness::NotApplicable);
+			FBattleRejection Rejection;
+			TestTrue(TEXT("The bound status decision is legal in the exact request"),
+				Slot.bLegal && Requests[0].Allows(Slot.BoundDecision, Rejection));
+			TestEqual(TEXT("Status moves preserve their observer PP"), Slot.PP.CurrentPP, 10);
+			Resolver.Facts.Power = 40;
+			TestFalse(TEXT("A status move with damage power fails closed"),
+				FBattlePresentationAdapter::TryBuildMoveSelectorProjection(
+					Snapshot, Requests[0], Resolver, Projection, Error));
+			TestTrue(TEXT("A contradictory status move emits no partial projection"), Projection.Slots.IsEmpty());
 		}
 		return true;
 	}

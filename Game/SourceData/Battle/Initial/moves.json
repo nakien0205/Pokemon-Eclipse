@@ -3015,5 +3015,422 @@
         "Flags": []
       }
     ]
+  },
+  {
+    "Name": "Move.Scratch",
+    "Type": "Normal",
+    "Category": "Physical",
+    "Power": 40,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 35,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Ember",
+    "Type": "Fire",
+    "Category": "Special",
+    "Power": 40,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 25,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Burn",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 10,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.DragonClaw",
+    "Type": "Dragon",
+    "Category": "Physical",
+    "Power": 80,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Tackle",
+    "Type": "Normal",
+    "Category": "Physical",
+    "Power": 40,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 35,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.WaterGun",
+    "Type": "Water",
+    "Category": "Special",
+    "Power": 40,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 25,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.WaterPulse",
+    "Type": "Water",
+    "Category": "Special",
+    "Power": 60,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Confusion",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 20,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Leer",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 30,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "FixedOpponentSpreadSet",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "AllResolvedTargets",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Defense",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": -1,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.AquaTail",
+    "Type": "Water",
+    "Category": "Physical",
+    "Power": 90,
+    "bAlwaysHits": false,
+    "Accuracy": 90,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Crunch",
+    "Type": "Dark",
+    "Category": "Physical",
+    "Power": 80,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ModifyStatStage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Defense",
+        "ChanceNumerator": 20,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": -1,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.NastyPlot",
+    "Type": "Dark",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "User",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "SpecialAttack",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 2,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
   }
 ]

@@ -5,6 +5,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 
@@ -139,10 +140,10 @@ class ImportInitialBattleDataTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.source_directory = Path(self.temporary.name)
-        for spec in importer.TABLE_SPECS.values():
+        for file_name in importer.validation.SOURCE_FILES.values():
             shutil.copy2(
-                BATTLE_SOURCE / "Initial" / spec.file_name,
-                self.source_directory / spec.file_name,
+                BATTLE_SOURCE / "Initial" / file_name,
+                self.source_directory / file_name,
             )
 
     def tearDown(self):
@@ -201,7 +202,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
             importer.STEP1_IMPORT_FAMILIES,
         )
         self.assertEqual(
-            ("type_chart",),
+            ("type_chart", "move_learnsets"),
             importer.VALIDATE_ONLY_FAMILIES,
         )
         self.assertTrue(
@@ -356,6 +357,65 @@ class ImportInitialBattleDataTests(unittest.TestCase):
             list(importer.STEP4_IMPORT_FAMILIES),
             service.live_fills,
         )
+
+
+    def test_step5_profile_saves_exactly_five_tables_and_excludes_learnsets(self):
+        expected = ("species_forms", "moves", "display_names", "move_presentations", "runtime_scenario")
+        self.assertEqual(expected, importer.STEP5_IMPORT_FAMILIES)
+        self.assertNotIn("move_learnsets", importer.TABLE_SPECS)
+        with mock.patch.dict(importer.os.environ, {"C10B_IMPORT_PROFILE": "step5"}):
+            self.assertEqual(expected, importer.selected_import_families())
+        service = FakeTableService()
+        outcome = self.run_import(service, expected)
+        self.assertTrue(outcome.validation_result.is_valid)
+        self.assertEqual(list(expected), service.live_fills)
+        self.assertEqual(1, len(service.save_calls))
+        self.assertEqual(list(expected), [table.family for table in service.save_calls[0]])
+        for family in ("species_forms", "display_names"):
+            names = service.get_row_names(service.tables[importer.TABLE_SPECS[family].asset_path])
+            self.assertEqual(54, len(names))
+            self.assertNotIn("species.espathra", names)
+
+    def test_step5_preparation_and_live_fill_failures_are_atomic(self):
+        families = importer.STEP5_IMPORT_FAMILIES
+        for family in families:
+            for phase in ("transient", "live"):
+                with self.subTest(family=family, phase=phase):
+                    service = FakeTableService(**{phase + "_failure": family})
+                    with self.assertRaises(importer.ImportFailure):
+                        self.run_import(service, families)
+                    self.assertEqual([], service.save_calls)
+                    if phase == "transient":
+                        self.assertEqual([], service.production_loads)
+                    else:
+                        self.assertEqual(list(families), service.restore_fills)
+                    for path, rows in service.original_rows.items():
+                        self.assertEqual(rows, service.tables[path].rows)
+                        self.assertEqual(service.original_settings[path], service.tables[path].settings)
+
+    def test_step5_save_and_post_save_failures_require_full_binary_restore(self):
+        families = importer.STEP5_IMPORT_FAMILIES
+        for options in [{"save_failure": True}] + [{"post_save_corruption": family} for family in families]:
+            with self.subTest(options=options):
+                service = FakeTableService(**options)
+                with self.assertRaises(importer.SaveFailure):
+                    self.run_import(service, families)
+                self.assertEqual(1, len(service.save_calls))
+                self.assertEqual(list(families), [t.family for t in service.save_calls[0]])
+        root = self.source_directory
+        backup_directory = root / "asset-backups"
+        backup_directory.mkdir()
+        expected, targets = {}, {}
+        for family in families:
+            target = root / f"{family}.uasset"
+            backup = backup_directory / target.name
+            backup.write_bytes(f"original:{family}".encode())
+            target.write_bytes(b"partially saved")
+            expected[family] = {"sha256": importer._sha256(backup)}
+            targets[family] = target
+        importer._restore_verified_binary_files(backup_directory, expected, targets, families)
+        for family, target in targets.items():
+            self.assertEqual(expected[family]["sha256"], importer._sha256(target))
 
 
 if __name__ == "__main__":

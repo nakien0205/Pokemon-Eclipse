@@ -30,6 +30,7 @@ SOURCE_FILES = MappingProxyType(
         "move_presentations": "move_presentations.json",
         "item_presentations": "item_presentations.json",
         "runtime_scenario": "runtime_scenario.json",
+        "move_learnsets": "move_learnsets.json",
     }
 )
 MUTABLE_FAMILIES = (
@@ -50,26 +51,31 @@ STEP4_IMPORT_FAMILIES = (
     "runtime_scenario",
 )
 IMPORTABLE_FAMILIES = MUTABLE_FAMILIES + ("move_presentations", "item_presentations", "runtime_scenario")
-VALIDATE_ONLY_FAMILIES = ("type_chart",)
+STEP5_IMPORT_FAMILIES = (
+    "species_forms", "moves", "display_names", "move_presentations", "runtime_scenario",
+)
+VALIDATE_ONLY_FAMILIES = ("type_chart", "move_learnsets")
 APPROVED_IMPORT_PROFILES = (
     MUTABLE_FAMILIES,
     STEP1_IMPORT_FAMILIES,
     STEP3_IMPORT_FAMILIES,
     STEP4_IMPORT_FAMILIES,
+    STEP5_IMPORT_FAMILIES,
 )
 EXPECTED_COUNTS = MappingProxyType(
     {
         "species_forms": 54,
         "natures": 25,
-        "moves": 62,
+        "moves": 72,
         "abilities": 30,
         "items": 14,
         "conditions": 40,
         "type_chart": 18,
         "display_names": 54,
-        "move_presentations": 3,
+        "move_presentations": 20,
         "item_presentations": 1,
         "runtime_scenario": 1,
+        "move_learnsets": 54,
     }
 )
 ACCEPTED_C10A_HASHES = MappingProxyType(
@@ -102,12 +108,21 @@ ACCEPTED_STEP4_HASHES = MappingProxyType(
         "runtime_scenario": "79D058A27A6FA308BE608AD5B20F3073341EFBDF6BAD90AAF084825DCA914B36",
     }
 )
+ACCEPTED_STEP5_HASHES = MappingProxyType(
+    {
+        "moves": "028E6000E64CF6178D58543AFFC5E95CB76D46BC6E982C51C8F8D10F4AA358B0",
+        "move_presentations": "DF327761B66B0785F6B0C3AA3CF9C9D6A614D7E4A68085D0F4F03338DC035746",
+        "runtime_scenario": "B422C663F663AFB56BC37DD3B89EA605BF3B4D10A89A69F1E9BBAD4E17AB20E4",
+        "move_learnsets": "696F2F4895B33046211C41C9F7716D89D079F0CF7C039DC8F6242B64E35640EB",
+    }
+)
 ACCEPTED_SOURCE_HASHES = MappingProxyType(
     {
         **ACCEPTED_C10A_HASHES,
         **ACCEPTED_STEP1_HASHES,
         **ACCEPTED_STEP3_HASHES,
         **ACCEPTED_STEP4_HASHES,
+        **ACCEPTED_STEP5_HASHES,
     }
 )
 ACCEPTED_PINNED_MANIFEST_SHA256 = (
@@ -162,6 +177,7 @@ PREFIXES = {
     "display_names": "Species.", "move_presentations": "Move.",
     "item_presentations": "Item.",
     "runtime_scenario": "",
+    "move_learnsets": "Learnset.",
 }
 ROW_FIELDS = {
     "species_forms": {"Name", "PrimaryType", "SecondaryType", "BaseHP", "BaseAttack", "BaseDefense", "BaseSpecialAttack", "BaseSpecialDefense", "BaseSpeed", "CatchRate", "AbilityIds"},
@@ -174,6 +190,7 @@ ROW_FIELDS = {
     "display_names": {"Name", "DisplayName"},
     "move_presentations": {"Name", "DisplayName", "ShortDescription"},
     "item_presentations": {"Name", "Category", "DisplayName", "Description"},
+    "move_learnsets": {"Name", "SpeciesFormId", "RulesetId", "LevelUpMoves", "EvolutionMoves"},
 }
 EFFECT_FIELDS = {"Order", "Kind", "Target", "ConditionId", "ItemId", "HeldItemOperation", "Stat", "ChanceNumerator", "ChanceDenominator", "MagnitudeNumerator", "MagnitudeDenominator", "MinimumCount", "MaximumCount", "DurationTurns", "LayerCount", "Flags"}
 ID_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$")
@@ -315,7 +332,7 @@ def _index_names(items: list[Diagnostic], family: str, rows: list[dict[str, Any]
         if not isinstance(name, str) or not name:
             _diag(items, family, index, "Name", "identity.invalid", "Name must be a non-empty string.")
             continue
-        if family not in {"type_chart", "runtime_scenario"}:
+        if family not in {"type_chart", "runtime_scenario", "move_learnsets"}:
             _check_id(items, family, name, "Name", name, PREFIXES[family])
         key = name.casefold()
         if key in result:
@@ -767,6 +784,74 @@ def _validate_move_presentations(
             "Vine Whip",
             "The target is struck with slender, whiplike vines to inflict damage.",
         ),
+        "move.scratch": (
+            "Scratch",
+            "Hard, pointed, sharp claws rake the target to inflict damage.",
+        ),
+        "move.ember": (
+            "Ember",
+            "The target is attacked with small flames. This may also leave the target with a burn.",
+        ),
+        "move.dragonclaw": (
+            "Dragon Claw",
+            "The user slashes the target with huge sharp claws.",
+        ),
+        "move.flamethrower": (
+            "Flamethrower",
+            "The target is scorched with an intense blast of fire. This may also leave the target with a burn.",
+        ),
+        "move.poisonpowder": (
+            "Poison Powder",
+            "The user scatters a cloud of poisonous dust that poisons the target.",
+        ),
+        "move.sleeppowder": (
+            "Sleep Powder",
+            "The user scatters a big cloud of sleep-inducing dust around the target.",
+        ),
+        "move.doubleedge": (
+            "Double-Edge",
+            "A reckless, life-risking tackle in which the user rushes the target. This also damages the user quite a lot.",
+        ),
+        "move.tackle": (
+            "Tackle",
+            "A physical attack in which the user charges and slams into the target with its whole body.",
+        ),
+        "move.watergun": (
+            "Water Gun",
+            "The target is blasted with a forceful shot of water.",
+        ),
+        "move.bite": (
+            "Bite",
+            "The target is bitten with viciously sharp fangs. This may also make the target flinch.",
+        ),
+        "move.waterpulse": (
+            "Water Pulse",
+            "The user attacks the target with a pulsing blast of water. This may also confuse the target.",
+        ),
+        "move.leer": (
+            "Leer",
+            "The user gives opposing Pokémon an intimidating leer that lowers the Defense stat.",
+        ),
+        "move.aquatail": (
+            "Aqua Tail",
+            "The user attacks by swinging its tail as if it were a vicious wave in a raging storm.",
+        ),
+        "move.crunch": (
+            "Crunch",
+            "The user crunches up the target with sharp fangs. This may also lower the target’s Defense stat.",
+        ),
+        "move.quickattack": (
+            "Quick Attack",
+            "The user lunges at the target at a speed that makes it almost invisible. This move always goes first.",
+        ),
+        "move.confuseray": (
+            "Confuse Ray",
+            "The target is exposed to a sinister ray that triggers confusion.",
+        ),
+        "move.nastyplot": (
+            "Nasty Plot",
+            "The user stimulates its brain by thinking bad thoughts. This sharply raises the user’s Sp. Atk stat.",
+        ),
     }
     actual_ids = {
         str(row.get("Name")).casefold()
@@ -780,7 +865,7 @@ def _validate_move_presentations(
             "document",
             "Name",
             "reference.mismatch",
-            "Expected exactly the Step 1 Swift, Earthquake, and Vine Whip rows.",
+            "Expected exactly the twenty approved Step 5 presentation rows.",
         )
     for index, row in enumerate(rows):
         name = row.get("Name", index)
@@ -876,6 +961,56 @@ def _validate_type_chart(items: list[Diagnostic], rows: list[dict[str, Any]]) ->
             _diag(items, "type_chart", name, "Entries", "count.mismatch", "Defending entries must be the exact 18-type set.")
     if pair_count != 324:
         _diag(items, "type_chart", "document", "Entries", "count.mismatch", f"Expected exactly 324 type pairs, got {pair_count}.")
+
+
+def _validate_learnsets(
+    items: list[Diagnostic], rows: list[dict[str, Any]], species_ids: set[str],
+) -> None:
+    """Validate acquisition facts without requiring future move definitions."""
+    seen: set[str] = set()
+    counts = {"LevelUpMoves": 0, "EvolutionMoves": 0}
+    for index, row in enumerate(rows):
+        name = row.get("Name", index)
+        species = row.get("SpeciesFormId")
+        if _check_id(items, "move_learnsets", name, "SpeciesFormId", species, "Species."):
+            folded = species.casefold()
+            if folded not in species_ids:
+                _diag(items, "move_learnsets", name, "SpeciesFormId", "reference.missing", "Species is not in the retained catalog.")
+            if folded in seen:
+                _diag(items, "move_learnsets", name, "SpeciesFormId", "identity.duplicate", "A species may have only one USUM learnset.")
+            seen.add(folded)
+            if name != f"Learnset.{species[len('Species.'):]}.USUM":
+                _diag(items, "move_learnsets", name, "Name", "identity.invalid", "Name must match Learnset.<species suffix>.USUM.")
+        if row.get("RulesetId") != "Ruleset.USUM":
+            _diag(items, "move_learnsets", name, "RulesetId", "ruleset.mismatch", "Only Ruleset.USUM is accepted.")
+        for family in counts:
+            entries = row.get(family)
+            if not isinstance(entries, list):
+                _diag(items, "move_learnsets", name, family, "field.type", "Expected an acquisition array.")
+                continue
+            counts[family] += len(entries)
+            previous_level = 1
+            fields = {"Order", "MoveId", "Level"} if family == "LevelUpMoves" else {"Order", "MoveId"}
+            for entry_index, entry in enumerate(entries):
+                field = f"{family}[{entry_index}]"
+                if not _check_fields(items, "move_learnsets", name, entry, fields, field):
+                    if not isinstance(entry, dict):
+                        continue
+                order = entry.get("Order")
+                if not _is_int(order) or order != entry_index:
+                    _diag(items, "move_learnsets", name, f"{field}.Order", "order.invalid", "Order must be contiguous from zero in authored array order.")
+                _check_id(items, "move_learnsets", name, f"{field}.MoveId", entry.get("MoveId"), "Move.")
+                if family == "LevelUpMoves":
+                    level = entry.get("Level")
+                    if _check_int(items, "move_learnsets", name, f"{field}.Level", level, 1, 100):
+                        if level < previous_level:
+                            _diag(items, "move_learnsets", name, f"{field}.Level", "order.invalid", "Level-up entries must have nondecreasing levels.")
+                        previous_level = level
+    if seen != species_ids:
+        _diag(items, "move_learnsets", "document", "SpeciesFormId", "reference.mismatch", "Learnsets must cover exactly the 54 retained species.")
+    for family, expected in (("LevelUpMoves", 762), ("EvolutionMoves", 13)):
+        if counts[family] != expected:
+            _diag(items, "move_learnsets", "document", family, "count.mismatch", f"Expected exactly {expected} acquisition facts.")
 
 
 def _scenario_fields() -> set[str]:
@@ -1007,11 +1142,20 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
     party = row.get("PartyEntries")
     battler_ids: set[str] = set()
     expected_loadouts = {
-        "Species.Charizard": ((0, "Move.Swift", 0), (1, "Move.Earthquake", 0)),
-        "Species.Venusaur": ((0, "Move.VineWhip", 0), (1, "Move.Earthquake", 0)),
-        "Species.Blastoise": ((0, "Move.VineWhip", 0), (1, "Move.Swift", 0), (2, "Move.Earthquake", 0)),
-        "Species.Gyarados": ((0, "Move.VineWhip", 0), (1, "Move.Swift", 0), (2, "Move.Earthquake", 0)),
-        "Species.Ninetales": ((0, "Move.VineWhip", 0), (1, "Move.Swift", 0), (2, "Move.Earthquake", 0)),
+        "11": ((0, "Move.Scratch", 0), (1, "Move.Ember", 0), (2, "Move.DragonClaw", 0), (3, "Move.Flamethrower", 0)),
+        "12": ((0, "Move.VineWhip", 0), (1, "Move.PoisonPowder", 0), (2, "Move.SleepPowder", 0), (3, "Move.DoubleEdge", 0)),
+        "13": ((0, "Move.Tackle", 0), (1, "Move.WaterGun", 0), (2, "Move.Bite", 0), (3, "Move.WaterPulse", 0)),
+        "21": ((0, "Move.VineWhip", 0), (1, "Move.PoisonPowder", 0), (2, "Move.SleepPowder", 0), (3, "Move.DoubleEdge", 0)),
+        "22": ((0, "Move.Bite", 0), (1, "Move.Leer", 0), (2, "Move.AquaTail", 0), (3, "Move.Crunch", 0)),
+        "23": ((0, "Move.QuickAttack", 0), (1, "Move.Flamethrower", 0), (2, "Move.ConfuseRay", 0), (3, "Move.NastyPlot", 0)),
+    }
+    learned_moves = {
+        str(learnset.get("SpeciesFormId")).casefold(): {
+            str(move.get("MoveId")).casefold()
+            for family in ("LevelUpMoves", "EvolutionMoves")
+            for move in _rows_no_diag(learnset.get(family))
+        }
+        for learnset in indexes["move_learnsets"].values()
     }
     if not isinstance(party, list) or not party:
         _diag(items, "runtime_scenario", name, "PartyEntries", "range.invalid", "At least one party entry is required.")
@@ -1071,13 +1215,15 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
                         if _check_id(items, "runtime_scenario", name, f"{move_field}.MoveId", move_id, "Move.") and str(move_id).casefold() not in indexes["moves"]:
                             _diag(items, "runtime_scenario", name, f"{move_field}.MoveId", "reference.missing", "Move is not in the catalog.")
                         folded_move_id = str(move_id).casefold()
+                        if folded_move_id not in learned_moves.get(str(entry.get("SpeciesFormId")).casefold(), set()):
+                            _diag(items, "runtime_scenario", name, f"{move_field}.MoveId", "learnset.missing", "Assigned Move is absent from this species' USUM acquisition facts.")
                         if folded_move_id in assigned_move_ids:
                             _diag(items, "runtime_scenario", name, f"{move_field}.MoveId", "identity.duplicate", "Move is assigned more than once to this Pokémon.")
                         assigned_move_ids.add(folded_move_id)
                         if folded_move_id not in indexes["move_presentations"]:
                             _diag(items, "runtime_scenario", name, f"{move_field}.MoveId", "reference.missing", "Assigned Move has no presentation row.")
                         _check_int(items, "runtime_scenario", name, f"{move_field}.PPUps", move.get("PPUps"), 0, 3)
-                expected_loadout = expected_loadouts.get(str(entry.get("SpeciesFormId")))
+                expected_loadout = expected_loadouts.get(battler_id)
                 if expected_loadout is not None:
                     actual_loadout = tuple(
                         (move.get("SlotIndex"), move.get("MoveId"), move.get("PPUps"))
@@ -1091,7 +1237,7 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
                             name,
                             f"{key}.Moves",
                             "loadout.mismatch",
-                            "Move assignments must match the approved Step 4 loadout.",
+                            "Move assignments must match this battler's approved Step 5 loadout.",
                         )
         expected_party = (
             ("1", "11", 0, "Species.Charizard", "Ability.Blaze"),
@@ -1193,6 +1339,7 @@ def validate_documents(
         set(indexes["items"]),
     )
     _validate_type_chart(items, _rows_no_diag(docs.get("type_chart")))
+    _validate_learnsets(items, _rows_no_diag(docs.get("move_learnsets")), set(indexes["species_forms"]))
     _validate_scenario(items, _rows_no_diag(docs.get("runtime_scenario")), indexes)
     counts = {family: len(value) if isinstance(value, list) else 0 for family, value in docs.items() if family in SOURCE_FILES}
     return ValidationResult(tuple(sorted(set(items))), MappingProxyType(dict(counts)), MappingProxyType(dict(hashes)), pinned_manifest_sha256.upper(), tuple(import_families))

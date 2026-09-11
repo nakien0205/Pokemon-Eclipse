@@ -285,8 +285,8 @@ namespace BattleCanonicalConditionPrivate
 			{TEXT("Move.StickyWeb"), TEXT("Move.SwordsDance")},
 			{bMistActive ? FName(TEXT("Move.Mist")) : FName(TEXT("Move.SwordsDance"))},
 			true);
-		Spec.Battlers[2].SpeciesId = TEXT("Species.Clefable");
-		Spec.Battlers[2].AbilityId = TEXT("Ability.SpeedBoost");
+		Spec.Battlers[2].SpeciesId = TEXT("Species.Blastoise");
+		Spec.Battlers[2].AbilityId = TEXT("Ability.Torrent");
 		Spec.Battlers[2].CurrentHeldItemId = NAME_None;
 		Spec.Battlers[2].OriginalHeldItemId = NAME_None;
 		FBattleSetup Setup;
@@ -451,6 +451,50 @@ namespace BattleCanonicalConditionPrivate
 		};
 
 		FSetupSpec Sun = ConditionSpec(11430, {TEXT("Move.SunnyDay")}, {TEXT("Move.Flamethrower")});
+		const auto Step5Damage = [&](const FName Move, const FName FieldMove, int32& OutDamage)
+		{
+			FSetupSpec Spec = ConditionSpec(11560, {FieldMove}, {Move});
+			SetPlayerSpecies(Spec, TEXT("Species.Venusaur"), TEXT("Ability.Overgrow"));
+			FBattleSetup Setup;
+			FRunEvidence Evidence;
+			const FString Label = Move.ToString() + TEXT(" with ") + FieldMove.ToString();
+			if (!RunScenario(Test, Fixture, Label, Spec, {{FieldMove, Move}}, Setup, Evidence, false)) return false;
+			OutDamage = DamageTaken(Setup, Evidence, 11);
+			const FDefinitionId MoveId = MakeDefinitionId<FDefinitionId>(*Move.ToString());
+			FActionId UsedAction;
+			for (const FBattleResolution& Resolution : Evidence.Replay.GetResolutions())
+				for (const FBattleEvent& Event : Resolution.GetEvents())
+					if (Event.GetType() == EBattleEventType::MoveUsed && Event.GetSource().DefinitionId == MoveId)
+						UsedAction = Event.GetActionId();
+			bool bDamageFact = false;
+			for (const FBattleResolution& Resolution : Evidence.Replay.GetResolutions())
+				for (const FBattleEvent& Event : Resolution.GetEvents())
+					bDamageFact |= Event.GetActionId() == UsedAction && Event.GetType() == EBattleEventType::Damage
+						&& Event.GetTargets().ContainsByPredicate([](const FBattleEventTarget& Target)
+							{ return Target.BattlerId == MakeNumericId<FBattlerId>(11); });
+			return Test.TestTrue(Label + TEXT(" publishes MoveUsed and HP loss for grounded Venusaur"),
+				UsedAction.IsValid() && bDamageFact && OutDamage > 0);
+		};
+		for (const FName Move : {FName(TEXT("Move.WaterGun")), FName(TEXT("Move.WaterPulse"))})
+		{
+			int32 NeutralDamage = 0, SunDamage = 0, RainDamage = 0;
+			if (Step5Damage(Move, TEXT("Move.SwordsDance"), NeutralDamage)
+				&& Step5Damage(Move, TEXT("Move.SunnyDay"), SunDamage)
+				&& Step5Damage(Move, TEXT("Move.RainDance"), RainDamage))
+			{
+				bValid &= Test.TestTrue(Move.ToString() + TEXT(" has Sun < neutral < Rain damage"),
+					SunDamage < NeutralDamage && NeutralDamage < RainDamage);
+			}
+			else bValid = false;
+		}
+		int32 DragonNeutral = 0, DragonMisty = 0;
+		if (Step5Damage(TEXT("Move.DragonClaw"), TEXT("Move.SwordsDance"), DragonNeutral)
+			&& Step5Damage(TEXT("Move.DragonClaw"), TEXT("Move.MistyTerrain"), DragonMisty))
+		{
+			bValid &= Test.TestTrue(TEXT("Grounded Dragon Claw has Misty < neutral damage"), DragonMisty < DragonNeutral);
+		}
+		else bValid = false;
+
 		FSetupSpec SunControl = ConditionSpec(11431, {TEXT("Move.SwordsDance")}, {TEXT("Move.Flamethrower")});
 		GroundPlayer(Sun); GroundPlayer(SunControl);
 		bValid &= ComparePlayerDamage(Test, Fixture, TEXT("Sun Fire boost"), Sun,
@@ -466,7 +510,7 @@ namespace BattleCanonicalConditionPrivate
 
 		FSetupSpec Sand = ConditionSpec(11434, {TEXT("Move.Sandstorm")}, {TEXT("Move.SwordsDance")});
 		FSetupSpec SandImmune = ConditionSpec(11435, {TEXT("Move.Sandstorm")}, {TEXT("Move.SwordsDance")});
-		SetPlayerSpecies(Sand, TEXT("Species.Clefable"), TEXT("Ability.SpeedBoost"));
+		SetPlayerSpecies(Sand, TEXT("Species.Charizard"), TEXT("Ability.Blaze"));
 		SetPlayerSpecies(SandImmune, TEXT("Species.Excadrill"), TEXT("Ability.MoldBreaker"));
 		FBattleSetup SandSetup; FBattleSetup SandImmuneSetup;
 		FRunEvidence SandEvidence; FRunEvidence SandImmuneEvidence;
@@ -807,8 +851,8 @@ bool FC11AHazardGroundingSwitch::RunTest(const FString& Parameters)
 		{TEXT("Heavy-Duty Boots"), TEXT("Item.HeavyDutyBoots"), TEXT("Species.Venusaur"), TEXT("Ability.Overgrow"), INDEX_NONE},
 		{TEXT("Air Balloon"), TEXT("Item.AirBalloon"), TEXT("Species.Venusaur"), TEXT("Ability.Overgrow"), INDEX_NONE},
 		{TEXT("Levitate"), NAME_None, TEXT("Species.Rotom"), TEXT("Ability.Levitate"), INDEX_NONE},
-		{TEXT("ordinary grounded"), NAME_None, TEXT("Species.Clefable"), TEXT("Ability.SpeedBoost"), INDEX_NONE},
-		{TEXT("switch-in faint"), NAME_None, TEXT("Species.Clefable"), TEXT("Ability.SpeedBoost"), 1}};
+		{TEXT("ordinary grounded"), NAME_None, TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), INDEX_NONE},
+		{TEXT("switch-in faint"), NAME_None, TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), 1}};
 	bool bValid = true;
 	for (int32 CaseIndex = 0; CaseIndex < UE_ARRAY_COUNT(Cases); ++CaseIndex)
 	{
@@ -899,8 +943,8 @@ bool FC11AEndTurnOrdering::RunTest(const FString& Parameters)
 		{FName(TEXT("Move.Toxic")), FName(TEXT("Move.LeechSeed")),
 			FName(TEXT("Move.Sandstorm")), FName(TEXT("Move.SwordsDance"))},
 		{FName(TEXT("Move.SwordsDance"))});
-	Spec.Battlers[1].SpeciesId = TEXT("Species.Clefable");
-	Spec.Battlers[1].AbilityId = TEXT("Ability.SpeedBoost");
+	Spec.Battlers[1].SpeciesId = TEXT("Species.Blastoise");
+	Spec.Battlers[1].AbilityId = TEXT("Ability.Torrent");
 	if (!Build(*this, Spec, Fixture, Setup)) return false;
 	const TArray<TPair<FName, FName>> Turns = {
 		{FName(TEXT("Move.Toxic")), FName(TEXT("Move.SwordsDance"))},

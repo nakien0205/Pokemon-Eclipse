@@ -20,7 +20,7 @@ namespace BattleCanonicalSingleEffectsPrivate
 		{TEXT("Species.Gyarados"), TEXT("Ability.Intimidate")},
 		{TEXT("Species.Rotom"), TEXT("Ability.Levitate")},
 		{TEXT("Species.Pelipper"), TEXT("Ability.Drizzle")},
-		{TEXT("Species.Clefable"), TEXT("Ability.SpeedBoost")},
+		{TEXT("Species.Blastoise"), TEXT("Ability.Torrent")},
 		{TEXT("Species.Clefable"), TEXT("Ability.MagicGuard")},
 		{TEXT("Species.Excadrill"), TEXT("Ability.MoldBreaker")}};
 
@@ -220,7 +220,7 @@ namespace BattleCanonicalSingleEffectsPrivate
 				return false;
 			}
 		}
-		return Test.TestEqual(TEXT("All 62 production moves have an integration path"), Exercised.Num(), 62);
+		return Test.TestEqual(TEXT("All 72 production moves have an integration path"), Exercised.Num(), 72);
 	}
 
 	bool RunMajorStatusMatrix(FAutomationTestBase& Test, const FCatalogFixture& Fixture)
@@ -405,6 +405,90 @@ namespace BattleCanonicalSingleEffectsPrivate
 		};
 		if (!LockTurn(Engine, Provider, Evidence, Error) || !ExecuteLockedQueue(Engine, Evidence, Error)) return false;
 		return !bEndTurn || Engine.GetSnapshot().GetPhase() != EBattlePhase::EndOfTurn || ResolveEndTurn(Engine, Evidence, Error);
+	}
+
+	bool RunStep5SimpleEffectProofs(FAutomationTestBase& Test, const FCatalogFixture& Fixture)
+	{
+		struct FCase
+		{
+			const TCHAR* Move;
+			const TCHAR* Condition;
+			EBattleStat Stat;
+			int32 Stage;
+			int32 Chance;
+		};
+		const FCase Cases[] = {
+			{TEXT("Move.Ember"), TEXT("Condition.Burn"), EBattleStat::Attack, 0, 10},
+			{TEXT("Move.WaterPulse"), TEXT("Condition.Confusion"), EBattleStat::Attack, 0, 20},
+			{TEXT("Move.Leer"), nullptr, EBattleStat::Defense, -1, 1},
+			{TEXT("Move.Crunch"), nullptr, EBattleStat::Defense, -1, 20},
+			{TEXT("Move.NastyPlot"), nullptr, EBattleStat::SpecialAttack, 2, 1}};
+		bool bValid = true;
+		for (const FCase& Case : Cases)
+		{
+			const FBattleMoveDefinition* Move = Fixture.Catalog.FindMove(MakeDefinitionId<FMoveId>(Case.Move));
+			if (!Test.TestNotNull(FString(Case.Move) + TEXT(" is catalog-backed"), Move)) return false;
+			bValid &= Test.TestTrue(FString(Case.Move) + TEXT(" has the exact condition or stat descriptor and chance"),
+				Move->Effects.ContainsByPredicate([&Case](const FBattleMoveEffectDescriptor& Effect)
+				{
+					return Effect.ChanceNumerator == Case.Chance
+						&& Effect.ChanceDenominator == (Case.Chance == 1 ? 1 : 100)
+						&& (Case.Condition != nullptr
+							? Effect.Kind == EBattleMoveEffectKind::ApplyCondition
+								&& Effect.ConditionId == MakeDefinitionId<FConditionId>(Case.Condition)
+							: Effect.Kind == EBattleMoveEffectKind::ModifyStatStage
+								&& Effect.Stat == Case.Stat && Effect.MagnitudeNumerator == Case.Stage
+								&& Effect.MagnitudeDenominator == 1);
+				}));
+			const FName MoveName(Case.Move);
+			FBattleSetup Setup;
+			FString Error;
+			if (!TryBuildSetup(Fixture.Catalog,
+				InteractionSpec(11550, {MoveName}, {TEXT("Move.SwordsDance")}), Setup, Error))
+			{
+				Test.AddError(Error);
+				return false;
+			}
+			const FDriveFunction Drive = [MoveName](FBattleEngine& Engine, FRunEvidence& Evidence, FString& DriveError)
+			{
+				return RunTurn(Engine, Evidence, DriveError, MoveName, TEXT("Move.SwordsDance"), false);
+			};
+			FRunEvidence Evidence;
+			if (!RunDeterministicTwins(Test, Case.Move, Fixture.Catalog, Setup, Drive, &Evidence, 5)) return false;
+			const FBattleEvent* Used = FindMoveUsed(Evidence.Replay, MoveName);
+			const uint64 SubjectId = Case.Stat == EBattleStat::SpecialAttack ? 11 : 21;
+			const FBattleObservedBattler* Subject = Evidence.Replay.GetFinalSnapshot().FindObservedBattler(MakeNumericId<FBattlerId>(SubjectId));
+			bool bChanged = false;
+			if (Subject != nullptr)
+			{
+				if (Case.Condition != nullptr)
+				{
+					const FConditionId Condition = MakeDefinitionId<FConditionId>(Case.Condition);
+					bChanged = Subject->MajorStatusId == Condition
+						|| (Condition == MakeDefinitionId<FConditionId>(TEXT("Condition.Confusion"))
+							&& Evidence.Replay.GetRandomTrace().ContainsByPredicate([](const FBattleRandomDraw& Draw)
+								{ return Draw.RulePurpose == MakeDefinitionId<FDefinitionId>(TEXT("Rule.Volatile.Confusion.ActionGate")); }));
+				}
+				else
+				{
+					int32 Stage = 0;
+					bChanged = Subject->StatStages.TryGetStage(Case.Stat, Stage) && Stage == Case.Stage;
+				}
+			}
+			bValid &= Test.TestTrue(FString(Case.Move) + TEXT(" changes authoritative state and publishes its own effect fact"),
+				bChanged && Used != nullptr && CountActionEvents(Evidence.Replay, Used->GetActionId(),
+					Case.Condition ? EBattleEventType::StatusChanged : EBattleEventType::StatStageChanged) > 0);
+			if (Case.Chance != 1)
+			{
+				const FBattleRandomDraw* Chance = Evidence.Replay.GetRandomTrace().FindByPredicate(
+					[](const FBattleRandomDraw& Draw) { return Draw.RulePurpose == MakeDefinitionId<FDefinitionId>(TEXT("Rule.C05B.SecondaryChance")); });
+				bValid &= Test.TestTrue(FString(Case.Move) + TEXT(" passes its exact secondary-chance branch"),
+					Chance != nullptr && Chance->InclusiveMinimum == 0 && Chance->InclusiveMaximum == 99
+					&& Chance->Result < static_cast<uint32>(Case.Chance));
+			}
+			bValid &= ValidateGlobalInvariants(Test, Fixture.Catalog, Evidence, Case.Move);
+		}
+		return bValid;
 	}
 
 	bool HasUnavailableMove(
@@ -809,6 +893,7 @@ bool FC11AStatusVolatileCrossInteractions::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The catalog manifest is exact before the move sweep"),
 		ValidateCoverageManifest(*this, Fixture.Catalog));
 	return RunMoveSweep(*this, Fixture)
+		&& RunStep5SimpleEffectProofs(*this, Fixture)
 		&& RunMajorStatusMatrix(*this, Fixture)
 		&& RunVolatileCrossMatrix(*this, Fixture)
 		&& RunRemainingVolatileBehaviorMatrix(*this, Fixture);

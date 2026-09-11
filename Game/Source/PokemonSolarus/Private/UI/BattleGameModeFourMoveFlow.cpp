@@ -403,6 +403,25 @@ bool ABattleGameMode::TryAdvanceLockedFightTurn(FString& OutError)
 		{
 			ActionEvents.Append(Resolution.GetEvents().GetData(), Resolution.GetEvents().Num());
 		};
+		auto PresentCanceledAction = [&]()
+		{
+			const bool bHasPublicCancellation = ActionEvents.ContainsByPredicate(
+				[&CurrentAction](const FBattleEvent& Event)
+				{
+					return Event.GetActionId() == CurrentAction->ActionId
+						&& Event.GetType() == EBattleEventType::ActionCanceled
+						&& Event.GetVisibility().Level == EBattleVisibilityLevel::Public
+						&& Event.GetSource().BattlerId == CurrentAction->Decision.GetActingBattlerId();
+				});
+			if (!bHasPublicCancellation)
+			{
+				OutError = TEXT("The Fight action ended without a matching public cancellation fact.");
+				return false;
+			}
+			const FBattleSnapshot AfterSnapshot = BattleEngine->GetSnapshotForObserver(LocalTrainerId);
+			return TryPresentFightActionFeedback(CurrentAction.GetValue(), BeforeSnapshot,
+				AfterSnapshot, ActionEvents, OutError);
+		};
 
 		const FBattleResolution MoveCommit =
 			BattleEngine->CommitCurrentMoveAfterPreMoveGates();
@@ -416,8 +435,7 @@ bool ABattleGameMode::TryAdvanceLockedFightTurn(FString& OutError)
 		AppendEvents(MoveCommit);
 		if (!BattleEngine->GetCurrentLockedAction().IsSet())
 		{
-			OutError = TEXT("The playable Fight action ended before publishing move feedback.");
-			return false;
+			return PresentCanceledAction();
 		}
 
 		const FBattleResolution TargetResolution =
@@ -432,8 +450,7 @@ bool ABattleGameMode::TryAdvanceLockedFightTurn(FString& OutError)
 		AppendEvents(TargetResolution);
 		if (!BattleEngine->GetCurrentLockedAction().IsSet())
 		{
-			OutError = TEXT("The playable Fight action ended before effect feedback.");
-			return false;
+			return PresentCanceledAction();
 		}
 
 		const FBattleResolution EffectResolution =

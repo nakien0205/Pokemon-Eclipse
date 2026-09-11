@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import sys
 import unittest
@@ -176,7 +177,7 @@ class BattleSourceValidationTests(unittest.TestCase):
 
     def test_assigned_move_requires_presentation_data(self):
         def mutate(docs):
-            docs["move_presentations"][0]["Name"] = "Move.QuickAttack"
+            self.move({"moves": docs["move_presentations"]}, "Move.Scratch")["Name"] = "Move.Swift"
 
         result = self.validate(mutate)
         self.assertTrue(
@@ -190,7 +191,7 @@ class BattleSourceValidationTests(unittest.TestCase):
             result.diagnostics,
         )
 
-    def test_step1_loadout_is_exact(self):
+    def test_step5_loadout_is_exact(self):
         def mutate(docs):
             docs["runtime_scenario"][0]["PartyEntries"][0]["Moves"][0][
                 "MoveId"
@@ -206,6 +207,99 @@ class BattleSourceValidationTests(unittest.TestCase):
             ),
             result.diagnostics,
         )
+
+    def test_step5_profile_counts_and_learnset_facts(self):
+        result = self.validate(families=validation.STEP5_IMPORT_FAMILIES)
+        self.assertTrue(result.is_valid, result.diagnostics)
+        self.assertEqual(("species_forms", "moves", "display_names", "move_presentations", "runtime_scenario"), result.import_families)
+        docs = self.valid_documents
+        self.assertEqual((54, 72, 20, 54), tuple(len(docs[f]) for f in ("species_forms", "moves", "move_presentations", "move_learnsets")))
+        learnsets = docs["move_learnsets"]
+        self.assertEqual(762, sum(len(r["LevelUpMoves"]) for r in learnsets))
+        self.assertEqual(13, sum(len(r["EvolutionMoves"]) for r in learnsets))
+        facts = {e["MoveId"] for r in learnsets for f in ("LevelUpMoves", "EvolutionMoves") for e in r[f]}
+        self.assertEqual(228, len(facts))
+        original_moves = {r["Name"] for r in docs["moves"][:62]}
+        self.assertEqual(190, len(facts - original_moves))
+        self.assertEqual(180, len(facts - {r["Name"] for r in docs["moves"]}))
+        for family, digest in validation.ACCEPTED_STEP5_HASHES.items():
+            self.assertEqual(digest, hashlib.sha256(self.valid_raw_documents[family]).hexdigest().upper())
+
+    def test_learnset_schema_and_identity_fail_with_precise_diagnostics(self):
+        cases = [
+            (lambda r: r.pop("EvolutionMoves"), "EvolutionMoves", "field.missing"),
+            (lambda r: r.update(MachineMoves=[]), "MachineMoves", "field.extra"),
+            (lambda r: r.update(Name="Learnset.Wrong.USUM"), "Name", "identity.invalid"),
+            (lambda r: r.update(RulesetId="Ruleset.SV"), "RulesetId", "ruleset.mismatch"),
+            (lambda r: r.update(SpeciesFormId="Species.Missing"), "SpeciesFormId", "reference.missing"),
+            (lambda r: r.update(LevelUpMoves=None), "LevelUpMoves", "field.type"),
+            (lambda r: r["LevelUpMoves"][0].update(Level=0), "LevelUpMoves[0].Level", "range.invalid"),
+            (lambda r: r["LevelUpMoves"][0].update(Level=True), "LevelUpMoves[0].Level", "field.type"),
+            (lambda r: r["LevelUpMoves"][0].update(Order=1), "LevelUpMoves[0].Order", "order.invalid"),
+            (lambda r: r["LevelUpMoves"][0].update(MoveId="Move.Bad.Id"), "LevelUpMoves[0].MoveId", "identity.invalid"),
+            (lambda r: r["LevelUpMoves"][0].update(MoveId="Item.Potion"), "LevelUpMoves[0].MoveId", "family.mismatch"),
+            (lambda r: r["LevelUpMoves"][0].update(Extra=0), "LevelUpMoves[0].Extra", "field.extra"),
+        ]
+        for mutate_row, field, code in cases:
+            with self.subTest(field=field, code=code):
+                result = self.validate(lambda docs: mutate_row(docs["move_learnsets"][0]))
+                self.assertTrue(any(d.family == "move_learnsets" and d.field == field and d.code == code for d in result.diagnostics), result.diagnostics)
+
+    def test_learnset_order_duplicates_and_species_coverage(self):
+        def descending(docs):
+            docs["move_learnsets"][0]["LevelUpMoves"][0]["Level"] = 100
+        self.assertIn("order.invalid", self.codes(self.validate(descending)))
+        def duplicate(docs):
+            docs["move_learnsets"][1] = copy.deepcopy(docs["move_learnsets"][0])
+        self.assertIn("identity.duplicate", self.codes(self.validate(duplicate)))
+        self.assertIn("reference.mismatch", self.codes(self.validate(duplicate)))
+        self.assertIn("reference.mismatch", self.codes(self.validate(lambda d: d["move_learnsets"].pop())))
+        def evolution_order(docs):
+            row = next(r for r in docs["move_learnsets"] if r["EvolutionMoves"])
+            row["EvolutionMoves"][0]["Order"] = 1
+        self.assertIn("order.invalid", self.codes(self.validate(evolution_order)))
+
+    def test_future_move_facts_and_repeated_levels_remain_valid(self):
+        def mutate(docs):
+            entries = docs["move_learnsets"][0]["LevelUpMoves"]
+            entries[0]["MoveId"] = "Move.FutureFact"
+            entries[-1]["MoveId"] = "Move.FutureFact"
+        result = self.validate(mutate)
+        self.assertTrue(result.is_valid, result.diagnostics)
+
+    def test_each_battler_requires_exact_executable_learnset_backed_loadout(self):
+        for index in range(6):
+            with self.subTest(battler=index):
+                def wrong_pp(docs):
+                    docs["runtime_scenario"][0]["PartyEntries"][index]["Moves"][0]["PPUps"] = 1
+                self.assertIn("loadout.mismatch", self.codes(self.validate(wrong_pp)))
+                def swap(docs):
+                    moves = docs["runtime_scenario"][0]["PartyEntries"][index]["Moves"]
+                    moves[0], moves[1] = moves[1], moves[0]
+                self.assertIn("loadout.mismatch", self.codes(self.validate(swap)))
+        def missing_fact(docs):
+            for row in docs["move_learnsets"]:
+                if row["SpeciesFormId"] == "Species.Charizard":
+                    for family in ("LevelUpMoves", "EvolutionMoves"):
+                        for entry in row[family]:
+                            if entry["MoveId"] == "Move.Scratch": entry["MoveId"] = "Move.FutureFact"
+        self.assertIn("learnset.missing", self.codes(self.validate(missing_fact)))
+        result = self.validate(lambda d: self.move(d, "Move.Scratch").update(Name="Move.FutureFact"))
+        self.assertIn("reference.missing", self.codes(result))
+
+    def test_all_step5_descriptions_and_names_are_exact(self):
+        for index in range(3, 20):
+            for field in ("ShortDescription", "DisplayName"):
+                with self.subTest(row=index, field=field):
+                    result = self.validate(lambda d: d["move_presentations"][index].__setitem__(field, "Wrong"))
+                    self.assertIn("text.mismatch", self.codes(result))
+
+    def test_learnsets_are_validate_only_and_step5_order_is_fixed(self):
+        result = self.validate(families=validation.STEP5_IMPORT_FAMILIES + ("move_learnsets",))
+        self.assertIn("allowlist.validate_only", self.codes(result))
+        self.assertIn("allowlist.incomplete", self.codes(self.validate(families=tuple(reversed(validation.STEP5_IMPORT_FAMILIES)))))
+        result = self.validate(raw_mutate=lambda raw: raw.__setitem__("move_learnsets", raw["move_learnsets"] + b" "))
+        self.assertIn("hash.mismatch", self.codes(result))
 
     def test_case_folded_duplicate_is_rejected(self):
         result = self.validate(

@@ -496,46 +496,75 @@ bool FBattleRuntimeProductionDataSourceTest::RunTest(const FString& Parameters)
 		Gyarados->PartySlotId.GetIndex(), static_cast<uint8>(1));
 	TestEqual(TEXT("Ninetales is canonical opponent party slot two"),
 		Ninetales->PartySlotId.GetIndex(), static_cast<uint8>(2));
-	TestEqual(TEXT("Charizard has the exact two-move selector loadout"),
-		Charizard->Moves.Num(), 2);
-	TestMoveAt(*this, TEXT("Charizard first"), *Charizard, 0,
-		MakeDefinitionId<FMoveId>(TEXT("Move.Swift")), 20);
-	TestMoveAt(*this, TEXT("Charizard second"), *Charizard, 1,
-		MakeDefinitionId<FMoveId>(TEXT("Move.Earthquake")), 10);
-	for (const FBattlePartyEntrySetup* Venusaur : {PlayerVenusaur, OpponentVenusaur})
-	{
-		TestEqual(TEXT("Venusaur has the exact two-move selector loadout"),
-			Venusaur->Moves.Num(), 2);
-		TestMoveAt(*this, TEXT("Venusaur first"), *Venusaur, 0,
+	TSet<FMoveId> AssignedMoves;
+	TestEqual(TEXT("Charizard has four approved moves"), Charizard->Moves.Num(), 4);
+	TestMoveAt(*this, TEXT("Charizard slot 0"), *Charizard, 0,
+		MakeDefinitionId<FMoveId>(TEXT("Move.Scratch")), 35);
+	TestMoveAt(*this, TEXT("Charizard slot 1"), *Charizard, 1,
+		MakeDefinitionId<FMoveId>(TEXT("Move.Ember")), 25);
+	TestMoveAt(*this, TEXT("Charizard slot 2"), *Charizard, 2,
+		MakeDefinitionId<FMoveId>(TEXT("Move.DragonClaw")), 15);
+	TestMoveAt(*this, TEXT("Charizard slot 3"), *Charizard, 3,
+		MakeDefinitionId<FMoveId>(TEXT("Move.Flamethrower")), 15);
+	for (const FBattleMoveSlotSetup& Move : Charizard->Moves) AssignedMoves.Add(Move.MoveId);
+	TestEqual(TEXT("PlayerVenusaur has four approved moves"), PlayerVenusaur->Moves.Num(), 4);
+	TestMoveAt(*this, TEXT("PlayerVenusaur slot 0"), *PlayerVenusaur, 0,
 		MakeDefinitionId<FMoveId>(TEXT("Move.VineWhip")), 25);
-		TestMoveAt(*this, TEXT("Venusaur second"), *Venusaur, 1,
-		MakeDefinitionId<FMoveId>(TEXT("Move.Earthquake")), 10);
-	}
-	for (const TPair<const TCHAR*, const FBattlePartyEntrySetup*>& Reserve : {
-		TPair<const TCHAR*, const FBattlePartyEntrySetup*>(TEXT("Blastoise"), Blastoise),
-		TPair<const TCHAR*, const FBattlePartyEntrySetup*>(TEXT("Gyarados"), Gyarados),
-		TPair<const TCHAR*, const FBattlePartyEntrySetup*>(TEXT("Ninetales"), Ninetales)})
-	{
-		TestEqual(FString(Reserve.Key) + TEXT(" has the temporary three-move loadout"),
-			Reserve.Value->Moves.Num(), 3);
-		TestMoveAt(*this, FString(Reserve.Key) + TEXT(" first"), *Reserve.Value, 0,
-			MakeDefinitionId<FMoveId>(TEXT("Move.VineWhip")), 25);
-		TestMoveAt(*this, FString(Reserve.Key) + TEXT(" second"), *Reserve.Value, 1,
-			MakeDefinitionId<FMoveId>(TEXT("Move.Swift")), 20);
-		TestMoveAt(*this, FString(Reserve.Key) + TEXT(" third"), *Reserve.Value, 2,
-			MakeDefinitionId<FMoveId>(TEXT("Move.Earthquake")), 10);
-	}
+	TestMoveAt(*this, TEXT("PlayerVenusaur slot 1"), *PlayerVenusaur, 1,
+		MakeDefinitionId<FMoveId>(TEXT("Move.PoisonPowder")), 35);
+	TestMoveAt(*this, TEXT("PlayerVenusaur slot 2"), *PlayerVenusaur, 2,
+		MakeDefinitionId<FMoveId>(TEXT("Move.SleepPowder")), 15);
+	TestMoveAt(*this, TEXT("PlayerVenusaur slot 3"), *PlayerVenusaur, 3,
+		MakeDefinitionId<FMoveId>(TEXT("Move.DoubleEdge")), 15);
+	for (const FBattleMoveSlotSetup& Move : PlayerVenusaur->Moves) AssignedMoves.Add(Move.MoveId);
+	TestEqual(TEXT("Blastoise has four approved moves"), Blastoise->Moves.Num(), 4);
+	TestMoveAt(*this, TEXT("Blastoise slot 0"), *Blastoise, 0,
+		MakeDefinitionId<FMoveId>(TEXT("Move.Tackle")), 35);
+	TestMoveAt(*this, TEXT("Blastoise slot 1"), *Blastoise, 1,
+		MakeDefinitionId<FMoveId>(TEXT("Move.WaterGun")), 25);
+	TestMoveAt(*this, TEXT("Blastoise slot 2"), *Blastoise, 2,
+		MakeDefinitionId<FMoveId>(TEXT("Move.Bite")), 25);
+	TestMoveAt(*this, TEXT("Blastoise slot 3"), *Blastoise, 3,
+		MakeDefinitionId<FMoveId>(TEXT("Move.WaterPulse")), 20);
+	for (const FBattleMoveSlotSetup& Move : Blastoise->Moves) AssignedMoves.Add(Move.MoveId);
+	TestEqual(TEXT("OpponentVenusaur has four approved moves"), OpponentVenusaur->Moves.Num(), 4);
+	TestMoveAt(*this, TEXT("OpponentVenusaur slot 0"), *OpponentVenusaur, 0,
+		MakeDefinitionId<FMoveId>(TEXT("Move.VineWhip")), 25);
+	TestMoveAt(*this, TEXT("OpponentVenusaur slot 1"), *OpponentVenusaur, 1,
+		MakeDefinitionId<FMoveId>(TEXT("Move.PoisonPowder")), 35);
+	TestMoveAt(*this, TEXT("OpponentVenusaur slot 2"), *OpponentVenusaur, 2,
+		MakeDefinitionId<FMoveId>(TEXT("Move.SleepPowder")), 15);
+	TestMoveAt(*this, TEXT("OpponentVenusaur slot 3"), *OpponentVenusaur, 3,
+		MakeDefinitionId<FMoveId>(TEXT("Move.DoubleEdge")), 15);
+	for (const FBattleMoveSlotSetup& Move : OpponentVenusaur->Moves) AssignedMoves.Add(Move.MoveId);
+	TestEqual(TEXT("Gyarados has four approved moves"), Gyarados->Moves.Num(), 4);
+	TestMoveAt(*this, TEXT("Gyarados slot 0"), *Gyarados, 0,
+		MakeDefinitionId<FMoveId>(TEXT("Move.Bite")), 25);
+	TestMoveAt(*this, TEXT("Gyarados slot 1"), *Gyarados, 1,
+		MakeDefinitionId<FMoveId>(TEXT("Move.Leer")), 30);
+	TestMoveAt(*this, TEXT("Gyarados slot 2"), *Gyarados, 2,
+		MakeDefinitionId<FMoveId>(TEXT("Move.AquaTail")), 10);
+	TestMoveAt(*this, TEXT("Gyarados slot 3"), *Gyarados, 3,
+		MakeDefinitionId<FMoveId>(TEXT("Move.Crunch")), 15);
+	for (const FBattleMoveSlotSetup& Move : Gyarados->Moves) AssignedMoves.Add(Move.MoveId);
+	TestEqual(TEXT("Ninetales has four approved moves"), Ninetales->Moves.Num(), 4);
+	TestMoveAt(*this, TEXT("Ninetales slot 0"), *Ninetales, 0,
+		MakeDefinitionId<FMoveId>(TEXT("Move.QuickAttack")), 30);
+	TestMoveAt(*this, TEXT("Ninetales slot 1"), *Ninetales, 1,
+		MakeDefinitionId<FMoveId>(TEXT("Move.Flamethrower")), 15);
+	TestMoveAt(*this, TEXT("Ninetales slot 2"), *Ninetales, 2,
+		MakeDefinitionId<FMoveId>(TEXT("Move.ConfuseRay")), 10);
+	TestMoveAt(*this, TEXT("Ninetales slot 3"), *Ninetales, 3,
+		MakeDefinitionId<FMoveId>(TEXT("Move.NastyPlot")), 20);
+	for (const FBattleMoveSlotSetup& Move : Ninetales->Moves) AssignedMoves.Add(Move.MoveId);
 
-	for (const FMoveId MoveId : {
-		MakeDefinitionId<FMoveId>(TEXT("Move.Swift")),
-		MakeDefinitionId<FMoveId>(TEXT("Move.Earthquake")),
-		MakeDefinitionId<FMoveId>(TEXT("Move.VineWhip"))})
+	TestEqual(TEXT("The six loadouts use eighteen distinct moves"), AssignedMoves.Num(), 18);
+	for (const FMoveId MoveId : AssignedMoves)
 	{
 		FBattleOrdinaryMoveDisplayFacts Facts;
 		TestTrue(TEXT("Every assigned ordinary move has immutable display facts"),
 			Bundle.MoveDisplays->TryResolveOrdinaryMove(MoveId, Facts));
-		TestTrue(TEXT("Every assigned ordinary move has complete localized text"),
-			Facts.Text.IsValid());
+		TestTrue(TEXT("Every assigned ordinary move has complete localized text"), Facts.Text.IsValid());
 	}
 	FBattleMovePresentationText StruggleText;
 	TestTrue(TEXT("The separate Struggle presentation is present"),
@@ -609,8 +638,8 @@ bool FBattleRuntimeProductionCatalogEquivalenceTest::RunTest(const FString& Para
 	}
 
 	TestTrue(TEXT("The imported catalog is valid"), Catalog.IsValid());
-	TestEqual(TEXT("The approved catalog has fifty-five species"), Catalog.GetSpeciesForms().Num(), 55);
-	TestEqual(TEXT("The approved catalog has sixty-two moves"), Catalog.GetMoves().Num(), 62);
+	TestEqual(TEXT("The approved catalog has fifty-four species"), Catalog.GetSpeciesForms().Num(), 54);
+	TestEqual(TEXT("The approved catalog has seventy-two moves"), Catalog.GetMoves().Num(), 72);
 	TestEqual(TEXT("The approved catalog has twenty-five natures"), Catalog.GetNatures().Num(), 25);
 	TestEqual(TEXT("The approved catalog has fourteen items"), Catalog.GetItems().Num(), 14);
 	TestEqual(TEXT("The approved catalog has forty conditions"), Catalog.GetConditions().Num(), 40);

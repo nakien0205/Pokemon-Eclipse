@@ -22,10 +22,10 @@ const TCHAR *C11BEligibilityStatus = TEXT("USER_PERMITTED_NOT_STARTED");
 const TCHAR *RuntimeTablePath = TEXT("/Game/Data/Battle/Initial/DT_BattleRuntimeScenario.DT_BattleRuntimeScenario");
 const FName RuntimeRowName(TEXT("InitialBattle"));
 const FName CatalogSnapshotName(TEXT("Catalog.InitialBattle"));
-constexpr int32 ExpectedSpecies = 8;
+constexpr int32 ExpectedSpecies = 54;
 constexpr int32 ExpectedNatures = 25;
-constexpr int32 ExpectedMoves = 62;
-constexpr int32 ExpectedAbilities = 8;
+constexpr int32 ExpectedMoves = 72;
+constexpr int32 ExpectedAbilities = 30;
 constexpr int32 ExpectedItems = 14;
 constexpr int32 ExpectedConditions = 40;
 template <typename IdType> FString NumericIdText(const IdType &Id)
@@ -334,7 +334,7 @@ bool TryLoadProductionFixture(FAutomationTestBase &Test, FCatalogFixture &OutFix
 	if (Catalog.GetSpeciesForms().Num() != ExpectedSpecies || Catalog.GetNatures().Num() != ExpectedNatures || Catalog.GetMoves().Num() != ExpectedMoves || Catalog.GetAbilities().Num() != ExpectedAbilities ||
 		Catalog.GetItems().Num() != ExpectedItems || Catalog.GetConditions().Num() != ExpectedConditions || !Catalog.GetTypeChart().IsValid())
 	{
-		OutError = TEXT("The production catalog inventory differs from the accepted C10B counts.");
+		OutError = TEXT("The production catalog inventory differs from the current playable catalog counts.");
 		return false;
 	}
 	OutFixture.Catalog = Catalog;
@@ -349,10 +349,10 @@ bool TryLoadProductionFixture(FAutomationTestBase &Test, FCatalogFixture &OutFix
 	Bundle.Reset();
 	RuntimeTable = nullptr;
 	Tables = FBattleDataTableSet();
-	Test.TestEqual(TEXT("C11A production species count"), OutFixture.Catalog.GetSpeciesForms().Num(), 8);
+	Test.TestEqual(TEXT("C11A production species count"), OutFixture.Catalog.GetSpeciesForms().Num(), 54);
 	Test.TestEqual(TEXT("C11A production nature count"), OutFixture.Catalog.GetNatures().Num(), 25);
-	Test.TestEqual(TEXT("C11A production move count"), OutFixture.Catalog.GetMoves().Num(), 62);
-	Test.TestEqual(TEXT("C11A production Ability count"), OutFixture.Catalog.GetAbilities().Num(), 8);
+	Test.TestEqual(TEXT("C11A production move count"), OutFixture.Catalog.GetMoves().Num(), 72);
+	Test.TestEqual(TEXT("C11A production Ability count"), OutFixture.Catalog.GetAbilities().Num(), 30);
 	Test.TestEqual(TEXT("C11A production item count"), OutFixture.Catalog.GetItems().Num(), 14);
 	Test.TestEqual(TEXT("C11A production condition count"), OutFixture.Catalog.GetConditions().Num(), 40);
 	Test.TestEqual(TEXT("C11A runtime setup catalog reference"), OutFixture.ProductionSetup.GetCatalogReference().SnapshotId.GetName(), CatalogSnapshotName);
@@ -899,23 +899,169 @@ bool RunDeterministicTwins(FAutomationTestBase &Test, const FString &Label, cons
 bool ValidateCoverageManifest(FAutomationTestBase &Test, const FBattleDefinitionCatalog &Catalog)
 {
 	using namespace BattleCanonicalIntegrationSupportPrivate;
-	const TArray<FName> Species =
-		Names({TEXT("Species.Charizard"), TEXT("Species.Clefable"), TEXT("Species.Excadrill"), TEXT("Species.Gyarados"), TEXT("Species.Pelipper"), TEXT("Species.Rotom"), TEXT("Species.Venusaur")});
+	const TArray<FName> Species = Names({
+		TEXT("Species.Charizard"),
+		TEXT("Species.Venusaur"),
+		TEXT("Species.Gyarados"),
+		TEXT("Species.Rotom"),
+		TEXT("Species.Pelipper"),
+		TEXT("Species.Clefable"),
+		TEXT("Species.Excadrill"),
+		TEXT("Species.Bulbasaur"),
+		TEXT("Species.Ivysaur"),
+		TEXT("Species.Charmander"),
+		TEXT("Species.Charmeleon"),
+		TEXT("Species.Squirtle"),
+		TEXT("Species.Wartortle"),
+		TEXT("Species.Blastoise"),
+		TEXT("Species.Caterpie"),
+		TEXT("Species.Metapod"),
+		TEXT("Species.Butterfree"),
+		TEXT("Species.Weedle"),
+		TEXT("Species.Kakuna"),
+		TEXT("Species.Beedrill"),
+		TEXT("Species.Pidgey"),
+		TEXT("Species.Pidgeotto"),
+		TEXT("Species.Pidgeot"),
+		TEXT("Species.Rattata"),
+		TEXT("Species.Raticate"),
+		TEXT("Species.Spearow"),
+		TEXT("Species.Fearow"),
+		TEXT("Species.Ekans"),
+		TEXT("Species.Arbok"),
+		TEXT("Species.Pikachu"),
+		TEXT("Species.Raichu"),
+		TEXT("Species.Sandshrew"),
+		TEXT("Species.Sandslash"),
+		TEXT("Species.NidoranF"),
+		TEXT("Species.Nidorina"),
+		TEXT("Species.Nidoqueen"),
+		TEXT("Species.NidoranM"),
+		TEXT("Species.Nidorino"),
+		TEXT("Species.Nidoking"),
+		TEXT("Species.Clefairy"),
+		TEXT("Species.Vulpix"),
+		TEXT("Species.Ninetales"),
+		TEXT("Species.Jigglypuff"),
+		TEXT("Species.Wigglytuff"),
+		TEXT("Species.Zubat"),
+		TEXT("Species.Golbat"),
+		TEXT("Species.Oddish"),
+		TEXT("Species.Gloom"),
+		TEXT("Species.Vileplume"),
+		TEXT("Species.Paras"),
+		TEXT("Species.Parasect"),
+		TEXT("Species.Venonat"),
+		TEXT("Species.Venomoth"),
+		TEXT("Species.Diglett")});
 	const TArray<FName> Natures =
 		Names({TEXT("Nature.Adamant"), TEXT("Nature.Bashful"), TEXT("Nature.Bold"),	 TEXT("Nature.Brave"),	 TEXT("Nature.Calm"),	TEXT("Nature.Careful"), TEXT("Nature.Docile"), TEXT("Nature.Gentle"), TEXT("Nature.Hardy"),
 			   TEXT("Nature.Hasty"),   TEXT("Nature.Impish"),  TEXT("Nature.Jolly"), TEXT("Nature.Lax"),	 TEXT("Nature.Lonely"), TEXT("Nature.Mild"),	TEXT("Nature.Modest"), TEXT("Nature.Naive"),  TEXT("Nature.Naughty"),
 			   TEXT("Nature.Quiet"),   TEXT("Nature.Quirky"),  TEXT("Nature.Rash"),	 TEXT("Nature.Relaxed"), TEXT("Nature.Sassy"),	TEXT("Nature.Serious"), TEXT("Nature.Timid")});
-	const TArray<FName> Moves = Names({TEXT("Move.AuroraVeil"),		TEXT("Move.Bite"),			TEXT("Move.BrickBreak"),	  TEXT("Move.BulletSeed"),	TEXT("Move.ConfuseRay"),   TEXT("Move.Defog"),		  TEXT("Move.Disable"),
-									   TEXT("Move.DoubleEdge"),		TEXT("Move.Earthquake"),	TEXT("Move.ElectricTerrain"), TEXT("Move.Encore"),		TEXT("Move.Flamethrower"), TEXT("Move.Fly"),		  TEXT("Move.FollowMe"),
-									   TEXT("Move.GigaDrain"),		TEXT("Move.GrassyTerrain"), TEXT("Move.HelpingHand"),	  TEXT("Move.HyperBeam"),	TEXT("Move.IceBeam"),	   TEXT("Move.KnockOff"),	  TEXT("Move.LeechSeed"),
-									   TEXT("Move.LightScreen"),	TEXT("Move.MagicRoom"),		TEXT("Move.MeanLook"),		  TEXT("Move.Mist"),		TEXT("Move.MistyTerrain"), TEXT("Move.PoisonPowder"), TEXT("Move.Protect"),
-									   TEXT("Move.PsychicTerrain"), TEXT("Move.QuickAttack"),	TEXT("Move.RainDance"),		  TEXT("Move.RapidSpin"),	TEXT("Move.Recover"),	   TEXT("Move.Recycle"),	  TEXT("Move.Reflect"),
-									   TEXT("Move.Roar"),			TEXT("Move.Safeguard"),		TEXT("Move.Sandstorm"),		  TEXT("Move.SleepPowder"), TEXT("Move.Snowscape"),	   TEXT("Move.SolarBeam"),	  TEXT("Move.Spikes"),
-									   TEXT("Move.StealthRock"),	TEXT("Move.StickyWeb"),		TEXT("Move.Substitute"),	  TEXT("Move.SunnyDay"),	TEXT("Move.Swift"),		   TEXT("Move.SwordsDance"),  TEXT("Move.Tailwind"),
-									   TEXT("Move.Taunt"),			TEXT("Move.Thief"),			TEXT("Move.Thunder"),		  TEXT("Move.ThunderWave"), TEXT("Move.Toxic"),		   TEXT("Move.ToxicSpikes"),  TEXT("Move.Trick"),
-									   TEXT("Move.TrickRoom"),		TEXT("Move.Uturn"),			TEXT("Move.VineWhip"),		  TEXT("Move.WillOWisp"),	TEXT("Move.WonderRoom"),   TEXT("Move.Wrap")});
-	const TArray<FName> Abilities =
-		Names({TEXT("Ability.Blaze"), TEXT("Ability.Drizzle"), TEXT("Ability.Intimidate"), TEXT("Ability.Levitate"), TEXT("Ability.MagicGuard"), TEXT("Ability.MoldBreaker"), TEXT("Ability.Overgrow"), TEXT("Ability.SpeedBoost")});
+	const TArray<FName> Moves = Names({
+		TEXT("Move.Flamethrower"),
+		TEXT("Move.VineWhip"),
+		TEXT("Move.QuickAttack"),
+		TEXT("Move.Swift"),
+		TEXT("Move.Earthquake"),
+		TEXT("Move.FollowMe"),
+		TEXT("Move.HelpingHand"),
+		TEXT("Move.SwordsDance"),
+		TEXT("Move.ThunderWave"),
+		TEXT("Move.WillOWisp"),
+		TEXT("Move.SleepPowder"),
+		TEXT("Move.IceBeam"),
+		TEXT("Move.PoisonPowder"),
+		TEXT("Move.Toxic"),
+		TEXT("Move.ConfuseRay"),
+		TEXT("Move.Bite"),
+		TEXT("Move.Protect"),
+		TEXT("Move.LeechSeed"),
+		TEXT("Move.Wrap"),
+		TEXT("Move.MeanLook"),
+		TEXT("Move.Taunt"),
+		TEXT("Move.Encore"),
+		TEXT("Move.Disable"),
+		TEXT("Move.Substitute"),
+		TEXT("Move.SolarBeam"),
+		TEXT("Move.HyperBeam"),
+		TEXT("Move.Fly"),
+		TEXT("Move.Thunder"),
+		TEXT("Move.BulletSeed"),
+		TEXT("Move.GigaDrain"),
+		TEXT("Move.DoubleEdge"),
+		TEXT("Move.Recover"),
+		TEXT("Move.Uturn"),
+		TEXT("Move.Roar"),
+		TEXT("Move.KnockOff"),
+		TEXT("Move.Trick"),
+		TEXT("Move.Thief"),
+		TEXT("Move.Recycle"),
+		TEXT("Move.RapidSpin"),
+		TEXT("Move.Defog"),
+		TEXT("Move.BrickBreak"),
+		TEXT("Move.SunnyDay"),
+		TEXT("Move.RainDance"),
+		TEXT("Move.Sandstorm"),
+		TEXT("Move.Snowscape"),
+		TEXT("Move.ElectricTerrain"),
+		TEXT("Move.GrassyTerrain"),
+		TEXT("Move.MistyTerrain"),
+		TEXT("Move.PsychicTerrain"),
+		TEXT("Move.Spikes"),
+		TEXT("Move.ToxicSpikes"),
+		TEXT("Move.StealthRock"),
+		TEXT("Move.StickyWeb"),
+		TEXT("Move.Reflect"),
+		TEXT("Move.LightScreen"),
+		TEXT("Move.AuroraVeil"),
+		TEXT("Move.TrickRoom"),
+		TEXT("Move.MagicRoom"),
+		TEXT("Move.WonderRoom"),
+		TEXT("Move.Tailwind"),
+		TEXT("Move.Safeguard"),
+		TEXT("Move.Mist"),
+		TEXT("Move.Scratch"),
+		TEXT("Move.Ember"),
+		TEXT("Move.DragonClaw"),
+		TEXT("Move.Tackle"),
+		TEXT("Move.WaterGun"),
+		TEXT("Move.WaterPulse"),
+		TEXT("Move.Leer"),
+		TEXT("Move.AquaTail"),
+		TEXT("Move.Crunch"),
+		TEXT("Move.NastyPlot")});
+	const TArray<FName> Abilities = Names({
+		TEXT("Ability.Blaze"),
+		TEXT("Ability.Overgrow"),
+		TEXT("Ability.Intimidate"),
+		TEXT("Ability.Levitate"),
+		TEXT("Ability.Drizzle"),
+		TEXT("Ability.SpeedBoost"),
+		TEXT("Ability.MagicGuard"),
+		TEXT("Ability.MoldBreaker"),
+		TEXT("Ability.Torrent"),
+		TEXT("Ability.ShieldDust"),
+		TEXT("Ability.ShedSkin"),
+		TEXT("Ability.CompoundEyes"),
+		TEXT("Ability.Swarm"),
+		TEXT("Ability.KeenEye"),
+		TEXT("Ability.TangledFeet"),
+		TEXT("Ability.RunAway"),
+		TEXT("Ability.Guts"),
+		TEXT("Ability.Static"),
+		TEXT("Ability.SandVeil"),
+		TEXT("Ability.PoisonPoint"),
+		TEXT("Ability.Rivalry"),
+		TEXT("Ability.CuteCharm"),
+		TEXT("Ability.FlashFire"),
+		TEXT("Ability.Competitive"),
+		TEXT("Ability.InnerFocus"),
+		TEXT("Ability.Chlorophyll"),
+		TEXT("Ability.EffectSpore"),
+		TEXT("Ability.DrySkin"),
+		TEXT("Ability.TintedLens"),
+		TEXT("Ability.ArenaTrap")});
 	const TArray<FName> Items = Names({TEXT("Item.AirBalloon"), TEXT("Item.ChoiceBand"), TEXT("Item.FocusSash"), TEXT("Item.FullHeal"), TEXT("Item.HeavyDutyBoots"), TEXT("Item.HyperPotion"), TEXT("Item.Leftovers"), TEXT("Item.LifeOrb"),
 									   TEXT("Item.LumBerry"), TEXT("Item.PokeBall"), TEXT("Item.QuickClaw"), TEXT("Item.Revive"), TEXT("Item.SitrusBerry"), TEXT("Item.XAttack")});
 	const TArray<FName> Conditions = Names({TEXT("Condition.AuroraVeil"),	TEXT("Condition.Burn"),			 TEXT("Condition.Charging"),
@@ -934,9 +1080,17 @@ bool ValidateCoverageManifest(FAutomationTestBase &Test, const FBattleDefinition
 											TEXT("Condition.WonderRoom")});
 	TMap<FName, FString> Coverage; const auto Add = [&Coverage](const FName Id, const TCHAR *Path, const TCHAR *Subcase) { Coverage.Add(Id, FString(Path) + TEXT(" :: ") + Subcase + TEXT(" :: ") + Id.ToString()); };
 	for (const FName Id : Species) Add(Id, TEXT("PokemonSolarus.Battle.C11A.Single.Baseline.ProductionCatalogAndCalculatorFixtures"), TEXT("level-50 row across all 25 nature modifiers"));
-	for (const FName Id : Natures) Add(Id, TEXT("PokemonSolarus.Battle.C11A.Single.Baseline.ProductionCatalogAndCalculatorFixtures"), TEXT("modifier row across all 8 production species"));
+	for (const FName Id : Natures) Add(Id, TEXT("PokemonSolarus.Battle.C11A.Single.Baseline.ProductionCatalogAndCalculatorFixtures"), TEXT("modifier row across all 54 production species"));
 	for (const FName Id : Moves) Add(Id, TEXT("PokemonSolarus.Battle.C11A.Single.Status.AllMajorVolatileAndCrossInteractions"), TEXT("ID-labeled twin MoveUsed effect-path and exact-once completion"));
+	const TSet<FName> BehaviorAbilities = {
+		TEXT("Ability.Blaze"), TEXT("Ability.Drizzle"), TEXT("Ability.Intimidate"), TEXT("Ability.Levitate"),
+		TEXT("Ability.MagicGuard"), TEXT("Ability.MoldBreaker"), TEXT("Ability.Overgrow"), TEXT("Ability.SpeedBoost")};
 	for (const FName Id : Abilities) {
+		if (!BehaviorAbilities.Contains(Id)) {
+			Add(Id, TEXT("PokemonSolarus.Battle.C11A.Single.Baseline.ProductionCatalogAndCalculatorFixtures"),
+				TEXT("catalog identity only; behavior outside Step 5"));
+			continue;
+		}
 		const TCHAR *Path = Id == TEXT("Ability.Blaze") ? TEXT("PokemonSolarus.Battle.C11A.ReplayInvariants.ObserverSnapshotsEventsAndHiddenInformation") : Id == TEXT("Ability.Levitate") ? TEXT("PokemonSolarus.Battle.C11A.Single.Conditions.HazardsGroundingItemsSwitchAndFaint") : Id == TEXT("Ability.Overgrow") || Id == TEXT("Ability.MoldBreaker") ? TEXT("PokemonSolarus.Battle.C11A.Single.Modifiers.B00BOrderTraceHpRevealAndCleanup") : TEXT("PokemonSolarus.Battle.C11A.Single.BagAbilityItem.ActionsTriggersOwnershipCleanupAndBlockedPaths");
 		const TCHAR *Subcase = Id == TEXT("Ability.Blaze") ? TEXT("low-HP public reveal and damage activation") : Id == TEXT("Ability.Levitate") ? TEXT("switch-in hazard grounding exception") : Id == TEXT("Ability.Overgrow") ? TEXT("B00B modifier trace row") : Id == TEXT("Ability.MoldBreaker") ? TEXT("public Ground damage through Levitate while the control remains immune") : TEXT("ID-specific entry or end-turn activation matrix"); Add(Id, Path, Subcase); }
 	for (const FName Id : Items) {
@@ -1042,8 +1196,6 @@ bool ValidateCoverageManifest(FAutomationTestBase &Test, const FBattleDefinition
 	const FDeferredGap DeferredGaps[] = {
 		{TEXT("C11A-DATA-001"), TEXT("TryGetWeatherDirectDefensiveModifierQ12 Snow physical-defense branch"), TEXT("accepted catalog has no Ice species/form"), TEXT("compare the same physical hit against an Ice defender with and without Snow")},
 		{TEXT("C11A-DATA-002"), TEXT("TryGetWeatherDirectDefensiveModifierQ12 Sandstorm special-defense branch"), TEXT("accepted catalog has no Rock species/form"), TEXT("compare the same special hit against a Rock defender with and without Sandstorm")},
-		{TEXT("C11A-DATA-003"), TEXT("TryGetWeatherDamageModifierQ12 Water branches"), TEXT("accepted catalog has no damaging Water move"), TEXT("compare Water damage in Sun Rain and neutral weather")},
-		{TEXT("C11A-DATA-004"), TEXT("TryGetTerrainFinalDamageModifierQ12 Misty Dragon branch"), TEXT("accepted catalog has no damaging Dragon move"), TEXT("compare Dragon damage against a grounded target with and without Misty Terrain")},
 		{TEXT("C11A-DATA-005"), TEXT("screen and Safeguard BypassesSideProtection branches"), TEXT("accepted catalog has no damaging bypass move and no major-status bypass move"), TEXT("exercise both bypass exceptions through the public engine after catalog expansion")},
 		{TEXT("C11A-DATA-006"), TEXT("eight-turn field-side duration extension"), TEXT("accepted catalog has no set-condition effect authored with duration 8"), TEXT("assert extended duration creation decrement and expiry after a qualifying descriptor is approved")}};
 	for (const FDeferredGap &Gap : DeferredGaps)
@@ -1057,8 +1209,10 @@ bool ValidateCoverageManifest(FAutomationTestBase &Test, const FBattleDefinition
 	}
 	bValid &= Test.TestFalse(TEXT("C11A-DATA-001 remains deferred until an Ice species exists"), HasSpeciesType(EPokemonType::Ice));
 	bValid &= Test.TestFalse(TEXT("C11A-DATA-002 remains deferred until a Rock species exists"), HasSpeciesType(EPokemonType::Rock));
-	bValid &= Test.TestFalse(TEXT("C11A-DATA-003 remains deferred until a damaging Water move exists"), HasDamagingMoveType(EPokemonType::Water));
-	bValid &= Test.TestFalse(TEXT("C11A-DATA-004 remains deferred until a damaging Dragon move exists"), HasDamagingMoveType(EPokemonType::Dragon));
+	bValid &= Test.TestTrue(TEXT("C11A-DATA-003 has damaging Water moves for existing weather proofs"), HasDamagingMoveType(EPokemonType::Water));
+	bValid &= Test.TestTrue(TEXT("C11A-DATA-004 has a damaging Dragon move for the existing Misty proof"), HasDamagingMoveType(EPokemonType::Dragon));
+	Test.AddInfo(FString::Printf(TEXT("C11A-DATA-003 VERIFIED_STEP5 | %s | Water Gun and Water Pulse Sun/neutral/Rain damage"), FieldPath));
+	Test.AddInfo(FString::Printf(TEXT("C11A-DATA-004 VERIFIED_STEP5 | %s | grounded Dragon Claw Misty/neutral damage"), FieldPath));
 	bValid &= Test.TestFalse(TEXT("C11A-DATA-005 damaging bypass remains deferred"), bHasDamagingBypassMove);
 	bValid &= Test.TestFalse(TEXT("C11A-DATA-005 status bypass remains deferred"), bHasStatusBypassMove);
 	bValid &= Test.TestFalse(TEXT("C11A-DATA-006 extended duration remains deferred"), bHasExtendedConditionEffect);
@@ -1068,7 +1222,7 @@ bool ValidateCoverageManifest(FAutomationTestBase &Test, const FBattleDefinition
 	bValid &= ValidateDefinitionSet(Test, TEXT("Ability"), Catalog.GetAbilities(), Abilities, [](const FBattleAbilityDefinition &Value) { return Value.Id.GetDefinitionId().GetName(); });
 	bValid &= ValidateDefinitionSet(Test, TEXT("Item"), Catalog.GetItems(), Items, [](const FBattleItemDefinition &Value) { return Value.Id.GetDefinitionId().GetName(); });
 	bValid &= ValidateDefinitionSet(Test, TEXT("Condition"), Catalog.GetConditions(), Conditions, [](const FBattleConditionDefinition &Value) { return Value.Id.GetDefinitionId().GetName(); });
-	bValid &= Test.TestEqual(TEXT("Coverage manifest maps every catalog definition ID once"), Coverage.Num(), 157);
+	bValid &= Test.TestEqual(TEXT("Coverage manifest maps every catalog definition ID once"), Coverage.Num(), 235);
 	for (const TPair<FName, FString> &Entry : Coverage) {
 		bValid &= Test.TestTrue(TEXT("Every coverage row names a C11A test, subcase, and exact ID"), Entry.Value.StartsWith(TEXT("PokemonSolarus.Battle.C11A.")) && Entry.Value.Contains(TEXT(" :: ")) && Entry.Value.EndsWith(Entry.Key.ToString()));
 	}

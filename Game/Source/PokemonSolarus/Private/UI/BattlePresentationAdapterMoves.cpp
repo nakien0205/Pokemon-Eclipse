@@ -329,7 +329,7 @@ namespace
 		}
 		if (Facts.MoveId != Move.MoveId
 			|| !Facts.Text.IsValid()
-			|| Facts.Power <= 0
+			|| (Facts.Category == EBattleMoveCategory::Status ? Facts.Power != 0 : Facts.Power <= 0)
 			|| Facts.BasePP <= 0
 			|| !Move.bPPVisible
 			|| Move.MaxPP != Facts.BasePP
@@ -392,7 +392,8 @@ namespace
 		if (Effectiveness == nullptr
 			|| bDuplicateEffectiveness
 			|| !TryMapEffectiveness(Effectiveness->Value, Candidate.Effectiveness)
-			|| Candidate.Effectiveness == EBattleMoveDisplayEffectiveness::NotApplicable)
+			|| ((Candidate.Category == EBattleMoveDisplayCategory::Status)
+				!= (Candidate.Effectiveness == EBattleMoveDisplayEffectiveness::NotApplicable)))
 		{
 			SetError(OutError, EBattleSelectionErrorCode::ContradictoryMoveData,
 				TEXT("The assigned move has missing or contradictory effectiveness knowledge."),

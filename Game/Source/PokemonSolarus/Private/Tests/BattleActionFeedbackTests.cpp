@@ -4,6 +4,7 @@
 #include "Battle/BattleEvent.h"
 #include "Battle/BattleDataTableRuntimeSource.h"
 #include "BattleOpponentPolicyTestSupport.h"
+#include "BattleCanonicalIntegrationTestSupport.h"
 #include "Engine/DataTable.h"
 #include "Engine/World.h"
 #include "Misc/AutomationTest.h"
@@ -33,6 +34,26 @@ public:
 	{
 		return GameMode.TryBuildFightActionFeedback(
 			Action, BeforeSnapshot, AfterSnapshot, Events, OutMessages, OutError);
+	}
+
+	static void SetEngine(ABattleGameMode& GameMode, TUniquePtr<FBattleEngine> Engine)
+	{
+		GameMode.BattleEngine = MoveTemp(Engine);
+	}
+
+	static FBattleEngine& GetEngine(ABattleGameMode& GameMode)
+	{
+		return *GameMode.BattleEngine;
+	}
+
+	static bool Advance(ABattleGameMode& GameMode, FString& OutError)
+	{
+		return GameMode.TryAdvanceLockedFightTurn(OutError);
+	}
+
+	static void Acknowledge(ABattleGameMode& GameMode)
+	{
+		GameMode.HandleBattleFeedbackAcknowledged();
 	}
 };
 
@@ -185,12 +206,22 @@ namespace BattleActionFeedbackTests
 				OutDecision);
 	}
 
-	bool TryCreateSwiftDecision(
+	bool SubmitOpponentMove(FBattleEngine& Engine, const FName Move)
+	{
+		const TArray<FBattleDecisionRequest> Requests = Engine.GetPendingDecisionRequests();
+		FBattleDecision Decision;
+		return Requests.Num() == 1
+			&& Requests[0].GetDecisionOwnerTrainerId() == MakeNumericId<FTrainerId>(2)
+			&& TryCreateMoveDecision(Requests[0], Move, Decision)
+			&& Engine.SubmitDecision(Decision).WasAccepted();
+	}
+
+	bool TryCreateScratchDecision(
 		const FBattleDecisionRequest& Request,
 		FBattleDecision& OutDecision)
 	{
 		return TryCreateMoveDecision(
-			Request, FName(TEXT("Move.Swift")), OutDecision);
+			Request, FName(TEXT("Move.Scratch")), OutDecision);
 	}
 
 	struct FFaintActionEvidence
@@ -211,16 +242,48 @@ namespace BattleActionFeedbackTests
 		FBattleEngine& Engine,
 		const FTrainerId ObserverTrainerId,
 		const FName PlayerMoveName,
-		FFaintActionEvidence& OutFaint)
+		FFaintActionEvidence& OutFaint,
+		const FName OpponentMoveName = NAME_None,
+		FString* OutError = nullptr)
 	{
+		if (OutError != nullptr) OutError->Reset();
 		const TArray<FBattleDecisionRequest> Requests =
 			Engine.GetPendingDecisionRequests();
 		FBattleDecision PlayerDecision;
-		if (Requests.Num() != 1
-			|| !TryCreateMoveDecision(Requests[0], PlayerMoveName, PlayerDecision)
-			|| !Engine.SubmitDecision(PlayerDecision).WasAccepted()
-			|| !Engine.RunSingleOpponentUniformPolicy().WasAccepted())
+		if (Requests.Num() != 1)
 		{
+			if (OutError) *OutError = FString::Printf(TEXT("Expected one player request; found %d in phase %d."),
+				Requests.Num(), static_cast<int32>(Engine.GetSnapshot().GetPhase()));
+			return false;
+		}
+		if (!TryCreateMoveDecision(Requests[0], PlayerMoveName, PlayerDecision))
+		{
+			if (OutError)
+			{
+				TArray<FString> LegalMoveNames;
+				for (const FMoveId LegalMoveId : Requests[0].GetLegalMoveIds())
+				{
+					LegalMoveNames.Add(LegalMoveId.GetDefinitionId().GetName().ToString());
+				}
+				*OutError = FString::Printf(
+					TEXT("Move %s is not legal for trainer %lld battler %lld; legal moves: %s."),
+					*PlayerMoveName.ToString(),
+					Requests[0].GetDecisionOwnerTrainerId().GetValue(),
+					Requests[0].GetActingBattlerId().GetValue(),
+					*FString::Join(LegalMoveNames, TEXT(", ")));
+			}
+			return false;
+		}
+		if (!Engine.SubmitDecision(PlayerDecision).WasAccepted())
+		{
+			if (OutError) *OutError = TEXT("The legal player decision was rejected.");
+			return false;
+		}
+		if (OpponentMoveName.IsNone()
+			? !Engine.RunSingleOpponentUniformPolicy().WasAccepted()
+			: !SubmitOpponentMove(Engine, OpponentMoveName))
+		{
+			if (OutError) *OutError = TEXT("The opponent decision could not be accepted.");
 			return false;
 		}
 
@@ -231,9 +294,11 @@ namespace BattleActionFeedbackTests
 				Engine.GetSnapshotForObserver(ObserverTrainerId);
 			FBattleLockedAction Action;
 			TArray<FBattleEvent> Events;
+			FString ActionError;
 			if (!Before.IsValid()
-				|| !ResolveCurrentFightAction(Engine, &Action, &Events))
+				|| !ResolveCurrentFightAction(Engine, &Action, &Events, &ActionError))
 			{
+				if (OutError) *OutError = Before.IsValid() ? ActionError : TEXT("The pre-action observer snapshot is invalid.");
 				return false;
 			}
 			const FBattleEvent* Fainted = Events.FindByPredicate(
@@ -254,8 +319,18 @@ namespace BattleActionFeedbackTests
 			}
 		}
 
-		return Engine.GetSnapshot().GetPhase() == EBattlePhase::EndOfTurn
-			&& Engine.ResolveEndTurn().WasAccepted();
+		if (Engine.GetSnapshot().GetPhase() != EBattlePhase::EndOfTurn)
+		{
+			if (OutError) *OutError = FString::Printf(TEXT("The completed Fight queue ended in phase %d."),
+				static_cast<int32>(Engine.GetSnapshot().GetPhase()));
+			return false;
+		}
+		if (!Engine.ResolveEndTurn().WasAccepted())
+		{
+			if (OutError) *OutError = TEXT("End-turn resolution was rejected.");
+			return false;
+		}
+		return true;
 	}
 
 	bool TrySwitchToBlastoise(FBattleEngine& Engine)
@@ -272,7 +347,7 @@ namespace BattleActionFeedbackTests
 				Requests[0].GetActingSlotId(), SwitchDecision)
 			&& Requests[0].Allows(SwitchDecision, Rejection)
 			&& Engine.SubmitDecision(SwitchDecision).WasAccepted()
-			&& Engine.RunSingleOpponentUniformPolicy().WasAccepted()
+			&& SubmitOpponentMove(Engine, TEXT("Move.SleepPowder"))
 			&& Engine.BeginNextLockedAction().WasAccepted()
 			&& Engine.GetCurrentLockedAction().IsSet()
 			&& Engine.GetCurrentLockedAction()->Decision.GetActionKind()
@@ -280,15 +355,15 @@ namespace BattleActionFeedbackTests
 			&& Engine.ExecuteCurrentSwitch().WasAccepted();
 	}
 
-	bool SubmitCurrentSwiftTurn(FBattleEngine& Engine)
+	bool SubmitCurrentScratchTurn(FBattleEngine& Engine)
 	{
 		const TArray<FBattleDecisionRequest> Requests =
 			Engine.GetPendingDecisionRequests();
 		FBattleDecision PlayerDecision;
 		return Requests.Num() == 1
-			&& TryCreateSwiftDecision(Requests[0], PlayerDecision)
+			&& TryCreateScratchDecision(Requests[0], PlayerDecision)
 			&& Engine.SubmitDecision(PlayerDecision).WasAccepted()
-			&& Engine.RunSingleOpponentUniformPolicy().WasAccepted()
+			&& SubmitOpponentMove(Engine, TEXT("Move.VineWhip"))
 			&& ResolveCompleteFightTurn(Engine);
 	}
 
@@ -334,8 +409,8 @@ bool FBattleActionFeedbackRealRuntimeTurnTest::RunTest(const FString& Parameters
 	}
 	for (int32 Turn = 0; Turn < 4; ++Turn)
 	{
-		if (!TestTrue(TEXT("A real Swift turn resolves through the uniform opponent policy"),
-			SubmitCurrentSwiftTurn(*Bundle.Engine)))
+		if (!TestTrue(TEXT("A real Scratch turn resolves with a legal damaging opponent response"),
+			SubmitCurrentScratchTurn(*Bundle.Engine)))
 		{
 			return false;
 		}
@@ -354,7 +429,7 @@ bool FBattleActionFeedbackRealRuntimeTurnTest::RunTest(const FString& Parameters
 				SwitchRequests[0].GetActingSlotId(),
 				SwitchDecision)
 			&& Bundle.Engine->SubmitDecision(SwitchDecision).WasAccepted()
-			&& Bundle.Engine->RunSingleOpponentUniformPolicy().WasAccepted()
+			&& SubmitOpponentMove(*Bundle.Engine, TEXT("Move.VineWhip"))
 			&& Bundle.Engine->BeginNextLockedAction().WasAccepted()
 			&& Bundle.Engine->ExecuteCurrentSwitch().WasAccepted()
 			&& ResolveCompleteFightTurn(*Bundle.Engine)))
@@ -381,9 +456,9 @@ bool FBattleActionFeedbackRealRuntimeTurnTest::RunTest(const FString& Parameters
 	{
 		return false;
 	}
-	if (!TestTrue(TEXT("The real Bag decision and uniform opponent decision lock"),
+	if (!TestTrue(TEXT("The real Bag decision and legal opponent decision lock"),
 		Bundle.Engine->SubmitDecision(BagDecision).WasAccepted()
-			&& Bundle.Engine->RunSingleOpponentUniformPolicy().WasAccepted()))
+			&& SubmitOpponentMove(*Bundle.Engine, TEXT("Move.VineWhip"))))
 	{
 		return false;
 	}
@@ -409,9 +484,8 @@ bool FBattleActionFeedbackRealRuntimeTurnTest::RunTest(const FString& Parameters
 		Bundle.Engine->GetSnapshotForObserver(Bundle.LocalTrainerId);
 	const FName OpponentMoveName =
 		OpponentAction.Decision.GetMoveId().GetDefinitionId().GetName();
-	TestTrue(TEXT("The real seeded opponent selected one of Venusaur's authored moves"),
-		OpponentMoveName == FName(TEXT("Move.VineWhip"))
-			|| OpponentMoveName == FName(TEXT("Move.Earthquake")));
+	TestEqual(TEXT("The legal opponent action uses the authored Vine Whip"),
+		OpponentMoveName, FName(TEXT("Move.VineWhip")));
 	TestEqual(TEXT("The action publishes one MoveUsed event"),
 		CountActionEvent(OpponentEvents, OpponentAction.ActionId, EBattleEventType::MoveUsed), 1);
 	TestEqual(TEXT("The action publishes no immunity event"),
@@ -466,9 +540,7 @@ bool FBattleActionFeedbackRealRuntimeTurnTest::RunTest(const FString& Parameters
 	}
 	TestEqual(TEXT("The actual move announcement is first"),
 		Messages.IsValidIndex(0) ? Messages[0].ToString() : FString(),
-		OpponentMoveName == FName(TEXT("Move.VineWhip"))
-			? FString(TEXT("Venusaur used Vine Whip!"))
-			: FString(TEXT("Venusaur used Earthquake!")));
+		FString(TEXT("Venusaur used Vine Whip!")));
 
 	TestTrue(TEXT("Only end-turn resolution creates the next player request"),
 		Bundle.Engine->ResolveEndTurn().WasAccepted()
@@ -503,35 +575,51 @@ bool FBattleActionFeedbackRealImmunityTurnTest::RunTest(const FString& Parameter
 	{
 		return false;
 	}
+	const TArray<FBattleDecisionRequest> SwitchRequests = Bundle.Engine->GetPendingDecisionRequests();
+	FBattleDecision Switch;
+	if (!TestTrue(TEXT("Player Venusaur becomes active for the powder-immunity proof"),
+		SwitchRequests.Num() == 1 && FBattleDecision::TryCreateSwitch(
+			SwitchRequests[0].GetStateVersion(), SwitchRequests[0].GetRequestKind(),
+			SwitchRequests[0].GetDecisionOwnerTrainerId(), SwitchRequests[0].GetActingBattlerId(),
+			MakePartySlotId(1), SwitchRequests[0].GetActingSlotId(), Switch)
+		&& Bundle.Engine->SubmitDecision(Switch).WasAccepted()
+		&& SubmitOpponentMove(*Bundle.Engine, TEXT("Move.VineWhip"))
+		&& Bundle.Engine->BeginNextLockedAction().WasAccepted()
+		&& Bundle.Engine->ExecuteCurrentSwitch().WasAccepted()
+		&& ResolveCompleteFightTurn(*Bundle.Engine))) return false;
 	const TArray<FBattleDecisionRequest> Requests =
 		Bundle.Engine->GetPendingDecisionRequests();
-	FBattleDecision SwiftDecision;
-	if (!TestTrue(TEXT("Swift is selected from the real player request"),
+	FBattleDecision VineWhipDecision;
+	if (!TestTrue(TEXT("Vine Whip is selected from the real player request"),
 		Requests.Num() == 1
-			&& TryCreateSwiftDecision(Requests[0], SwiftDecision)
-			&& Bundle.Engine->SubmitDecision(SwiftDecision).WasAccepted()
-			&& Bundle.Engine->RunSingleOpponentUniformPolicy().WasAccepted()))
+			&& TryCreateMoveDecision(Requests[0], TEXT("Move.VineWhip"), VineWhipDecision)
+			&& Bundle.Engine->SubmitDecision(VineWhipDecision).WasAccepted()
+			&& SubmitOpponentMove(*Bundle.Engine, TEXT("Move.PoisonPowder"))))
 	{
 		return false;
 	}
-	if (!TestTrue(TEXT("The real player action resolves"),
-		ResolveCurrentFightAction(*Bundle.Engine)))
-	{
-		return false;
-	}
-	const FBattleSnapshot BeforeOpponent =
-		Bundle.Engine->GetSnapshotForObserver(Bundle.LocalTrainerId);
+	FBattleSnapshot BeforeOpponent;
+	FBattleSnapshot AfterOpponent;
 	FBattleLockedAction OpponentAction;
 	TArray<FBattleEvent> OpponentEvents;
-	if (!TestTrue(TEXT("The actual queued opponent action resolves"),
-		ResolveCurrentFightAction(
-			*Bundle.Engine, &OpponentAction, &OpponentEvents)))
+	while (Bundle.Engine->GetSnapshot().GetPhase() == EBattlePhase::Locked
+		|| Bundle.Engine->GetSnapshot().GetPhase() == EBattlePhase::Resolving)
 	{
-		return false;
+		const FBattleSnapshot Before = Bundle.Engine->GetSnapshotForObserver(Bundle.LocalTrainerId);
+		FBattleLockedAction Action;
+		TArray<FBattleEvent> Events;
+		if (!ResolveCurrentFightAction(*Bundle.Engine, &Action, &Events)) return false;
+		if (Action.Decision.GetActingBattlerId() == MakeNumericId<FBattlerId>(21))
+		{
+			BeforeOpponent = Before;
+			AfterOpponent = Bundle.Engine->GetSnapshotForObserver(Bundle.LocalTrainerId);
+			OpponentAction = Action;
+			OpponentEvents = MoveTemp(Events);
+		}
 	}
-	TestEqual(TEXT("The real seeded opponent selected Earthquake"),
+	TestEqual(TEXT("The legal opponent action is Poison Powder"),
 		OpponentAction.Decision.GetMoveId().GetDefinitionId().GetName(),
-		FName(TEXT("Move.Earthquake")));
+		FName(TEXT("Move.PoisonPowder")));
 	TestEqual(TEXT("The action publishes one MoveUsed event"),
 		CountActionEvent(OpponentEvents, OpponentAction.ActionId, EBattleEventType::MoveUsed), 1);
 	TestEqual(TEXT("The action publishes one real immunity event"),
@@ -557,8 +645,6 @@ bool FBattleActionFeedbackRealImmunityTurnTest::RunTest(const FString& Parameter
 		return false;
 	}
 	FBattleActionFeedbackTestFixture::SetPresentationDependencies(*GameMode, Bundle);
-	const FBattleSnapshot AfterOpponent =
-		Bundle.Engine->GetSnapshotForObserver(Bundle.LocalTrainerId);
 	TArray<FText> Messages;
 	FString FeedbackError;
 	if (!TestTrue(TEXT("Feedback is derived from the real immunity events"),
@@ -578,10 +664,10 @@ bool FBattleActionFeedbackRealImmunityTurnTest::RunTest(const FString& Parameter
 		Messages.Num(), 2);
 	TestEqual(TEXT("The actual move announcement is first"),
 		Messages.IsValidIndex(0) ? Messages[0].ToString() : FString(),
-		FString(TEXT("Venusaur used Earthquake!")));
+		FString(TEXT("Venusaur used Poison Powder!")));
 	TestEqual(TEXT("The engine immunity result is second"),
 		Messages.IsValidIndex(1) ? Messages[1].ToString() : FString(),
-		FString(TEXT("It doesn't affect Charizard...")));
+		FString(TEXT("It doesn't affect Venusaur...")));
 	TestTrue(TEXT("Only end-turn resolution creates the next player request"),
 		Bundle.Engine->ResolveEndTurn().WasAccepted()
 			&& Bundle.Engine->GetSnapshot().GetPhase() == EBattlePhase::Selecting
@@ -614,10 +700,10 @@ bool FBattleActionFeedbackOpponentFaintTest::RunTest(const FString& Parameters)
 	FFaintActionEvidence Faint;
 	for (int32 Turn = 0; Turn < 12 && !Faint.IsSet(); ++Turn)
 	{
-		if (!TestTrue(TEXT("Earthquake advances toward the opponent faint"),
+		if (!TestTrue(TEXT("Flamethrower advances toward the opponent faint"),
 			TryPlayFightTurn(
 				*Bundle.Engine, Bundle.LocalTrainerId,
-				FName(TEXT("Move.Earthquake")), Faint)))
+				FName(TEXT("Move.Flamethrower")), Faint)))
 		{
 			return false;
 		}
@@ -694,11 +780,28 @@ bool FBattleActionFeedbackPlayerFaintTest::RunTest(const FString& Parameters)
 
 	FBattleLockedAction SwitchTurnOpponentAction;
 	TArray<FBattleEvent> SwitchTurnOpponentEvents;
+	FFaintActionEvidence Faint;
+	const FBattleSnapshot BeforeSwitchTurnOpponent =
+		Bundle.Engine->GetSnapshotForObserver(Bundle.LocalTrainerId);
 	if (!TestTrue(TEXT("Jack's response to the switch resolves"),
 		ResolveCurrentFightAction(
 			*Bundle.Engine, &SwitchTurnOpponentAction, &SwitchTurnOpponentEvents)))
 	{
 		return false;
+	}
+	if (const FBattleEvent* Fainted = SwitchTurnOpponentEvents.FindByPredicate(
+		[](const FBattleEvent& Event)
+		{
+			return Event.GetType() == EBattleEventType::Fainted
+				&& Event.GetTargets().Num() == 1;
+		}))
+	{
+		Faint.Action = SwitchTurnOpponentAction;
+		Faint.BeforeSnapshot = BeforeSwitchTurnOpponent;
+		Faint.AfterSnapshot =
+			Bundle.Engine->GetSnapshotForObserver(Bundle.LocalTrainerId);
+		Faint.Events = MoveTemp(SwitchTurnOpponentEvents);
+		Faint.FaintedBattlerId = Fainted->GetTargets()[0].BattlerId;
 	}
 	if (Bundle.Engine->GetSnapshot().GetPhase() == EBattlePhase::EndOfTurn
 		&& !TestTrue(TEXT("The switch turn returns to selection"),
@@ -707,14 +810,16 @@ bool FBattleActionFeedbackPlayerFaintTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	FFaintActionEvidence Faint;
+	FString FaintError;
 	for (int32 Turn = 0; Turn < 12 && !Faint.IsSet(); ++Turn)
 	{
-		if (!TestTrue(TEXT("Vine Whip advances toward the player faint"),
+		if (!TestTrue(TEXT("Water Gun advances toward the player faint"),
 			TryPlayFightTurn(
 				*Bundle.Engine, Bundle.LocalTrainerId,
-				FName(TEXT("Move.VineWhip")), Faint)))
+				FName(TEXT("Move.WaterGun")), Faint,
+				FName(TEXT("Move.VineWhip")), &FaintError)))
 		{
+			AddError(FaintError);
 			return false;
 		}
 	}
@@ -790,6 +895,152 @@ bool FBattleActionFeedbackPlayerFaintTest::RunTest(const FString& Parameters)
 		&& AreBattleDecisionRequestsExactlyEqual(
 			LocalReplacementSnapshot.GetPendingDecisionRequests()[0],
 			ReplacementRequests[0]));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleActionFeedbackCanceledTurnTest,
+	"PokemonSolarus.Battle.Step3.RuntimeFlow.CanceledFightFeedbackBeforeNextRequest",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleActionFeedbackCanceledTurnTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	using namespace BattleActionFeedbackTests;
+	namespace Canonical = BattleCanonicalIntegrationTestSupport;
+	FBattleRuntimeBundle Bundle;
+	FBattleSelectionError SourceError;
+	FBattleDataTableRuntimeSource Source{TSoftObjectPtr<UDataTable>(FSoftObjectPath(RuntimeTablePath))};
+	if (!TestTrue(TEXT("The production presentation dependencies load"),
+		Source.TryCreateInitialBattle(Bundle, SourceError))) return false;
+	Canonical::FCatalogFixture Catalog;
+	FString Error;
+	if (!Canonical::TryLoadProductionFixture(*this, Catalog, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	Canonical::FSetupSpec Spec;
+	Spec.BattleValue = 11580;
+	Spec.Policies.bShiftPromptEligible = false;
+	Spec.Trainers = {{1, EBattleSide::Player, EBattleTrainerRole::Player, EBattleDecisionController::Human, {}},
+		{2, EBattleSide::Opponent, EBattleTrainerRole::Opponent, EBattleDecisionController::EnemyAI, {}}};
+	Spec.Battlers = {
+		{1, 11, 0, TEXT("Species.Charizard"), TEXT("Nature.Hardy"), TEXT("Ability.Blaze"), {TEXT("Move.Bite")}},
+		{2, 21, 0, TEXT("Species.Venusaur"), TEXT("Nature.Hardy"), TEXT("Ability.Overgrow"), {TEXT("Move.VineWhip")}}};
+	Spec.Active = {{EBattleSide::Player, EBattlePosition::Left, 1, 11},
+		{EBattleSide::Opponent, EBattlePosition::Left, 2, 21}};
+	FBattleSetup Setup;
+	if (!Canonical::TryBuildSetup(Catalog.Catalog, Spec, Setup, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	FTestWorldWrapper World;
+	if (!World.CreateTestWorld(EWorldType::Game))
+	{
+		World.ForwardErrorMessages(this);
+		return false;
+	}
+	ABattleGameMode* GameMode = World.GetTestWorld()->SpawnActor<ABattleGameMode>();
+	if (!TestNotNull(TEXT("The native feedback GameMode exists"), GameMode)) return false;
+	FBattleActionFeedbackTestFixture::SetPresentationDependencies(*GameMode, Bundle);
+
+	// Resolve the same real denial twice: first through the event builder, then
+	// through GameMode's action checkpoint. No HUD or PIE session is created.
+	for (int32 Run = 0; Run < 2; ++Run)
+	{
+		TUniquePtr<FBattleEngine> Engine;
+		FBattleRejection Rejection;
+		if (!TestTrue(TEXT("The seeded production-catalog battle begins"),
+			FBattleEngine::TryCreate(Setup, Catalog.Catalog, MakeUnique<FSeededBattleRandom>(5), Engine, Rejection)
+			&& Engine->TryBeginActionDecisionSequence(Rejection))) return false;
+		FBattleDecision Bite;
+		const TArray<FBattleDecisionRequest> Requests = Engine->GetPendingDecisionRequests();
+		if (!TestTrue(TEXT("Legal Bite and Vine Whip decisions lock the turn"),
+			Requests.Num() == 1 && TryCreateMoveDecision(Requests[0], TEXT("Move.Bite"), Bite)
+			&& Engine->SubmitDecision(Bite).WasAccepted()
+			&& SubmitOpponentMove(*Engine, TEXT("Move.VineWhip"))
+			&& ResolveCurrentFightAction(*Engine))) return false;
+		const FBattleSnapshot Before = Engine->GetSnapshotForObserver(Bundle.LocalTrainerId);
+		const FBattleSnapshot CompleteBefore = Engine->GetSnapshot();
+		if (Run == 0)
+		{
+			FBattleLockedAction CanceledAction;
+			TArray<FBattleEvent> Events;
+			if (!TestTrue(TEXT("The real pre-move gate cancels the slower Fight action"),
+				ResolveCurrentFightAction(*Engine, &CanceledAction, &Events, &Error))) return false;
+			TestEqual(TEXT("The denial publishes exactly one cancellation"),
+				CountActionEvent(Events, CanceledAction.ActionId, EBattleEventType::ActionCanceled), 1);
+			TestEqual(TEXT("The denied action never publishes MoveUsed"),
+				CountActionEvent(Events, CanceledAction.ActionId, EBattleEventType::MoveUsed), 0);
+			TestTrue(TEXT("The denied action ends before the next command request"),
+				!Engine->GetCurrentLockedAction().IsSet() && Engine->GetPendingDecisionRequests().IsEmpty());
+			const FBattleSnapshot After = Engine->GetSnapshotForObserver(Bundle.LocalTrainerId);
+			const FBattleSnapshot CompleteAfter = Engine->GetSnapshot();
+			const FBattlerId OpponentId = MakeNumericId<FBattlerId>(21);
+			const FBattleObservedBattler* BeforeActor = CompleteBefore.FindObservedBattler(OpponentId);
+			const FBattleObservedBattler* AfterActor = CompleteAfter.FindObservedBattler(OpponentId);
+			TestTrue(TEXT("Pre-move denial spends no PP"), BeforeActor && AfterActor
+				&& BeforeActor->Moves.Num() == 1 && AfterActor->Moves.Num() == 1
+				&& BeforeActor->Moves[0].CurrentPP == AfterActor->Moves[0].CurrentPP);
+			TArray<FText> Messages;
+			if (!TestTrue(TEXT("One real cancellation produces generic feedback"),
+				FBattleActionFeedbackTestFixture::TryBuildFeedback(*GameMode, CanceledAction,
+					Before, After, Events, Messages, Error)))
+			{
+				AddError(Error);
+				return false;
+			}
+			TestEqual(TEXT("The denial has one message"), Messages.Num(), 1);
+			TestEqual(TEXT("The public fact names its actor without guessing the cause"),
+				Messages.IsEmpty() ? FString() : Messages[0].ToString(), FString(TEXT("Venusaur couldn't move!")));
+			const FBattleEvent* Canceled = Events.FindByPredicate([](const FBattleEvent& Event)
+			{
+				return Event.GetType() == EBattleEventType::ActionCanceled;
+			});
+			if (!TestNotNull(TEXT("The real cancellation fact exists"), Canceled)) return false;
+			TArray<FBattleEvent> DuplicateFacts{*Canceled, *Canceled};
+			TestFalse(TEXT("Duplicate cancellation facts fail closed"),
+				FBattleActionFeedbackTestFixture::TryBuildFeedback(*GameMode, CanceledAction,
+					Before, After, DuplicateFacts, Messages, Error));
+			TestTrue(TEXT("A failed builder publishes no partial messages"), Messages.IsEmpty());
+			TestFalse(TEXT("A missing cancellation fact fails closed"),
+				FBattleActionFeedbackTestFixture::TryBuildFeedback(*GameMode, CanceledAction,
+					Before, After, {}, Messages, Error));
+			FBattleLockedAction WrongActor = CanceledAction;
+			WrongActor.Decision = Bite;
+			TestFalse(TEXT("A cancellation for another actor fails closed"),
+				FBattleActionFeedbackTestFixture::TryBuildFeedback(*GameMode, WrongActor,
+					Before, After, Events, Messages, Error));
+			TestFalse(TEXT("An invalid snapshot fails closed"),
+				FBattleActionFeedbackTestFixture::TryBuildFeedback(*GameMode, CanceledAction,
+					Before, FBattleSnapshot(), Events, Messages, Error));
+			TestTrue(TEXT("All invalid feedback leaves no partial messages"), Messages.IsEmpty());
+		}
+		else
+		{
+			FBattleActionFeedbackTestFixture::SetEngine(*GameMode, MoveTemp(Engine));
+			FBattleEngine& Runtime = FBattleActionFeedbackTestFixture::GetEngine(*GameMode);
+			TestFalse(TEXT("Headless GameMode stops at the presentation boundary"),
+				FBattleActionFeedbackTestFixture::Advance(*GameMode, Error));
+			TestEqual(TEXT("Canceled action reaches feedback without resolving nonexistent targets or effects"),
+				Error, FString(TEXT("The Battle HUD is unavailable for Fight feedback.")));
+			TestTrue(TEXT("The cancellation was consumed once and leaves end-turn pending"),
+				!Runtime.GetCurrentLockedAction().IsSet()
+				&& Runtime.GetSnapshot().GetPhase() == EBattlePhase::EndOfTurn
+				&& Runtime.GetPendingDecisionRequests().IsEmpty());
+			TestTrue(TEXT("Continuing after the presentation boundary returns the next command request"),
+				FBattleActionFeedbackTestFixture::Advance(*GameMode, Error)
+				&& Runtime.GetSnapshot().GetPhase() == EBattlePhase::Selecting
+				&& Runtime.GetPendingDecisionRequests().Num() == 1);
+			const uint64 Version = Runtime.GetSnapshot().GetStateVersion();
+			FBattleActionFeedbackTestFixture::Acknowledge(*GameMode);
+			FBattleActionFeedbackTestFixture::Acknowledge(*GameMode);
+			TestEqual(TEXT("Acknowledgments without pending feedback cannot advance twice"),
+				Runtime.GetSnapshot().GetStateVersion(), Version);
+		}
+	}
 	return true;
 }
 

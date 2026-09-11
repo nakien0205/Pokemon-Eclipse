@@ -4,7 +4,7 @@ Mode: PLAYABLE
 Epic: Battle System
 Roadmap: Fast reusable Battle roadmap through strategic opponent AI
 Milestone: Step 5 — Move Pools for Selected Pokemon
-State: Step 4 owner-accepted complete; Step 5 accepted for drafting only
+State: Step 4 owner-accepted complete; Step 5 implemented and awaiting owner PIE
 
 <!-- /STATUS -->
 
@@ -15,9 +15,9 @@ State: Step 4 owner-accepted complete; Step 5 accepted for drafting only
 ## Current Goal
 
 Step 4 — Fifty-Pokemon Switching Set is complete and owner-accepted in PIE.
-Step 5 — Move Pools for Selected Pokemon is accepted for drafting only. No Step
-5 implementation, asset change, source-data change, test expansion, or Git
-publication is authorized by that acceptance.
+Step 5 — Move Pools for Selected Pokemon is implemented within the approved
+bounded write set and awaits owner PIE verification. No PIE execution or
+acceptance is claimed by Codex.
 
 The current playable scope supports the authored three-Pokemon player and Jack
 parties, voluntary switching, fainting, mandatory replacement, battle-only
@@ -226,8 +226,10 @@ separately gated.
 
 ## Next
 
-1. Draft Step 5 — Move Pools for Selected Pokemon. Do not implement it until
-   the draft is reviewed and separately authorized.
+1. Owner performs the Step 5 PIE checklist in the implementation handoff and
+   reports any wrong, missing, duplicated, or stuck feedback.
+2. Keep the recorded Step 6 status/stat-stage feedback scope deferred until
+   that milestone is opened and separately authorized.
 
 The approved Step 3 implementation authority is
 `docs/first-battle-item-implementation-draft.md`. The editor build, all six
@@ -254,3 +256,15 @@ the draft is reviewed and accepted.
 
 The acceptance record is
 `production/session-logs/2026-09-11-step4-acceptance-step5-drafting.md`.
+
+## 2026-09-11 Step 5 implementation and Step 6 feedback scope
+
+The owner authorized the approved Step 5 implementation write set after the
+R3 prototype draft was approved. Host validation and focused automated evidence
+are recorded in
+`production/session-logs/2026-09-11-step5-implementation-and-pie-handoff.md`.
+The owner remains the sole PIE verifier and acceptance authority.
+
+The requested canonical status and stat-stage feedback was placed under the
+future Step 6 Special-Effect Expansion scope. It remains deferred and has no
+Step 5 implementation impact.
