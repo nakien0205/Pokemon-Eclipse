@@ -1,5 +1,9 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Components/CanvasPanelSlot.h"
+#include "Components/ProgressBar.h"
+#include "Components/TextBlock.h"
+#include "Components/Widget.h"
 #include "Misc/AutomationTest.h"
 #include "UI/BattleHUDWidget.h"
 #include "UI/BattlePokemonTargetPickerWidget.h"
@@ -174,6 +178,138 @@ bool FBattlePokemonSwitchWidgetTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The emitted intent is valid"), CapturedIntent.IsValid());
 	TestEqual(TEXT("The intent preserves the exact request"),
 		AreBattleDecisionRequestsExactlyEqual(CapturedIntent.Request, Voluntary.Request), true);
+
+	UClass* ProductionPickerClass = LoadClass<UBattlePokemonTargetPickerWidget>(
+		nullptr,
+		TEXT("/Game/UI/Pokemon/WBP_PokemonMenu_BattleVisual.WBP_PokemonMenu_BattleVisual_C"));
+	FBattlePokemonSwitchProjection DamagedVoluntary = Voluntary;
+	DamagedVoluntary.Cards[1].CurrentHP = 25;
+	DamagedVoluntary.Cards[0].bHasHeldItem = true;
+	DamagedVoluntary.Cards[2].CurrentHP = 0;
+	DamagedVoluntary.Cards[2].bFainted = true;
+	DamagedVoluntary.Cards[2].bSelectable = false;
+	UBattlePokemonTargetPickerWidget* ProductionPicker = ProductionPickerClass
+		? NewObject<UBattlePokemonTargetPickerWidget>(
+			GetTransientPackage(), ProductionPickerClass)
+		: nullptr;
+	if (TestNotNull(TEXT("The production Pokemon menu class loads"), ProductionPicker)
+		&& TestTrue(TEXT("The production Pokemon menu initializes"), ProductionPicker->Initialize())
+		&& TestTrue(TEXT("The production Pokemon menu accepts the projection"),
+			ProductionPicker->ApplySwitchProjection(DamagedVoluntary)))
+	{
+		UWidget* FirstCard = ProductionPicker->GetWidgetFromName(
+			TEXT("PartyCard_01_Battle"));
+		UWidget* RightCard = ProductionPicker->GetWidgetFromName(
+			TEXT("PartyCard_04_Battle"));
+		UUserWidget* DamagedCard = Cast<UUserWidget>(RightCard);
+		UProgressBar* DamagedHPBar = DamagedCard
+			? Cast<UProgressBar>(DamagedCard->GetWidgetFromName(TEXT("Progress_HP")))
+			: nullptr;
+		if (TestNotNull(TEXT("The damaged production card has an HP bar"), DamagedHPBar))
+		{
+			TestEqual(TEXT("The green HP bar uses current HP divided by maximum HP"),
+				DamagedHPBar->GetPercent(), 0.25f);
+		}
+		UUserWidget* FaintedCard = Cast<UUserWidget>(ProductionPicker->GetWidgetFromName(
+			TEXT("PartyCard_02_Battle")));
+		UTextBlock* FaintedHPValue = FaintedCard
+			? Cast<UTextBlock>(FaintedCard->GetWidgetFromName(TEXT("Text_HPValue"))) : nullptr;
+		UTextBlock* FaintedText = FaintedCard
+			? Cast<UTextBlock>(FaintedCard->GetWidgetFromName(TEXT("Text_Fainted"))) : nullptr;
+		if (TestNotNull(TEXT("A fainted card has a dedicated Fainted text widget"), FaintedText))
+		{
+			TestEqual(TEXT("The dedicated widget shows Fainted"),
+				FaintedText->GetText().ToString(), FString(TEXT("Fainted")));
+			TestEqual(TEXT("The dedicated fainted text is visible"),
+				FaintedText->GetVisibility(), ESlateVisibility::Visible);
+		}
+		if (TestNotNull(TEXT("A fainted card retains its HP-value widget"), FaintedHPValue))
+		{
+			TestEqual(TEXT("Text_HPValue never shows Fainted"),
+				FaintedHPValue->GetText().ToString(), FString());
+			TestEqual(TEXT("Text_HPValue is hidden for a fainted Pokemon"),
+				FaintedHPValue->GetVisibility(), ESlateVisibility::Collapsed);
+		}
+		UUserWidget* HeldItemCard = Cast<UUserWidget>(FirstCard);
+		UWidget* HeldItem = HeldItemCard
+			? HeldItemCard->GetWidgetFromName(TEXT("Border_HeldItemCylinder")) : nullptr;
+		if (TestNotNull(TEXT("The occupied production card has a held-item marker"), HeldItem))
+		{
+			TestEqual(TEXT("The held-item marker appears only when the Pokemon has an item"),
+				HeldItem->GetVisibility(), ESlateVisibility::Visible);
+		}
+		UUserWidget* BlankCard = Cast<UUserWidget>(ProductionPicker->GetWidgetFromName(
+			TEXT("PartyCard_05_Battle")));
+		const FName BlankCardContentNames[] = {
+			TEXT("Border_SpriteBay"),
+			TEXT("Border_HPFrame"),
+			TEXT("Progress_HP"),
+			TEXT("Border_HeldItemCylinder")};
+		for (const FName ContentName : BlankCardContentNames)
+		{
+			UWidget* Content = BlankCard
+				? BlankCard->GetWidgetFromName(ContentName) : nullptr;
+			if (TestNotNull(
+				FString::Printf(TEXT("A blank card has %s to hide"), *ContentName.ToString()),
+				Content))
+			{
+				TestEqual(
+					FString::Printf(TEXT("A blank card hides %s"), *ContentName.ToString()),
+					Content->GetVisibility(), ESlateVisibility::Collapsed);
+			}
+		}
+		const UCanvasPanelSlot* FirstSlot = FirstCard
+			? Cast<UCanvasPanelSlot>(FirstCard->Slot) : nullptr;
+		const UCanvasPanelSlot* RightSlot = RightCard
+			? Cast<UCanvasPanelSlot>(RightCard->Slot) : nullptr;
+		if (TestNotNull(TEXT("The first production card has a canvas slot"), FirstSlot)
+			&& TestNotNull(TEXT("The right production card has a canvas slot"), RightSlot))
+		{
+			const FVector2D ExpectedTranslation =
+				RightSlot->GetPosition() - FirstSlot->GetPosition();
+			TestTrue(TEXT("The second production card is to the right of the first"),
+				ExpectedTranslation.X > 0.0f);
+			const FName FocusOverlayNames[] = {
+				TEXT("Text_Card01_FocusArrow"),
+				TEXT("Border_Card01_FocusTop"),
+				TEXT("Border_Card01_FocusBottom"),
+				TEXT("Border_Card01_FocusLeft"),
+				TEXT("Border_Card01_FocusRight")};
+			for (const FName OverlayName : FocusOverlayNames)
+			{
+				UWidget* Overlay = ProductionPicker->GetWidgetFromName(OverlayName);
+				if (TestNotNull(
+					FString::Printf(TEXT("%s exists in the production menu"), *OverlayName.ToString()),
+					Overlay))
+				{
+					TestEqual(
+						FString::Printf(TEXT("%s starts visible"), *OverlayName.ToString()),
+						Overlay->GetVisibility(), ESlateVisibility::Visible);
+					TestTrue(
+						FString::Printf(TEXT("%s starts on card one"), *OverlayName.ToString()),
+						Overlay->GetRenderTransform().Translation.IsNearlyZero());
+				}
+			}
+
+			TestTrue(TEXT("Right is consumed by the production menu"),
+				ProductionPicker->Navigate(FVector2D(1.0f, 0.0f)));
+			TestEqual(TEXT("Right focuses the second production card"),
+				FBattlePokemonSwitchWidgetTestFixture::FocusedIndex(*ProductionPicker), 1);
+			for (const FName OverlayName : FocusOverlayNames)
+			{
+				UWidget* Overlay = ProductionPicker->GetWidgetFromName(OverlayName);
+				if (Overlay)
+				{
+					TestEqual(
+						FString::Printf(TEXT("%s remains visible after Right"), *OverlayName.ToString()),
+						Overlay->GetVisibility(), ESlateVisibility::Visible);
+					TestTrue(
+						FString::Printf(TEXT("%s moves to the right card"), *OverlayName.ToString()),
+						Overlay->GetRenderTransform().Translation.Equals(ExpectedTranslation));
+				}
+			}
+		}
+	}
 
 	FBattlePokemonSwitchProjection Mandatory;
 	TestTrue(TEXT("A mandatory projection opens on the first legal reserve"),

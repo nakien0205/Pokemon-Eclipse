@@ -3,8 +3,8 @@
 Mode: PLAYABLE
 Epic: Battle System
 Roadmap: Fast reusable Battle roadmap through strategic opponent AI
-Milestone: Step 4 — Fifty-Pokemon Switching Set
-State: Implementation checkpoint validated; visual/audio completion pending
+Milestone: Step 5 — Move Pools for Selected Pokemon
+State: Step 4 owner-accepted complete; Step 5 accepted for drafting only
 
 <!-- /STATUS -->
 
@@ -14,10 +14,10 @@ State: Implementation checkpoint validated; visual/audio completion pending
 
 ## Current Goal
 
-The approved Step 4 switching implementation slice is validated on top of the
-accepted Command Child Flows and existing BattleEngine foundation. Step 4 is
-not complete: owner-directed visual design, move animations, and move sound or
-audio treatment remain pending.
+Step 4 — Fifty-Pokemon Switching Set is complete and owner-accepted in PIE.
+Step 5 — Move Pools for Selected Pokemon is accepted for drafting only. No Step
+5 implementation, asset change, source-data change, test expansion, or Git
+publication is authorized by that acceptance.
 
 The current playable scope supports the authored three-Pokemon player and Jack
 parties, voluntary switching, fainting, mandatory replacement, battle-only
@@ -220,11 +220,14 @@ Neither is permission to implement later systems now.
 
 The user confirmed that the complete Step 3 flow is correct in PIE and approved
 the PIE result on 2026-09-10. This closes Step 3.
+The user approved the final Step 4 PIE result on 2026-09-11. This closes
+Step 4. The user accepted Step 5 for drafting only; implementation remains
+separately gated.
 
 ## Next
 
-1. Step 4 design/planning is owner-approved, but implementation still requires
-   separate authorization and a scoped design.
+1. Draft Step 5 — Move Pools for Selected Pokemon. Do not implement it until
+   the draft is reviewed and separately authorized.
 
 The approved Step 3 implementation authority is
 `docs/first-battle-item-implementation-draft.md`. The editor build, all six
@@ -238,7 +241,16 @@ and Git history. It is not active-session context unless a current task needs it
 
 The implementation checkpoint is recorded in
 `production/session-logs/2026-09-11-step4-implementation-checkpoint.md`.
-Mechanics, switching presentation bindings, Bag target identity, and focused
-regressions are validated. The owner reported no remaining functional errors
-in PIE. Keep Step 4 open until the owner supplies and accepts the visual design,
-move animations, and move sound/audio treatment.
+Mechanics, switching presentation bindings, Bag target identity, focused
+regressions, and the Pokemon-menu presentation pass are validated. The owner
+approved the final PIE result and accepted Step 4 as complete.
+
+## 2026-09-11 Step 5 drafting boundary
+
+The owner accepted Step 5 — Move Pools for Selected Pokemon for drafting only.
+Drafting may define the content, contracts, validation plan, and implementation
+boundary. Implementation must wait for separate explicit authorization after
+the draft is reviewed and accepted.
+
+The acceptance record is
+`production/session-logs/2026-09-11-step4-acceptance-step5-drafting.md`.

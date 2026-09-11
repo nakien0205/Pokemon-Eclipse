@@ -57,6 +57,7 @@ private:
 
 	[[nodiscard]] static FName GetCardWidgetNameForVisualSlot(
 		int32 VisualSlotIndex);
+	void RefreshBattleFocusOverlay();
 	void RefreshVisuals();
 
 	FBattleBagProjection CurrentProjection;

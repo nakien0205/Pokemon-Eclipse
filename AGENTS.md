@@ -16,6 +16,14 @@ Existing completed systems, especially BattleEngine, should be treated as a
 stable library by default. Change them only when the active playable milestone
 demonstrates a specific need.
 
+## Atomic Responsibility Rule
+
+Every function, type, variable, widget, asset, test, file, and module must
+have one atomic responsibility that matches its name. A named component must
+not carry unrelated state, behavior, or presentation. Split it when it would
+otherwise take on a second responsibility, and give every result a precise,
+single-purpose name.
+
 ## Project
 
 * The authoritative Unreal project is `Game/PokemonSolarus.uproject`.

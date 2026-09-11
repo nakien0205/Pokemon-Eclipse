@@ -62,17 +62,19 @@ its own scope, design, and approval.
 | 1 | Four-Move Battle Selection | Gameplay | Battle Vertical Slice | Approved | `design/gdd/four-move-battle-selection.md` | Existing BattleEngine, catalog, runtime driver, decision requests, HUD contract |
 | 2 | Command Child Flows | Gameplay / UI | Battle Vertical Slice | Approved | `design/gdd/command-child-flows.md` | Existing command and Battle decision contracts; step 1 is the delivery gate |
 | 3 | First Battle Item | Gameplay | Battle Vertical Slice | Complete — owner-accepted in PIE | `design/gdd/first-battle-item.md` | Step 2 Bag flow |
-| 4 | Fifty-Pokemon Switching Set | Content / Gameplay | Alpha | Approved — design/planning only | — | Step 2 party and switching flow; Step 3 delivery gate |
-| 5 | Move Pools for Selected Pokemon | Content / Gameplay | Alpha | Not Started | — | Step 1 move selector and step 4 Pokemon set |
+| 4 | Fifty-Pokemon Switching Set | Content / Gameplay | Alpha | Complete — owner-accepted in PIE | — | Step 2 party and switching flow; Step 3 delivery gate |
+| 5 | Move Pools for Selected Pokemon | Content / Gameplay | Alpha | Accepted for drafting only | — | Step 1 move selector and completed Step 4 Pokemon set |
 | 6 | Special-Effect Expansion | Gameplay / Presentation | Alpha | Not Started | — | Step 5 move pools and existing reusable effect and presentation boundaries |
 | 7 | Strategic Opponent AI | AI | Alpha | Not Started | — | Step 1 replaceable selector plus the legal actions and readable effects available after steps 5 and 6 |
 
 The completed one-move playable battle is the implemented baseline. It is not
 an eighth roadmap system.
 
-Step 4 approval was recorded by the owner on 2026-09-10 as approval to begin
-Step 4 design/planning. It does not authorize implementation, asset changes,
-source-data changes, testing expansion, or Git publication. Step 4 still needs
+Step 4 was owner-accepted as complete in PIE on 2026-09-11. Its implementation,
+focused validation, and Pokemon-menu presentation pass are closed. Step 5 was
+accepted on 2026-09-11 for drafting only. Step 5 acceptance does not authorize
+implementation, asset changes, source-data changes, testing expansion, or Git
+publication. Step 5 still needs
 its own scoped design and implementation authorization.
 
 ---

@@ -1,6 +1,8 @@
 #include "UI/BattlePokemonTargetPickerWidget.h"
 
 #include "Components/Border.h"
+#include "Components/CanvasPanel.h"
+#include "Components/CanvasPanelSlot.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
 #include "Engine/Texture2D.h"
@@ -40,6 +42,34 @@ namespace BattlePokemonTargetPickerWidgetPrivate
 		const FString AssetPath = FString::Printf(
 			TEXT("/Game/Art/PokemonIcon/%s.%s"), *AssetName, *AssetName);
 		return LoadObject<UTexture2D>(nullptr, *AssetPath);
+	}
+
+	UTextBlock* FindOrCreateFaintedText(UUserWidget* Card, const UTextBlock* HPValue)
+	{
+		if (!Card)
+		{
+			return nullptr;
+		}
+		if (UTextBlock* FaintedText = Cast<UTextBlock>(Card->GetWidgetFromName(TEXT("Text_Fainted"))))
+		{
+			return FaintedText;
+		}
+		UCanvasPanel* CardRoot = Cast<UCanvasPanel>(Card->GetRootWidget());
+		if (!CardRoot)
+		{
+			return nullptr;
+		}
+		UTextBlock* FaintedText = NewObject<UTextBlock>(Card, TEXT("Text_Fainted"));
+		UCanvasPanelSlot* FaintedSlot = CardRoot->AddChildToCanvas(FaintedText);
+		FaintedSlot->SetPosition(FVector2D(176.0f, 57.0f));
+		FaintedSlot->SetSize(FVector2D(106.0f, 16.0f));
+		FaintedSlot->SetZOrder(16);
+		if (HPValue)
+		{
+			FaintedText->SetFont(HPValue->GetFont());
+			FaintedText->SetColorAndOpacity(HPValue->GetColorAndOpacity());
+		}
+		return FaintedText;
 	}
 }
 
@@ -245,6 +275,48 @@ FName UBattlePokemonTargetPickerWidget::GetCardWidgetNameForVisualSlot(
 		? CardNames[VisualSlotIndex] : NAME_None;
 }
 
+void UBattlePokemonTargetPickerWidget::RefreshBattleFocusOverlay()
+{
+	const bool bFocusedCardOccupied = MenuMode == EBattlePokemonMenuMode::BagTarget
+		? CurrentProjection.PartyTargets.IsValidIndex(FocusedTargetIndex)
+		: CurrentSwitchProjection.Cards.IsValidIndex(FocusedTargetIndex)
+			&& CurrentSwitchProjection.Cards[FocusedTargetIndex].bOccupied;
+	const ESlateVisibility FocusVisibility = bInputEnabled && bFocusedCardOccupied
+		? ESlateVisibility::Visible : ESlateVisibility::Collapsed;
+	FVector2D Translation = FVector2D::ZeroVector;
+	if (FocusVisibility == ESlateVisibility::Visible)
+	{
+		UUserWidget* FirstCard = Cast<UUserWidget>(GetWidgetFromName(
+			GetCardWidgetNameForVisualSlot(0)));
+		UUserWidget* FocusedCard = Cast<UUserWidget>(GetWidgetFromName(
+			GetCardWidgetNameForVisualSlot(FocusedTargetIndex)));
+		const UCanvasPanelSlot* FirstSlot = FirstCard
+			? Cast<UCanvasPanelSlot>(FirstCard->Slot) : nullptr;
+		const UCanvasPanelSlot* FocusedSlot = FocusedCard
+			? Cast<UCanvasPanelSlot>(FocusedCard->Slot) : nullptr;
+		if (!FirstSlot || !FocusedSlot)
+		{
+			return;
+		}
+		Translation = FocusedSlot->GetPosition() - FirstSlot->GetPosition();
+	}
+
+	static const FName FocusOverlayNames[] = {
+		TEXT("Text_Card01_FocusArrow"),
+		TEXT("Border_Card01_FocusTop"),
+		TEXT("Border_Card01_FocusBottom"),
+		TEXT("Border_Card01_FocusLeft"),
+		TEXT("Border_Card01_FocusRight")};
+	for (const FName OverlayName : FocusOverlayNames)
+	{
+		if (UWidget* Overlay = GetWidgetFromName(OverlayName))
+		{
+			Overlay->SetVisibility(FocusVisibility);
+			Overlay->SetRenderTranslation(Translation);
+		}
+	}
+}
+
 void UBattlePokemonTargetPickerWidget::RefreshVisuals()
 {
 	UTextBlock* Prompt = Cast<UTextBlock>(GetWidgetFromName(TEXT("Text_BattlePrompt")));
@@ -286,6 +358,8 @@ void UBattlePokemonTargetPickerWidget::RefreshVisuals()
 		const bool bHeldItem = BagTarget ? BagTarget->bHasHeldItem
 			: SwitchCard ? SwitchCard->bHasHeldItem : false;
 		const bool bFainted = SwitchCard ? SwitchCard->bFainted : CurrentHP == 0;
+		const ESlateVisibility PartyContentVisibility = bOccupied
+			? ESlateVisibility::Visible : ESlateVisibility::Collapsed;
 		Card->SetRenderOpacity(bOccupied && bFainted ? 0.55f : 1.0f);
 		if (UTextBlock* Name = Cast<UTextBlock>(Card->GetWidgetFromName(TEXT("Text_Name"))))
 		{
@@ -299,22 +373,38 @@ void UBattlePokemonTargetPickerWidget::RefreshVisuals()
 		}
 		if (UTextBlock* HP = Cast<UTextBlock>(Card->GetWidgetFromName(TEXT("Text_HPValue"))))
 		{
-			HP->SetText(!bOccupied ? FText::GetEmpty()
-				: bFainted ? LOCTEXT("Fainted", "Fainted")
-				: FText::Format(LOCTEXT("HPFormat", "{0}/{1}"), CurrentHP, MaxHP));
+			HP->SetVisibility(bOccupied && !bFainted
+				? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+			HP->SetText(bOccupied && !bFainted
+				? FText::Format(LOCTEXT("HPFormat", "{0}/{1}"), CurrentHP, MaxHP)
+				: FText::GetEmpty());
+			if (UTextBlock* FaintedText = BattlePokemonTargetPickerWidgetPrivate::FindOrCreateFaintedText(Card, HP))
+			{
+				FaintedText->SetVisibility(bOccupied && bFainted
+					? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+				FaintedText->SetText(bOccupied && bFainted
+					? LOCTEXT("Fainted", "Fainted") : FText::GetEmpty());
+			}
+		}
+		if (UBorder* HPFrame = Cast<UBorder>(Card->GetWidgetFromName(TEXT("Border_HPFrame"))))
+		{
+			HPFrame->SetVisibility(PartyContentVisibility);
 		}
 		if (UProgressBar* HPBar = Cast<UProgressBar>(Card->GetWidgetFromName(TEXT("Progress_HP"))))
 		{
+			HPBar->SetVisibility(PartyContentVisibility);
 			HPBar->SetPercent(MaxHP > 0 ? static_cast<float>(CurrentHP) / MaxHP : 0.0f);
 		}
 		if (UBorder* SpriteBay = Cast<UBorder>(Card->GetWidgetFromName(TEXT("Border_SpriteBay"))))
 		{
-			SpriteBay->SetBrushFromTexture(
-				BattlePokemonTargetPickerWidgetPrivate::ResolvePokemonIcon(PokemonSpriteId));
+			SpriteBay->SetVisibility(PartyContentVisibility);
+			SpriteBay->SetBrushFromTexture(bOccupied
+				? BattlePokemonTargetPickerWidgetPrivate::ResolvePokemonIcon(PokemonSpriteId)
+				: nullptr);
 		}
 		if (UBorder* HeldItem = Cast<UBorder>(Card->GetWidgetFromName(TEXT("Border_HeldItemCylinder"))))
 		{
-			HeldItem->SetVisibility(bHeldItem
+			HeldItem->SetVisibility(bOccupied && bHeldItem
 				? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 		}
 		const ESlateVisibility FocusVisibility = bInputEnabled && bOccupied
@@ -329,6 +419,7 @@ void UBattlePokemonTargetPickerWidget::RefreshVisuals()
 			Arrow->SetVisibility(FocusVisibility);
 		}
 	}
+	RefreshBattleFocusOverlay();
 }
 
 #undef LOCTEXT_NAMESPACE

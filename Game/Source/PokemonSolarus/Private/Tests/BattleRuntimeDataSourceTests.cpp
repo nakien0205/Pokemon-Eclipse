@@ -421,7 +421,8 @@ namespace BattleRuntimeDataSourceTests
 	}
 }
 
-using namespace BattleRuntimeDataSourceTests;
+namespace BattleRuntimeDataSourceTests
+{
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FBattleRuntimeProductionDataSourceTest,
@@ -691,5 +692,7 @@ bool FBattleRuntimeDataSourceFailClosedTest::RunTest(const FString& Parameters)
 		!Error.Diagnostic.IsEmpty());
 	return true;
 }
+
+} // namespace BattleRuntimeDataSourceTests
 
 #endif
