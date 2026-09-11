@@ -30,5 +30,193 @@
   {
     "Name": "Species.Excadrill",
     "DisplayName": "Excadrill"
+  },
+  {
+    "Name": "Species.Bulbasaur",
+    "DisplayName": "Bulbasaur"
+  },
+  {
+    "Name": "Species.Ivysaur",
+    "DisplayName": "Ivysaur"
+  },
+  {
+    "Name": "Species.Charmander",
+    "DisplayName": "Charmander"
+  },
+  {
+    "Name": "Species.Charmeleon",
+    "DisplayName": "Charmeleon"
+  },
+  {
+    "Name": "Species.Squirtle",
+    "DisplayName": "Squirtle"
+  },
+  {
+    "Name": "Species.Wartortle",
+    "DisplayName": "Wartortle"
+  },
+  {
+    "Name": "Species.Blastoise",
+    "DisplayName": "Blastoise"
+  },
+  {
+    "Name": "Species.Caterpie",
+    "DisplayName": "Caterpie"
+  },
+  {
+    "Name": "Species.Metapod",
+    "DisplayName": "Metapod"
+  },
+  {
+    "Name": "Species.Butterfree",
+    "DisplayName": "Butterfree"
+  },
+  {
+    "Name": "Species.Weedle",
+    "DisplayName": "Weedle"
+  },
+  {
+    "Name": "Species.Kakuna",
+    "DisplayName": "Kakuna"
+  },
+  {
+    "Name": "Species.Beedrill",
+    "DisplayName": "Beedrill"
+  },
+  {
+    "Name": "Species.Pidgey",
+    "DisplayName": "Pidgey"
+  },
+  {
+    "Name": "Species.Pidgeotto",
+    "DisplayName": "Pidgeotto"
+  },
+  {
+    "Name": "Species.Pidgeot",
+    "DisplayName": "Pidgeot"
+  },
+  {
+    "Name": "Species.Rattata",
+    "DisplayName": "Rattata"
+  },
+  {
+    "Name": "Species.Raticate",
+    "DisplayName": "Raticate"
+  },
+  {
+    "Name": "Species.Spearow",
+    "DisplayName": "Spearow"
+  },
+  {
+    "Name": "Species.Fearow",
+    "DisplayName": "Fearow"
+  },
+  {
+    "Name": "Species.Ekans",
+    "DisplayName": "Ekans"
+  },
+  {
+    "Name": "Species.Arbok",
+    "DisplayName": "Arbok"
+  },
+  {
+    "Name": "Species.Pikachu",
+    "DisplayName": "Pikachu"
+  },
+  {
+    "Name": "Species.Raichu",
+    "DisplayName": "Raichu"
+  },
+  {
+    "Name": "Species.Sandshrew",
+    "DisplayName": "Sandshrew"
+  },
+  {
+    "Name": "Species.Sandslash",
+    "DisplayName": "Sandslash"
+  },
+  {
+    "Name": "Species.NidoranF",
+    "DisplayName": "Nidoran♀"
+  },
+  {
+    "Name": "Species.Nidorina",
+    "DisplayName": "Nidorina"
+  },
+  {
+    "Name": "Species.Nidoqueen",
+    "DisplayName": "Nidoqueen"
+  },
+  {
+    "Name": "Species.NidoranM",
+    "DisplayName": "Nidoran♂"
+  },
+  {
+    "Name": "Species.Nidorino",
+    "DisplayName": "Nidorino"
+  },
+  {
+    "Name": "Species.Nidoking",
+    "DisplayName": "Nidoking"
+  },
+  {
+    "Name": "Species.Clefairy",
+    "DisplayName": "Clefairy"
+  },
+  {
+    "Name": "Species.Vulpix",
+    "DisplayName": "Vulpix"
+  },
+  {
+    "Name": "Species.Ninetales",
+    "DisplayName": "Ninetales"
+  },
+  {
+    "Name": "Species.Jigglypuff",
+    "DisplayName": "Jigglypuff"
+  },
+  {
+    "Name": "Species.Wigglytuff",
+    "DisplayName": "Wigglytuff"
+  },
+  {
+    "Name": "Species.Zubat",
+    "DisplayName": "Zubat"
+  },
+  {
+    "Name": "Species.Golbat",
+    "DisplayName": "Golbat"
+  },
+  {
+    "Name": "Species.Oddish",
+    "DisplayName": "Oddish"
+  },
+  {
+    "Name": "Species.Gloom",
+    "DisplayName": "Gloom"
+  },
+  {
+    "Name": "Species.Vileplume",
+    "DisplayName": "Vileplume"
+  },
+  {
+    "Name": "Species.Paras",
+    "DisplayName": "Paras"
+  },
+  {
+    "Name": "Species.Parasect",
+    "DisplayName": "Parasect"
+  },
+  {
+    "Name": "Species.Venonat",
+    "DisplayName": "Venonat"
+  },
+  {
+    "Name": "Species.Venomoth",
+    "DisplayName": "Venomoth"
+  },
+  {
+    "Name": "Species.Diglett",
+    "DisplayName": "Diglett"
   }
 ]

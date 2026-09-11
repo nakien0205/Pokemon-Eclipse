@@ -99,6 +99,15 @@ bool ABattleGameMode::TryResolveBagUse(
 		(void)RefreshBattleHUDPresentation(false);
 		return false;
 	}
+	const FBattleObservedBattler* SelectedTarget =
+		Snapshot.FindObservedBattler(Intent.TargetBattlerId);
+	if (!SelectedTarget || SelectedTarget->TrainerId != LocalTrainerId
+		|| !SelectedTarget->bPartySlotVisible
+		|| SelectedTarget->PartySlotId != Intent.PartySlotId)
+	{
+		OutError = TEXT("The Battle Bag target identity does not match the selected party slot.");
+		return false;
+	}
 
 	FBattleDecision Decision;
 	if (!FBattleDecision::TryCreateBag(
@@ -186,10 +195,15 @@ bool ABattleGameMode::TryResolveBagUse(
 		AfterSnapshot.FindObservedBattler(Intent.TargetBattlerId);
 	FText TargetName;
 	if (!AfterSnapshot.IsValid() || !Target
-		|| !BattleDisplayNames->TryResolveSpeciesName(Target->SpeciesFormId, TargetName)
-		|| !HUD->AnimatePlayerHPTo(Target->CurrentHP, Target->MaxHP, 0.25f))
+		|| !BattleDisplayNames->TryResolveSpeciesName(Target->SpeciesFormId, TargetName))
 	{
 		OutError = TEXT("The post-item HP projection could not be presented.");
+		return false;
+	}
+	if (Intent.TargetBattlerId == DisplayedPlayerBattlerId
+		&& !HUD->AnimatePlayerHPTo(Target->CurrentHP, Target->MaxHP, 0.25f))
+	{
+		OutError = TEXT("The healed active Pokemon's HP could not be presented.");
 		return false;
 	}
 

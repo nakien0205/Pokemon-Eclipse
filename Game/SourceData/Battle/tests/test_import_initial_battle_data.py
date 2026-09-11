@@ -14,21 +14,6 @@ sys.path.insert(0, str(BATTLE_SOURCE))
 import import_initial_battle_data as importer  # noqa: E402
 
 
-DISPLAY_NAMES = [
-    {"Name": f"Species.{name}", "DisplayName": name}
-    for name in (
-        "Charizard",
-        "Venusaur",
-        "Gyarados",
-        "Rotom",
-        "Pelipper",
-        "Espathra",
-        "Clefable",
-        "Excadrill",
-    )
-]
-
-
 class FakeTable:
     def __init__(self, *, production=False, family="", row_struct=None):
         self.production = production
@@ -159,10 +144,6 @@ class ImportInitialBattleDataTests(unittest.TestCase):
                 BATTLE_SOURCE / "Initial" / spec.file_name,
                 self.source_directory / spec.file_name,
             )
-        (self.source_directory / "display_names.json").write_text(
-            json.dumps(DISPLAY_NAMES, indent=2) + "\n",
-            encoding="utf-8",
-        )
 
     def tearDown(self):
         self.temporary.cleanup()
@@ -357,6 +338,23 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(
             list(importer.STEP3_IMPORT_FAMILIES),
             [table.family for table in service.save_calls[0]],
+        )
+
+    def test_step4_profile_saves_only_catalog_expansion_and_runtime_scenario(self):
+        service = FakeTableService()
+        outcome = self.run_import(service, importer.STEP4_IMPORT_FAMILIES)
+        self.assertEqual(
+            list(importer.STEP4_IMPORT_FAMILIES),
+            [item.spec.family for item in outcome.prepared_tables],
+        )
+        self.assertTrue(outcome.validation_result.is_valid)
+        self.assertEqual(
+            list(importer.STEP4_IMPORT_FAMILIES),
+            [table.family for table in service.save_calls[0]],
+        )
+        self.assertEqual(
+            list(importer.STEP4_IMPORT_FAMILIES),
+            service.live_fills,
         )
 
 

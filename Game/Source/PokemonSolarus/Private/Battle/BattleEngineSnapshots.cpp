@@ -479,6 +479,12 @@ FBattleSnapshot FBattleEngine::BuildSnapshot(const FTrainerId* ObserverTrainerId
 			BuildBattleEngineTargetPositions(*State);
 		for (const FBattleDecisionRequest& Request : Snapshot.PendingDecisionRequests)
 		{
+			if (Request.GetRequestKind()
+				== EBattleDecisionRequestKind::MandatoryReplacement)
+			{
+				// Replacement requests are actorless by contract and expose no move facts.
+				continue;
+			}
 			const FBattleBattlerState* ActingBattler = State->FindBattler(Request.GetActingBattlerId());
 			if (ActingBattler == nullptr)
 			{

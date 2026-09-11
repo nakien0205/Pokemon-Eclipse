@@ -158,7 +158,8 @@ namespace BattleOpponentPolicyTestSupport
 		const int32 OpponentMoveCount,
 		const int32 OpponentCurrentPP = 20,
 		const bool bEnablePlayerRun = false,
-		const bool bEnablePlayerBag = false)
+		const bool bEnablePlayerBag = false,
+		const bool bEnablePlayerSwitch = false)
 	{
 		check(OpponentMoveCount >= 0 && OpponentMoveCount <= 4);
 		FBattleSetupInput Input;
@@ -200,6 +201,14 @@ namespace BattleOpponentPolicyTestSupport
 			PlayerPartyEntry.CurrentHP = 100;
 		}
 		Input.PartyEntries.Add(MoveTemp(PlayerPartyEntry));
+		if (bEnablePlayerSwitch)
+		{
+			FBattlePartyEntrySetup Reserve = MakePartyEntry(true, OpponentMoveCount);
+			Reserve.BattlerId = MakeNumericId<FBattlerId>(12);
+			Reserve.SourcePokemonId = MakeNumericId<FSourcePokemonId>(102);
+			Reserve.PartySlotId = MakePartySlotId(1);
+			Input.PartyEntries.Add(MoveTemp(Reserve));
+		}
 		Input.PartyEntries.Add(MakePartyEntry(false, OpponentMoveCount, OpponentCurrentPP));
 		Input.StartingActive.Add({
 			MakeActiveSlotId(EBattleSide::Player, EBattlePosition::Left),
@@ -336,6 +345,38 @@ namespace BattleOpponentPolicyTestSupport
 			HyperPotionId,
 			Target->PartySlotId,
 			FActiveSlotId(),
+			PlayerDecision));
+		check(Engine->SubmitDecisionBatch(
+			MakeSingleDecisionBatch(Requests[0], PlayerDecision)).WasAccepted());
+		check(Engine->GetPendingDecisionRequests().Num() == 1);
+		return Engine;
+	}
+
+	inline TUniquePtr<FBattleEngine> MakeEngineAwaitingOpponentAfterSwitch(
+		const int32 OpponentMoveCount,
+		TUniquePtr<IBattleRandom>&& Random)
+	{
+		TUniquePtr<FBattleEngine> Engine;
+		FBattleRejection Rejection;
+		check(FBattleEngine::TryCreate(
+			MakeSetup(OpponentMoveCount, 20, false, false, true),
+			MakeCatalog(),
+			MoveTemp(Random),
+			Engine,
+			Rejection));
+		check(Engine->TryBeginActionDecisionSequence(Rejection));
+		const TArray<FBattleDecisionRequest> Requests =
+			Engine->GetPendingDecisionRequests();
+		check(Requests.Num() == 1);
+		check(Requests[0].GetLegalSwitchPartySlots().Contains(MakePartySlotId(1)));
+		FBattleDecision PlayerDecision;
+		check(FBattleDecision::TryCreateSwitch(
+			Requests[0].GetStateVersion(),
+			EBattleDecisionRequestKind::Action,
+			Requests[0].GetDecisionOwnerTrainerId(),
+			Requests[0].GetActingBattlerId(),
+			MakePartySlotId(1),
+			Requests[0].GetActingSlotId(),
 			PlayerDecision));
 		check(Engine->SubmitDecisionBatch(
 			MakeSingleDecisionBatch(Requests[0], PlayerDecision)).WasAccepted());

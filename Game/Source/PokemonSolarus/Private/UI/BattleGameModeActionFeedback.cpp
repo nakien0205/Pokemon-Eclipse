@@ -35,6 +35,7 @@ namespace BattleGameModeActionFeedbackPrivate
 bool ABattleGameMode::TryBuildFightActionFeedback(
 	const FBattleLockedAction& Action,
 	const FBattleSnapshot& BeforeSnapshot,
+	const FBattleSnapshot& AfterSnapshot,
 	const TConstArrayView<FBattleEvent> Events,
 	TArray<FText>& OutMessages,
 	FString& OutError) const
@@ -131,6 +132,44 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 			"BattleGameModeActionFeedback", "MoveMissed", "The attack missed!"));
 	}
 
+	TArray<FBattlerId> AnnouncedFaints;
+	for (const FBattleEvent& Event : Events)
+	{
+		if (Event.GetType() != EBattleEventType::Fainted)
+		{
+			continue;
+		}
+		for (const FBattleEventTarget& Target : Event.GetTargets())
+		{
+			if (!Target.BattlerId.IsValid()
+				|| AnnouncedFaints.Contains(Target.BattlerId))
+			{
+				continue;
+			}
+			const FBattleObservedBattler* AfterFaint =
+				AfterSnapshot.FindObservedBattler(Target.BattlerId);
+			const FBattleObservedBattler* FaintedBattler = AfterFaint != nullptr
+				? AfterFaint : BeforeSnapshot.FindObservedBattler(Target.BattlerId);
+			FText PokemonName;
+			if (FaintedBattler == nullptr
+				|| (AfterFaint != nullptr && !AfterFaint->bFainted)
+				|| !BattleDisplayNames->TryResolveSpeciesName(
+					FaintedBattler->SpeciesFormId, PokemonName))
+			{
+				OutError = TEXT("A Fainted event lacks observer-safe presentation facts.");
+				return false;
+			}
+			OutMessages.Add(FaintedBattler->TrainerId == LocalTrainerId
+				? FText::Format(NSLOCTEXT(
+					"BattleGameModeActionFeedback", "PlayerFainted", "{0} fainted!"),
+					PokemonName)
+				: FText::Format(NSLOCTEXT(
+					"BattleGameModeActionFeedback", "OpponentFainted",
+					"The opposing {0} fainted!"), PokemonName));
+			AnnouncedFaints.Add(Target.BattlerId);
+		}
+	}
+
 	return true;
 }
 
@@ -150,7 +189,7 @@ bool ABattleGameMode::TryPresentFightActionFeedback(
 	TArray<FText> Messages;
 	if (!HUD || BoundBattleHUD.Get() != HUD
 		|| !TryBuildFightActionFeedback(
-			Action, BeforeSnapshot, Events, Messages, OutError)
+			Action, BeforeSnapshot, AfterSnapshot, Events, Messages, OutError)
 		|| Messages.IsEmpty())
 	{
 		if (OutError.IsEmpty())
@@ -198,13 +237,16 @@ bool ABattleGameMode::TryContinueFightTurnAfterFeedback(FString& OutError)
 	{
 		return false;
 	}
-	return bAwaitingFightActionFeedback || TryPresentPostTurnState(OutError);
+	return bAwaitingFightActionFeedback || bAwaitingPokemonSwitchFeedback
+		|| bAwaitingMandatoryReplacementSelection
+		|| TryPresentPostTurnState(OutError);
 }
 
 void ABattleGameMode::HandleBattleFeedbackAcknowledged()
 {
 	if (bBattleRuntimeFailed || bBattleTurnInProgress
-		|| (!bAwaitingBagUseFeedback && !bAwaitingFightActionFeedback))
+		|| (!bAwaitingBagUseFeedback && !bAwaitingFightActionFeedback
+			&& !bAwaitingPokemonSwitchFeedback))
 	{
 		return;
 	}
@@ -219,7 +261,7 @@ void ABattleGameMode::HandleBattleFeedbackAcknowledged()
 	{
 		HUD->CompleteHPAnimations();
 	}
-	if (bAwaitingFightActionFeedback
+	if ((bAwaitingFightActionFeedback || bAwaitingPokemonSwitchFeedback)
 		&& !PendingFightActionFeedbackMessages.IsEmpty())
 	{
 		const FText NextMessage = PendingFightActionFeedbackMessages[0];
@@ -234,6 +276,7 @@ void ABattleGameMode::HandleBattleFeedbackAcknowledged()
 
 	bAwaitingBagUseFeedback = false;
 	bAwaitingFightActionFeedback = false;
+	bAwaitingPokemonSwitchFeedback = false;
 	if (!TryContinueFightTurnAfterFeedback(Error))
 	{
 		FailBattleRuntime(Error.IsEmpty()

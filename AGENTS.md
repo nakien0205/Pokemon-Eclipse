@@ -20,7 +20,9 @@ demonstrates a specific need.
 
 * The authoritative Unreal project is `Game/PokemonSolarus.uproject`.
 * Engine: Unreal Engine 5.8.1.
-* When a task requires live Unreal MCP or PIE work and the Editor is not running, the agent may launch the authoritative `Game/PokemonSolarus.uproject` in Unreal Editor using the normal editor executable or computer-use.
+* The agent must never launch Unreal Editor for PIE, enter or control PIE, or
+  perform any PIE test. PIE execution and acceptance belong exclusively to the
+  user; stop and hand over the written PIE expectation instead.
 * Primary implementation language: C++.
 * Read `production/session-state/active.md` to determine the current development
   mode, milestone, scope, exclusions, and next action.
@@ -60,7 +62,8 @@ Optimize for the next player-visible result.
 * Prefer one obvious future replacement seam over implementing future systems.
 * Use focused automated tests for changed behavior.
 * Build and test in Unreal when relevant.
-* Player-facing work requires real PIE verification where applicable.
+* Player-facing work requires the user to perform real PIE verification where
+  applicable. The agent must not perform that verification.
 * Do not require full production evidence, exhaustive regression, independent
   reviews, or broad architecture work by default.
 * Stop once the approved player-visible result works and its relevant validation
@@ -88,7 +91,7 @@ Do not enter Production mode simply because stronger validation is possible.
 
 For ordinary PLAYABLE work, use:
 
-**Goal -> Decision if needed -> Implement -> Focused Validation -> PIE -> Accept or Fix**
+**Goal -> Decision if needed -> Implement -> Focused Validation -> User PIE -> Accept or Fix**
 
 If behavior is already settled by an accepted design, do not redesign it.
 
@@ -176,6 +179,12 @@ above. Do not continue cycling on advisory findings.
 * Functional UI code-behind is not visual design. Agents may inspect and modify
   mechanics, state, input routing, data, adapters, validation, bindings, and
   automated tests when those are part of the approved task.
+* HARD STOP: the user owns and performs PIE testing and PIE acceptance. The
+  agent must not launch Unreal Editor for PIE, start/stop PIE, send PIE input,
+  inspect PIE behavior, or claim PIE verification. The agent's job is to provide
+  the exact PIE test expectation: setup, actions, expected result, failure
+  conditions, and evidence to report, then wait for the user's result. The
+  agent may perform non-PIE validation only.
 * Codex must not alter user-owned visual assets without a task-specific
   exception.
 
@@ -207,8 +216,8 @@ For Battle tasks:
 * Run only validation relevant to the changed responsibility. Broader regression
   is required only when the shared code changed in a way that can affect those
   older behaviors.
-* Native tests do not replace real Blueprint or actual-size PIE acceptance when
-  the current milestone requires player-facing proof.
+* Native tests do not replace the user's real Blueprint or actual-size PIE
+  acceptance when the current milestone requires player-facing proof.
 
 If the current accepted GDD explicitly requires an ADR, complete that ADR before
 the affected implementation. Keep the ADR strictly bounded to the current
@@ -238,7 +247,9 @@ accepted unless the current task challenges or depends on that evidence.
 
 Use the smallest validation that can prove the current change.
 
-* Local feature change: focused tests + relevant build + PIE when player-facing.
+* Local feature change: focused tests + relevant build; for player-facing work,
+  provide the user with the exact PIE test expectation for the user's execution
+  and acceptance.
 * Shared Battle core change: focused tests + affected older regression filters.
 * Completed playable milestone: milestone regression and one broader review.
 * Production/release work: use the formal production evidence required by that

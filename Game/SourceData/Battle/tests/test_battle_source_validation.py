@@ -13,18 +13,6 @@ sys.path.insert(0, str(BATTLE_SOURCE))
 import battle_source_validation as validation  # noqa: E402
 
 
-DISPLAY_NAMES = {
-    "Species.Charizard": "Charizard",
-    "Species.Venusaur": "Venusaur",
-    "Species.Gyarados": "Gyarados",
-    "Species.Rotom": "Rotom",
-    "Species.Pelipper": "Pelipper",
-    "Species.Espathra": "Espathra",
-    "Species.Clefable": "Clefable",
-    "Species.Excadrill": "Excadrill",
-}
-
-
 class BattleSourceValidationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -33,13 +21,6 @@ class BattleSourceValidationTests(unittest.TestCase):
         )
         if diagnostics:
             raise AssertionError(diagnostics)
-        documents["display_names"] = [
-            {"Name": name, "DisplayName": display_name}
-            for name, display_name in DISPLAY_NAMES.items()
-        ]
-        raw_documents["display_names"] = json.dumps(
-            documents["display_names"], ensure_ascii=False
-        ).encode("utf-8")
         cls.valid_documents = documents
         cls.valid_raw_documents = raw_documents
 
@@ -147,6 +128,36 @@ class BattleSourceValidationTests(unittest.TestCase):
             row="InitialBattle",
             field="Trainers.Player.Bag",
             code="loadout.mismatch",
+        )
+
+    def test_step4_profile_and_switching_scenario_are_exact(self):
+        result = self.validate(families=validation.STEP4_IMPORT_FAMILIES)
+        self.assertTrue(result.is_valid, result.diagnostics)
+        self.assertEqual(validation.STEP4_IMPORT_FAMILIES, result.import_families)
+
+        scenario = self.valid_documents["runtime_scenario"][0]
+        self.assertEqual("Trainer", scenario["EncounterKind"])
+        self.assertFalse(scenario["Policies"]["bRunAllowed"])
+        self.assertEqual(6, len(scenario["PartyEntries"]))
+        self.assertEqual(
+            ["Species.Charizard", "Species.Venusaur", "Species.Blastoise"],
+            [entry["SpeciesFormId"] for entry in scenario["PartyEntries"][:3]],
+        )
+        self.assertEqual(
+            ["Species.Venusaur", "Species.Gyarados", "Species.Ninetales"],
+            [entry["SpeciesFormId"] for entry in scenario["PartyEntries"][3:]],
+        )
+
+        changed = self.validate(
+            lambda docs: docs["runtime_scenario"][0]["PartyEntries"][0].__setitem__("Level", 49),
+            families=validation.STEP4_IMPORT_FAMILIES,
+        )
+        self.assert_diagnostic(
+            changed,
+            family="runtime_scenario",
+            row="InitialBattle",
+            field="PartyEntries",
+            code="scenario.mismatch",
         )
 
     def test_move_presentation_text_is_exact_and_nonempty(self):

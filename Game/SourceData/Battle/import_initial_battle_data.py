@@ -71,6 +71,7 @@ TABLE_SPECS = {
 APPROVED_IMPORT_FAMILIES = validation.MUTABLE_FAMILIES
 STEP1_IMPORT_FAMILIES = validation.STEP1_IMPORT_FAMILIES
 STEP3_IMPORT_FAMILIES = validation.STEP3_IMPORT_FAMILIES
+STEP4_IMPORT_FAMILIES = validation.STEP4_IMPORT_FAMILIES
 IMPORTABLE_FAMILIES = validation.IMPORTABLE_FAMILIES
 VALIDATE_ONLY_FAMILIES = validation.VALIDATE_ONLY_FAMILIES
 IMPORT_SETTINGS = {
@@ -541,8 +542,10 @@ def selected_import_families() -> tuple[str, ...]:
         return STEP1_IMPORT_FAMILIES
     if profile == "step3":
         return STEP3_IMPORT_FAMILIES
+    if profile == "step4":
+        return STEP4_IMPORT_FAMILIES
     raise RuntimeError(
-        "C10B_IMPORT_PROFILE must be 'canonical', 'step1', or 'step3'"
+        "C10B_IMPORT_PROFILE must be 'canonical', 'step1', 'step3', or 'step4'"
     )
 
 

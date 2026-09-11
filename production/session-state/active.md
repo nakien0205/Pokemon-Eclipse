@@ -3,26 +3,28 @@
 Mode: PLAYABLE
 Epic: Battle System
 Roadmap: Fast reusable Battle roadmap through strategic opponent AI
-Milestone: Step 3 — First Battle Item
-State: Step 3 complete; owner-accepted in PIE
+Milestone: Step 4 — Fifty-Pokemon Switching Set
+State: Implementation checkpoint validated; visual/audio completion pending
 
 <!-- /STATUS -->
 
 # Active Project State
 
-**Updated:** 2026-09-10
+**Updated:** 2026-09-11
 
 ## Current Goal
 
-**First Battle Item** is implemented on top of the accepted Command Child Flows
-and existing one-Pokemon Wild battle.
+The approved Step 4 switching implementation slice is validated on top of the
+accepted Command Child Flows and existing BattleEngine foundation. Step 4 is
+not complete: owner-directed visual design, move animations, and move sound or
+audio treatment remain pending.
 
-The approved Prototype-mode scope now supports opening the Battle Bag, selecting
-Hyper Potion, choosing Charizard, validating the exact current BattleEngine
-request, applying the existing atomic Bag transaction, showing feedback until
-`C` or `X`, and then resolving Venusaur's actual queued move. Normal Fight and
-post-item opponent actions now present event-derived move, immunity/miss, and
-HP feedback before the next command request is restored.
+The current playable scope supports the authored three-Pokemon player and Jack
+parties, voluntary switching, fainting, mandatory replacement, battle-only
+slot swapping, fixed next-slot replacement, and the validated Bag target flow.
+Normal Fight and post-item opponent actions present event-derived move,
+immunity/miss, HP, switch, faint, and item feedback before the next command
+request is restored.
 
 Long-term Solarus scope and later Battle roadmap steps remain valid, but they do
 not create current implementation work.
@@ -151,7 +153,7 @@ Do not reopen those bindings.
 
 Do not begin these while Step 3 is active:
 
-* Fifty-Pokemon Switching Set / Step 4;
+* Move visuals, move animations, and move sound/audio treatment for Step 4;
 * broader Move Pools / Step 5;
 * Special-Effect Expansion / Step 6;
 * Strategic Opponent AI / Step 7;
@@ -231,3 +233,12 @@ existing Hyper Potion engine regression, and owner PIE validation pass.
 
 Historical Battle implementation/evidence remains available in the repository
 and Git history. It is not active-session context unless a current task needs it.
+
+## 2026-09-11 Step 4 checkpoint
+
+The implementation checkpoint is recorded in
+`production/session-logs/2026-09-11-step4-implementation-checkpoint.md`.
+Mechanics, switching presentation bindings, Bag target identity, and focused
+regressions are validated. The owner reported no remaining functional errors
+in PIE. Keep Step 4 open until the owner supplies and accepts the visual design,
+move animations, and move sound/audio treatment.

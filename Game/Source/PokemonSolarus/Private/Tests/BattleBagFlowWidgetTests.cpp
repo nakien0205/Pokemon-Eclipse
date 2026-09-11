@@ -48,6 +48,12 @@ public:
 		return TargetPicker.bShowingRejection;
 	}
 
+	static int32 GetFocusedTargetIndex(
+		const UBattlePokemonTargetPickerWidget& TargetPicker)
+	{
+		return TargetPicker.FocusedTargetIndex;
+	}
+
 	static void SetFeedbackPending(UBattleHUDWidget& HUD)
 	{
 		HUD.bBattleFeedbackAcknowledgementPending = true;
@@ -105,6 +111,52 @@ namespace BattleBagFlowWidgetTests
 		Target.MaxHP = 153;
 		Target.NativePartySlotId = MakePartySlotId(0);
 		Target.NativeBattlerId = MakeNumericId<FBattlerId>(7111);
+		return Projection;
+	}
+
+	FBattleBagProjection MakeProjectionAfterSwitch()
+	{
+		FBattleDecisionRequestSpec Spec;
+		Spec.StateVersion = 72;
+		Spec.RequestKind = EBattleDecisionRequestKind::Action;
+		Spec.DecisionOwnerTrainerId = MakeNumericId<FTrainerId>(7101);
+		Spec.ActingBattlerId = MakeNumericId<FBattlerId>(7113);
+		Spec.ActingSlotId = MakeActiveSlotId(
+			EBattleSide::Player,
+			EBattlePosition::Left);
+		Spec.LegalActionKinds.Add(EBattleActionKind::Bag);
+		Spec.LegalItemIds.Add(FBattleBagItemRules::GetHyperPotionId());
+		for (int32 PartySlotIndex = 0; PartySlotIndex < 3; ++PartySlotIndex)
+		{
+			const FPartySlotId PartySlotId = MakePartySlotId(PartySlotIndex);
+			Spec.LegalPartyTargets.Add(PartySlotId);
+			Spec.LegalItemPartyTargets.Add(
+				{FBattleBagItemRules::GetHyperPotionId(), PartySlotId});
+		}
+
+		FBattleBagProjection Projection = MakeProjection(72);
+		FBattleRejection Rejection;
+		check(FBattleDecisionRequest::TryCreate(Spec, Projection.Request, Rejection));
+
+		FBattleBagPartyTargetDisplayState& Venusaur =
+			Projection.PartyTargets.AddDefaulted_GetRef();
+		Venusaur.PokemonName = FText::FromString(TEXT("Venusaur"));
+		Venusaur.PartySlotIndex = 1;
+		Venusaur.Level = 50;
+		Venusaur.CurrentHP = 140;
+		Venusaur.MaxHP = 140;
+		Venusaur.NativePartySlotId = MakePartySlotId(1);
+		Venusaur.NativeBattlerId = MakeNumericId<FBattlerId>(7112);
+
+		FBattleBagPartyTargetDisplayState& Blastoise =
+			Projection.PartyTargets.AddDefaulted_GetRef();
+		Blastoise.PokemonName = FText::FromString(TEXT("Blastoise"));
+		Blastoise.PartySlotIndex = 2;
+		Blastoise.Level = 50;
+		Blastoise.CurrentHP = 19;
+		Blastoise.MaxHP = 139;
+		Blastoise.NativePartySlotId = MakePartySlotId(2);
+		Blastoise.NativeBattlerId = MakeNumericId<FBattlerId>(7113);
 		return Projection;
 	}
 
@@ -258,6 +310,58 @@ bool FBattleBagFlowExactIntentAndFeedbackTest::RunTest(const FString& Parameters
 		Objects.HUD->AcknowledgeBattleFeedback());
 	TestEqual(TEXT("Feedback continuation broadcasts exactly once"),
 		AcknowledgementCount, 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleBagFlowSwitchedActiveTargetTest,
+	"PokemonSolarus.Battle.Step4.PokemonSwitch.Bag.DefaultTargetTracksActivePokemon",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FBattleBagFlowSwitchedActiveTargetTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	using namespace BattleBagFlowWidgetTests;
+	const FFlowObjects Objects = MakeFlowObjects();
+	const FBattleBagProjection Projection = MakeProjectionAfterSwitch();
+	FBattleBagUseIntent SubmittedIntent;
+	int32 SubmitCount = 0;
+	Objects.HUD->GetBagUseRequestedNativeDelegate().AddLambda(
+		[&SubmittedIntent, &SubmitCount](const FBattleBagUseIntent& Intent)
+		{
+			SubmittedIntent = Intent;
+			++SubmitCount;
+		});
+
+	TestTrue(TEXT("The Bag opens after switching"),
+		Objects.HUD->OpenBattleBag(Projection));
+	TestTrue(TEXT("Hyper Potion opens party target selection"),
+		Objects.HUD->ConfirmCommandChildFlow());
+	TestEqual(TEXT("The current acting Blastoise is focused"),
+		FBattleBagFlowWidgetTestFixture::GetFocusedTargetIndex(*Objects.Target), 2);
+	TestTrue(TEXT("Up navigates from Blastoise to Charizard"),
+		Objects.HUD->NavigateCommandChildFlow(FVector2D(0.0, 1.0)));
+	TestEqual(TEXT("Charizard is focused after Up"),
+		FBattleBagFlowWidgetTestFixture::GetFocusedTargetIndex(*Objects.Target), 0);
+	TestTrue(TEXT("Right navigates from Charizard to Venusaur"),
+		Objects.HUD->NavigateCommandChildFlow(FVector2D(1.0, 0.0)));
+	TestEqual(TEXT("Venusaur is focused after Right"),
+		FBattleBagFlowWidgetTestFixture::GetFocusedTargetIndex(*Objects.Target), 1);
+	TestTrue(TEXT("Left navigates from Venusaur to Charizard"),
+		Objects.HUD->NavigateCommandChildFlow(FVector2D(-1.0, 0.0)));
+	TestEqual(TEXT("Charizard is focused after Left"),
+		FBattleBagFlowWidgetTestFixture::GetFocusedTargetIndex(*Objects.Target), 0);
+	TestTrue(TEXT("Down navigates from Charizard to Blastoise"),
+		Objects.HUD->NavigateCommandChildFlow(FVector2D(0.0, -1.0)));
+	TestEqual(TEXT("Blastoise is focused again after Down"),
+		FBattleBagFlowWidgetTestFixture::GetFocusedTargetIndex(*Objects.Target), 2);
+	TestTrue(TEXT("Immediate Confirm submits the focused active Pokemon"),
+		Objects.HUD->ConfirmCommandChildFlow());
+	TestEqual(TEXT("Exactly one active target intent is emitted"), SubmitCount, 1);
+	TestEqual(TEXT("The switched active party slot is submitted"),
+		SubmittedIntent.PartySlotId, MakePartySlotId(2));
+	TestEqual(TEXT("The switched active battler identity is submitted"),
+		SubmittedIntent.TargetBattlerId, MakeNumericId<FBattlerId>(7113));
 	return true;
 }
 

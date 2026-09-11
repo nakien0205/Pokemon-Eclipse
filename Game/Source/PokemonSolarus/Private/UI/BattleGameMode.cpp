@@ -136,6 +136,13 @@ bool ABattleGameMode::InitializeBattleRuntime()
 	BattleDisplayNames = MoveTemp(Bundle.DisplayNames);
 	BattleItemDisplays = MoveTemp(Bundle.ItemDisplays);
 	BattleMoveDisplays = MoveTemp(Bundle.MoveDisplays);
+	if (!TryInitializePlayerBattleDisplayOrder(SetupError))
+	{
+		UE_LOG(LogBattleGameMode, Error,
+			TEXT("The Battle display order could not initialize: %s"), *SetupError);
+		ResetBattleRuntime();
+		return false;
+	}
 	ResetPresentedRequest();
 	if (ABattlePlayerController* PlayerController = BattlePlayerController.Get())
 	{
@@ -196,7 +203,10 @@ void ABattleGameMode::ResetBattleRuntime()
 	bBattleTurnInProgress = false;
 	bAwaitingBagUseFeedback = false;
 	bAwaitingFightActionFeedback = false;
+	bAwaitingPokemonSwitchFeedback = false;
+	bAwaitingMandatoryReplacementSelection = false;
 	PendingFightActionFeedbackMessages.Reset();
+	PlayerBattleDisplayOrder.Reset();
 	bBattleRuntimeFailed = false;
 	ResetPresentedRequest();
 }
@@ -255,7 +265,9 @@ void ABattleGameMode::HandleBattleHUDAvailable(
 	}
 
 	BindBattleHUDCommandRequest(PlayerController);
-	if (bAwaitingBagUseFeedback || bAwaitingFightActionFeedback)
+	if (bAwaitingBagUseFeedback || bAwaitingFightActionFeedback
+		|| bAwaitingPokemonSwitchFeedback
+		|| bAwaitingMandatoryReplacementSelection)
 	{
 		FailBattleRuntime(
 			TEXT("The Battle HUD was reconstructed during Battle feedback and cannot safely replay it."));
@@ -296,6 +308,9 @@ void ABattleGameMode::BindBattleHUDCommandRequest(
 	HUD->GetBagUseRequestedNativeDelegate().AddUObject(
 		this,
 		&ABattleGameMode::HandleBattleBagUseRequested);
+	HUD->GetPokemonSwitchRequestedNativeDelegate().AddUObject(
+		this,
+		&ABattleGameMode::HandleBattlePokemonSwitchRequested);
 	HUD->GetFeedbackAcknowledgedNativeDelegate().AddUObject(
 		this,
 		&ABattleGameMode::HandleBattleFeedbackAcknowledged);
@@ -312,6 +327,7 @@ void ABattleGameMode::UnbindBattleHUDCommandRequest()
 		HUD->GetMoveSelectionCanceledNativeDelegate().RemoveAll(this);
 		HUD->GetMoveSelectionErrorNativeDelegate().RemoveAll(this);
 		HUD->GetBagUseRequestedNativeDelegate().RemoveAll(this);
+		HUD->GetPokemonSwitchRequestedNativeDelegate().RemoveAll(this);
 		HUD->GetFeedbackAcknowledgedNativeDelegate().RemoveAll(this);
 	}
 	BoundBattleHUD.Reset();

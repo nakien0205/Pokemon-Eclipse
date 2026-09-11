@@ -230,6 +230,32 @@ bool FBattleOpponentPolicyBagDecisionTest::RunTest(const FString& Parameters)
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleOpponentPolicySwitchDecisionTest,
+	"PokemonSolarus.Battle.Step4.OpponentPolicy.AcceptsSwitchPlayerDecision",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleOpponentPolicySwitchDecisionTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	TUniquePtr<FBattleEngine> Engine = MakeEngineAwaitingOpponentAfterSwitch(
+		2,
+		MakeUnique<FSeededBattleRandom>(804ULL));
+	const FBattleOpponentPolicyResult Result =
+		Engine->RunSingleOpponentUniformPolicy();
+	TestTrue(TEXT("A legal player Switch decision accepts one opponent Fight choice"),
+		Result.WasAccepted());
+	TestTrue(TEXT("The Switch turn locks exactly two actions with Switch first"),
+		Engine->GetSnapshot().GetPhase() == EBattlePhase::Locked
+			&& Engine->GetPendingDecisionRequests().IsEmpty()
+			&& Engine->GetLockedActions().Num() == 2
+			&& Engine->GetLockedActions()[0].Decision.GetActionKind()
+				== EBattleActionKind::Switch
+			&& Engine->GetLockedActions()[1].Decision.GetActionKind()
+				== EBattleActionKind::Fight);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FBattleOpponentPolicyRandomFailureRollbackTest,
 	"PokemonSolarus.Battle.Step1.OpponentPolicy.Atomic.RandomFailureRollback",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)

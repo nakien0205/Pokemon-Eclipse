@@ -43,19 +43,30 @@ MUTABLE_FAMILIES = (
 )
 STEP1_IMPORT_FAMILIES = ("move_presentations", "runtime_scenario")
 STEP3_IMPORT_FAMILIES = ("item_presentations", "runtime_scenario")
+STEP4_IMPORT_FAMILIES = (
+    "species_forms",
+    "abilities",
+    "display_names",
+    "runtime_scenario",
+)
 IMPORTABLE_FAMILIES = MUTABLE_FAMILIES + ("move_presentations", "item_presentations", "runtime_scenario")
 VALIDATE_ONLY_FAMILIES = ("type_chart",)
-APPROVED_IMPORT_PROFILES = (MUTABLE_FAMILIES, STEP1_IMPORT_FAMILIES, STEP3_IMPORT_FAMILIES)
+APPROVED_IMPORT_PROFILES = (
+    MUTABLE_FAMILIES,
+    STEP1_IMPORT_FAMILIES,
+    STEP3_IMPORT_FAMILIES,
+    STEP4_IMPORT_FAMILIES,
+)
 EXPECTED_COUNTS = MappingProxyType(
     {
-        "species_forms": 8,
+        "species_forms": 55,
         "natures": 25,
         "moves": 62,
-        "abilities": 8,
+        "abilities": 30,
         "items": 14,
         "conditions": 40,
         "type_chart": 18,
-        "display_names": 8,
+        "display_names": 55,
         "move_presentations": 3,
         "item_presentations": 1,
         "runtime_scenario": 1,
@@ -83,8 +94,21 @@ ACCEPTED_STEP3_HASHES = MappingProxyType(
         "runtime_scenario": "82CDD97BEF17D3445DFAE6BD02F0C2CC335BC250D66E29C74B264EF0EC4F74EC",
     }
 )
+ACCEPTED_STEP4_HASHES = MappingProxyType(
+    {
+        "species_forms": "33FEE65C62BBD33FDD855BAFC9C2F31F6D6013220CD7DF546DBF491954A5B706",
+        "abilities": "8EE6C1B5C2E1179028F17529B53242135F58602C55E3AF4147D340CC62D1DD3E",
+        "display_names": "19DE7FEEEEEA2460A72BDB8A919B52F0D64E07569CF80ACC70007BF8B64E1C12",
+        "runtime_scenario": "79D058A27A6FA308BE608AD5B20F3073341EFBDF6BAD90AAF084825DCA914B36",
+    }
+)
 ACCEPTED_SOURCE_HASHES = MappingProxyType(
-    {**ACCEPTED_C10A_HASHES, **ACCEPTED_STEP1_HASHES, **ACCEPTED_STEP3_HASHES}
+    {
+        **ACCEPTED_C10A_HASHES,
+        **ACCEPTED_STEP1_HASHES,
+        **ACCEPTED_STEP3_HASHES,
+        **ACCEPTED_STEP4_HASHES,
+    }
 )
 ACCEPTED_PINNED_MANIFEST_SHA256 = (
     "721EE44EF5D0EF6B9522D4BA1A94546D7032D1F17E1CAE812D52C4EC8D986629"
@@ -905,6 +929,8 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
     _check_enum(items, "runtime_scenario", name, "Format", row.get("Format"), {"Single", "Double", "PartnerDouble"})
     _check_int(items, "runtime_scenario", name, "PartySlotsRemaining", row.get("PartySlotsRemaining"), 0, 6)
     _check_int(items, "runtime_scenario", name, "StorageSlotsRemaining", row.get("StorageSlotsRemaining"), 0, 2_147_483_647)
+    if row.get("EncounterKind") != "Trainer" or row.get("Format") != "Single":
+        _diag(items, "runtime_scenario", name, "EncounterKind", "scenario.mismatch", "Step 4 requires the approved Trainer Single scenario.")
     policies = row.get("Policies")
     if _check_fields(items, "runtime_scenario", name, policies, {"bRunAllowed", "bCaptureAllowed", "bBagAllowed", "bShiftPromptEligible", "WildFleeMode", "WildFleeNumerator", "WildFleeDenominator"}, "Policies"):
         assert isinstance(policies, dict)
@@ -915,6 +941,17 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
         _check_int(items, "runtime_scenario", name, "Policies.WildFleeDenominator", policies.get("WildFleeDenominator"), 0, 2_147_483_647)
         if policies.get("WildFleeMode") == "Chance" and (not _is_int(policies.get("WildFleeDenominator")) or policies["WildFleeDenominator"] <= 0 or policies.get("WildFleeNumerator", 0) > policies["WildFleeDenominator"]):
             _diag(items, "runtime_scenario", name, "Policies.WildFlee", "range.invalid", "Chance mode requires 0 <= numerator <= positive denominator.")
+        expected_step4_policies = {
+            "bRunAllowed": False,
+            "bCaptureAllowed": False,
+            "bBagAllowed": True,
+            "bShiftPromptEligible": False,
+            "WildFleeMode": "Disabled",
+            "WildFleeNumerator": 0,
+            "WildFleeDenominator": 0,
+        }
+        if policies != expected_step4_policies:
+            _diag(items, "runtime_scenario", name, "Policies", "scenario.mismatch", "Step 4 policies must keep Run, capture, Shift prompts, and wild fleeing disabled.")
     trainer_fields = {"TrainerId", "Side", "Role", "Controller", "SelectorProfileId", "Bag"}
     bag_fields = {"ItemId", "Count"}
     party_fields = {"TrainerId", "BattlerId", "SourcePokemonId", "PartySlotIndex", "SpeciesFormId", "Level", "NatureId", "IndividualValues", "EffortValues", "bEgg", "AbilityId", "OriginalHeldItemId", "CurrentHeldItemId", "Moves"}
@@ -972,6 +1009,9 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
     expected_loadouts = {
         "Species.Charizard": ((0, "Move.Swift", 0), (1, "Move.Earthquake", 0)),
         "Species.Venusaur": ((0, "Move.VineWhip", 0), (1, "Move.Earthquake", 0)),
+        "Species.Blastoise": ((0, "Move.VineWhip", 0), (1, "Move.Swift", 0), (2, "Move.Earthquake", 0)),
+        "Species.Gyarados": ((0, "Move.VineWhip", 0), (1, "Move.Swift", 0), (2, "Move.Earthquake", 0)),
+        "Species.Ninetales": ((0, "Move.VineWhip", 0), (1, "Move.Swift", 0), (2, "Move.Earthquake", 0)),
     }
     if not isinstance(party, list) or not party:
         _diag(items, "runtime_scenario", name, "PartyEntries", "range.invalid", "At least one party entry is required.")
@@ -1051,8 +1091,37 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
                             name,
                             f"{key}.Moves",
                             "loadout.mismatch",
-                            "Move assignments must match the approved Step 1 loadout.",
+                            "Move assignments must match the approved Step 4 loadout.",
                         )
+        expected_party = (
+            ("1", "11", 0, "Species.Charizard", "Ability.Blaze"),
+            ("1", "12", 1, "Species.Venusaur", "Ability.Overgrow"),
+            ("1", "13", 2, "Species.Blastoise", "Ability.Torrent"),
+            ("2", "21", 0, "Species.Venusaur", "Ability.Overgrow"),
+            ("2", "22", 1, "Species.Gyarados", "Ability.Intimidate"),
+            ("2", "23", 2, "Species.Ninetales", "Ability.FlashFire"),
+        )
+        actual_party = tuple(
+            (
+                str(entry.get("TrainerId")),
+                str(entry.get("BattlerId")),
+                entry.get("PartySlotIndex"),
+                entry.get("SpeciesFormId"),
+                entry.get("AbilityId"),
+            )
+            for entry in party
+            if isinstance(entry, dict)
+        )
+        zero_stats = {stat: 0 for stat in stat_fields}
+        if actual_party != expected_party or any(
+            entry.get("Level") != 50
+            or entry.get("NatureId") != "Nature.Hardy"
+            or entry.get("IndividualValues") != zero_stats
+            or entry.get("EffortValues") != zero_stats
+            for entry in party
+            if isinstance(entry, dict)
+        ):
+            _diag(items, "runtime_scenario", name, "PartyEntries", "scenario.mismatch", "Step 4 requires the exact six level-50 Hardy zero-IV zero-EV party entries.")
     active = row.get("StartingActive")
     if not isinstance(active, list) or not active:
         _diag(items, "runtime_scenario", name, "StartingActive", "range.invalid", "Starting-active assignments are required.")
@@ -1080,6 +1149,12 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
                 _check_bool(items, "runtime_scenario", name, f"{key}.bSubjectToPlayerCap", entry.get("bSubjectToPlayerCap"))
                 _check_int(items, "runtime_scenario", name, f"{key}.ReferenceLevel", entry.get("ReferenceLevel"), 1, 100)
                 _check_int(items, "runtime_scenario", name, f"{key}.BadgeCount", entry.get("BadgeCount"), 0, 8)
+        expected_obedience = [
+            {"BattlerId": battler_id, "bSubjectToPlayerCap": False, "ReferenceLevel": 50, "BadgeCount": 8}
+            for battler_id in ("11", "12", "13")
+        ]
+        if obedience != expected_obedience:
+            _diag(items, "runtime_scenario", name, "ObedienceInputs", "scenario.mismatch", "Step 4 requires exact local obedience inputs for all three player battlers.")
 
 
 def validate_documents(

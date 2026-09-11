@@ -22,5 +22,71 @@
   },
   {
     "Name": "Ability.MoldBreaker"
+  },
+  {
+    "Name": "Ability.Torrent"
+  },
+  {
+    "Name": "Ability.ShieldDust"
+  },
+  {
+    "Name": "Ability.ShedSkin"
+  },
+  {
+    "Name": "Ability.CompoundEyes"
+  },
+  {
+    "Name": "Ability.Swarm"
+  },
+  {
+    "Name": "Ability.KeenEye"
+  },
+  {
+    "Name": "Ability.TangledFeet"
+  },
+  {
+    "Name": "Ability.RunAway"
+  },
+  {
+    "Name": "Ability.Guts"
+  },
+  {
+    "Name": "Ability.Static"
+  },
+  {
+    "Name": "Ability.SandVeil"
+  },
+  {
+    "Name": "Ability.PoisonPoint"
+  },
+  {
+    "Name": "Ability.Rivalry"
+  },
+  {
+    "Name": "Ability.CuteCharm"
+  },
+  {
+    "Name": "Ability.FlashFire"
+  },
+  {
+    "Name": "Ability.Competitive"
+  },
+  {
+    "Name": "Ability.InnerFocus"
+  },
+  {
+    "Name": "Ability.Chlorophyll"
+  },
+  {
+    "Name": "Ability.EffectSpore"
+  },
+  {
+    "Name": "Ability.DrySkin"
+  },
+  {
+    "Name": "Ability.TintedLens"
+  },
+  {
+    "Name": "Ability.ArenaTrap"
   }
 ]

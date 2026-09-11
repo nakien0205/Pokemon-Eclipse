@@ -118,5 +118,731 @@
     "AbilityIds": [
       "Ability.MoldBreaker"
     ]
+  },
+  {
+    "Name": "Species.Bulbasaur",
+    "PrimaryType": "Grass",
+    "SecondaryType": "Poison",
+    "BaseHP": 45,
+    "BaseAttack": 49,
+    "BaseDefense": 49,
+    "BaseSpecialAttack": 65,
+    "BaseSpecialDefense": 65,
+    "BaseSpeed": 45,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Overgrow"
+    ]
+  },
+  {
+    "Name": "Species.Ivysaur",
+    "PrimaryType": "Grass",
+    "SecondaryType": "Poison",
+    "BaseHP": 60,
+    "BaseAttack": 62,
+    "BaseDefense": 63,
+    "BaseSpecialAttack": 80,
+    "BaseSpecialDefense": 80,
+    "BaseSpeed": 60,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Overgrow"
+    ]
+  },
+  {
+    "Name": "Species.Charmander",
+    "PrimaryType": "Fire",
+    "SecondaryType": "None",
+    "BaseHP": 39,
+    "BaseAttack": 52,
+    "BaseDefense": 43,
+    "BaseSpecialAttack": 60,
+    "BaseSpecialDefense": 50,
+    "BaseSpeed": 65,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Blaze"
+    ]
+  },
+  {
+    "Name": "Species.Charmeleon",
+    "PrimaryType": "Fire",
+    "SecondaryType": "None",
+    "BaseHP": 58,
+    "BaseAttack": 64,
+    "BaseDefense": 58,
+    "BaseSpecialAttack": 80,
+    "BaseSpecialDefense": 65,
+    "BaseSpeed": 80,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Blaze"
+    ]
+  },
+  {
+    "Name": "Species.Squirtle",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 44,
+    "BaseAttack": 48,
+    "BaseDefense": 65,
+    "BaseSpecialAttack": 50,
+    "BaseSpecialDefense": 64,
+    "BaseSpeed": 43,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Torrent"
+    ]
+  },
+  {
+    "Name": "Species.Wartortle",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 59,
+    "BaseAttack": 63,
+    "BaseDefense": 80,
+    "BaseSpecialAttack": 65,
+    "BaseSpecialDefense": 80,
+    "BaseSpeed": 58,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Torrent"
+    ]
+  },
+  {
+    "Name": "Species.Blastoise",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 79,
+    "BaseAttack": 83,
+    "BaseDefense": 100,
+    "BaseSpecialAttack": 85,
+    "BaseSpecialDefense": 105,
+    "BaseSpeed": 78,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Torrent"
+    ]
+  },
+  {
+    "Name": "Species.Caterpie",
+    "PrimaryType": "Bug",
+    "SecondaryType": "None",
+    "BaseHP": 45,
+    "BaseAttack": 30,
+    "BaseDefense": 35,
+    "BaseSpecialAttack": 20,
+    "BaseSpecialDefense": 20,
+    "BaseSpeed": 45,
+    "CatchRate": 255,
+    "AbilityIds": [
+      "Ability.ShieldDust"
+    ]
+  },
+  {
+    "Name": "Species.Metapod",
+    "PrimaryType": "Bug",
+    "SecondaryType": "None",
+    "BaseHP": 50,
+    "BaseAttack": 20,
+    "BaseDefense": 55,
+    "BaseSpecialAttack": 25,
+    "BaseSpecialDefense": 25,
+    "BaseSpeed": 30,
+    "CatchRate": 120,
+    "AbilityIds": [
+      "Ability.ShedSkin"
+    ]
+  },
+  {
+    "Name": "Species.Butterfree",
+    "PrimaryType": "Bug",
+    "SecondaryType": "Flying",
+    "BaseHP": 60,
+    "BaseAttack": 45,
+    "BaseDefense": 50,
+    "BaseSpecialAttack": 90,
+    "BaseSpecialDefense": 80,
+    "BaseSpeed": 70,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.CompoundEyes"
+    ]
+  },
+  {
+    "Name": "Species.Weedle",
+    "PrimaryType": "Bug",
+    "SecondaryType": "Poison",
+    "BaseHP": 40,
+    "BaseAttack": 35,
+    "BaseDefense": 30,
+    "BaseSpecialAttack": 20,
+    "BaseSpecialDefense": 20,
+    "BaseSpeed": 50,
+    "CatchRate": 255,
+    "AbilityIds": [
+      "Ability.ShieldDust"
+    ]
+  },
+  {
+    "Name": "Species.Kakuna",
+    "PrimaryType": "Bug",
+    "SecondaryType": "Poison",
+    "BaseHP": 45,
+    "BaseAttack": 25,
+    "BaseDefense": 50,
+    "BaseSpecialAttack": 25,
+    "BaseSpecialDefense": 25,
+    "BaseSpeed": 35,
+    "CatchRate": 120,
+    "AbilityIds": [
+      "Ability.ShedSkin"
+    ]
+  },
+  {
+    "Name": "Species.Beedrill",
+    "PrimaryType": "Bug",
+    "SecondaryType": "Poison",
+    "BaseHP": 65,
+    "BaseAttack": 90,
+    "BaseDefense": 40,
+    "BaseSpecialAttack": 45,
+    "BaseSpecialDefense": 80,
+    "BaseSpeed": 75,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Swarm"
+    ]
+  },
+  {
+    "Name": "Species.Pidgey",
+    "PrimaryType": "Normal",
+    "SecondaryType": "Flying",
+    "BaseHP": 40,
+    "BaseAttack": 45,
+    "BaseDefense": 40,
+    "BaseSpecialAttack": 35,
+    "BaseSpecialDefense": 35,
+    "BaseSpeed": 56,
+    "CatchRate": 255,
+    "AbilityIds": [
+      "Ability.KeenEye",
+      "Ability.TangledFeet"
+    ]
+  },
+  {
+    "Name": "Species.Pidgeotto",
+    "PrimaryType": "Normal",
+    "SecondaryType": "Flying",
+    "BaseHP": 63,
+    "BaseAttack": 60,
+    "BaseDefense": 55,
+    "BaseSpecialAttack": 50,
+    "BaseSpecialDefense": 50,
+    "BaseSpeed": 71,
+    "CatchRate": 120,
+    "AbilityIds": [
+      "Ability.KeenEye",
+      "Ability.TangledFeet"
+    ]
+  },
+  {
+    "Name": "Species.Pidgeot",
+    "PrimaryType": "Normal",
+    "SecondaryType": "Flying",
+    "BaseHP": 83,
+    "BaseAttack": 80,
+    "BaseDefense": 75,
+    "BaseSpecialAttack": 70,
+    "BaseSpecialDefense": 70,
+    "BaseSpeed": 101,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.KeenEye",
+      "Ability.TangledFeet"
+    ]
+  },
+  {
+    "Name": "Species.Rattata",
+    "PrimaryType": "Normal",
+    "SecondaryType": "None",
+    "BaseHP": 30,
+    "BaseAttack": 56,
+    "BaseDefense": 35,
+    "BaseSpecialAttack": 25,
+    "BaseSpecialDefense": 35,
+    "BaseSpeed": 72,
+    "CatchRate": 255,
+    "AbilityIds": [
+      "Ability.RunAway",
+      "Ability.Guts"
+    ]
+  },
+  {
+    "Name": "Species.Raticate",
+    "PrimaryType": "Normal",
+    "SecondaryType": "None",
+    "BaseHP": 55,
+    "BaseAttack": 81,
+    "BaseDefense": 60,
+    "BaseSpecialAttack": 50,
+    "BaseSpecialDefense": 70,
+    "BaseSpeed": 97,
+    "CatchRate": 127,
+    "AbilityIds": [
+      "Ability.RunAway",
+      "Ability.Guts"
+    ]
+  },
+  {
+    "Name": "Species.Spearow",
+    "PrimaryType": "Normal",
+    "SecondaryType": "Flying",
+    "BaseHP": 40,
+    "BaseAttack": 60,
+    "BaseDefense": 30,
+    "BaseSpecialAttack": 31,
+    "BaseSpecialDefense": 31,
+    "BaseSpeed": 70,
+    "CatchRate": 255,
+    "AbilityIds": [
+      "Ability.KeenEye"
+    ]
+  },
+  {
+    "Name": "Species.Fearow",
+    "PrimaryType": "Normal",
+    "SecondaryType": "Flying",
+    "BaseHP": 65,
+    "BaseAttack": 90,
+    "BaseDefense": 65,
+    "BaseSpecialAttack": 61,
+    "BaseSpecialDefense": 61,
+    "BaseSpeed": 100,
+    "CatchRate": 90,
+    "AbilityIds": [
+      "Ability.KeenEye"
+    ]
+  },
+  {
+    "Name": "Species.Ekans",
+    "PrimaryType": "Poison",
+    "SecondaryType": "None",
+    "BaseHP": 35,
+    "BaseAttack": 60,
+    "BaseDefense": 44,
+    "BaseSpecialAttack": 40,
+    "BaseSpecialDefense": 54,
+    "BaseSpeed": 55,
+    "CatchRate": 255,
+    "AbilityIds": [
+      "Ability.Intimidate",
+      "Ability.ShedSkin"
+    ]
+  },
+  {
+    "Name": "Species.Arbok",
+    "PrimaryType": "Poison",
+    "SecondaryType": "None",
+    "BaseHP": 60,
+    "BaseAttack": 95,
+    "BaseDefense": 69,
+    "BaseSpecialAttack": 65,
+    "BaseSpecialDefense": 79,
+    "BaseSpeed": 80,
+    "CatchRate": 90,
+    "AbilityIds": [
+      "Ability.Intimidate",
+      "Ability.ShedSkin"
+    ]
+  },
+  {
+    "Name": "Species.Pikachu",
+    "PrimaryType": "Electric",
+    "SecondaryType": "None",
+    "BaseHP": 35,
+    "BaseAttack": 55,
+    "BaseDefense": 40,
+    "BaseSpecialAttack": 50,
+    "BaseSpecialDefense": 50,
+    "BaseSpeed": 90,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.Static"
+    ]
+  },
+  {
+    "Name": "Species.Raichu",
+    "PrimaryType": "Electric",
+    "SecondaryType": "None",
+    "BaseHP": 60,
+    "BaseAttack": 90,
+    "BaseDefense": 55,
+    "BaseSpecialAttack": 90,
+    "BaseSpecialDefense": 80,
+    "BaseSpeed": 110,
+    "CatchRate": 75,
+    "AbilityIds": [
+      "Ability.Static"
+    ]
+  },
+  {
+    "Name": "Species.Sandshrew",
+    "PrimaryType": "Ground",
+    "SecondaryType": "None",
+    "BaseHP": 50,
+    "BaseAttack": 75,
+    "BaseDefense": 85,
+    "BaseSpecialAttack": 20,
+    "BaseSpecialDefense": 30,
+    "BaseSpeed": 40,
+    "CatchRate": 255,
+    "AbilityIds": [
+      "Ability.SandVeil"
+    ]
+  },
+  {
+    "Name": "Species.Sandslash",
+    "PrimaryType": "Ground",
+    "SecondaryType": "None",
+    "BaseHP": 75,
+    "BaseAttack": 100,
+    "BaseDefense": 110,
+    "BaseSpecialAttack": 45,
+    "BaseSpecialDefense": 55,
+    "BaseSpeed": 65,
+    "CatchRate": 90,
+    "AbilityIds": [
+      "Ability.SandVeil"
+    ]
+  },
+  {
+    "Name": "Species.NidoranF",
+    "PrimaryType": "Poison",
+    "SecondaryType": "None",
+    "BaseHP": 55,
+    "BaseAttack": 47,
+    "BaseDefense": 52,
+    "BaseSpecialAttack": 40,
+    "BaseSpecialDefense": 40,
+    "BaseSpeed": 41,
+    "CatchRate": 235,
+    "AbilityIds": [
+      "Ability.PoisonPoint",
+      "Ability.Rivalry"
+    ]
+  },
+  {
+    "Name": "Species.Nidorina",
+    "PrimaryType": "Poison",
+    "SecondaryType": "None",
+    "BaseHP": 70,
+    "BaseAttack": 62,
+    "BaseDefense": 67,
+    "BaseSpecialAttack": 55,
+    "BaseSpecialDefense": 55,
+    "BaseSpeed": 56,
+    "CatchRate": 120,
+    "AbilityIds": [
+      "Ability.PoisonPoint",
+      "Ability.Rivalry"
+    ]
+  },
+  {
+    "Name": "Species.Nidoqueen",
+    "PrimaryType": "Poison",
+    "SecondaryType": "Ground",
+    "BaseHP": 90,
+    "BaseAttack": 92,
+    "BaseDefense": 87,
+    "BaseSpecialAttack": 75,
+    "BaseSpecialDefense": 85,
+    "BaseSpeed": 76,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.PoisonPoint",
+      "Ability.Rivalry"
+    ]
+  },
+  {
+    "Name": "Species.NidoranM",
+    "PrimaryType": "Poison",
+    "SecondaryType": "None",
+    "BaseHP": 46,
+    "BaseAttack": 57,
+    "BaseDefense": 40,
+    "BaseSpecialAttack": 40,
+    "BaseSpecialDefense": 40,
+    "BaseSpeed": 50,
+    "CatchRate": 235,
+    "AbilityIds": [
+      "Ability.PoisonPoint",
+      "Ability.Rivalry"
+    ]
+  },
+  {
+    "Name": "Species.Nidorino",
+    "PrimaryType": "Poison",
+    "SecondaryType": "None",
+    "BaseHP": 61,
+    "BaseAttack": 72,
+    "BaseDefense": 57,
+    "BaseSpecialAttack": 55,
+    "BaseSpecialDefense": 55,
+    "BaseSpeed": 65,
+    "CatchRate": 120,
+    "AbilityIds": [
+      "Ability.PoisonPoint",
+      "Ability.Rivalry"
+    ]
+  },
+  {
+    "Name": "Species.Nidoking",
+    "PrimaryType": "Poison",
+    "SecondaryType": "Ground",
+    "BaseHP": 81,
+    "BaseAttack": 102,
+    "BaseDefense": 77,
+    "BaseSpecialAttack": 85,
+    "BaseSpecialDefense": 75,
+    "BaseSpeed": 85,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.PoisonPoint",
+      "Ability.Rivalry"
+    ]
+  },
+  {
+    "Name": "Species.Clefairy",
+    "PrimaryType": "Fairy",
+    "SecondaryType": "None",
+    "BaseHP": 70,
+    "BaseAttack": 45,
+    "BaseDefense": 48,
+    "BaseSpecialAttack": 60,
+    "BaseSpecialDefense": 65,
+    "BaseSpeed": 35,
+    "CatchRate": 150,
+    "AbilityIds": [
+      "Ability.CuteCharm",
+      "Ability.MagicGuard"
+    ]
+  },
+  {
+    "Name": "Species.Vulpix",
+    "PrimaryType": "Fire",
+    "SecondaryType": "None",
+    "BaseHP": 38,
+    "BaseAttack": 41,
+    "BaseDefense": 40,
+    "BaseSpecialAttack": 50,
+    "BaseSpecialDefense": 65,
+    "BaseSpeed": 65,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.FlashFire"
+    ]
+  },
+  {
+    "Name": "Species.Ninetales",
+    "PrimaryType": "Fire",
+    "SecondaryType": "None",
+    "BaseHP": 73,
+    "BaseAttack": 76,
+    "BaseDefense": 75,
+    "BaseSpecialAttack": 81,
+    "BaseSpecialDefense": 100,
+    "BaseSpeed": 100,
+    "CatchRate": 75,
+    "AbilityIds": [
+      "Ability.FlashFire"
+    ]
+  },
+  {
+    "Name": "Species.Jigglypuff",
+    "PrimaryType": "Normal",
+    "SecondaryType": "Fairy",
+    "BaseHP": 115,
+    "BaseAttack": 45,
+    "BaseDefense": 20,
+    "BaseSpecialAttack": 45,
+    "BaseSpecialDefense": 25,
+    "BaseSpeed": 20,
+    "CatchRate": 170,
+    "AbilityIds": [
+      "Ability.CuteCharm",
+      "Ability.Competitive"
+    ]
+  },
+  {
+    "Name": "Species.Wigglytuff",
+    "PrimaryType": "Normal",
+    "SecondaryType": "Fairy",
+    "BaseHP": 140,
+    "BaseAttack": 70,
+    "BaseDefense": 45,
+    "BaseSpecialAttack": 85,
+    "BaseSpecialDefense": 50,
+    "BaseSpeed": 45,
+    "CatchRate": 50,
+    "AbilityIds": [
+      "Ability.CuteCharm",
+      "Ability.Competitive"
+    ]
+  },
+  {
+    "Name": "Species.Zubat",
+    "PrimaryType": "Poison",
+    "SecondaryType": "Flying",
+    "BaseHP": 40,
+    "BaseAttack": 45,
+    "BaseDefense": 35,
+    "BaseSpecialAttack": 30,
+    "BaseSpecialDefense": 40,
+    "BaseSpeed": 55,
+    "CatchRate": 255,
+    "AbilityIds": [
+      "Ability.InnerFocus"
+    ]
+  },
+  {
+    "Name": "Species.Golbat",
+    "PrimaryType": "Poison",
+    "SecondaryType": "Flying",
+    "BaseHP": 75,
+    "BaseAttack": 80,
+    "BaseDefense": 70,
+    "BaseSpecialAttack": 65,
+    "BaseSpecialDefense": 75,
+    "BaseSpeed": 90,
+    "CatchRate": 90,
+    "AbilityIds": [
+      "Ability.InnerFocus"
+    ]
+  },
+  {
+    "Name": "Species.Oddish",
+    "PrimaryType": "Grass",
+    "SecondaryType": "Poison",
+    "BaseHP": 45,
+    "BaseAttack": 50,
+    "BaseDefense": 55,
+    "BaseSpecialAttack": 75,
+    "BaseSpecialDefense": 65,
+    "BaseSpeed": 30,
+    "CatchRate": 255,
+    "AbilityIds": [
+      "Ability.Chlorophyll"
+    ]
+  },
+  {
+    "Name": "Species.Gloom",
+    "PrimaryType": "Grass",
+    "SecondaryType": "Poison",
+    "BaseHP": 60,
+    "BaseAttack": 65,
+    "BaseDefense": 70,
+    "BaseSpecialAttack": 85,
+    "BaseSpecialDefense": 75,
+    "BaseSpeed": 40,
+    "CatchRate": 120,
+    "AbilityIds": [
+      "Ability.Chlorophyll"
+    ]
+  },
+  {
+    "Name": "Species.Vileplume",
+    "PrimaryType": "Grass",
+    "SecondaryType": "Poison",
+    "BaseHP": 75,
+    "BaseAttack": 80,
+    "BaseDefense": 85,
+    "BaseSpecialAttack": 110,
+    "BaseSpecialDefense": 90,
+    "BaseSpeed": 50,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Chlorophyll"
+    ]
+  },
+  {
+    "Name": "Species.Paras",
+    "PrimaryType": "Bug",
+    "SecondaryType": "Grass",
+    "BaseHP": 35,
+    "BaseAttack": 70,
+    "BaseDefense": 55,
+    "BaseSpecialAttack": 45,
+    "BaseSpecialDefense": 55,
+    "BaseSpeed": 25,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.EffectSpore",
+      "Ability.DrySkin"
+    ]
+  },
+  {
+    "Name": "Species.Parasect",
+    "PrimaryType": "Bug",
+    "SecondaryType": "Grass",
+    "BaseHP": 60,
+    "BaseAttack": 95,
+    "BaseDefense": 80,
+    "BaseSpecialAttack": 60,
+    "BaseSpecialDefense": 80,
+    "BaseSpeed": 30,
+    "CatchRate": 75,
+    "AbilityIds": [
+      "Ability.EffectSpore",
+      "Ability.DrySkin"
+    ]
+  },
+  {
+    "Name": "Species.Venonat",
+    "PrimaryType": "Bug",
+    "SecondaryType": "Poison",
+    "BaseHP": 60,
+    "BaseAttack": 55,
+    "BaseDefense": 50,
+    "BaseSpecialAttack": 40,
+    "BaseSpecialDefense": 55,
+    "BaseSpeed": 45,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.CompoundEyes",
+      "Ability.TintedLens"
+    ]
+  },
+  {
+    "Name": "Species.Venomoth",
+    "PrimaryType": "Bug",
+    "SecondaryType": "Poison",
+    "BaseHP": 70,
+    "BaseAttack": 65,
+    "BaseDefense": 60,
+    "BaseSpecialAttack": 90,
+    "BaseSpecialDefense": 75,
+    "BaseSpeed": 90,
+    "CatchRate": 75,
+    "AbilityIds": [
+      "Ability.ShieldDust",
+      "Ability.TintedLens"
+    ]
+  },
+  {
+    "Name": "Species.Diglett",
+    "PrimaryType": "Ground",
+    "SecondaryType": "None",
+    "BaseHP": 10,
+    "BaseAttack": 55,
+    "BaseDefense": 25,
+    "BaseSpecialAttack": 35,
+    "BaseSpecialDefense": 45,
+    "BaseSpeed": 95,
+    "CatchRate": 255,
+    "AbilityIds": [
+      "Ability.SandVeil",
+      "Ability.ArenaTrap"
+    ]
   }
 ]

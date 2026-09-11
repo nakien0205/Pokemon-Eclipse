@@ -78,7 +78,7 @@ Start here for:
 * save/rollback behavior;
 * source-to-DataTable discrepancies.
 
-The current importer has two important groups:
+The current importer has these important groups:
 
 ```text
 Imported/mutable:
@@ -94,6 +94,12 @@ Step 1 import profile:
 move_presentations
 runtime_scenario
 
+Step 4 import profile:
+species_forms
+abilities
+display_names
+runtime_scenario
+
 Validate-only in this importer:
 type_chart
 ```
@@ -101,6 +107,10 @@ type_chart
 Select the Step 1 profile with `C10B_IMPORT_PROFILE=step1`. The default
 `canonical` profile retains the established seven-table import. Do not assume
 all source families are written by the same import operation.
+
+Select the bounded Step 4 profile with `C10B_IMPORT_PROFILE=step4`. It imports
+only the three expanded catalog/display families and the approved six-entry
+Trainer runtime scenario. It does not write presentation or visual assets.
 
 ## Move presentation text authority
 

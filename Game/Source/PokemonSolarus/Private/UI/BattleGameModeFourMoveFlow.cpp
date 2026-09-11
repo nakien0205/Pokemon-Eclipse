@@ -58,10 +58,12 @@ void ABattleGameMode::HandleBattleCommandRequested(
 			(void)RefreshBattleHUDPresentation(false);
 			return;
 		}
-		if (!HUD->OpenCommandChildFlow(RequestedCommand))
+		if (!TryOpenPokemonSwitch(
+				EBattlePokemonMenuMode::VoluntarySwitch, Request, Error))
 		{
-			UE_LOG(LogBattleGameModeFourMoveFlow, Warning,
-				TEXT("Ignored a stale or invalid command child-flow request."));
+			FailBattleRuntime(Error.IsEmpty()
+				? TEXT("The voluntary Pokemon switch menu could not open.")
+				: Error);
 		}
 		return;
 	}
@@ -380,6 +382,10 @@ bool ABattleGameMode::TryAdvanceLockedFightTurn(FString& OutError)
 		{
 			continue;
 		}
+		if (CurrentAction->Decision.GetActionKind() == EBattleActionKind::Switch)
+		{
+			return TryExecuteCurrentVoluntarySwitch(OutError);
+		}
 		if (CurrentAction->Decision.GetActionKind() != EBattleActionKind::Fight)
 		{
 			OutError = TEXT("The playable Fight turn contained a non-Fight locked action.");
@@ -464,6 +470,10 @@ bool ABattleGameMode::TryAdvanceLockedFightTurn(FString& OutError)
 	{
 		return true;
 	}
+	if (BoundaryPhase == EBattlePhase::MandatoryReplacement)
+	{
+		return TryHandleMandatoryReplacement(OutError);
+	}
 	if (BoundaryPhase != EBattlePhase::EndOfTurn)
 	{
 		OutError = TEXT("The locked actions reached neither an end-turn nor terminal boundary.");
@@ -476,6 +486,10 @@ bool ABattleGameMode::TryAdvanceLockedFightTurn(FString& OutError)
 			TEXT("ResolveEndTurn was rejected (reason %d)."),
 			static_cast<int32>(EndTurnResolution.GetRejection().Reason));
 		return false;
+	}
+	if (BattleEngine->GetSnapshot().GetPhase() == EBattlePhase::MandatoryReplacement)
+	{
+		return TryHandleMandatoryReplacement(OutError);
 	}
 	return true;
 }

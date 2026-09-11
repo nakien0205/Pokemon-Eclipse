@@ -5,6 +5,7 @@
 #include "UI/BattleCommandWidget.h"
 #include "UI/BattleHUDDisplayState.h"
 #include "UI/BattleBagFlowState.h"
+#include "UI/BattlePokemonSwitchFlowTypes.h"
 #include "UI/BattleMoveSelectorWidget.h"
 #include "BattleHUDWidget.generated.h"
 
@@ -14,6 +15,8 @@ class FBattlePresentationAdapterTestFixture;
 class FBattleRuntimePresentationTestFixture;
 class FBattleCommandChildFlowTestFixture;
 class FBattleBagFlowWidgetTestFixture;
+class FBattlePokemonSwitchWidgetTestFixture;
+class FBattlePokemonSwitchRuntimeFlowTestFixture;
 #endif
 class UBattleHUDWidget;
 class UBattleBagWidget;
@@ -28,6 +31,9 @@ DECLARE_MULTICAST_DELEGATE_OneParam(
 	FBattleBagUseRequestedFromHUDNative,
 	const FBattleBagUseIntent&);
 DECLARE_MULTICAST_DELEGATE(FBattleFeedbackAcknowledgedNative);
+DECLARE_MULTICAST_DELEGATE_OneParam(
+	FBattlePokemonSwitchRequestedFromHUDNative,
+	const FBattlePokemonSwitchIntent&);
 
 /** Native presentation seam for the reusable battle HUD. */
 UCLASS(BlueprintType, Blueprintable)
@@ -148,6 +154,7 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Command")
 	bool OpenCommandChildFlow(EBattleUICommand RequestedCommand);
 	bool OpenBattleBag(const FBattleBagProjection& Projection);
+	bool OpenPokemonSwitch(const FBattlePokemonSwitchProjection& Projection);
 	bool NavigateCommandChildFlow(const FVector2D& CardinalDirection);
 	bool ConfirmCommandChildFlow();
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Command")
@@ -156,6 +163,7 @@ public:
 	bool IsCommandChildFlowOpen() const;
 	bool TryGetOpenCommandChildFlow(EBattleUICommand& OutCommand) const;
 	bool PresentBagTargetRejection();
+	bool PresentPokemonSwitchRejection();
 	/** Shows one blocking, C/X-acknowledged Battle message. */
 	bool BeginBattleFeedback(const FText& FeedbackText);
 	/** Compatibility name retained for the Step 3 item-use caller and tests. */
@@ -175,6 +183,10 @@ public:
 	FBattleFeedbackAcknowledgedNative& GetFeedbackAcknowledgedNativeDelegate()
 	{
 		return FeedbackAcknowledgedNative;
+	}
+	FBattlePokemonSwitchRequestedFromHUDNative& GetPokemonSwitchRequestedNativeDelegate()
+	{
+		return PokemonSwitchRequestedNative;
 	}
 
 	/** Preserves the last valid visuals, disables input, and exposes exact typed text. */
@@ -300,6 +312,8 @@ private:
 	friend class FBattleRuntimePresentationTestFixture;
 	friend class FBattleCommandChildFlowTestFixture;
 	friend class FBattleBagFlowWidgetTestFixture;
+	friend class FBattlePokemonSwitchWidgetTestFixture;
+	friend class FBattlePokemonSwitchRuntimeFlowTestFixture;
 #endif
 
 	UFUNCTION()
@@ -345,6 +359,7 @@ private:
 	void UnbindBagFlowDelegates();
 	void HandleBagItemSelected(const FBattleBagItemSelectionIntent& Intent);
 	void HandleBagUseRequested(const FBattleBagUseIntent& Intent);
+	void HandlePokemonSwitchRequested(const FBattlePokemonSwitchIntent& Intent);
 	[[nodiscard]] int32 GetBattleInfoVisibleTargetCount() const;
 	[[nodiscard]] bool TryAdvanceNativeConstructionSerial();
 
@@ -368,4 +383,5 @@ private:
 	FBattleMoveSelectionErrorNative MoveSelectionErrorNative;
 	FBattleBagUseRequestedFromHUDNative BagUseRequestedNative;
 	FBattleFeedbackAcknowledgedNative FeedbackAcknowledgedNative;
+	FBattlePokemonSwitchRequestedFromHUDNative PokemonSwitchRequestedNative;
 };

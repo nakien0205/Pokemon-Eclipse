@@ -12,12 +12,14 @@ class IBattleItemDisplayResolver;
 class IBattleMoveDisplayResolver;
 class FBattleSnapshot;
 enum class EBattleActionKind : uint8;
+enum class EBattlePokemonMenuMode : uint8;
 enum class EBattleOptionUnavailableReason : uint8;
 struct FBattleCommandAvailability;
 struct FBattleCommandDisplayState;
 struct FBattleHUDDisplayState;
 struct FBattleBagProjection;
 struct FBattleMoveSelectorProjection;
+struct FBattlePokemonSwitchProjection;
 struct FBattleSelectionError;
 
 /** Stateless conversion from observer-safe Battle facts to display-ready Battle UI state. */
@@ -65,6 +67,16 @@ public:
 		const IBattleDisplayNameResolver& DisplayNameResolver,
 		const IBattleItemDisplayResolver& ItemDisplayResolver,
 		FBattleBagProjection& OutProjection,
+		FString& OutError);
+
+	/** Builds the fixed six-card voluntary-switch or mandatory-replacement projection. */
+	[[nodiscard]] static bool TryBuildPokemonSwitchProjection(
+		const FBattleSnapshot& ObserverSnapshot,
+		const FBattleDecisionRequest& PresentedRequest,
+		const IBattleDisplayNameResolver& DisplayNameResolver,
+		TConstArrayView<FBattlerId> BattleDisplayOrder,
+		EBattlePokemonMenuMode Mode,
+		FBattlePokemonSwitchProjection& OutProjection,
 		FString& OutError);
 
 private:

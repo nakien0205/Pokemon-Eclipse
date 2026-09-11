@@ -20,12 +20,12 @@
     "SettingsSchemaVersion": 1,
     "CatalogSnapshotId": "Catalog.InitialBattle",
     "CatalogSchemaVersion": 1,
-    "EncounterKind": "Wild",
+    "EncounterKind": "Trainer",
     "Format": "Single",
-    "PartySlotsRemaining": 5,
+    "PartySlotsRemaining": 3,
     "StorageSlotsRemaining": 100,
     "Policies": {
-      "bRunAllowed": true,
+      "bRunAllowed": false,
       "bCaptureAllowed": false,
       "bBagAllowed": true,
       "bShiftPromptEligible": false,
@@ -66,12 +66,12 @@
         "Level": 50,
         "NatureId": "Nature.Hardy",
         "IndividualValues": {
-          "HP": 31,
-          "Attack": 31,
-          "Defense": 31,
-          "SpecialAttack": 31,
-          "SpecialDefense": 31,
-          "Speed": 31
+          "HP": 0,
+          "Attack": 0,
+          "Defense": 0,
+          "SpecialAttack": 0,
+          "SpecialDefense": 0,
+          "Speed": 0
         },
         "EffortValues": {
           "HP": 0,
@@ -99,20 +99,20 @@
         ]
       },
       {
-        "TrainerId": "2",
-        "BattlerId": "21",
-        "SourcePokemonId": "211",
-        "PartySlotIndex": 0,
+        "TrainerId": "1",
+        "BattlerId": "12",
+        "SourcePokemonId": "112",
+        "PartySlotIndex": 1,
         "SpeciesFormId": "Species.Venusaur",
         "Level": 50,
         "NatureId": "Nature.Hardy",
         "IndividualValues": {
-          "HP": 31,
-          "Attack": 31,
-          "Defense": 31,
-          "SpecialAttack": 31,
-          "SpecialDefense": 31,
-          "Speed": 31
+          "HP": 0,
+          "Attack": 0,
+          "Defense": 0,
+          "SpecialAttack": 0,
+          "SpecialDefense": 0,
+          "Speed": 0
         },
         "EffortValues": {
           "HP": 0,
@@ -138,6 +138,185 @@
             "PPUps": 0
           }
         ]
+      },
+      {
+        "TrainerId": "1",
+        "BattlerId": "13",
+        "SourcePokemonId": "113",
+        "PartySlotIndex": 2,
+        "SpeciesFormId": "Species.Blastoise",
+        "Level": 50,
+        "NatureId": "Nature.Hardy",
+        "IndividualValues": {
+          "HP": 0,
+          "Attack": 0,
+          "Defense": 0,
+          "SpecialAttack": 0,
+          "SpecialDefense": 0,
+          "Speed": 0
+        },
+        "EffortValues": {
+          "HP": 0,
+          "Attack": 0,
+          "Defense": 0,
+          "SpecialAttack": 0,
+          "SpecialDefense": 0,
+          "Speed": 0
+        },
+        "bEgg": false,
+        "AbilityId": "Ability.Torrent",
+        "OriginalHeldItemId": "None",
+        "CurrentHeldItemId": "None",
+        "Moves": [
+          {
+            "SlotIndex": 0,
+            "MoveId": "Move.VineWhip",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 1,
+            "MoveId": "Move.Swift",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 2,
+            "MoveId": "Move.Earthquake",
+            "PPUps": 0
+          }
+        ]
+      },
+      {
+        "TrainerId": "2",
+        "BattlerId": "21",
+        "SourcePokemonId": "211",
+        "PartySlotIndex": 0,
+        "SpeciesFormId": "Species.Venusaur",
+        "Level": 50,
+        "NatureId": "Nature.Hardy",
+        "IndividualValues": {
+          "HP": 0,
+          "Attack": 0,
+          "Defense": 0,
+          "SpecialAttack": 0,
+          "SpecialDefense": 0,
+          "Speed": 0
+        },
+        "EffortValues": {
+          "HP": 0,
+          "Attack": 0,
+          "Defense": 0,
+          "SpecialAttack": 0,
+          "SpecialDefense": 0,
+          "Speed": 0
+        },
+        "bEgg": false,
+        "AbilityId": "Ability.Overgrow",
+        "OriginalHeldItemId": "None",
+        "CurrentHeldItemId": "None",
+        "Moves": [
+          {
+            "SlotIndex": 0,
+            "MoveId": "Move.VineWhip",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 1,
+            "MoveId": "Move.Earthquake",
+            "PPUps": 0
+          }
+        ]
+      },
+      {
+        "TrainerId": "2",
+        "BattlerId": "22",
+        "SourcePokemonId": "212",
+        "PartySlotIndex": 1,
+        "SpeciesFormId": "Species.Gyarados",
+        "Level": 50,
+        "NatureId": "Nature.Hardy",
+        "IndividualValues": {
+          "HP": 0,
+          "Attack": 0,
+          "Defense": 0,
+          "SpecialAttack": 0,
+          "SpecialDefense": 0,
+          "Speed": 0
+        },
+        "EffortValues": {
+          "HP": 0,
+          "Attack": 0,
+          "Defense": 0,
+          "SpecialAttack": 0,
+          "SpecialDefense": 0,
+          "Speed": 0
+        },
+        "bEgg": false,
+        "AbilityId": "Ability.Intimidate",
+        "OriginalHeldItemId": "None",
+        "CurrentHeldItemId": "None",
+        "Moves": [
+          {
+            "SlotIndex": 0,
+            "MoveId": "Move.VineWhip",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 1,
+            "MoveId": "Move.Swift",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 2,
+            "MoveId": "Move.Earthquake",
+            "PPUps": 0
+          }
+        ]
+      },
+      {
+        "TrainerId": "2",
+        "BattlerId": "23",
+        "SourcePokemonId": "213",
+        "PartySlotIndex": 2,
+        "SpeciesFormId": "Species.Ninetales",
+        "Level": 50,
+        "NatureId": "Nature.Hardy",
+        "IndividualValues": {
+          "HP": 0,
+          "Attack": 0,
+          "Defense": 0,
+          "SpecialAttack": 0,
+          "SpecialDefense": 0,
+          "Speed": 0
+        },
+        "EffortValues": {
+          "HP": 0,
+          "Attack": 0,
+          "Defense": 0,
+          "SpecialAttack": 0,
+          "SpecialDefense": 0,
+          "Speed": 0
+        },
+        "bEgg": false,
+        "AbilityId": "Ability.FlashFire",
+        "OriginalHeldItemId": "None",
+        "CurrentHeldItemId": "None",
+        "Moves": [
+          {
+            "SlotIndex": 0,
+            "MoveId": "Move.VineWhip",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 1,
+            "MoveId": "Move.Swift",
+            "PPUps": 0
+          },
+          {
+            "SlotIndex": 2,
+            "MoveId": "Move.Earthquake",
+            "PPUps": 0
+          }
+        ]
       }
     ],
     "StartingActive": [
@@ -157,6 +336,18 @@
     "ObedienceInputs": [
       {
         "BattlerId": "11",
+        "bSubjectToPlayerCap": false,
+        "ReferenceLevel": 50,
+        "BadgeCount": 8
+      },
+      {
+        "BattlerId": "12",
+        "bSubjectToPlayerCap": false,
+        "ReferenceLevel": 50,
+        "BadgeCount": 8
+      },
+      {
+        "BattlerId": "13",
         "bSubjectToPlayerCap": false,
         "ReferenceLevel": 50,
         "BadgeCount": 8

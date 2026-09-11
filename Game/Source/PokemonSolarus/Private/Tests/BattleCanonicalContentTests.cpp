@@ -266,11 +266,12 @@ bool CheckDisplay(FAutomationTestBase& Test, const UDataTable* Table)
 {
 	static const TPair<const TCHAR*, const TCHAR*> Expected[] = {
 		{TEXT("Species.Charizard"), TEXT("Charizard")}, {TEXT("Species.Venusaur"), TEXT("Venusaur")},
+		{TEXT("Species.Blastoise"), TEXT("Blastoise")}, {TEXT("Species.Ninetales"), TEXT("Ninetales")},
 		{TEXT("Species.Gyarados"), TEXT("Gyarados")}, {TEXT("Species.Rotom"), TEXT("Rotom")},
 		{TEXT("Species.Pelipper"), TEXT("Pelipper")}, {TEXT("Species.Espathra"), TEXT("Espathra")},
 		{TEXT("Species.Clefable"), TEXT("Clefable")}, {TEXT("Species.Excadrill"), TEXT("Excadrill")}};
 	bool bValid = Test.TestNotNull(TEXT("Display-name table exists"), Table)
-		&& Test.TestEqual(TEXT("Eight display-name rows"), Table->GetRowNames().Num(), 8);
+		&& Test.TestEqual(TEXT("Fifty-five display-name rows"), Table->GetRowNames().Num(), 55);
 	for (const auto& Pair : Expected)
 	{
 		const FBattleDisplayNameTableRow* Row = Table != nullptr
@@ -343,11 +344,27 @@ bool ExecuteFirstMove(FBattleEngine& Engine)
 	for (int32 Index = 0; Index < 2; ++Index)
 	{
 		const TArray<FBattleDecisionRequest> Requests = Engine.GetPendingDecisionRequests();
-		if (Requests.Num() != 1 || Requests[0].GetLegalMoveTargets().IsEmpty()) return false;
-		const FBattleMoveTargetOption& Option = Requests[0].GetLegalMoveTargets()[0];
+		if (Requests.Num() != 1 || Requests[0].GetLegalMoveIds().IsEmpty()) return false;
+		const FMoveId MoveId = Requests[0].GetLegalMoveIds()[0];
 		FBattleDecision Decision;
-		if (!FBattleDecision::TryCreateFight(Requests[0].GetStateVersion(), Requests[0].GetDecisionOwnerTrainerId(), Requests[0].GetActingBattlerId(), Option.MoveId, Option.ActiveSlotId, Decision)
-			|| !Engine.SubmitDecision(Decision).WasAccepted()) return false;
+		if (Requests[0].GetAutomaticallyTargetedMoveIds().Contains(MoveId))
+		{
+			if (!FBattleDecision::TryCreateAutomaticallyTargetedFight(
+				Requests[0].GetStateVersion(), Requests[0].GetDecisionOwnerTrainerId(),
+				Requests[0].GetActingBattlerId(), MoveId, Decision)) return false;
+		}
+		else
+		{
+			const FBattleMoveTargetOption* Option = Requests[0].GetLegalMoveTargets().FindByPredicate(
+				[MoveId](const FBattleMoveTargetOption& Candidate)
+				{
+					return Candidate.MoveId == MoveId;
+				});
+			if (Option == nullptr || !FBattleDecision::TryCreateFight(
+				Requests[0].GetStateVersion(), Requests[0].GetDecisionOwnerTrainerId(),
+				Requests[0].GetActingBattlerId(), MoveId, Option->ActiveSlotId, Decision)) return false;
+		}
+		if (!Engine.SubmitDecision(Decision).WasAccepted()) return false;
 	}
 	return Engine.BeginNextLockedAction().WasAccepted() && Engine.CommitCurrentMoveAfterPreMoveGates().WasAccepted()
 		&& Engine.ResolveCurrentMoveTargets().WasAccepted() && Engine.ExecuteCurrentMoveEffects().WasAccepted();
@@ -364,10 +381,10 @@ bool FC10BCatalogEquivalence::RunTest(const FString& Parameters)
 	const FTables ProductionB = ProductionTables(*this);
 	FBattleDefinitionCatalog SourceCatalog, CatalogA, CatalogB;
 	if (!Build(*this, Source, SourceCatalog) || !Build(*this, ProductionA, CatalogA) || !Build(*this, ProductionB, CatalogB)) return false;
-	TestEqual(TEXT("Species inventory"), CatalogA.GetSpeciesForms().Num(), 8);
+	TestEqual(TEXT("Species inventory"), CatalogA.GetSpeciesForms().Num(), 55);
 	TestEqual(TEXT("Nature inventory"), CatalogA.GetNatures().Num(), 25);
 	TestEqual(TEXT("Move inventory"), CatalogA.GetMoves().Num(), 62);
-	TestEqual(TEXT("Ability inventory"), CatalogA.GetAbilities().Num(), 8);
+	TestEqual(TEXT("Ability inventory"), CatalogA.GetAbilities().Num(), 30);
 	TestEqual(TEXT("Item inventory"), CatalogA.GetItems().Num(), 14);
 	TestEqual(TEXT("Condition inventory"), CatalogA.GetConditions().Num(), 40);
 	CheckDisplay(*this, Source.Display);
@@ -427,7 +444,7 @@ bool FC10BSequencesAndIsolation::RunTest(const FString& Parameters)
 	FBattleRejection Rejection;
 	if (!TestTrue(TEXT("Transient catalog is copied into a battle before source mutation"),
 		FBattleEngine::TryCreate(RuntimeBundle.Engine->ExportReplayInputs().Setup, Catalog,
-			MakeUnique<FSeededBattleRandom>(23449611999008083ULL), Battle, Rejection)))
+			MakeUnique<FSeededBattleRandom>(23449611999008084ULL), Battle, Rejection)))
 	{
 		return false;
 	}

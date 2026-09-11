@@ -199,9 +199,9 @@ namespace BattleRuntimeDataSourceTests
 	void TestPolicies(FAutomationTestBase& Test, const FBattleSetup& Setup)
 	{
 		const FBattleEncounterPolicies& Policies = Setup.GetPolicies();
-		Test.TestTrue(TEXT("Wild battle allows Run"), Policies.bRunAllowed);
-		Test.TestFalse(TEXT("Initial Wild battle disallows capture"), Policies.bCaptureAllowed);
-		Test.TestTrue(TEXT("Initial Wild battle allows the Bag policy"), Policies.bBagAllowed);
+		Test.TestFalse(TEXT("Trainer battle disallows Run"), Policies.bRunAllowed);
+		Test.TestFalse(TEXT("Initial Trainer battle disallows capture"), Policies.bCaptureAllowed);
+		Test.TestTrue(TEXT("Initial Trainer battle allows the Bag policy"), Policies.bBagAllowed);
 		Test.TestFalse(TEXT("Initial battle disables Shift prompts"), Policies.bShiftPromptEligible);
 		Test.TestEqual(
 			TEXT("Initial battle disables wild fleeing"),
@@ -234,7 +234,8 @@ namespace BattleRuntimeDataSourceTests
 		const EPokemonType PrimaryType,
 		const EPokemonType SecondaryType,
 		const FPokemonStatValues& ExpectedStats,
-		const TCHAR* AbilityName)
+		const TCHAR* AbilityName,
+		const int32 ExpectedCatchRate = 45)
 	{
 		const FString Prefix(SpeciesName);
 		const FBattleSpeciesFormDefinition* Species = Catalog.FindSpeciesForm(
@@ -246,7 +247,7 @@ namespace BattleRuntimeDataSourceTests
 		Test.TestEqual(Prefix + TEXT(" primary type"), Species->PrimaryType, PrimaryType);
 		Test.TestEqual(Prefix + TEXT(" secondary type"), Species->SecondaryType, SecondaryType);
 		TestBaseStats(Test, Prefix, Species->BaseStats, ExpectedStats);
-		Test.TestEqual(Prefix + TEXT(" catch rate"), Species->CatchRate, 45);
+		Test.TestEqual(Prefix + TEXT(" catch rate"), Species->CatchRate, ExpectedCatchRate);
 		Test.TestEqual(Prefix + TEXT(" has one Ability choice"), Species->AbilityChoices.Num(), 1);
 		if (Species->AbilityChoices.Num() == 1)
 		{
@@ -262,9 +263,10 @@ namespace BattleRuntimeDataSourceTests
 			TEXT("Ability.Blaze"), TEXT("Ability.Overgrow"),
 			TEXT("Ability.Intimidate"), TEXT("Ability.Levitate"),
 			TEXT("Ability.Drizzle"), TEXT("Ability.SpeedBoost"),
-			TEXT("Ability.MagicGuard"), TEXT("Ability.MoldBreaker")
+			TEXT("Ability.MagicGuard"), TEXT("Ability.MoldBreaker"),
+			TEXT("Ability.Torrent"), TEXT("Ability.FlashFire")
 		};
-		Test.TestEqual(TEXT("The approved catalog has eight Abilities"), Catalog.GetAbilities().Num(), 8);
+		Test.TestEqual(TEXT("The approved catalog has thirty Abilities"), Catalog.GetAbilities().Num(), 30);
 		for (const TCHAR* AbilityName : Expected)
 		{
 			Test.TestNotNull(
@@ -449,33 +451,79 @@ bool FBattleRuntimeProductionDataSourceTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The engine exposes a valid setup snapshot"), Snapshot.IsValid());
 	TestEqual(TEXT("The Battle identity is data-driven"),
 		Snapshot.GetBattleId(), MakeNumericId<FBattleId>(1001));
-	TestEqual(TEXT("The encounter is a Wild battle"),
-		Snapshot.GetEncounterKind(), EBattleEncounterKind::Wild);
+	TestEqual(TEXT("The encounter is a Trainer battle"),
+		Snapshot.GetEncounterKind(), EBattleEncounterKind::Trainer);
 	TestEqual(TEXT("The format is Single"), Snapshot.GetFormat(), EBattleFormat::Single);
+	TestEqual(TEXT("The setup has six party entries"), Snapshot.GetPartyEntries().Num(), 6);
 
 	const FBattlePartyEntrySetup* Charizard =
 		Snapshot.FindBattler(MakeNumericId<FBattlerId>(11));
-	const FBattlePartyEntrySetup* Venusaur =
+	const FBattlePartyEntrySetup* PlayerVenusaur =
+		Snapshot.FindBattler(MakeNumericId<FBattlerId>(12));
+	const FBattlePartyEntrySetup* Blastoise =
+		Snapshot.FindBattler(MakeNumericId<FBattlerId>(13));
+	const FBattlePartyEntrySetup* OpponentVenusaur =
 		Snapshot.FindBattler(MakeNumericId<FBattlerId>(21));
+	const FBattlePartyEntrySetup* Gyarados =
+		Snapshot.FindBattler(MakeNumericId<FBattlerId>(22));
+	const FBattlePartyEntrySetup* Ninetales =
+		Snapshot.FindBattler(MakeNumericId<FBattlerId>(23));
 	if (!TestNotNull(TEXT("Charizard is present"), Charizard)
-		|| !TestNotNull(TEXT("Venusaur is present"), Venusaur))
+		|| !TestNotNull(TEXT("Player Venusaur is present"), PlayerVenusaur)
+		|| !TestNotNull(TEXT("Blastoise is present"), Blastoise)
+		|| !TestNotNull(TEXT("Opponent Venusaur is present"), OpponentVenusaur)
+		|| !TestNotNull(TEXT("Gyarados is present"), Gyarados)
+		|| !TestNotNull(TEXT("Ninetales is present"), Ninetales))
 	{
 		return false;
 	}
-	TestPermanentStats(*this, TEXT("Charizard"), *Charizard, {153, 104, 98, 129, 105, 120});
-	TestPermanentStats(*this, TEXT("Venusaur"), *Venusaur, {155, 102, 103, 120, 120, 100});
+	TestPermanentStats(*this, TEXT("Charizard"), *Charizard, {138, 89, 83, 114, 90, 105});
+	TestPermanentStats(*this, TEXT("Player Venusaur"), *PlayerVenusaur, {140, 87, 88, 105, 105, 85});
+	TestPermanentStats(*this, TEXT("Blastoise"), *Blastoise, {139, 88, 105, 90, 110, 83});
+	TestPermanentStats(*this, TEXT("Opponent Venusaur"), *OpponentVenusaur, {140, 87, 88, 105, 105, 85});
+	TestPermanentStats(*this, TEXT("Gyarados"), *Gyarados, {155, 130, 84, 65, 105, 86});
+	TestPermanentStats(*this, TEXT("Ninetales"), *Ninetales, {133, 81, 80, 86, 105, 105});
+	TestEqual(TEXT("Charizard is canonical player party slot zero"),
+		Charizard->PartySlotId.GetIndex(), static_cast<uint8>(0));
+	TestEqual(TEXT("Player Venusaur is canonical player party slot one"),
+		PlayerVenusaur->PartySlotId.GetIndex(), static_cast<uint8>(1));
+	TestEqual(TEXT("Blastoise is canonical player party slot two"),
+		Blastoise->PartySlotId.GetIndex(), static_cast<uint8>(2));
+	TestEqual(TEXT("Opponent Venusaur is canonical opponent party slot zero"),
+		OpponentVenusaur->PartySlotId.GetIndex(), static_cast<uint8>(0));
+	TestEqual(TEXT("Gyarados is canonical opponent party slot one"),
+		Gyarados->PartySlotId.GetIndex(), static_cast<uint8>(1));
+	TestEqual(TEXT("Ninetales is canonical opponent party slot two"),
+		Ninetales->PartySlotId.GetIndex(), static_cast<uint8>(2));
 	TestEqual(TEXT("Charizard has the exact two-move selector loadout"),
 		Charizard->Moves.Num(), 2);
 	TestMoveAt(*this, TEXT("Charizard first"), *Charizard, 0,
 		MakeDefinitionId<FMoveId>(TEXT("Move.Swift")), 20);
 	TestMoveAt(*this, TEXT("Charizard second"), *Charizard, 1,
 		MakeDefinitionId<FMoveId>(TEXT("Move.Earthquake")), 10);
-	TestEqual(TEXT("Venusaur has the exact two-move selector loadout"),
-		Venusaur->Moves.Num(), 2);
-	TestMoveAt(*this, TEXT("Venusaur first"), *Venusaur, 0,
+	for (const FBattlePartyEntrySetup* Venusaur : {PlayerVenusaur, OpponentVenusaur})
+	{
+		TestEqual(TEXT("Venusaur has the exact two-move selector loadout"),
+			Venusaur->Moves.Num(), 2);
+		TestMoveAt(*this, TEXT("Venusaur first"), *Venusaur, 0,
 		MakeDefinitionId<FMoveId>(TEXT("Move.VineWhip")), 25);
-	TestMoveAt(*this, TEXT("Venusaur second"), *Venusaur, 1,
+		TestMoveAt(*this, TEXT("Venusaur second"), *Venusaur, 1,
 		MakeDefinitionId<FMoveId>(TEXT("Move.Earthquake")), 10);
+	}
+	for (const TPair<const TCHAR*, const FBattlePartyEntrySetup*>& Reserve : {
+		TPair<const TCHAR*, const FBattlePartyEntrySetup*>(TEXT("Blastoise"), Blastoise),
+		TPair<const TCHAR*, const FBattlePartyEntrySetup*>(TEXT("Gyarados"), Gyarados),
+		TPair<const TCHAR*, const FBattlePartyEntrySetup*>(TEXT("Ninetales"), Ninetales)})
+	{
+		TestEqual(FString(Reserve.Key) + TEXT(" has the temporary three-move loadout"),
+			Reserve.Value->Moves.Num(), 3);
+		TestMoveAt(*this, FString(Reserve.Key) + TEXT(" first"), *Reserve.Value, 0,
+			MakeDefinitionId<FMoveId>(TEXT("Move.VineWhip")), 25);
+		TestMoveAt(*this, FString(Reserve.Key) + TEXT(" second"), *Reserve.Value, 1,
+			MakeDefinitionId<FMoveId>(TEXT("Move.Swift")), 20);
+		TestMoveAt(*this, FString(Reserve.Key) + TEXT(" third"), *Reserve.Value, 2,
+			MakeDefinitionId<FMoveId>(TEXT("Move.Earthquake")), 10);
+	}
 
 	for (const FMoveId MoveId : {
 		MakeDefinitionId<FMoveId>(TEXT("Move.Swift")),
@@ -509,7 +557,9 @@ bool FBattleRuntimeProductionDataSourceTest::RunTest(const FString& Parameters)
 	{
 		{TEXT("Species.Charizard"), TEXT("Charizard")},
 		{TEXT("Species.Venusaur"), TEXT("Venusaur")},
+		{TEXT("Species.Blastoise"), TEXT("Blastoise")},
 		{TEXT("Species.Gyarados"), TEXT("Gyarados")},
+		{TEXT("Species.Ninetales"), TEXT("Ninetales")},
 		{TEXT("Species.Rotom"), TEXT("Rotom")},
 		{TEXT("Species.Pelipper"), TEXT("Pelipper")},
 		{TEXT("Species.Espathra"), TEXT("Espathra")},
@@ -559,7 +609,7 @@ bool FBattleRuntimeProductionCatalogEquivalenceTest::RunTest(const FString& Para
 	}
 
 	TestTrue(TEXT("The imported catalog is valid"), Catalog.IsValid());
-	TestEqual(TEXT("The approved catalog has eight species"), Catalog.GetSpeciesForms().Num(), 8);
+	TestEqual(TEXT("The approved catalog has fifty-five species"), Catalog.GetSpeciesForms().Num(), 55);
 	TestEqual(TEXT("The approved catalog has sixty-two moves"), Catalog.GetMoves().Num(), 62);
 	TestEqual(TEXT("The approved catalog has twenty-five natures"), Catalog.GetNatures().Num(), 25);
 	TestEqual(TEXT("The approved catalog has fourteen items"), Catalog.GetItems().Num(), 14);
@@ -571,6 +621,15 @@ bool FBattleRuntimeProductionCatalogEquivalenceTest::RunTest(const FString& Para
 	TestSpecies(*this, Catalog, TEXT("Species.Venusaur"),
 		EPokemonType::Grass, EPokemonType::Poison, {80, 82, 83, 100, 100, 80},
 		TEXT("Ability.Overgrow"));
+	TestSpecies(*this, Catalog, TEXT("Species.Blastoise"),
+		EPokemonType::Water, EPokemonType::Invalid, {79, 83, 100, 85, 105, 78},
+		TEXT("Ability.Torrent"));
+	TestSpecies(*this, Catalog, TEXT("Species.Gyarados"),
+		EPokemonType::Water, EPokemonType::Flying, {95, 125, 79, 60, 100, 81},
+		TEXT("Ability.Intimidate"));
+	TestSpecies(*this, Catalog, TEXT("Species.Ninetales"),
+		EPokemonType::Fire, EPokemonType::Invalid, {73, 76, 75, 81, 100, 100},
+		TEXT("Ability.FlashFire"), 75);
 
 	const FBattleNatureDefinition* Hardy =
 		Catalog.FindNature(MakeDefinitionId<FNatureId>(TEXT("Nature.Hardy")));

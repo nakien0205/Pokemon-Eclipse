@@ -6,6 +6,7 @@
 #include "Battle/BattleRuntimeSource.h"
 #include "GameFramework/GameModeBase.h"
 #include "UI/BattleCommandWidget.h"
+#include "UI/BattlePokemonSwitchFlowTypes.h"
 #include "BattleGameMode.generated.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -13,6 +14,7 @@ class FBattleFourMoveRuntimeFlowTestFixture;
 class FBattleRuntimePresentationTestFixture;
 class FBattleFirstItemRuntimeFlowTestFixture;
 class FBattleActionFeedbackTestFixture;
+class FBattlePokemonSwitchRuntimeFlowTestFixture;
 #endif
 class ABattlePlayerController;
 class FBattleDecision;
@@ -52,6 +54,7 @@ private:
 	friend class FBattleRuntimePresentationTestFixture;
 	friend class FBattleFirstItemRuntimeFlowTestFixture;
 	friend class FBattleActionFeedbackTestFixture;
+	friend class FBattlePokemonSwitchRuntimeFlowTestFixture;
 #endif
 
 	[[nodiscard]] bool InitializeBattleRuntime();
@@ -73,6 +76,8 @@ private:
 	void HandleBattleMoveSelectionCanceled();
 	void HandleBattleMoveSelectionError(const FBattleSelectionError& Error);
 	void HandleBattleBagUseRequested(const FBattleBagUseIntent& Intent);
+	void HandleBattlePokemonSwitchRequested(
+		const FBattlePokemonSwitchIntent& Intent);
 	void HandleBattleFeedbackAcknowledged();
 	[[nodiscard]] bool TryOpenBattleBag(FString& OutError);
 	[[nodiscard]] bool TryResolveBagUse(
@@ -88,6 +93,28 @@ private:
 		FBattleSelectionError& OutSelectionError,
 		FString& OutError);
 	[[nodiscard]] bool TryAdvanceLockedFightTurn(FString& OutError);
+	[[nodiscard]] bool TryInitializePlayerBattleDisplayOrder(FString& OutError);
+	[[nodiscard]] bool TryOpenPokemonSwitch(
+		EBattlePokemonMenuMode Mode,
+		const FBattleDecisionRequest& Request,
+		FString& OutError);
+	[[nodiscard]] bool TryResolvePokemonSwitchIntent(
+		const FBattlePokemonSwitchIntent& Intent,
+		FString& OutError);
+	[[nodiscard]] bool TryExecuteCurrentVoluntarySwitch(FString& OutError);
+	[[nodiscard]] bool TryHandleMandatoryReplacement(FString& OutError);
+	[[nodiscard]] bool TryApplyPlayerBattleDisplaySwap(
+		FBattlerId OutgoingBattlerId,
+		FBattlerId IncomingBattlerId,
+		FString& OutError);
+	[[nodiscard]] bool TryPresentPokemonSwitchFeedback(
+		const FBattleSnapshot& BeforeSnapshot,
+		const FBattleSnapshot& AfterSnapshot,
+		TConstArrayView<FBattleEvent> Events,
+		FBattlerId OutgoingBattlerId,
+		FBattlerId IncomingBattlerId,
+		bool bIncludeRecall,
+		FString& OutError);
 	[[nodiscard]] bool TryPresentFightActionFeedback(
 		const FBattleLockedAction& Action,
 		const FBattleSnapshot& BeforeSnapshot,
@@ -97,6 +124,7 @@ private:
 	[[nodiscard]] bool TryBuildFightActionFeedback(
 		const FBattleLockedAction& Action,
 		const FBattleSnapshot& BeforeSnapshot,
+		const FBattleSnapshot& AfterSnapshot,
 		TConstArrayView<FBattleEvent> Events,
 		TArray<FText>& OutMessages,
 		FString& OutError) const;
@@ -168,7 +196,10 @@ private:
 	bool bBattleTurnInProgress = false;
 	bool bAwaitingBagUseFeedback = false;
 	bool bAwaitingFightActionFeedback = false;
+	bool bAwaitingPokemonSwitchFeedback = false;
+	bool bAwaitingMandatoryReplacementSelection = false;
 	TArray<FText> PendingFightActionFeedbackMessages;
+	TArray<FBattlerId> PlayerBattleDisplayOrder;
 	bool bBattleRuntimeFailed = false;
 	bool bHasPresentedRequest = false;
 	uint64 PresentedHUDGeneration = 0;
