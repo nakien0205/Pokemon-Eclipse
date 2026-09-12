@@ -591,6 +591,9 @@ namespace BattlePresentationAdapterTests
 			TestEqual(TEXT("The active target name is display-resolved"),
 				Projection.PartyTargets[0].PokemonName.ToString(),
 				FString(TEXT("Presentation Pokemon")));
+			TestEqual(TEXT("The active target keeps its species sprite identity"),
+				Projection.PartyTargets[0].PokemonSpriteId,
+				FName(SpeciesName));
 		}
 
 		FBattleSnapshot ConsumedSnapshot = Snapshot;
@@ -659,7 +662,7 @@ namespace BattlePresentationAdapterTests
 			{EBattleActionKind::Switch, EBattleOptionUnavailableReason::SwitchRestricted,
 				TEXT("Pok\u00e9mon cannot be switched right now.")},
 			{EBattleActionKind::Switch, EBattleOptionUnavailableReason::NoLegalTarget,
-				TEXT("There is no Pok\u00e9mon available to switch.")},
+				TEXT("You have no Pokemon left!")},
 			{EBattleActionKind::Run, EBattleOptionUnavailableReason::RunRestricted,
 				TEXT("You cannot run from this battle.")},
 		};
@@ -842,7 +845,7 @@ namespace BattlePresentationAdapterTests
 		TestEqual(
 			TEXT("The switch reason comes from NoLegalTarget"),
 			DisplayState.Pokemon.UnavailableReason.ToString(),
-			FString(TEXT("There is no Pokémon available to switch.")));
+			FString(TEXT("You have no Pokemon left!")));
 		return true;
 	}
 

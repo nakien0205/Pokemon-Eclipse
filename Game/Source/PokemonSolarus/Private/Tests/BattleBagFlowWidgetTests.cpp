@@ -105,6 +105,7 @@ namespace BattleBagFlowWidgetTests
 		FBattleBagPartyTargetDisplayState& Target =
 			Projection.PartyTargets.AddDefaulted_GetRef();
 		Target.PokemonName = FText::FromString(TEXT("Charizard"));
+		Target.PokemonSpriteId = TEXT("Species.Charizard");
 		Target.PartySlotIndex = 0;
 		Target.Level = 50;
 		Target.CurrentHP = 33;
@@ -141,6 +142,7 @@ namespace BattleBagFlowWidgetTests
 		FBattleBagPartyTargetDisplayState& Venusaur =
 			Projection.PartyTargets.AddDefaulted_GetRef();
 		Venusaur.PokemonName = FText::FromString(TEXT("Venusaur"));
+		Venusaur.PokemonSpriteId = TEXT("Species.Venusaur");
 		Venusaur.PartySlotIndex = 1;
 		Venusaur.Level = 50;
 		Venusaur.CurrentHP = 140;
@@ -151,6 +153,7 @@ namespace BattleBagFlowWidgetTests
 		FBattleBagPartyTargetDisplayState& Blastoise =
 			Projection.PartyTargets.AddDefaulted_GetRef();
 		Blastoise.PokemonName = FText::FromString(TEXT("Blastoise"));
+		Blastoise.PokemonSpriteId = TEXT("Species.Blastoise");
 		Blastoise.PartySlotIndex = 2;
 		Blastoise.Level = 50;
 		Blastoise.CurrentHP = 19;

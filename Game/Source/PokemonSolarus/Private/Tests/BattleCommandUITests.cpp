@@ -542,6 +542,18 @@ bool FBattleCommandUnavailableActivationTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("The cached text remains the supplied reason"),
 		GetCurrentBattleText(*this, Widget), FString(TEXT("There are no usable items.")));
 
+	State.Pokemon.bAvailable = false;
+	State.Pokemon.UnavailableReason = FText::FromString(TEXT("You have no Pokemon left!"));
+	TestTrue(TEXT("Updated Pokemon state remains valid"), Widget->ApplyDisplayState(State));
+	TestTrue(TEXT("Fight Down focuses unavailable Pokemon"),
+		Widget->Navigate(FVector2D(0.0, -1.0)));
+	TestFalse(TEXT("Unavailable Pokemon does not open a switch flow"),
+		Widget->ConfirmFocusedCommand());
+	TestEqual(TEXT("Unavailable Pokemon emits no extra pressed signal"), PressedCount, 1);
+	TestEqual(TEXT("Unavailable Pokemon emits no extra request"), RequestCount, 1);
+	TestEqual(TEXT("Unavailable Pokemon keeps the requested message"),
+		GetCurrentBattleText(*this, Widget), FString(TEXT("You have no Pokemon left!")));
+
 	State.Run.bAvailable = false;
 	State.Run.UnavailableReason = FText::FromString(TEXT("You cannot run."));
 	TestTrue(TEXT("Updated state remains valid"), Widget->ApplyDisplayState(State));

@@ -2350,13 +2350,16 @@ namespace BattleEffectExecutorTests
 		Stage.MagnitudeNumerator = 2;
 		FBattleMoveEffectDescriptor CappedStage = Stage;
 		CappedStage.Order = 4;
+		FBattleMoveEffectDescriptor PreventedStage = Stage;
+		PreventedStage.Order = 5;
 		const FBattleMoveDefinition Move = MakeStatusMove(
 			EBattleTargetClass::SelectedOpponent,
-			{Major, Volatile, Prevented, Stage, CappedStage});
+			{Major, Volatile, Prevented, Stage, CappedStage, PreventedStage});
 
 		FMockExecutionContext Context;
 		Context.AttackStage = 5;
 		Context.ApplicationOutcomes.Add(2, EBattleEffectExecutionOutcome::Prevented);
+		Context.ApplicationOutcomes.Add(5, EBattleEffectExecutionOutcome::Prevented);
 		FStrictScriptedRandom Random({});
 		FBattleEffectExecutionResult Result;
 		EBattleEffectExecutorError Error = EBattleEffectExecutorError::None;
@@ -2385,11 +2388,29 @@ namespace BattleEffectExecutorTests
 		TestEqual(
 			TEXT("The prevented condition emits a typed prevented event"),
 			CountExecutionEvents(Result.Events, EBattleEventType::EffectPrevented),
-			1);
+			2);
+		TestTrue(
+			TEXT("Prevented stat-stage events do not carry cap-only stat metadata"),
+			Algo::CountIf(
+				Result.Events,
+				[](const FBattleEffectExecutionEvent& Event)
+				{
+					return Event.Type == EBattleEventType::EffectPrevented
+						&& Event.AffectedStat.IsSet();
+				}) == 0);
 		TestEqual(
 			TEXT("The partial clamp and no-op cap each emit typed cap feedback"),
 			CountExecutionEvents(Result.Events, EBattleEventType::EffectCapped),
 			2);
+	TestTrue(
+		TEXT("Both capped stat-stage events retain their Attack identity"),
+		Algo::CountIf(
+			Result.Events,
+			[](const FBattleEffectExecutionEvent& Event)
+			{
+				return Event.Type == EBattleEventType::EffectCapped
+					&& Event.AffectedStat == TOptional<EBattleStat>(EBattleStat::Attack);
+			}) == 2);
 
 		FBattleMoveEffectDescriptor DuplicateSecondary = MakeEffect(
 			0,
@@ -2446,6 +2467,15 @@ namespace BattleEffectExecutorTests
 					return Event.GetType() == EBattleEventType::EffectCapped;
 				})),
 			1);
+		TestTrue(
+			TEXT("The public capped-stage event retains Attack identity"),
+			ProductionResolution.GetEvents().ContainsByPredicate(
+				[](const FBattleEvent& Event)
+				{
+					return Event.GetType() == EBattleEventType::EffectCapped
+						&& Event.GetAffectedStat()
+							== TOptional<EBattleStat>(EBattleStat::Attack);
+				}));
 		TestEqual(
 			TEXT("Ineligible secondaries emit no RandomCheck or false mutation"),
 			static_cast<int32>(Algo::CountIf(
@@ -3384,9 +3414,9 @@ namespace BattleEffectExecutorTests
 		const FBattleReplayRecord FirstRecord = First->ExportReplayRecord();
 		const FBattleReplayRecord SecondRecord = Second->ExportReplayRecord();
 		TestEqual(
-			TEXT("C05B preserves the current replay schema"),
+			TEXT("C05B uses the current replay schema"),
 			FirstRecord.GetSchemaVersion(),
-			static_cast<uint32>(6));
+			FBattleReplayRecord::CurrentSchemaVersion);
 		TestEqual(
 			TEXT("The first record has exactly one direct damage mutation"),
 			CountResolutionEvents(FirstRecord.GetResolutions(), EBattleEventType::Damage),

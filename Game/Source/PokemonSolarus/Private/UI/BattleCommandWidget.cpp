@@ -13,10 +13,9 @@ namespace
 		return !Text.ToString().TrimStartAndEnd().IsEmpty();
 	}
 
-	bool IsLocalChildFlowCommand(const EBattleUICommand Command)
+	bool IsUnavailableBagChildFlow(const EBattleUICommand Command)
 	{
-		return Command == EBattleUICommand::Bag
-			|| Command == EBattleUICommand::Pokemon;
+		return Command == EBattleUICommand::Bag;
 	}
 }
 
@@ -153,7 +152,7 @@ bool UBattleCommandWidget::ConfirmFocusedCommand()
 		return false;
 	}
 
-	if (!Availability->bAvailable && !IsLocalChildFlowCommand(FocusedCommand))
+	if (!Availability->bAvailable && !IsUnavailableBagChildFlow(FocusedCommand))
 	{
 		CurrentBattleText = Availability->UnavailableReason;
 		BroadcastBattleText();

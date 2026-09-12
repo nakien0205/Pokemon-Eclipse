@@ -1538,9 +1538,11 @@ bool FBattleC10WeatherMoveRulesReplayTest::RunTest(const FString& Parameters)
 			&& TrySerializeReplay(*Second, SecondBytes));
 	bValid &= TestTrue(TEXT("Repeated and independent replay bytes are identical"),
 		FirstBytes == FirstRepeatBytes && FirstBytes == SecondBytes);
-	bValid &= TestTrue(TEXT("The public replay schema remains unchanged"),
-		First->ExportReplayRecord().GetSchemaVersion() == 6
-			&& Second->ExportReplayRecord().GetSchemaVersion() == 6);
+	bValid &= TestTrue(TEXT("The public replay schema remains current"),
+		First->ExportReplayRecord().GetSchemaVersion()
+				== FBattleReplayRecord::CurrentSchemaVersion
+			&& Second->ExportReplayRecord().GetSchemaVersion()
+				== FBattleReplayRecord::CurrentSchemaVersion);
 
 	const FBattleMoveDefinition Solar = MakeSolarMove();
 	const TArray<FBattleExpectedRandomDraw> SolarDraws =

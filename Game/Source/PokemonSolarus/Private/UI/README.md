@@ -53,6 +53,20 @@ Use it for runtime wiring or the handoff between accepted UI requests and Battle
 
 Battle-rule authority remains in `Private/Battle/` / `Public/Battle/`, not in the GameMode.
 
+### Ordered special-effect feedback
+
+Start with:
+
+* `BattleGameModeSpecialEffectFeedback.cpp`
+
+This translates supported public Battle events plus observer-safe before/after
+snapshots into localized major-status, volatile-condition, stat-stage,
+residual-damage, and faint feedback. It owns presentation ordering only; it
+does not resolve effects.
+
+The private `BattleEndTurnFeedbackQueue.h` stores the already-validated ordered
+message and HP-animation steps while the existing feedback box waits for C/X.
+
 ### Local input and HUD ownership
 
 Start with:

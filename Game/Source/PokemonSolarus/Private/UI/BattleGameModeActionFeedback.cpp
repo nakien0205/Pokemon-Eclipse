@@ -3,6 +3,7 @@
 #include "Battle/BattleActionQueue.h"
 #include "Battle/BattleDisplayNameResolver.h"
 #include "Battle/BattleEvent.h"
+#include "Battle/BattleMajorStatus.h"
 #include "Battle/BattleMoveDisplayResolver.h"
 #include "Battle/BattleSnapshot.h"
 #include "UI/BattleHUDWidget.h"
@@ -29,6 +30,31 @@ namespace BattleGameModeActionFeedbackPrivate
 			{
 				return Event.GetActionId() == ActionId && Event.GetType() == Type;
 			});
+	}
+
+	bool IsDuplicateMajorStatusFailure(
+		const FBattleEvent& Event,
+		const FBattleLockedAction& Action,
+		const FBattleSnapshot& BeforeSnapshot)
+	{
+		if (Event.GetActionId() != Action.ActionId
+			|| Event.GetType() != EBattleEventType::EffectFailed
+			|| Event.GetCause() != EBattleEventCause::Move
+			|| Event.GetVisibility().Level != EBattleVisibilityLevel::Public
+			|| Event.GetSource().BattlerId != Action.Decision.GetActingBattlerId()
+			|| Event.GetSource().DefinitionId
+				!= Action.Decision.GetMoveId().GetDefinitionId()
+			|| !Event.GetAffectedConditionId().IsSet()
+			|| !FBattleMajorStatusRules::IsCanonical(
+				Event.GetAffectedConditionId().GetValue())
+			|| Event.GetTargets().Num() != 1
+			|| !Event.GetTargets()[0].BattlerId.IsValid())
+		{
+			return false;
+		}
+		const FBattleObservedBattler* Target = BeforeSnapshot.FindObservedBattler(
+			Event.GetTargets()[0].BattlerId);
+		return Target != nullptr && Target->MajorStatusId.IsValid();
 	}
 }
 
@@ -102,8 +128,23 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 
 	if (MoveUsedEvent == nullptr)
 	{
-		Messages.Add(FText::Format(NSLOCTEXT(
-			"BattleGameModeActionFeedback", "ActionCanceled", "{0} couldn't move!"), ActorName));
+		bool bStatusPreventionHandled = false;
+		FText StatusPreventionMessage;
+		if (!TryBuildMajorStatusActionPreventionFeedback(
+				Action,
+				BeforeSnapshot,
+				Events,
+				bStatusPreventionHandled,
+				StatusPreventionMessage,
+				OutError))
+		{
+			return false;
+		}
+		Messages.Add(bStatusPreventionHandled
+			? StatusPreventionMessage
+			: FText::Format(NSLOCTEXT(
+				"BattleGameModeActionFeedback", "ActionCanceled",
+				"{0} couldn't move!"), ActorName));
 	}
 	else
 	{
@@ -165,6 +206,26 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 			Messages.Add(NSLOCTEXT(
 				"BattleGameModeActionFeedback", "MoveMissed", "The attack missed!"));
 		}
+		if (Events.ContainsByPredicate(
+			[&Action, &BeforeSnapshot](const FBattleEvent& Event)
+			{
+				return IsDuplicateMajorStatusFailure(Event, Action, BeforeSnapshot);
+			}))
+		{
+			Messages.Add(NSLOCTEXT(
+				"BattleGameModeActionFeedback", "MajorStatusAlreadyPresent",
+				"But it failed!"));
+		}
+	}
+	if (!TryAppendAppliedSpecialEffectFeedback(
+			Action,
+			BeforeSnapshot,
+			AfterSnapshot,
+			Events,
+			Messages,
+			OutError))
+	{
+		return false;
 	}
 
 	TArray<FBattlerId> AnnouncedFaints;
@@ -273,16 +334,23 @@ bool ABattleGameMode::TryContinueFightTurnAfterFeedback(FString& OutError)
 	{
 		return false;
 	}
-	return bAwaitingFightActionFeedback || bAwaitingPokemonSwitchFeedback
-		|| bAwaitingMandatoryReplacementSelection
+	return IsPostTurnPresentationDeferred()
 		|| TryPresentPostTurnState(OutError);
+}
+
+bool ABattleGameMode::IsPostTurnPresentationDeferred() const
+{
+	return bAwaitingFightActionFeedback || bAwaitingPokemonSwitchFeedback
+		|| bAwaitingEndTurnSpecialEffectFeedback
+		|| bAwaitingMandatoryReplacementSelection;
 }
 
 void ABattleGameMode::HandleBattleFeedbackAcknowledged()
 {
 	if (bBattleRuntimeFailed || bBattleTurnInProgress
 		|| (!bAwaitingBagUseFeedback && !bAwaitingFightActionFeedback
-			&& !bAwaitingPokemonSwitchFeedback))
+			&& !bAwaitingPokemonSwitchFeedback
+			&& !bAwaitingEndTurnSpecialEffectFeedback))
 	{
 		return;
 	}
@@ -296,6 +364,16 @@ void ABattleGameMode::HandleBattleFeedbackAcknowledged()
 	if (HUD && BoundBattleHUD.Get() == HUD)
 	{
 		HUD->CompleteHPAnimations();
+	}
+	if (bAwaitingEndTurnSpecialEffectFeedback)
+	{
+		if (!TryAdvanceEndTurnSpecialEffectFeedback(Error))
+		{
+			FailBattleRuntime(Error.IsEmpty()
+				? TEXT("The Battle HUD could not advance end-turn feedback.")
+				: Error);
+		}
+		return;
 	}
 	if ((bAwaitingFightActionFeedback || bAwaitingPokemonSwitchFeedback)
 		&& !PendingFightActionFeedbackMessages.IsEmpty())

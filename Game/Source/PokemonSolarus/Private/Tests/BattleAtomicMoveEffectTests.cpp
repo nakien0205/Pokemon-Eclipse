@@ -1024,8 +1024,9 @@ bool FBattleC10RemovalAtomicLateFailureRollbackTest::RunTest(
 			&& UserSpeedStage == 0);
 	bValid &= TestTrue(TEXT("Optional-removal chance draw remains transaction-local"),
 		Random != nullptr && Random->GetTrace().IsEmpty());
-	bValid &= TestEqual(TEXT("Rollback keeps replay schema 6"),
-		Engine->ExportReplayRecord().GetSchemaVersion(), static_cast<uint32>(6));
+	bValid &= TestEqual(TEXT("Rollback keeps the current replay schema"),
+		Engine->ExportReplayRecord().GetSchemaVersion(),
+		FBattleReplayRecord::CurrentSchemaVersion);
 	return bValid;
 }
 

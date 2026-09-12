@@ -7,6 +7,7 @@
 #include "Battle/BattleSnapshot.h"
 #include "Engine/DataTable.h"
 #include "Engine/World.h"
+#include "UI/BattleEndTurnFeedbackQueue.h"
 #include "UI/BattleHUDDisplayState.h"
 #include "UI/BattleHUDWidget.h"
 #include "UI/BattlePlayerController.h"
@@ -204,8 +205,10 @@ void ABattleGameMode::ResetBattleRuntime()
 	bAwaitingBagUseFeedback = false;
 	bAwaitingFightActionFeedback = false;
 	bAwaitingPokemonSwitchFeedback = false;
+	bAwaitingEndTurnSpecialEffectFeedback = false;
 	bAwaitingMandatoryReplacementSelection = false;
 	PendingFightActionFeedbackMessages.Reset();
+	PendingEndTurnSpecialEffectFeedback.Reset();
 	PlayerBattleDisplayOrder.Reset();
 	bBattleRuntimeFailed = false;
 	ResetPresentedRequest();
@@ -267,6 +270,7 @@ void ABattleGameMode::HandleBattleHUDAvailable(
 	BindBattleHUDCommandRequest(PlayerController);
 	if (bAwaitingBagUseFeedback || bAwaitingFightActionFeedback
 		|| bAwaitingPokemonSwitchFeedback
+		|| bAwaitingEndTurnSpecialEffectFeedback
 		|| bAwaitingMandatoryReplacementSelection)
 	{
 		FailBattleRuntime(

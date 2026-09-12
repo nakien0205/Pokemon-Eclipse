@@ -496,6 +496,13 @@ bool ABattleGameMode::TryAdvanceLockedFightTurn(FString& OutError)
 		OutError = TEXT("The locked actions reached neither an end-turn nor terminal boundary.");
 		return false;
 	}
+	const FBattleSnapshot BeforeEndTurnSnapshot =
+		BattleEngine->GetSnapshotForObserver(LocalTrainerId);
+	if (!BeforeEndTurnSnapshot.IsValid())
+	{
+		OutError = TEXT("The Battle engine returned an invalid pre-end-turn observer snapshot.");
+		return false;
+	}
 	const FBattleResolution EndTurnResolution = BattleEngine->ResolveEndTurn();
 	if (!EndTurnResolution.WasAccepted())
 	{
@@ -503,6 +510,27 @@ bool ABattleGameMode::TryAdvanceLockedFightTurn(FString& OutError)
 			TEXT("ResolveEndTurn was rejected (reason %d)."),
 			static_cast<int32>(EndTurnResolution.GetRejection().Reason));
 		return false;
+	}
+	const FBattleSnapshot AfterEndTurnSnapshot =
+		BattleEngine->GetSnapshotForObserver(LocalTrainerId);
+	if (!AfterEndTurnSnapshot.IsValid())
+	{
+		OutError = TEXT("The Battle engine returned an invalid post-end-turn observer snapshot.");
+		return false;
+	}
+	bool bPresentedEndTurnFeedback = false;
+	if (!TryPresentEndTurnSpecialEffectFeedback(
+			BeforeEndTurnSnapshot,
+			AfterEndTurnSnapshot,
+			EndTurnResolution.GetEvents(),
+			bPresentedEndTurnFeedback,
+			OutError))
+	{
+		return false;
+	}
+	if (bPresentedEndTurnFeedback)
+	{
+		return true;
 	}
 	if (BattleEngine->GetSnapshot().GetPhase() == EBattlePhase::MandatoryReplacement)
 	{

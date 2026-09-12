@@ -737,9 +737,9 @@ bool VerifyRejectedTargetEnvelope(
 			Before.TargetSuccessEventCount);
 		const FBattleReplayRecord Replay = Engine.ExportReplayRecord();
 		bValid &= Test.TestEqual(
-			TEXT("Rejected target checkpoint replay remains schema 6"),
+			TEXT("Rejected target checkpoint replay remains on the current schema"),
 			Replay.GetSchemaVersion(),
-			static_cast<uint32>(6));
+			FBattleReplayRecord::CurrentSchemaVersion);
 		bValid &= Test.TestTrue(
 			TEXT("Rejected target checkpoint replay appends the same rejection once"),
 			!Replay.GetResolutions().IsEmpty()

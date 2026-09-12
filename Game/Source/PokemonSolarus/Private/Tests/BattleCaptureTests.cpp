@@ -66,11 +66,31 @@ public:
 
 namespace
 {
-	using BattleTest::MakeActiveSlotId;
-	using BattleTest::MakeDefinitionId;
-	using BattleTest::MakeNumericId;
-	using BattleTest::MakePartySlotId;
 	using BattleTest::FSequenceBattleRandom;
+
+	template <typename IdType>
+	IdType MakeNumericId(const uint64 Value)
+	{
+		return BattleTest::MakeNumericId<IdType>(Value);
+	}
+
+	template <typename IdType>
+	IdType MakeDefinitionId(const TCHAR* Value)
+	{
+		return BattleTest::MakeDefinitionId<IdType>(Value);
+	}
+
+	FPartySlotId MakePartySlotId(const int32 Index)
+	{
+		return BattleTest::MakePartySlotId(Index);
+	}
+
+	FActiveSlotId MakeActiveSlotId(
+		const EBattleSide Side,
+		const EBattlePosition Position)
+	{
+		return BattleTest::MakeActiveSlotId(Side, Position);
+	}
 
 	constexpr uint64 PlayerTrainerValue = 1;
 	constexpr uint64 OpponentTrainerValue = 2;

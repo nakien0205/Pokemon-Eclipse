@@ -136,6 +136,8 @@ namespace BattleEngineEventsPrivate
 		Spec.NumericBefore = Existing.GetNumericBefore();
 		Spec.NumericAfter = Existing.GetNumericAfter();
 		Spec.NumericDelta = Existing.GetNumericDelta();
+		Spec.AffectedStat = Existing.GetAffectedStat();
+		Spec.AffectedConditionId = Existing.GetAffectedConditionId();
 		Spec.SimultaneousGroupId = Existing.GetSimultaneousGroupId();
 		Spec.HitIndex = Existing.GetHitIndex();
 		Spec.HitCount = Existing.GetHitCount();
@@ -368,6 +370,8 @@ namespace BattleEngineEventsPrivate
 		Spec.NumericBefore = Event.GetNumericBefore();
 		Spec.NumericAfter = Event.GetNumericAfter();
 		Spec.NumericDelta = Event.GetNumericDelta();
+		Spec.AffectedStat = Event.GetAffectedStat();
+		Spec.AffectedConditionId = Event.GetAffectedConditionId();
 		Spec.SimultaneousGroupId = Event.GetSimultaneousGroupId();
 		Spec.HitIndex = Event.GetHitIndex();
 		Spec.HitCount = Event.GetHitCount();

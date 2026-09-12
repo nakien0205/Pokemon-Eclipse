@@ -266,7 +266,7 @@ namespace BattleHUDProductionLifecycleTests
 			Test.TestEqual(
 				TEXT("The unavailable Pokemon command has its typed reason"),
 				DisplayState.Command.Pokemon.UnavailableReason.ToString(),
-				FString(TEXT("There is no Pokémon available to switch.")));
+				FString(TEXT("You have no Pokemon left!")));
 			Test.TestFalse(
 				TEXT("Run is unavailable in the Trainer battle"),
 				DisplayState.Command.Run.bAvailable);

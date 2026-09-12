@@ -348,7 +348,8 @@ void UBattlePokemonTargetPickerWidget::RefreshVisuals()
 		const bool bOccupied = BagTarget != nullptr || SwitchCard != nullptr;
 		const FText PokemonName = BagTarget ? BagTarget->PokemonName
 			: SwitchCard ? SwitchCard->PokemonName : FText::GetEmpty();
-		const FName PokemonSpriteId = SwitchCard ? SwitchCard->PokemonSpriteId : NAME_None;
+		const FName PokemonSpriteId = BagTarget ? BagTarget->PokemonSpriteId
+			: SwitchCard ? SwitchCard->PokemonSpriteId : NAME_None;
 		const int32 LevelValue = BagTarget ? BagTarget->Level
 			: SwitchCard ? SwitchCard->Level : 0;
 		const int32 CurrentHP = BagTarget ? BagTarget->CurrentHP

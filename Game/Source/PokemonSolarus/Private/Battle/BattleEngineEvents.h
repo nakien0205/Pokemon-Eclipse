@@ -141,6 +141,8 @@ namespace BattleEngineEventsPrivate
 		Spec.NumericBefore = Record.NumericBefore;
 		Spec.NumericAfter = Record.NumericAfter;
 		Spec.NumericDelta = Record.NumericDelta;
+		Spec.AffectedStat = Record.AffectedStat;
+		Spec.AffectedConditionId = Record.AffectedConditionId;
 		Spec.SimultaneousGroupId = SimultaneousGroupId;
 		Spec.HitIndex = Record.HitIndex;
 		Spec.HitCount = Record.HitCount;

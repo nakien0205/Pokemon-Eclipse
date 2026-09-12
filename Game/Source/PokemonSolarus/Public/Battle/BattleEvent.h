@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Battle/BattleActionQueue.h"
 #include "Battle/BattleCapture.h"
+#include "Battle/BattleStatStages.h"
 
 /** Public event family with explicit canonical encoding. */
 enum class EBattleEventType : uint8
@@ -150,6 +151,8 @@ struct POKEMONSOLARUS_API FBattleEventSpec
 	TOptional<int64> NumericBefore;
 	TOptional<int64> NumericAfter;
 	TOptional<int64> NumericDelta;
+	TOptional<EBattleStat> AffectedStat;
+	TOptional<FConditionId> AffectedConditionId;
 	TOptional<uint64> SimultaneousGroupId;
 	TOptional<uint16> HitIndex;
 	TOptional<uint16> HitCount;
@@ -199,6 +202,10 @@ public:
 	[[nodiscard]] const TOptional<int64>& GetNumericAfter() const { return NumericAfter; }
 	/** Returns an optional numeric delta. */
 	[[nodiscard]] const TOptional<int64>& GetNumericDelta() const { return NumericDelta; }
+	/** Returns the optional stat affected by a stat-stage event or cap. */
+	[[nodiscard]] const TOptional<EBattleStat>& GetAffectedStat() const { return AffectedStat; }
+	/** Returns the optional condition affected by a status-change event. */
+	[[nodiscard]] const TOptional<FConditionId>& GetAffectedConditionId() const { return AffectedConditionId; }
 	/** Returns the optional simultaneous-group identity. */
 	[[nodiscard]] const TOptional<uint64>& GetSimultaneousGroupId() const { return SimultaneousGroupId; }
 	/** Returns the optional one-based hit index. */
@@ -230,6 +237,8 @@ private:
 	TOptional<int64> NumericBefore;
 	TOptional<int64> NumericAfter;
 	TOptional<int64> NumericDelta;
+	TOptional<EBattleStat> AffectedStat;
+	TOptional<FConditionId> AffectedConditionId;
 	TOptional<uint64> SimultaneousGroupId;
 	TOptional<uint16> HitIndex;
 	TOptional<uint16> HitCount;

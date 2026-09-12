@@ -1058,12 +1058,13 @@ bool FBattleC10HitRulesReplayDeterminismTest::RunTest(const FString& Parameters)
 
 	const FBattleReplayRecord FirstRecord = First->ExportReplayRecord();
 	const FBattleReplayRecord SecondRecord = Second->ExportReplayRecord();
-	bValid &= TestTrue(TEXT("Replay schema 6 is preserved"),
-		FirstRecord.GetSchemaVersion() == 6 && SecondRecord.GetSchemaVersion() == 6);
+	bValid &= TestTrue(TEXT("The current replay schema is preserved"),
+		FirstRecord.GetSchemaVersion() == FBattleReplayRecord::CurrentSchemaVersion
+			&& SecondRecord.GetSchemaVersion() == FBattleReplayRecord::CurrentSchemaVersion);
 	TArray<uint8> FirstBytes;
 	TArray<uint8> FirstRepeatBytes;
 	TArray<uint8> SecondBytes;
-	bValid &= TestTrue(TEXT("Both schema-6 replays serialize"),
+	bValid &= TestTrue(TEXT("Both current-schema replays serialize"),
 		TrySerializeReplay(*First, FirstBytes)
 			&& TrySerializeReplay(*First, FirstRepeatBytes)
 			&& TrySerializeReplay(*Second, SecondBytes));

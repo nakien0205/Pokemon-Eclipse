@@ -130,6 +130,7 @@ bool FBattlePresentationAdapter::TryBuildBagProjection(
 		FBattleBagPartyTargetDisplayState& Target =
 			Candidate.PartyTargets.AddDefaulted_GetRef();
 		Target.PokemonName = DisplayName;
+		Target.PokemonSpriteId = Battler.SpeciesFormId.GetDefinitionId().GetName();
 		Target.PartySlotIndex = Battler.PartySlotId.GetIndex();
 		Target.Level = Battler.Level;
 		Target.CurrentHP = Battler.CurrentHP;

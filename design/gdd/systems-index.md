@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Created**: 2026-09-02
-> **Last Updated**: 2026-09-10
+> **Last Updated**: 2026-09-11
 > **Source Concept**: `design/gdd/game-concept.md`
 > **Active Roadmap Source**: `design/quick-specs/c11a-catalog-gap-closure-addition-2026-09-02.md`
 > **Active Step 1 Design Source**: `design/gdd/four-move-battle-selection.md`
@@ -63,8 +63,8 @@ its own scope, design, and approval.
 | 2 | Command Child Flows | Gameplay / UI | Battle Vertical Slice | Approved | `design/gdd/command-child-flows.md` | Existing command and Battle decision contracts; step 1 is the delivery gate |
 | 3 | First Battle Item | Gameplay | Battle Vertical Slice | Complete — owner-accepted in PIE | `design/gdd/first-battle-item.md` | Step 2 Bag flow |
 | 4 | Fifty-Pokemon Switching Set | Content / Gameplay | Alpha | Complete — owner-accepted in PIE | — | Step 2 party and switching flow; Step 3 delivery gate |
-| 5 | Move Pools for Selected Pokemon | Content / Gameplay | Alpha | Implemented — awaiting owner PIE | — | Step 1 move selector and completed Step 4 Pokemon set |
-| 6 | Special-Effect Expansion | Gameplay / Presentation | Alpha | Planned — feedback scope recorded | — | Step 5 move pools and existing reusable effect and presentation boundaries |
+| 5 | Move Pools for Selected Pokemon | Content / Gameplay | Alpha | Complete — owner-accepted in PIE | — | Step 1 move selector and completed Step 4 Pokemon set |
+| 6 | Special-Effect Expansion | Gameplay / Presentation | Alpha | Complete — owner-accepted in PIE | — | Step 5 move pools and existing reusable effect and presentation boundaries |
 | 7 | Strategic Opponent AI | AI | Alpha | Not Started | — | Step 1 replaceable selector plus the legal actions and readable effects available after steps 5 and 6 |
 
 The completed one-move playable battle is the implemented baseline. It is not
@@ -72,16 +72,17 @@ an eighth roadmap system.
 
 Step 4 was owner-accepted as complete in PIE on 2026-09-11. Its implementation,
 focused validation, and Pokemon-menu presentation pass are closed. Step 5 was
-implemented after the owner authorized the approved bounded write set and is
-awaiting the owner's PIE verification. The implementation handoff and exact
-manual checklist are recorded in
+owner-accepted as complete in PIE on 2026-09-11 after the approved bounded
+write set, host validation, and focused automated evidence. The implementation
+handoff and manual checklist are recorded in
 `production/session-logs/2026-09-11-step5-implementation-and-pie-handoff.md`.
 
-Step 6 now records a future feedback scope for canonical major-status and
-stat-stage copy: status infliction, status residual damage, status-based action
-denial, applied stage changes, and +6/-6 cap messages. This is a presentation
-scope only; it does not authorize field, terrain, weather, volatile-condition,
-recovery, ability, item, or other Step 6 mechanics.
+Step 6A is complete and owner-accepted in PIE on 2026-09-12. Its approved
+playable slice covers canonical major-status application and denial, volatile
+Confusion, stat-stage changes and caps, ordered residual and faint feedback,
+and the related Bag, input, event, replay, and lifecycle corrections. The
+implementation, automated validation, and owner PIE evidence are recorded in
+`production/session-logs/2026-09-12-step6-implementation-and-acceptance.md`.
 
 ---
 

@@ -304,3 +304,10 @@ State the recommendation briefly as:
 
 The recommendation is advisory. Do not stop, restart, or switch models unless
 the user asks.
+
+## Drafting output default
+
+For implementation drafts or just super long reply to me, apply the installed
+`i-have-adhd` skill by default without requiring an explicit `$i-have-adhd`
+invocation. Do not apply this default tounrelated tasks unless the user
+explicitly invokes the skill.

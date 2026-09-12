@@ -512,10 +512,9 @@ bool FBattleC10R3EventOrderPrivacySchema6ReplayTest::RunTest(
 		CountR3ReplayRegistrationEvents(First.Replay, FirstReplayEvent);
 	const int32 SecondReplayEventCount =
 		CountR3ReplayRegistrationEvents(Second.Replay, SecondReplayEvent);
-	bValid &= TestTrue(TEXT("Schema 6 replay retains exactly one typed registration event"),
-		FBattleReplayRecord::CurrentSchemaVersion == 6
-			&& First.Replay.GetSchemaVersion() == 6
-			&& Second.Replay.GetSchemaVersion() == 6
+	bValid &= TestTrue(TEXT("Current replay schema retains exactly one typed registration event"),
+		First.Replay.GetSchemaVersion() == FBattleReplayRecord::CurrentSchemaVersion
+			&& Second.Replay.GetSchemaVersion() == FBattleReplayRecord::CurrentSchemaVersion
 			&& FirstReplayEventCount == 1
 			&& SecondReplayEventCount == 1
 			&& FirstReplayEvent != nullptr

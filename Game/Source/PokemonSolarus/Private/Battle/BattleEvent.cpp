@@ -13,6 +13,11 @@ namespace
 		return static_cast<uint8>(Value) <= static_cast<uint8>(EBattleEventCause::Targeting);
 	}
 
+	bool IsKnownBattleStat(const EBattleStat Value)
+	{
+		return static_cast<uint8>(Value) <= static_cast<uint8>(EBattleStat::Evasion);
+	}
+
 	bool IsKnownAction(const EBattleActionKind Value)
 	{
 		return static_cast<uint8>(Value) <= static_cast<uint8>(EBattleActionKind::Residual);
@@ -417,6 +422,20 @@ bool FBattleEvent::TryCreate(const FBattleEventSpec& Spec, FBattleEvent& OutEven
 	{
 		return false;
 	}
+	if (Spec.AffectedStat.IsSet()
+		&& (!IsKnownBattleStat(Spec.AffectedStat.GetValue())
+			|| (Spec.Type != EBattleEventType::StatStageChanged
+				&& Spec.Type != EBattleEventType::EffectCapped)))
+	{
+		return false;
+	}
+	if (Spec.AffectedConditionId.IsSet()
+		&& (!Spec.AffectedConditionId.GetValue().IsValid()
+			|| (Spec.Type != EBattleEventType::StatusChanged
+				&& Spec.Type != EBattleEventType::EffectFailed)))
+	{
+		return false;
+	}
 	if (Spec.HitIndex.IsSet() != Spec.HitCount.IsSet())
 	{
 		return false;
@@ -516,6 +535,8 @@ bool FBattleEvent::TryCreate(const FBattleEventSpec& Spec, FBattleEvent& OutEven
 	OutEvent.NumericBefore = Spec.NumericBefore;
 	OutEvent.NumericAfter = Spec.NumericAfter;
 	OutEvent.NumericDelta = Spec.NumericDelta;
+	OutEvent.AffectedStat = Spec.AffectedStat;
+	OutEvent.AffectedConditionId = Spec.AffectedConditionId;
 	OutEvent.SimultaneousGroupId = Spec.SimultaneousGroupId;
 	OutEvent.HitIndex = Spec.HitIndex;
 	OutEvent.HitCount = Spec.HitCount;

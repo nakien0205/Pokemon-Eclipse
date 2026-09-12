@@ -53,6 +53,9 @@ struct POKEMONSOLARUS_API FBattleBagPartyTargetDisplayState
 	FText PokemonName;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Battle|UI|Bag")
+	FName PokemonSpriteId = NAME_None;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Battle|UI|Bag")
 	int32 PartySlotIndex = INDEX_NONE;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Battle|UI|Bag")
@@ -72,7 +75,7 @@ struct POKEMONSOLARUS_API FBattleBagPartyTargetDisplayState
 
 	[[nodiscard]] bool IsValid() const
 	{
-		return !PokemonName.IsEmptyOrWhitespace()
+		return !PokemonName.IsEmptyOrWhitespace() && !PokemonSpriteId.IsNone()
 			&& PartySlotIndex >= 0 && PartySlotIndex < FPartySlotId::PartySize
 			&& NativePartySlotId.IsValid() && NativeBattlerId.IsValid()
 			&& Level > 0 && MaxHP > 0

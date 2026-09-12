@@ -1290,6 +1290,7 @@ FBattleResolution FBattleEngine::ExecuteCurrentMoveEffects()
 				{
 					Record.Type = EBattleEventType::EffectFailed;
 					Record.Outcome = EBattleEffectExecutionOutcome::Failed;
+					Record.AffectedStat.Reset();
 				}
 				Events.Add(MakeBattleEffectEvent(
 					Projection,

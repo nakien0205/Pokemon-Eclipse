@@ -739,7 +739,9 @@ namespace BattleEffectExecutorPrivate
 		const TOptional<int64>& NumericBefore = TOptional<int64>(),
 		const TOptional<int64>& NumericAfter = TOptional<int64>(),
 		const TOptional<int64>& NumericDelta = TOptional<int64>(),
-		const TOptional<uint16>& HitIndex = TOptional<uint16>())
+		const TOptional<uint16>& HitIndex = TOptional<uint16>(),
+		const TOptional<EBattleStat>& AffectedStat = TOptional<EBattleStat>(),
+		const TOptional<FConditionId>& AffectedConditionId = TOptional<FConditionId>())
 	{
 		FBattleEventTarget EventTarget;
 		if (!Context.TryBuildEventTarget(Target, EventTarget))
@@ -756,6 +758,8 @@ namespace BattleEffectExecutorPrivate
 		Event.NumericBefore = NumericBefore;
 		Event.NumericAfter = NumericAfter;
 		Event.NumericDelta = NumericDelta;
+		Event.AffectedStat = AffectedStat;
+		Event.AffectedConditionId = AffectedConditionId;
 		if (HitIndex.IsSet())
 		{
 			Event.HitIndex = HitIndex;
@@ -789,7 +793,9 @@ namespace BattleEffectExecutorPrivate
 		FBattleEffectExecutionResult& Result,
 		const FBattleResolvedTarget& Target,
 		const FBattleEffectHookResult& Hook,
-		const TOptional<uint16>& HitIndex = TOptional<uint16>())
+		const TOptional<uint16>& HitIndex = TOptional<uint16>(),
+		const TOptional<EBattleStat>& AffectedStat = TOptional<EBattleStat>(),
+		const TOptional<FConditionId>& AffectedConditionId = TOptional<FConditionId>())
 	{
 		if (!IsKnownOutcome(Hook.Outcome)
 			|| Hook.Outcome == EBattleEffectExecutionOutcome::Applied
@@ -807,7 +813,11 @@ namespace BattleEffectExecutorPrivate
 			Hook.NumericBefore,
 			Hook.NumericAfter,
 			Hook.NumericDelta,
-			HitIndex);
+			HitIndex,
+			Hook.Outcome == EBattleEffectExecutionOutcome::Capped
+				? AffectedStat : TOptional<EBattleStat>(),
+			Hook.Outcome == EBattleEffectExecutionOutcome::Failed
+				? AffectedConditionId : TOptional<FConditionId>());
 	}
 
 	bool TryHandleGate(
@@ -1003,6 +1013,15 @@ namespace BattleEffectExecutorPrivate
 				InOutAppliedTargets->Add(Target);
 			}
 
+			const TOptional<EBattleStat> AffectedStat =
+				Effect.Kind == EBattleMoveEffectKind::ModifyStatStage
+					? TOptional<EBattleStat>(Effect.Stat)
+					: TOptional<EBattleStat>();
+			const TOptional<FConditionId> AffectedConditionId =
+				(Effect.Kind == EBattleMoveEffectKind::ApplyCondition
+					|| Effect.Kind == EBattleMoveEffectKind::RemoveCondition)
+					? TOptional<FConditionId>(Effect.ConditionId)
+					: TOptional<FConditionId>();
 			const FBattleEffectHookResult Eligibility = Context.CheckEffectEligibility(Effect, Target);
 			if (!IsKnownOutcome(Eligibility.Outcome)
 				|| Eligibility.Outcome == EBattleEffectExecutionOutcome::ChanceFailed
@@ -1014,7 +1033,14 @@ namespace BattleEffectExecutorPrivate
 			}
 			if (Eligibility.Outcome != EBattleEffectExecutionOutcome::Applied)
 			{
-				if (!TryAddHookOutcomeEvent(Context, Result, Target, Eligibility, HitIndex))
+				if (!TryAddHookOutcomeEvent(
+						Context,
+						Result,
+						Target,
+						Eligibility,
+						HitIndex,
+						AffectedStat,
+						AffectedConditionId))
 				{
 					OutError = EBattleEffectExecutorError::InvalidTarget;
 					return false;
@@ -1147,7 +1173,8 @@ namespace BattleEffectExecutorPrivate
 			if (Applied.Outcome != EBattleEffectExecutionOutcome::Applied)
 			{
 				const int32 OutcomeEventIndex = Result.Events.Num();
-				if (!TryAddHookOutcomeEvent(Context, Result, Target, Applied, HitIndex))
+				if (!TryAddHookOutcomeEvent(
+						Context, Result, Target, Applied, HitIndex, AffectedStat))
 				{
 					OutError = EBattleEffectExecutorError::InvalidTarget;
 					return false;
@@ -1203,7 +1230,9 @@ namespace BattleEffectExecutorPrivate
 				Applied.NumericBefore,
 				Applied.NumericAfter,
 				Applied.NumericDelta,
-				HitIndex))
+				HitIndex,
+				AffectedStat,
+				AffectedConditionId))
 			{
 				OutError = EBattleEffectExecutorError::InvalidTarget;
 				return false;
@@ -1218,7 +1247,8 @@ namespace BattleEffectExecutorPrivate
 					Applied.NumericBefore,
 					Applied.NumericAfter,
 					Applied.NumericDelta,
-					HitIndex))
+					HitIndex,
+					AffectedStat))
 			{
 				OutError = EBattleEffectExecutorError::InvalidTarget;
 				return false;

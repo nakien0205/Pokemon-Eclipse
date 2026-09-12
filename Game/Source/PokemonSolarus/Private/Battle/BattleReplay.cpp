@@ -554,6 +554,17 @@ namespace
 			WriteOptionalI64(Event.GetNumericBefore());
 			WriteOptionalI64(Event.GetNumericAfter());
 			WriteOptionalI64(Event.GetNumericDelta());
+			WriteBool(Event.GetAffectedStat().IsSet());
+			if (Event.GetAffectedStat().IsSet())
+			{
+				WriteU8(static_cast<uint8>(Event.GetAffectedStat().GetValue()));
+			}
+			WriteBool(Event.GetAffectedConditionId().IsSet());
+			if (Event.GetAffectedConditionId().IsSet())
+			{
+				WriteDefinitionId(
+					Event.GetAffectedConditionId().GetValue().GetDefinitionId());
+			}
 			WriteOptionalU64(Event.GetSimultaneousGroupId());
 			WriteOptionalU16(Event.GetHitIndex());
 			WriteOptionalU16(Event.GetHitCount());

@@ -3,21 +3,20 @@
 Mode: PLAYABLE
 Epic: Battle System
 Roadmap: Fast reusable Battle roadmap through strategic opponent AI
-Milestone: Step 5 — Move Pools for Selected Pokemon
-State: Step 4 owner-accepted complete; Step 5 implemented and awaiting owner PIE
+Milestone: Step 6 — Special-Effect Expansion
+State: Step 6A owner-accepted complete in PIE; Step 7 not started
 
 <!-- /STATUS -->
 
 # Active Project State
 
-**Updated:** 2026-09-11
+**Updated:** 2026-09-12
 
 ## Current Goal
 
 Step 4 — Fifty-Pokemon Switching Set is complete and owner-accepted in PIE.
-Step 5 — Move Pools for Selected Pokemon is implemented within the approved
-bounded write set and awaits owner PIE verification. No PIE execution or
-acceptance is claimed by Codex.
+Step 5 — Move Pools for Selected Pokemon is complete and owner-accepted in PIE.
+Step 6A — Special-Effect Expansion is complete and owner-accepted in PIE.
 
 The current playable scope supports the authored three-Pokemon player and Jack
 parties, voluntary switching, fainting, mandatory replacement, battle-only
@@ -221,15 +220,14 @@ Neither is permission to implement later systems now.
 The user confirmed that the complete Step 3 flow is correct in PIE and approved
 the PIE result on 2026-09-10. This closes Step 3.
 The user approved the final Step 4 PIE result on 2026-09-11. This closes
-Step 4. The user accepted Step 5 for drafting only; implementation remains
-separately gated.
+Step 4. The user confirmed the Step 5 PIE result as complete and accepted it
+on 2026-09-11. This closes Step 5. The user confirmed the Step 6A PIE result
+as complete and accepted it on 2026-09-12. This closes Step 6A.
 
 ## Next
 
-1. Owner performs the Step 5 PIE checklist in the implementation handoff and
-   reports any wrong, missing, duplicated, or stuck feedback.
-2. Keep the recorded Step 6 status/stat-stage feedback scope deferred until
-   that milestone is opened and separately authorized.
+1. Begin Step 7 planning for the strategic opponent AI slice.
+2. Keep future Step 6 effect groups separately scoped and authorized.
 
 The approved Step 3 implementation authority is
 `docs/first-battle-item-implementation-draft.md`. The editor build, all six
@@ -257,14 +255,25 @@ the draft is reviewed and accepted.
 The acceptance record is
 `production/session-logs/2026-09-11-step4-acceptance-step5-drafting.md`.
 
-## 2026-09-11 Step 5 implementation and Step 6 feedback scope
+## 2026-09-11 Step 5 completion and Step 6 feedback scope
 
 The owner authorized the approved Step 5 implementation write set after the
 R3 prototype draft was approved. Host validation and focused automated evidence
 are recorded in
 `production/session-logs/2026-09-11-step5-implementation-and-pie-handoff.md`.
-The owner remains the sole PIE verifier and acceptance authority.
+The owner then confirmed Step 5 as complete in PIE on 2026-09-11.
 
-The requested canonical status and stat-stage feedback was placed under the
-future Step 6 Special-Effect Expansion scope. It remains deferred and has no
-Step 5 implementation impact.
+The owner approved Step 6 — Special-Effect Expansion for drafting on
+2026-09-11. Step 6A implementation, focused automated validation, and the
+owner's PIE pass were completed on 2026-09-12. The accepted slice and evidence
+are recorded in
+`production/session-logs/2026-09-12-step6-implementation-and-acceptance.md`.
+
+## 2026-09-12 Step 6A completion
+
+Step 6A is complete and owner-accepted in PIE. It covers major-status
+application and denial wording, volatile Confusion on already-statused
+targets, stat-stage wording and caps, ordered residual/faint feedback, and the
+associated event, replay, Bag, input, and lifecycle fixes. Step 7 is the next
+roadmap milestone; future weather, terrain, Abilities, held items, recovery,
+and other effect groups remain separate follow-up slices.

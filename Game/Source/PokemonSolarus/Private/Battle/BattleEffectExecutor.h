@@ -65,6 +65,8 @@ struct FBattleEffectExecutionEvent
 	TOptional<int64> NumericBefore;
 	TOptional<int64> NumericAfter;
 	TOptional<int64> NumericDelta;
+	TOptional<EBattleStat> AffectedStat;
+	TOptional<FConditionId> AffectedConditionId;
 	TOptional<uint16> HitIndex;
 	TOptional<uint16> HitCount;
 };

@@ -15,8 +15,10 @@ class FBattleRuntimePresentationTestFixture;
 class FBattleFirstItemRuntimeFlowTestFixture;
 class FBattleActionFeedbackTestFixture;
 class FBattlePokemonSwitchRuntimeFlowTestFixture;
+class FBattleSpecialEffectFeedbackTestFixture;
 #endif
 class ABattlePlayerController;
+class FBattleEndTurnFeedbackQueue;
 class FBattleDecision;
 class FBattleDecisionRequest;
 class FBattleSnapshot;
@@ -55,6 +57,7 @@ private:
 	friend class FBattleFirstItemRuntimeFlowTestFixture;
 	friend class FBattleActionFeedbackTestFixture;
 	friend class FBattlePokemonSwitchRuntimeFlowTestFixture;
+	friend class FBattleSpecialEffectFeedbackTestFixture;
 #endif
 
 	[[nodiscard]] bool InitializeBattleRuntime();
@@ -128,7 +131,34 @@ private:
 		TConstArrayView<FBattleEvent> Events,
 		TArray<FText>& OutMessages,
 		FString& OutError) const;
+	[[nodiscard]] bool TryAppendAppliedSpecialEffectFeedback(
+		const FBattleLockedAction& Action,
+		const FBattleSnapshot& BeforeSnapshot,
+		const FBattleSnapshot& AfterSnapshot,
+		TConstArrayView<FBattleEvent> Events,
+		TArray<FText>& InOutMessages,
+		FString& OutError) const;
+	[[nodiscard]] bool TryBuildMajorStatusActionPreventionFeedback(
+		const FBattleLockedAction& Action,
+		const FBattleSnapshot& BeforeSnapshot,
+		TConstArrayView<FBattleEvent> Events,
+		bool& bOutHandled,
+		FText& OutMessage,
+		FString& OutError) const;
+	[[nodiscard]] bool TryPresentEndTurnSpecialEffectFeedback(
+		const FBattleSnapshot& BeforeSnapshot,
+		const FBattleSnapshot& AfterSnapshot,
+		TConstArrayView<FBattleEvent> Events,
+		bool& bOutPresented,
+		FString& OutError);
+	[[nodiscard]] bool TryPresentNextEndTurnSpecialEffectFeedback(
+		FString& OutError);
+	[[nodiscard]] bool TryAdvanceEndTurnSpecialEffectFeedback(
+		FString& OutError);
+	[[nodiscard]] bool TryContinueAfterEndTurnSpecialEffectFeedback(
+		FString& OutError);
 	[[nodiscard]] bool TryContinueFightTurnAfterFeedback(FString& OutError);
+	[[nodiscard]] bool IsPostTurnPresentationDeferred() const;
 	[[nodiscard]] bool TryPresentPostTurnState(FString& OutError);
 	[[nodiscard]] bool TryPresentTerminalState(
 		const FBattleSnapshot& Snapshot,
@@ -197,8 +227,10 @@ private:
 	bool bAwaitingBagUseFeedback = false;
 	bool bAwaitingFightActionFeedback = false;
 	bool bAwaitingPokemonSwitchFeedback = false;
+	bool bAwaitingEndTurnSpecialEffectFeedback = false;
 	bool bAwaitingMandatoryReplacementSelection = false;
 	TArray<FText> PendingFightActionFeedbackMessages;
+	TSharedPtr<FBattleEndTurnFeedbackQueue> PendingEndTurnSpecialEffectFeedback;
 	TArray<FBattlerId> PlayerBattleDisplayOrder;
 	bool bBattleRuntimeFailed = false;
 	bool bHasPresentedRequest = false;

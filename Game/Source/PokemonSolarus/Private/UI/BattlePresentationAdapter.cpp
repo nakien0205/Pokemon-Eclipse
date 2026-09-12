@@ -87,7 +87,7 @@ namespace
 			OutText = LOCTEXT("SwitchRestricted", "Pokémon cannot be switched right now.");
 			return true;
 		case EBattleOptionUnavailableReason::NoLegalTarget:
-			OutText = LOCTEXT("SwitchNoLegalTarget", "There is no Pokémon available to switch.");
+			OutText = LOCTEXT("SwitchNoLegalTarget", "You have no Pokemon left!");
 			return true;
 		default:
 			return false;
