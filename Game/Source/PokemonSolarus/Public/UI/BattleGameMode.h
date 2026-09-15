@@ -15,11 +15,17 @@ class FBattleRuntimePresentationTestFixture;
 class FBattleFirstItemRuntimeFlowTestFixture;
 class FBattleActionFeedbackTestFixture;
 class FBattlePokemonSwitchRuntimeFlowTestFixture;
+class FBattlePokemonTransitionRuntimeTestFixture;
 class FBattleSpecialEffectFeedbackTestFixture;
 #endif
 class ABattlePlayerController;
 class FBattleEndTurnFeedbackQueue;
 class FBattlePokemonFieldPresentation;
+class FBattlePokemonTransitionCoordinator;
+struct FBattlePokemonTransitionCoordinatorDeleter
+{
+	void operator()(FBattlePokemonTransitionCoordinator* Coordinator) const;
+};
 class FBattleDecision;
 class FBattleDecisionRequest;
 class FBattleSnapshot;
@@ -29,10 +35,12 @@ class IBattleItemDisplayResolver;
 class UDataTable;
 class UBattleHUDWidget;
 class UBattlePokemonFieldSpriteCatalog;
+class UBattlePokemonTransitionPresenter;
 struct FBattleHUDDisplayState;
 struct FBattleMoveSelectionIntent;
 struct FBattleBagUseIntent;
 struct FBattleSelectionError;
+struct FBattlePokemonTransitionRequest;
 
 /** Minimal GameMode for isolated battle levels. */
 UCLASS()
@@ -59,6 +67,7 @@ private:
 	friend class FBattleFirstItemRuntimeFlowTestFixture;
 	friend class FBattleActionFeedbackTestFixture;
 	friend class FBattlePokemonSwitchRuntimeFlowTestFixture;
+	friend class FBattlePokemonTransitionRuntimeTestFixture;
 	friend class FBattleSpecialEffectFeedbackTestFixture;
 #endif
 
@@ -120,6 +129,33 @@ private:
 		FBattlerId IncomingBattlerId,
 		bool bIncludeRecall,
 		FString& OutError);
+	[[nodiscard]] bool TryBuildPokemonTransitionRequest(
+		const FBattleSnapshot& BeforeSnapshot,
+		const FBattleSnapshot& AfterSnapshot,
+		TConstArrayView<FBattleEvent> Events,
+		FBattlerId OutgoingBattlerId,
+		FBattlerId IncomingBattlerId,
+		bool bIncludeRecall,
+		FBattlePokemonTransitionRequest& OutRequest,
+		FString& OutError) const;
+	[[nodiscard]] bool TryStartInitialPokemonDeployment(
+		const FBattleSnapshot& Snapshot,
+		FBattlerId PlayerBattlerId,
+		FBattlerId OpponentBattlerId,
+		FString& OutError);
+	[[nodiscard]] bool TryBuildInitialPokemonDeploymentRequest(
+		const FBattleSnapshot& Snapshot,
+		FBattlerId PlayerBattlerId,
+		FBattlerId OpponentBattlerId,
+		FBattlePokemonTransitionRequest& OutRequest,
+		FString& OutError) const;
+	[[nodiscard]] bool TryEnsurePokemonTransitionCoordinator(FString& OutError);
+	[[nodiscard]] bool TryStartPokemonTransition(
+		const FBattlePokemonTransitionRequest& Request,
+		bool bInitialDeployment,
+		FString& OutError);
+	void HandlePokemonTransitionCompleted(bool bInitialDeployment);
+	void CancelPokemonTransition();
 	[[nodiscard]] bool TryPresentFightActionFeedback(
 		const FBattleLockedAction& Action,
 		const FBattleSnapshot& BeforeSnapshot,
@@ -224,6 +260,11 @@ private:
 	TSharedPtr<const IBattleItemDisplayResolver> BattleItemDisplays;
 	TSharedPtr<const IBattleMoveDisplayResolver> BattleMoveDisplays;
 	TSharedPtr<FBattlePokemonFieldPresentation> PokemonFieldPresentation;
+	UPROPERTY(Transient)
+	TObjectPtr<UBattlePokemonTransitionPresenter> PokemonTransitionPresenter = nullptr;
+	TUniquePtr<
+		FBattlePokemonTransitionCoordinator,
+		FBattlePokemonTransitionCoordinatorDeleter> PokemonTransitionCoordinator;
 	TWeakObjectPtr<ABattlePlayerController> BattlePlayerController;
 	TWeakObjectPtr<UBattleHUDWidget> BoundBattleHUD;
 	FDelegateHandle BattleHUDAvailableHandle;
@@ -234,6 +275,8 @@ private:
 	bool bAwaitingBagUseFeedback = false;
 	bool bAwaitingFightActionFeedback = false;
 	bool bAwaitingPokemonSwitchFeedback = false;
+	bool bAwaitingInitialPokemonDeployment = false;
+	bool bInitialPokemonDeploymentComplete = false;
 	bool bAwaitingEndTurnSpecialEffectFeedback = false;
 	bool bAwaitingMandatoryReplacementSelection = false;
 	TArray<FText> PendingBattleFeedbackMessages;

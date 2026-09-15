@@ -62,9 +62,18 @@ Battle-rule authority remains in `Private/Battle/` / `Public/Battle/`, not in th
 
 `BattlePokemonFieldPresentation.cpp` resolves the active species/form through
 the editor-authored `BattlePokemonFieldSpriteCatalog`, binds the two tagged map
-actors, and applies recall/send-out timing requested by GameMode. It contains no
-Battle rules or species-specific branches. See `docs/battle-field-sprite-editing.md`
-for asset choices, tags, and validation expectations.
+actors, and applies stable hidden/reveal states requested by the transition
+presenter. It contains no Battle rules, timers, text, or species-specific
+branches. See `docs/battle-field-sprite-editing.md` for asset choices, tags, and
+validation expectations.
+
+`BattlePokemonTransitionCoordinator.cpp` owns only the Recall/Send-Out text and
+checkpoint sequence. It consumes event-validated transition requests composed
+by `BattleGameModePokemonTransition.cpp`, uses tokenized timers, and resumes the
+GameMode exactly once after reaching a stable field state. The transient
+`BattlePokemonTransitionPresenter` adapts coordinator checkpoints to the shared
+field-sprite presentation. Timing is copied from Project Settings -> Pokemon
+Solarus -> Battle Transition when a coordinator is created.
 
 ### Ordered special-effect feedback
 
@@ -141,6 +150,10 @@ Use it for:
 * command-widget facade behavior;
 * health-panel coordination;
 * presentation/input gating.
+
+The HUD also exposes the active Pokemon-transition line lifecycle. C or X is a
+transition skip only after the line is fully readable; before that point it is a
+no-op. Ordinary feedback acknowledgement remains a separate path.
 
 Do not place Battle mechanics here.
 

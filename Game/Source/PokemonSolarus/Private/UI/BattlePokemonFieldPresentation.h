@@ -23,6 +23,19 @@ public:
 		FSpeciesFormId PlayerSpeciesFormId,
 		FSpeciesFormId OpponentSpeciesFormId,
 		FString& OutError);
+	[[nodiscard]] bool TryPrepareInitialSpritesHidden(
+		UWorld& World,
+		FSpeciesFormId PlayerSpeciesFormId,
+		FSpeciesFormId OpponentSpeciesFormId,
+		FString& OutError);
+	[[nodiscard]] bool TryQueueIncomingSwitch(
+		UWorld& World,
+		EBattleSide Side,
+		FSpeciesFormId IncomingSpeciesFormId,
+		FString& OutError);
+	[[nodiscard]] bool TryApplyPendingSwitchHidden(
+		EBattleSide Side,
+		FString& OutError);
 	[[nodiscard]] bool TryBeginConfirmedSwitch(
 		UWorld& World,
 		EBattleSide Side,
@@ -30,6 +43,9 @@ public:
 		bool bIncludeRecall,
 		FString& OutError);
 	[[nodiscard]] bool TryRevealPendingSwitch(FString& OutError);
+	[[nodiscard]] bool TryRevealPendingSwitch(EBattleSide Side, FString& OutError);
+	void HideSide(EBattleSide Side);
+	void ClearPendingSwitches();
 	void Reset();
 
 	static const FName PlayerActorTag;
@@ -46,11 +62,19 @@ private:
 		APaperFlipbookActor& Actor,
 		UPaperFlipbook& Flipbook,
 		FString& OutError);
+	[[nodiscard]] static bool TryApplyFlipbookHidden(
+		APaperFlipbookActor& Actor,
+		UPaperFlipbook& Flipbook,
+		FString& OutError);
 	[[nodiscard]] APaperFlipbookActor* GetActor(EBattleSide Side) const;
+	[[nodiscard]] TStrongObjectPtr<UPaperFlipbook>& GetPendingFlipbook(
+		EBattleSide Side);
+	[[nodiscard]] const TStrongObjectPtr<UPaperFlipbook>& GetPendingFlipbook(
+		EBattleSide Side) const;
 
 	TStrongObjectPtr<UBattlePokemonFieldSpriteCatalog> Catalog;
 	TWeakObjectPtr<APaperFlipbookActor> PlayerActor;
 	TWeakObjectPtr<APaperFlipbookActor> OpponentActor;
-	TWeakObjectPtr<APaperFlipbookActor> PendingActor;
-	TStrongObjectPtr<UPaperFlipbook> PendingFlipbook;
+	TStrongObjectPtr<UPaperFlipbook> PendingPlayerFlipbook;
+	TStrongObjectPtr<UPaperFlipbook> PendingOpponentFlipbook;
 };

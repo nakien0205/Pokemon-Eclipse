@@ -32,6 +32,12 @@ DECLARE_MULTICAST_DELEGATE_OneParam(
 	const FBattleBagUseIntent&);
 DECLARE_MULTICAST_DELEGATE(FBattleFeedbackAcknowledgedNative);
 DECLARE_MULTICAST_DELEGATE_OneParam(
+	FBattlePokemonTransitionLineReadableNative,
+	uint64);
+DECLARE_MULTICAST_DELEGATE_OneParam(
+	FBattlePokemonTransitionSkipRequestedNative,
+	uint64);
+DECLARE_MULTICAST_DELEGATE_OneParam(
 	FBattlePokemonSwitchRequestedFromHUDNative,
 	const FBattlePokemonSwitchIntent&);
 
@@ -183,6 +189,36 @@ public:
 	FBattleFeedbackAcknowledgedNative& GetFeedbackAcknowledgedNativeDelegate()
 	{
 		return FeedbackAcknowledgedNative;
+	}
+	/** Shows one automatically advanced Pokemon-transition line and returns its serial. */
+	uint64 BeginPokemonTransitionLine(const FText& TransitionText);
+	/** Blueprint text reveal may report that the current full line is readable. */
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Transition")
+	bool NotifyPokemonTransitionLineReadable();
+	/** Ensures the complete active line is emitted before reporting readability. */
+	bool ForceCompletePokemonTransitionLine(uint64 LineSerial);
+	/** Clears only the matching active transition line gate. */
+	void EndPokemonTransitionLine(uint64 LineSerial);
+	/** C/X requests the next safe checkpoint only after the current line is readable. */
+	bool RequestPokemonTransitionSkip();
+	[[nodiscard]] bool IsPokemonTransitionLineActive() const
+	{
+		return bPokemonTransitionLineActive;
+	}
+	[[nodiscard]] bool IsPokemonTransitionLineReadable() const
+	{
+		return bPokemonTransitionLineActive && bPokemonTransitionLineReadable;
+	}
+	void SetPokemonTransitionHealthPanelVisible(EBattleSide Side, bool bVisible);
+	FBattlePokemonTransitionLineReadableNative&
+	GetPokemonTransitionLineReadableNativeDelegate()
+	{
+		return PokemonTransitionLineReadableNative;
+	}
+	FBattlePokemonTransitionSkipRequestedNative&
+	GetPokemonTransitionSkipRequestedNativeDelegate()
+	{
+		return PokemonTransitionSkipRequestedNative;
 	}
 	FBattlePokemonSwitchRequestedFromHUDNative& GetPokemonSwitchRequestedNativeDelegate()
 	{
@@ -349,6 +385,7 @@ private:
 	void UnbindBagFlowDelegates();
 	void HandleBagUseRequested(const FBattleBagUseIntent& Intent);
 	void HandlePokemonSwitchRequested(const FBattlePokemonSwitchIntent& Intent);
+	bool MarkPokemonTransitionLineReadable(uint64 LineSerial);
 	[[nodiscard]] int32 GetBattleInfoVisibleTargetCount() const;
 	[[nodiscard]] bool TryAdvanceNativeConstructionSerial();
 
@@ -364,11 +401,16 @@ private:
 	EBattleUICommand BattleInfoRestoreFocus = EBattleUICommand::Fight;
 	TOptional<EBattleUICommand> OpenChildFlowCommand;
 	bool bBattleFeedbackAcknowledgementPending = false;
+	bool bPokemonTransitionLineActive = false;
+	bool bPokemonTransitionLineReadable = false;
+	uint64 PokemonTransitionLineSerial = 0;
 	FOnBattleHUDConstructedNative ConstructedNativeDelegate;
 	FBattleMoveSelectionRequestedNative MoveSelectionRequestedNative;
 	FBattleMoveSelectionCanceledNative MoveSelectionCanceledNative;
 	FBattleMoveSelectionErrorNative MoveSelectionErrorNative;
 	FBattleBagUseRequestedFromHUDNative BagUseRequestedNative;
 	FBattleFeedbackAcknowledgedNative FeedbackAcknowledgedNative;
+	FBattlePokemonTransitionLineReadableNative PokemonTransitionLineReadableNative;
+	FBattlePokemonTransitionSkipRequestedNative PokemonTransitionSkipRequestedNative;
 	FBattlePokemonSwitchRequestedFromHUDNative PokemonSwitchRequestedNative;
 };

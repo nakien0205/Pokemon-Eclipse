@@ -2,6 +2,7 @@
 
 #include "Components/Widget.h"
 #include "UI/BattleBagWidget.h"
+#include "UI/BattlePokemonHealthPanel.h"
 #include "UI/BattlePokemonTargetPickerWidget.h"
 
 namespace BattleHUDCommandChildFlowsPrivate
@@ -192,7 +193,7 @@ bool UBattleHUDWidget::PresentPokemonSwitchRejection()
 
 bool UBattleHUDWidget::BeginBattleFeedback(const FText& FeedbackText)
 {
-	if (bBattleFeedbackAcknowledgementPending
+	if (bBattleFeedbackAcknowledgementPending || bPokemonTransitionLineActive
 		|| FeedbackText.IsEmptyOrWhitespace())
 	{
 		return false;
@@ -204,6 +205,97 @@ bool UBattleHUDWidget::BeginBattleFeedback(const FText& FeedbackText)
 	}
 	bBattleFeedbackAcknowledgementPending = true;
 	return true;
+}
+
+uint64 UBattleHUDWidget::BeginPokemonTransitionLine(const FText& TransitionText)
+{
+	if (bBattleFeedbackAcknowledgementPending || bPokemonTransitionLineActive
+		|| TransitionText.IsEmptyOrWhitespace()
+		|| PokemonTransitionLineSerial == MAX_uint64)
+	{
+		return 0;
+	}
+	CollapseCommandChildFlows();
+	if (!PresentBattleStatusText(TransitionText))
+	{
+		return 0;
+	}
+	if (CommandUI)
+	{
+		CommandUI->SetVisibility(ESlateVisibility::Collapsed);
+	}
+	++PokemonTransitionLineSerial;
+	bPokemonTransitionLineActive = true;
+	bPokemonTransitionLineReadable = false;
+	return PokemonTransitionLineSerial;
+}
+
+bool UBattleHUDWidget::NotifyPokemonTransitionLineReadable()
+{
+	return MarkPokemonTransitionLineReadable(PokemonTransitionLineSerial);
+}
+
+bool UBattleHUDWidget::ForceCompletePokemonTransitionLine(
+	const uint64 LineSerial)
+{
+	if (!bPokemonTransitionLineActive || LineSerial == 0
+		|| LineSerial != PokemonTransitionLineSerial
+		|| PresentedBattleStatusText.IsEmptyOrWhitespace())
+	{
+		return false;
+	}
+	OnCommandBattleTextChanged.Broadcast(PresentedBattleStatusText);
+	return MarkPokemonTransitionLineReadable(LineSerial);
+}
+
+bool UBattleHUDWidget::MarkPokemonTransitionLineReadable(
+	const uint64 LineSerial)
+{
+	if (!bPokemonTransitionLineActive || LineSerial == 0
+		|| LineSerial != PokemonTransitionLineSerial)
+	{
+		return false;
+	}
+	if (!bPokemonTransitionLineReadable)
+	{
+		bPokemonTransitionLineReadable = true;
+		PokemonTransitionLineReadableNative.Broadcast(LineSerial);
+	}
+	return true;
+}
+
+void UBattleHUDWidget::EndPokemonTransitionLine(const uint64 LineSerial)
+{
+	if (!bPokemonTransitionLineActive || LineSerial == 0
+		|| LineSerial != PokemonTransitionLineSerial)
+	{
+		return;
+	}
+	bPokemonTransitionLineActive = false;
+	bPokemonTransitionLineReadable = false;
+}
+
+bool UBattleHUDWidget::RequestPokemonTransitionSkip()
+{
+	if (!bPokemonTransitionLineActive || !bPokemonTransitionLineReadable)
+	{
+		return false;
+	}
+	PokemonTransitionSkipRequestedNative.Broadcast(PokemonTransitionLineSerial);
+	return true;
+}
+
+void UBattleHUDWidget::SetPokemonTransitionHealthPanelVisible(
+	const EBattleSide Side,
+	const bool bVisible)
+{
+	UBattlePokemonHealthPanel* Panel = Side == EBattleSide::Player
+		? HealthPanel_Player : HealthPanel_Opponent;
+	if (Panel)
+	{
+		Panel->SetVisibility(
+			bVisible ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	}
 }
 
 bool UBattleHUDWidget::AcknowledgeBattleFeedback()

@@ -5,7 +5,7 @@
 #include "Battle/BattleEvent.h"
 #include "Battle/BattleSnapshot.h"
 #include "UI/BattleHUDWidget.h"
-#include "UI/BattlePokemonFieldPresentation.h"
+#include "UI/BattlePokemonTransitionCoordinator.h"
 #include "UI/BattlePlayerController.h"
 #include "UI/BattlePresentationAdapter.h"
 
@@ -241,6 +241,8 @@ bool ABattleGameMode::TryResolvePokemonSwitchIntent(
 	if (!Resolution.WasAccepted() || !AfterSnapshot.IsValid()
 		|| !BattleGameModeSwitchFlowPrivate::HasTargetEvent(
 			Resolution.GetEvents(), EBattleEventType::EnteredActiveSlot, Intent.BattlerId)
+		|| !BattleGameModeSwitchFlowPrivate::HasTargetEvent(
+			Resolution.GetEvents(), EBattleEventType::Switched, Intent.BattlerId)
 		|| !TryApplyPlayerBattleDisplaySwap(
 			OutgoingBattlerId, Intent.BattlerId, OutError))
 	{
@@ -347,25 +349,19 @@ bool ABattleGameMode::TryPresentPokemonSwitchFeedback(
 		OutError = TEXT("The confirmed switch cannot be presented from observer-safe facts.");
 		return false;
 	}
-	TArray<FText> Messages;
-	if (bIncludeRecall)
+	FBattlePokemonTransitionRequest TransitionRequest;
+	if (!TryBuildPokemonTransitionRequest(
+		BeforeSnapshot,
+		AfterSnapshot,
+		Events,
+		OutgoingBattlerId,
+		IncomingBattlerId,
+		bIncludeRecall,
+		TransitionRequest,
+		OutError))
 	{
-		const FBattleObservedBattler* Outgoing =
-			FindBattler(BeforeSnapshot, AfterSnapshot, OutgoingBattlerId);
-		FText OutgoingName;
-		if (!Outgoing || !HasTargetEvent(
-				Events, EBattleEventType::LeftActiveSlot, OutgoingBattlerId)
-			|| !BattleDisplayNames->TryResolveSpeciesName(
-				Outgoing->SpeciesFormId, OutgoingName))
-		{
-			OutError = TEXT("The confirmed outgoing battler cannot be presented.");
-			return false;
-		}
-		Messages.Add(FText::Format(NSLOCTEXT(
-			"BattleGameModeSwitchFlow", "Recall", "Come back, {0}!"), OutgoingName));
+		return false;
 	}
-	Messages.Add(FText::Format(NSLOCTEXT(
-		"BattleGameModeSwitchFlow", "SendOut", "Go! {0}!"), IncomingName));
 
 	const bool bIncomingIsPlayer = Incoming->TrainerId == LocalTrainerId;
 	const FBattlerId PlayerBattlerId = bIncomingIsPlayer
@@ -391,29 +387,14 @@ bool ABattleGameMode::TryPresentPokemonSwitchFeedback(
 		OutError = TEXT("The confirmed switch could not update the active health panels.");
 		return false;
 	}
-	if (!HUD->BeginBattleFeedback(Messages[0]))
-	{
-		OutError = TEXT("The Battle HUD rejected Pokemon switch feedback.");
-		return false;
-	}
-	UWorld* World = GetWorld();
-	if (!World || !PokemonFieldPresentation
-		|| !PokemonFieldPresentation->TryBeginConfirmedSwitch(
-			*World,
-			bIncomingIsPlayer ? EBattleSide::Player : EBattleSide::Opponent,
-			Incoming->SpeciesFormId,
-			bIncludeRecall,
-			OutError))
+	if (!TryStartPokemonTransition(TransitionRequest, false, OutError))
 	{
 		if (OutError.IsEmpty())
 		{
-			OutError = TEXT("The confirmed switch could not update its field sprite.");
+			OutError = TEXT("The confirmed switch could not start its presentation.");
 		}
 		return false;
 	}
-	Messages.RemoveAt(0);
-	PendingBattleFeedbackMessages = MoveTemp(Messages);
-	bAwaitingPokemonSwitchFeedback = true;
 	if (bIncomingIsPlayer)
 	{
 		DisplayedPlayerBattlerId = IncomingBattlerId;
@@ -479,7 +460,9 @@ bool ABattleGameMode::TryHandleMandatoryReplacement(FString& OutError)
 		BattleEngine->GetSnapshotForObserver(LocalTrainerId);
 	if (!Resolution.WasAccepted() || !AfterSnapshot.IsValid()
 		|| !BattleGameModeSwitchFlowPrivate::HasTargetEvent(
-			Resolution.GetEvents(), EBattleEventType::EnteredActiveSlot, IncomingBattlerId))
+			Resolution.GetEvents(), EBattleEventType::EnteredActiveSlot, IncomingBattlerId)
+		|| !BattleGameModeSwitchFlowPrivate::HasTargetEvent(
+			Resolution.GetEvents(), EBattleEventType::Switched, IncomingBattlerId))
 	{
 		OutError = TEXT("BattleEngine rejected Jack's exact fixed replacement.");
 		return false;

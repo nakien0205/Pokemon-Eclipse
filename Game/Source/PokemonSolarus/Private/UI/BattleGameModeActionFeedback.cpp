@@ -349,8 +349,8 @@ bool ABattleGameMode::IsPostTurnPresentationDeferred() const
 void ABattleGameMode::HandleBattleFeedbackAcknowledged()
 {
 	if (bBattleRuntimeFailed || bBattleTurnInProgress
+		|| bAwaitingPokemonSwitchFeedback
 		|| (!bAwaitingBagUseFeedback && !bAwaitingFightActionFeedback
-			&& !bAwaitingPokemonSwitchFeedback
 			&& !bAwaitingEndTurnSpecialEffectFeedback))
 	{
 		return;
@@ -376,18 +376,8 @@ void ABattleGameMode::HandleBattleFeedbackAcknowledged()
 		}
 		return;
 	}
-	if ((bAwaitingFightActionFeedback || bAwaitingPokemonSwitchFeedback)
-		&& !PendingBattleFeedbackMessages.IsEmpty())
+	if (bAwaitingFightActionFeedback && !PendingBattleFeedbackMessages.IsEmpty())
 	{
-		if (bAwaitingPokemonSwitchFeedback
-			&& (!PokemonFieldPresentation
-				|| !PokemonFieldPresentation->TryRevealPendingSwitch(Error)))
-		{
-			FailBattleRuntime(Error.IsEmpty()
-				? TEXT("The pending Pokemon switch field sprite could not be revealed.")
-				: Error);
-			return;
-		}
 		const FText NextMessage = PendingBattleFeedbackMessages[0];
 		PendingBattleFeedbackMessages.RemoveAt(0);
 		if (!HUD || BoundBattleHUD.Get() != HUD
@@ -400,7 +390,6 @@ void ABattleGameMode::HandleBattleFeedbackAcknowledged()
 
 	bAwaitingBagUseFeedback = false;
 	bAwaitingFightActionFeedback = false;
-	bAwaitingPokemonSwitchFeedback = false;
 	if (!TryContinueFightTurnAfterFeedback(Error))
 	{
 		FailBattleRuntime(Error.IsEmpty()

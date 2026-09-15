@@ -138,10 +138,46 @@ bool FBattlePokemonFieldPresentation::TryApplyFlipbook(
 	return true;
 }
 
+bool FBattlePokemonFieldPresentation::TryApplyFlipbookHidden(
+	APaperFlipbookActor& Actor,
+	UPaperFlipbook& Flipbook,
+	FString& OutError)
+{
+	UPaperFlipbookComponent* Component = Actor.GetRenderComponent();
+	if (!IsValid(Component))
+	{
+		OutError = TEXT("The field sprite actor has no PaperFlipbook component.");
+		return false;
+	}
+	Actor.SetActorHiddenInGame(true);
+	Component->Stop();
+	if (Component->GetFlipbook() != &Flipbook && !Component->SetFlipbook(&Flipbook))
+	{
+		OutError = TEXT("The field sprite actor rejected its queued PaperFlipbook.");
+		return false;
+	}
+	Component->SetPlaybackPosition(0.0f, false);
+	return true;
+}
+
 APaperFlipbookActor* FBattlePokemonFieldPresentation::GetActor(
 	const EBattleSide Side) const
 {
 	return Side == EBattleSide::Player ? PlayerActor.Get() : OpponentActor.Get();
+}
+
+TStrongObjectPtr<UPaperFlipbook>& FBattlePokemonFieldPresentation::GetPendingFlipbook(
+	const EBattleSide Side)
+{
+	return Side == EBattleSide::Player
+		? PendingPlayerFlipbook : PendingOpponentFlipbook;
+}
+
+const TStrongObjectPtr<UPaperFlipbook>& FBattlePokemonFieldPresentation::GetPendingFlipbook(
+	const EBattleSide Side) const
+{
+	return Side == EBattleSide::Player
+		? PendingPlayerFlipbook : PendingOpponentFlipbook;
 }
 
 bool FBattlePokemonFieldPresentation::TryApplyInitialSprites(
@@ -164,16 +200,54 @@ bool FBattlePokemonFieldPresentation::TryApplyInitialSprites(
 		&& TryApplyFlipbook(*OpponentActor, *OpponentFlipbook, OutError);
 }
 
-bool FBattlePokemonFieldPresentation::TryBeginConfirmedSwitch(
+bool FBattlePokemonFieldPresentation::TryPrepareInitialSpritesHidden(
+	UWorld& World,
+	const FSpeciesFormId PlayerSpeciesFormId,
+	const FSpeciesFormId OpponentSpeciesFormId,
+	FString& OutError)
+{
+	ClearPendingSwitches();
+	UPaperFlipbook* PlayerFlipbook = nullptr;
+	UPaperFlipbook* OpponentFlipbook = nullptr;
+	if (!TryBindActors(World, OutError)
+		|| !TryLoadFlipbook(
+			PlayerSpeciesFormId, EBattleSide::Player, PlayerFlipbook, OutError)
+		|| !TryLoadFlipbook(
+			OpponentSpeciesFormId, EBattleSide::Opponent, OpponentFlipbook, OutError))
+	{
+		HideSide(EBattleSide::Player);
+		HideSide(EBattleSide::Opponent);
+		return false;
+	}
+	PendingPlayerFlipbook.Reset(PlayerFlipbook);
+	PendingOpponentFlipbook.Reset(OpponentFlipbook);
+	if (!TryApplyFlipbookHidden(*PlayerActor, *PlayerFlipbook, OutError)
+		|| !TryApplyFlipbookHidden(*OpponentActor, *OpponentFlipbook, OutError))
+	{
+		HideSide(EBattleSide::Player);
+		HideSide(EBattleSide::Opponent);
+		ClearPendingSwitches();
+		return false;
+	}
+	return true;
+}
+
+bool FBattlePokemonFieldPresentation::TryQueueIncomingSwitch(
 	UWorld& World,
 	const EBattleSide Side,
 	const FSpeciesFormId IncomingSpeciesFormId,
-	const bool bIncludeRecall,
 	FString& OutError)
 {
-	if (PendingActor.IsValid() || PendingFlipbook.IsValid())
+	OutError.Reset();
+	if (Side != EBattleSide::Player && Side != EBattleSide::Opponent)
 	{
-		OutError = TEXT("A field sprite switch is already waiting for its send-out step.");
+		OutError = TEXT("The queued field sprite switch has an invalid side.");
+		return false;
+	}
+	TStrongObjectPtr<UPaperFlipbook>& Pending = GetPendingFlipbook(Side);
+	if (Pending.IsValid())
+	{
+		OutError = TEXT("That field side already has a queued incoming sprite.");
 		return false;
 	}
 	UPaperFlipbook* IncomingFlipbook = nullptr;
@@ -182,46 +256,102 @@ bool FBattlePokemonFieldPresentation::TryBeginConfirmedSwitch(
 	{
 		return false;
 	}
+	Pending.Reset(IncomingFlipbook);
+	return true;
+}
+
+bool FBattlePokemonFieldPresentation::TryApplyPendingSwitchHidden(
+	const EBattleSide Side,
+	FString& OutError)
+{
+	OutError.Reset();
 	APaperFlipbookActor* Actor = GetActor(Side);
-	if (!IsValid(Actor))
+	UPaperFlipbook* Flipbook = GetPendingFlipbook(Side).Get();
+	if (!IsValid(Actor) || !IsValid(Flipbook))
 	{
-		OutError = TEXT("The confirmed switch has no bound field sprite actor.");
+		HideSide(Side);
+		OutError = TEXT("The queued field sprite switch is incomplete.");
 		return false;
 	}
-	if (!bIncludeRecall)
+	return TryApplyFlipbookHidden(*Actor, *Flipbook, OutError);
+}
+
+bool FBattlePokemonFieldPresentation::TryBeginConfirmedSwitch(
+	UWorld& World,
+	const EBattleSide Side,
+	const FSpeciesFormId IncomingSpeciesFormId,
+	const bool bIncludeRecall,
+	FString& OutError)
+{
+	if (!TryQueueIncomingSwitch(World, Side, IncomingSpeciesFormId, OutError))
 	{
-		if (!TryApplyFlipbook(*Actor, *IncomingFlipbook, OutError))
-		{
-			return false;
-		}
-		Actor->GetRenderComponent()->PlayFromStart();
+		return false;
+	}
+	if (bIncludeRecall)
+	{
+		HideSide(Side);
 		return true;
 	}
-
-	PendingActor = Actor;
-	PendingFlipbook.Reset(IncomingFlipbook);
-	Actor->GetRenderComponent()->Stop();
-	Actor->SetActorHiddenInGame(true);
-	return true;
+	if (!TryApplyPendingSwitchHidden(Side, OutError))
+	{
+		GetPendingFlipbook(Side).Reset();
+		return false;
+	}
+	return TryRevealPendingSwitch(Side, OutError);
 }
 
 bool FBattlePokemonFieldPresentation::TryRevealPendingSwitch(FString& OutError)
 {
+	const bool bPlayerPending = PendingPlayerFlipbook.IsValid();
+	const bool bOpponentPending = PendingOpponentFlipbook.IsValid();
+	if (bPlayerPending == bOpponentPending)
+	{
+		OutError = TEXT("Exactly one field side must be pending for the compatibility reveal.");
+		return false;
+	}
+	return TryRevealPendingSwitch(
+		bPlayerPending ? EBattleSide::Player : EBattleSide::Opponent, OutError);
+}
+
+bool FBattlePokemonFieldPresentation::TryRevealPendingSwitch(
+	const EBattleSide Side,
+	FString& OutError)
+{
 	OutError.Reset();
-	APaperFlipbookActor* Actor = PendingActor.Get();
-	UPaperFlipbook* Flipbook = PendingFlipbook.Get();
+	APaperFlipbookActor* Actor = GetActor(Side);
+	TStrongObjectPtr<UPaperFlipbook>& Pending = GetPendingFlipbook(Side);
+	UPaperFlipbook* Flipbook = Pending.Get();
 	if (!IsValid(Actor) || !IsValid(Flipbook))
 	{
+		HideSide(Side);
 		OutError = TEXT("The pending field sprite switch is incomplete.");
 		return false;
 	}
 	if (!TryApplyFlipbook(*Actor, *Flipbook, OutError))
 	{
+		HideSide(Side);
 		return false;
 	}
-	PendingActor.Reset();
-	PendingFlipbook.Reset();
+	Pending.Reset();
 	return true;
+}
+
+void FBattlePokemonFieldPresentation::HideSide(const EBattleSide Side)
+{
+	if (APaperFlipbookActor* Actor = GetActor(Side); IsValid(Actor))
+	{
+		if (UPaperFlipbookComponent* Component = Actor->GetRenderComponent())
+		{
+			Component->Stop();
+		}
+		Actor->SetActorHiddenInGame(true);
+	}
+}
+
+void FBattlePokemonFieldPresentation::ClearPendingSwitches()
+{
+	PendingPlayerFlipbook.Reset();
+	PendingOpponentFlipbook.Reset();
 }
 
 void FBattlePokemonFieldPresentation::Reset()
@@ -229,6 +359,5 @@ void FBattlePokemonFieldPresentation::Reset()
 	Catalog.Reset();
 	PlayerActor.Reset();
 	OpponentActor.Reset();
-	PendingActor.Reset();
-	PendingFlipbook.Reset();
+	ClearPendingSwitches();
 }

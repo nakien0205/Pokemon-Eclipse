@@ -136,6 +136,21 @@ bool FBattlePokemonFieldPresentationTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Same-species send-out starts at zero"),
 		OpponentActor->GetRenderComponent()->GetPlaybackPosition(), 0.0f);
 
+	TestTrue(TEXT("Initial deployment prepares both field actors hidden"),
+		Presentation.TryPrepareInitialSpritesHidden(
+			*World, Charizard, Venusaur, Error));
+	TestTrue(TEXT("The player initial actor is hidden before reveal"),
+		PlayerActor->IsHidden());
+	TestTrue(TEXT("The opponent initial actor is hidden before reveal"),
+		OpponentActor->IsHidden());
+	TestTrue(TEXT("Opponent initial deployment reveals first"),
+		Presentation.TryRevealPendingSwitch(EBattleSide::Opponent, Error));
+	TestFalse(TEXT("The opponent is visible after its reveal"), OpponentActor->IsHidden());
+	TestTrue(TEXT("The player remains hidden until its own reveal"), PlayerActor->IsHidden());
+	TestTrue(TEXT("Player initial deployment reveals second"),
+		Presentation.TryRevealPendingSwitch(EBattleSide::Player, Error));
+	TestFalse(TEXT("The player is visible after its reveal"), PlayerActor->IsHidden());
+
 	Presentation.Reset();
 	Presentation.SetCatalog(Catalog);
 	APaperFlipbookActor* Duplicate = World->SpawnActor<APaperFlipbookActor>();

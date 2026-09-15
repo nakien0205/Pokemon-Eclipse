@@ -47,6 +47,20 @@ Public HUD facade and lifecycle contract.
 
 Use it for complete HUD-state application, child presentation coordination, command-menu forwarding, and HUD readiness.
 
+Its Pokemon-transition line contract reports readability, accepts checkpoint
+skip requests, and controls health-panel visibility without owning transition
+timing or Battle facts.
+
+### Pokemon transition presentation
+
+* `BattlePokemonTransitionPresenter.h`
+* `BattlePokemonTransitionSettings.h`
+
+The presenter is a narrow UObject adapter around the private shared field-sprite
+presentation. The settings expose the prototype Animations On/Off choice and
+five validated timing values under Project Settings -> Pokemon Solarus ->
+Battle Transition. Each active coordinator receives an immutable timing copy.
+
 ### Player controller and input
 
 * `BattlePlayerController.h`

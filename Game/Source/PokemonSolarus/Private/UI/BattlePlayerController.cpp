@@ -648,6 +648,12 @@ void ABattlePlayerController::HandleBattleNavigateEnded()
 void ABattlePlayerController::HandleBattleConfirmStarted()
 {
 	if (IsBattleHUDVisible()
+		&& BattleHUDWidget->IsPokemonTransitionLineActive())
+	{
+		(void)BattleHUDWidget->RequestPokemonTransitionSkip();
+		return;
+	}
+	if (IsBattleHUDVisible()
 		&& BattleHUDWidget->IsBattleFeedbackAcknowledgementPending())
 	{
 		BattleHUDWidget->AcknowledgeBattleFeedback();
@@ -672,6 +678,7 @@ void ABattlePlayerController::HandleBattleConfirmCompleted()
 {
 	if (IsBattleHUDVisible()
 		&& (BattleHUDWidget->IsCommandChildFlowOpen()
+			|| BattleHUDWidget->IsPokemonTransitionLineActive()
 			|| BattleHUDWidget->IsBattleFeedbackAcknowledgementPending()))
 	{
 		return;
@@ -686,6 +693,7 @@ void ABattlePlayerController::HandleBattleConfirmCanceled()
 {
 	if (IsBattleHUDVisible()
 		&& (BattleHUDWidget->IsCommandChildFlowOpen()
+			|| BattleHUDWidget->IsPokemonTransitionLineActive()
 			|| BattleHUDWidget->IsBattleFeedbackAcknowledgementPending()))
 	{
 		return;
@@ -698,6 +706,13 @@ void ABattlePlayerController::HandleBattleConfirmCanceled()
 
 void ABattlePlayerController::HandleBattleCancel()
 {
+	if (IsBattleHUDVisible()
+		&& BattleHUDWidget->IsPokemonTransitionLineActive())
+	{
+		(void)BattleHUDWidget->RequestPokemonTransitionSkip();
+		LastBattleNavigateDirection = FVector2D::ZeroVector;
+		return;
+	}
 	if (IsBattleHUDVisible()
 		&& BattleHUDWidget->IsBattleFeedbackAcknowledgementPending())
 	{

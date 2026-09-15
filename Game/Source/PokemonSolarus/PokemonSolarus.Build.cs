@@ -12,6 +12,7 @@ public class PokemonSolarus : ModuleRules
 		{
 			"Core",
 			"CoreUObject",
+			"DeveloperSettings",
 			"Engine",
 			"UMG"
 		});

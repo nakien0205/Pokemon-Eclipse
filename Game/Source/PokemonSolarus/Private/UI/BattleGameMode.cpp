@@ -13,6 +13,7 @@
 #include "UI/BattlePlayerController.h"
 #include "UI/BattlePokemonFieldPresentation.h"
 #include "UI/BattlePokemonFieldSpriteCatalog.h"
+#include "UI/BattlePokemonTransitionCoordinator.h"
 #include "UI/BattlePresentationAdapter.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBattleGameMode, Log, All);
@@ -63,6 +64,7 @@ void ABattleGameMode::BeginPlay()
 
 void ABattleGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	CancelPokemonTransition();
 	DetachFromBattlePlayerController();
 	ResetBattleRuntime();
 	BattleRuntimeSource.Reset();
@@ -199,6 +201,7 @@ bool ABattleGameMode::TryCreateStartedRuntimeBundle(
 
 void ABattleGameMode::ResetBattleRuntime()
 {
+	CancelPokemonTransition();
 	BattleEngine.Reset();
 	LocalTrainerId = FTrainerId();
 	BattleDisplayNames.Reset();
@@ -210,6 +213,8 @@ void ABattleGameMode::ResetBattleRuntime()
 	bAwaitingBagUseFeedback = false;
 	bAwaitingFightActionFeedback = false;
 	bAwaitingPokemonSwitchFeedback = false;
+	bAwaitingInitialPokemonDeployment = false;
+	bInitialPokemonDeploymentComplete = false;
 	bAwaitingEndTurnSpecialEffectFeedback = false;
 	bAwaitingMandatoryReplacementSelection = false;
 	PendingBattleFeedbackMessages.Reset();
@@ -253,6 +258,10 @@ void ABattleGameMode::AttachToBattlePlayerController(
 
 void ABattleGameMode::DetachFromBattlePlayerController()
 {
+	if (PokemonTransitionCoordinator && PokemonTransitionCoordinator->IsActive())
+	{
+		PokemonTransitionCoordinator->CompleteImmediately();
+	}
 	UnbindBattleHUDCommandRequest();
 	if (ABattlePlayerController* PlayerController = BattlePlayerController.Get())
 	{
@@ -277,8 +286,15 @@ void ABattleGameMode::HandleBattleHUDAvailable(
 	}
 
 	BindBattleHUDCommandRequest(PlayerController);
+	if (PokemonTransitionCoordinator && PokemonTransitionCoordinator->IsActive())
+	{
+		PokemonTransitionCoordinator->RebindHUD(BoundBattleHUD.Get());
+		PokemonTransitionCoordinator->CompleteImmediately();
+		return;
+	}
 	if (bAwaitingBagUseFeedback || bAwaitingFightActionFeedback
 		|| bAwaitingPokemonSwitchFeedback
+		|| bAwaitingInitialPokemonDeployment
 		|| bAwaitingEndTurnSpecialEffectFeedback
 		|| bAwaitingMandatoryReplacementSelection)
 	{

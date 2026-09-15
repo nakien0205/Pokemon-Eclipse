@@ -696,6 +696,7 @@ bool ABattleGameMode::TryPresentTerminalState(
 
 void ABattleGameMode::FailBattleRuntime(const FString& Error)
 {
+	CancelPokemonTransition();
 	bBattleRuntimeFailed = true;
 	ResetPresentedRequest();
 	UE_LOG(LogBattleGameModeFourMoveFlow, Error,
@@ -720,6 +721,7 @@ void ABattleGameMode::FailBattleRuntime(const FString& Error)
 void ABattleGameMode::FailBattleRuntime(
 	const FBattleSelectionError& Error)
 {
+	CancelPokemonTransition();
 	bBattleRuntimeFailed = true;
 	ResetPresentedRequest();
 	UE_LOG(LogBattleGameModeFourMoveFlow, Error,
@@ -876,23 +878,27 @@ bool ABattleGameMode::TryApplyHUDDisplayState(
 	{
 		return false;
 	}
-	UWorld* World = GetWorld();
-	if (PokemonFieldPresentation)
+	if (bInitialPokemonDeploymentComplete)
 	{
-		PokemonFieldPresentation->SetCatalog(BattleFieldSpriteCatalog.LoadSynchronous());
-	}
-	if (!World || !PokemonFieldPresentation
-		|| !PokemonFieldPresentation->TryApplyInitialSprites(
-			*World,
-			Snapshot.FindObservedBattler(PlayerBattlerId)->SpeciesFormId,
-			Snapshot.FindObservedBattler(OpponentBattlerId)->SpeciesFormId,
-			OutError))
-	{
-		if (OutError.IsEmpty())
+		UWorld* World = GetWorld();
+		if (PokemonFieldPresentation)
 		{
-			OutError = TEXT("The Battle field sprite presentation is unavailable.");
+			PokemonFieldPresentation->SetCatalog(
+				BattleFieldSpriteCatalog.LoadSynchronous());
 		}
-		return false;
+		if (!World || !PokemonFieldPresentation
+			|| !PokemonFieldPresentation->TryApplyInitialSprites(
+				*World,
+				Snapshot.FindObservedBattler(PlayerBattlerId)->SpeciesFormId,
+				Snapshot.FindObservedBattler(OpponentBattlerId)->SpeciesFormId,
+				OutError))
+		{
+			if (OutError.IsEmpty())
+			{
+				OutError = TEXT("The Battle field sprite presentation is unavailable.");
+			}
+			return false;
+		}
 	}
 
 	if (!PlayerController.ApplyStep1BattleHUDDisplayState(
@@ -909,6 +915,13 @@ bool ABattleGameMode::TryApplyHUDDisplayState(
 	}
 	DisplayedPlayerBattlerId = PlayerBattlerId;
 	DisplayedOpponentBattlerId = OpponentBattlerId;
+	if (!bInitialPokemonDeploymentComplete
+		&& !bAwaitingInitialPokemonDeployment
+		&& !TryStartInitialPokemonDeployment(
+			Snapshot, PlayerBattlerId, OpponentBattlerId, OutError))
+	{
+		return false;
+	}
 	return true;
 }
 
@@ -1002,6 +1015,10 @@ bool ABattleGameMode::RefreshBattleHUDPresentation(
 		return SelectionError.IsSet()
 			? RejectPresentationUpdate(*PlayerController, SelectionError)
 			: RejectPresentationUpdate(*PlayerController, PresentationError);
+	}
+	if (bAwaitingInitialPokemonDeployment)
+	{
+		return true;
 	}
 
 	RememberPresentedRequest(Request, HUDGeneration);

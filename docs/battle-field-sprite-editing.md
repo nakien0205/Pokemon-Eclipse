@@ -23,20 +23,33 @@ on those existing actors.
 
 ## Runtime behavior
 
-The initial validated battle presentation selects both active species from the
-catalog. An unchanged refresh preserves the current animation time.
+The initial validated battle presentation prepares both active species hidden.
+The opponent Send-Out line and front-sprite reveal complete first, followed by
+the player Send-Out line and back-sprite reveal. Both health panels follow their
+matching reveal. The command menu remains unavailable until both checkpoints
+finish. This sequence uses the starting snapshot only and does not invent
+switch events. An unchanged refresh preserves the current animation time.
 
 A confirmed voluntary switch hides and stops the outgoing animation when
-`Come back` begins. Acknowledging recall with C/X assigns, restarts, and reveals
-the incoming animation with `Go!`. Mandatory replacement shows its incoming
-animation immediately with `Go!` and has no recall step. Canceling or rejecting
-a switch request never reaches this presentation change.
+the readable `Come back` line reaches its Recall Capture checkpoint. The
+incoming animation is then assigned hidden and is restarted and revealed at the
+Send-Out checkpoint. Mandatory replacement has only the Send-Out line and
+reveal; it never invents an outgoing identity or recall step. Canceling or
+rejecting a switch request never reaches this presentation change.
 
-The native GameMode owns the existing switch event checks and feedback
-acknowledgment. The private `BattlePokemonFieldPresentation` bridges those
-checkpoints to Paper2D. It holds queued animations across garbage collection.
-Missing catalog entries or invalid actor bindings produce an explicit
-presentation failure instead of showing an unrelated species.
+The native GameMode composes transitions only from validated snapshots and
+switch events. Voluntary transitions require matching `LeftActiveSlot`,
+`EnteredActiveSlot`, and `Switched` facts. Replacement requires matching
+`EnteredActiveSlot` and `Switched` facts. The coordinator advances on bounded
+timers without a feedback acknowledgement. C/X is ignored before a line is
+readable; afterward either key skips only to the next safe checkpoint. If the
+HUD does not report readability, the fallback first forces the full line, then
+starts its hold. Missing catalog entries or invalid actor bindings use the
+hidden-sprite fallback and never leave a stale unrelated species visible.
+
+Project Settings -> Pokemon Solarus -> Battle Transition controls Battle
+Animations On/Off and the five timing values. Animations Off preserves the same
+ordered text and stable checkpoints with shorter readability/checkpoint holds.
 
 ## Source lookup and local assets
 
@@ -82,25 +95,54 @@ Automation export at
 `Game/Saved/Automation/Step8FieldSprites-2026-09-15-0001/index.json` reports
 8 succeeded, 0 warnings, 0 failed, and 0 not run. This includes both new field
 tests and six existing switch/feedback regressions. The four new animation
-imports and catalog save succeeded. Owner PIE acceptance is still pending.
+imports and catalog save succeeded. Owner PIE acceptance was still pending at
+that checkpoint.
+
+2026-09-15: the functional transition foundation normal Editor build passed.
+The focused non-PIE Automation export at
+`Game/Saved/Automation/SwitchTransitionFunctional-20260915-170352/index.json`
+reports 16 succeeded, 0 succeeded with warnings, 0 failed, 0 not run, and 0 in
+process. It covers the eight coordinator/runtime transition tests, both field
+sprite tests, the existing switch runtime test, two switch-feedback tests, and
+three Step 3 feedback-order regressions. Owner PIE acceptance remained pending at
+the time of this export.
+
+2026-09-15: owner completed the FoundationMap PIE pass and reported no errors.
+The functional transition foundation is concluded and accepted for this
+implementation slice.
 
 ## Owner PIE check
 
-1. Open FoundationMap and start PIE. Confirm Charizard back and Venusaur front
-   idle animations appear in the usual positions.
-2. Open Pokemon, choose Blastoise, and confirm. Charizard should disappear during
-   `Come back, Charizard!`. Acknowledge with C or X: Blastoise should appear and
-   start animating with `Go! Blastoise!`.
-3. Switch to Venusaur, then back to Charizard. Confirm the correct default back
-   animations and repeat the acknowledgment with both C and X.
-4. Cancel a Pokemon choice and try a disabled/current-active choice. Neither
-   field animation should change.
+1. Open FoundationMap and start PIE. Both sprites and health panels should begin
+   hidden. The opponent Send-Out line should appear first; Venusaur's front
+   animation and panel reveal before the player Send-Out line. Charizard's back
+   animation and panel reveal second. Commands become available only afterward.
+2. During either initial line, press C or X before the full line is readable. It
+   must do nothing. After readability, press C or X; it may advance only to the
+   next stable checkpoint. Repeat once without input and confirm it advances
+   automatically.
+3. Open Pokemon, choose Blastoise, and confirm. Charizard remains visible while
+   `Come back, Charizard!` is being revealed, then hides at Recall Capture.
+   `Go! Blastoise!` follows automatically; Blastoise appears and starts its back
+   animation at the Send-Out checkpoint. No feedback acknowledgement is needed.
+4. Switch to Venusaur, then back to Charizard. Confirm the correct default back
+   animations. Exercise both C and X after readability, and confirm each skips
+   only one checkpoint. Cancel a choice and try a disabled/current-active choice;
+   neither field animation should change.
 5. Defeat Jack's Venusaur and Gyarados. Confirm the mandatory front animations
-   become Gyarados, then Ninetales, at their `Go!` messages without recall.
-6. Let a player Pokemon faint and select a legal replacement. Its back animation
-   should appear at `Go!` without recall.
+   become Gyarados, then Ninetales, during their Send-Out lines without a Recall
+   line or stale outgoing sprite.
+6. Let a player Pokemon faint and select a legal replacement. Confirm there is
+   no Recall line and its back animation and health panel reveal at Send-Out.
+7. Disable Battle Animations under Project Settings -> Pokemon Solarus -> Battle
+   Transition, restart the battle, and repeat initial deployment and one switch.
+   Ordering and text remain intact, but the holds are shorter. Restore the setting
+   afterward if normal timing is desired.
 
 Fail if a sprite is wrong, missing after send-out, frozen, shiny/female despite
-the default mapping, or disagrees with the active health-panel name after
-send-out. Report the outgoing/incoming names, message on screen, and whether C
-or X was used. A short recording of a failed transition is useful evidence.
+the default mapping, appears before its checkpoint, remains stale after recall,
+or disagrees with the active health-panel name after send-out. Also fail if a
+command is usable during initial deployment, a replacement shows Recall, or C/X
+skips unreadable text or more than one checkpoint. Report the outgoing/incoming
+names, message on screen, timing mode, and whether C or X was used. A short
+recording of a failed transition is useful evidence.
