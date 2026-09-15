@@ -6,6 +6,9 @@
 #include "Battle/BattleEngine.h"
 #include "Battle/BattleRuntimeSource.h"
 #include "BattleTestFactories.h"
+#include "Components/HorizontalBox.h"
+#include "Components/Image.h"
+#include "Components/WidgetSwitcher.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
 #include "Engine/DataTable.h"
@@ -17,6 +20,7 @@
 #include "UI/BattleGameMode.h"
 #include "UI/BattleHUDDisplayState.h"
 #include "UI/BattleHUDWidget.h"
+#include "UI/BattleInfoWidget.h"
 #include "UI/BattleMoveSelectorWidget.h"
 #include "UI/BattlePlayerController.h"
 #include "UI/BattlePokemonHealthPanel.h"
@@ -125,19 +129,117 @@ public:
 		HUD.MoveSelector = MoveSelector;
 		HUD.HealthPanel_Player = PlayerHealthPanel;
 		HUD.HealthPanel_Opponent = OpponentHealthPanel;
-		// Keep the native HUD fixture aligned with the live required bindings,
-		// including the reusable Battle Info modal added after the original test.
-		HUD.Canvas_BattleInfoModal = NewObject<UTextBlock>(&HUD);
-		HUD.Text_SelectedPokemonName = NewObject<UTextBlock>(&HUD);
-		HUD.Text_SelectedPokemonHealth = NewObject<UTextBlock>(&HUD);
-		HUD.Text_BattleInfoLeftArrow = NewObject<UTextBlock>(&HUD);
-		HUD.Text_BattleInfoRightArrow = NewObject<UTextBlock>(&HUD);
+		HUD.BattleInfo = PrepareBattleInfo(HUD);
 		HUD.LastValidatedDisplayState = FBattleHUDDisplayState();
 		HUD.bNativeConstructed = true;
 		HUD.bHasValidatedDisplayState = false;
 		HUD.bPresentationVisible = false;
 		HUD.bCommandInputEnabled = false;
 		HUD.SetVisibility(ESlateVisibility::Collapsed);
+	}
+
+	static UHorizontalBox* PrepareStatStageRow(UObject& Outer)
+	{
+		UHorizontalBox* Row = NewObject<UHorizontalBox>(&Outer);
+		Row->AddChildToHorizontalBox(NewObject<UTextBlock>(Row));
+		for (int32 IndicatorIndex = 0;
+			IndicatorIndex < FBattleStatStages::MaximumStage;
+			++IndicatorIndex)
+		{
+			UUserWidget* Indicator = NewObject<UUserWidget>(Row, LoadClass<UUserWidget>(nullptr,
+				TEXT("/Game/UI/Battle/WBP_BattleStatIndicator.WBP_BattleStatIndicator_C")));
+			Indicator->Initialize();
+			Row->AddChildToHorizontalBox(Indicator);
+		}
+		return Row;
+	}
+
+	static UBattleInfoWidget* PrepareBattleInfo(UObject& Outer)
+	{
+		UBattleInfoWidget* BattleInfo = NewObject<UBattleInfoWidget>(&Outer);
+		BattleInfo->HealthPanel_SelectedPokemon = NewObject<UBattlePokemonHealthPanel>(BattleInfo,
+			LoadClass<UBattlePokemonHealthPanel>(nullptr,
+				TEXT("/Game/UI/Battle/WBP_BattlePokemonHealthPanel.WBP_BattlePokemonHealthPanel_C")));
+		PrepareHealthPanel(*BattleInfo->HealthPanel_SelectedPokemon);
+		BattleInfo->Image_SelectedPokemon = NewObject<UImage>(BattleInfo);
+		BattleInfo->Image_TypeBadge1 = NewObject<UImage>(BattleInfo);
+		BattleInfo->Image_TypeBadge2 = NewObject<UImage>(BattleInfo);
+		BattleInfo->Text_BattleInfoLeftArrow = NewObject<UTextBlock>(BattleInfo);
+		BattleInfo->Text_BattleInfoRightArrow = NewObject<UTextBlock>(BattleInfo);
+		BattleInfo->Stat_Attack = PrepareStatStageRow(*BattleInfo);
+		BattleInfo->Stat_Defense = PrepareStatStageRow(*BattleInfo);
+		BattleInfo->Stat_SpAttack = PrepareStatStageRow(*BattleInfo);
+		BattleInfo->Stat_SpDefense = PrepareStatStageRow(*BattleInfo);
+		BattleInfo->Stat_Speed = PrepareStatStageRow(*BattleInfo);
+		BattleInfo->Stat_Accuracy = PrepareStatStageRow(*BattleInfo);
+		BattleInfo->Stat_Evasiveness = PrepareStatStageRow(*BattleInfo);
+		return BattleInfo;
+	}
+
+	static void RefreshBattleInfoForTarget(
+		UBattleHUDWidget& HUD,
+		const int32 TargetIndex)
+	{
+		HUD.BattleInfoVisibleTargetIndex = TargetIndex;
+		HUD.RefreshBattleInfoProjection();
+	}
+
+	static FString GetBattleInfoStatIndicator(
+		const UBattleHUDWidget& HUD,
+		const EBattleStat Stat,
+		const int32 IndicatorIndex)
+	{
+		const UBattleInfoWidget* BattleInfo = HUD.BattleInfo;
+		if (!BattleInfo)
+		{
+			return FString();
+		}
+
+		const UHorizontalBox* Row = nullptr;
+		switch (Stat)
+		{
+		case EBattleStat::Attack:
+			Row = BattleInfo->Stat_Attack;
+			break;
+		case EBattleStat::Defense:
+			Row = BattleInfo->Stat_Defense;
+			break;
+		case EBattleStat::SpecialAttack:
+			Row = BattleInfo->Stat_SpAttack;
+			break;
+		case EBattleStat::SpecialDefense:
+			Row = BattleInfo->Stat_SpDefense;
+			break;
+		case EBattleStat::Speed:
+			Row = BattleInfo->Stat_Speed;
+			break;
+		case EBattleStat::Accuracy:
+			Row = BattleInfo->Stat_Accuracy;
+			break;
+		case EBattleStat::Evasion:
+			Row = BattleInfo->Stat_Evasiveness;
+			break;
+		default:
+			return FString();
+		}
+		if (!Row || IndicatorIndex < 1 || IndicatorIndex >= Row->GetChildrenCount())
+		{
+			return FString();
+		}
+		const UUserWidget* Indicator = Cast<UUserWidget>(Row->GetChildAt(IndicatorIndex));
+		const UWidgetSwitcher* Switch = Indicator ? Cast<UWidgetSwitcher>(
+			Indicator->GetWidgetFromName(TEXT("Switch_Indicator"))) : nullptr;
+		return !Switch ? FString() : Switch->GetActiveWidgetIndex() == 1 ? TEXT("↑")
+			: Switch->GetActiveWidgetIndex() == 2 ? TEXT("↓") : TEXT("·");
+	}
+
+	static FString GetBattleInfoHealthText(const UBattleHUDWidget& HUD)
+	{
+		const UBattlePokemonHealthPanel* Panel = HUD.BattleInfo
+			? HUD.BattleInfo->HealthPanel_SelectedPokemon.Get() : nullptr;
+		return Panel && Panel->Text_HPValue
+			&& Panel->Text_HPValue->GetVisibility() == ESlateVisibility::Visible
+			? Panel->Text_HPValue->GetText().ToString() : FString();
 	}
 
 	static void RemoveRequiredBinding(
@@ -157,6 +259,42 @@ public:
 			break;
 		case 3:
 			HUD.HealthPanel_Opponent = nullptr;
+			break;
+		case 4:
+			HUD.BattleInfo = nullptr;
+			break;
+		case 5:
+			HUD.BattleInfo->HealthPanel_SelectedPokemon = nullptr;
+			break;
+		case 6:
+			HUD.BattleInfo->Image_SelectedPokemon = nullptr;
+			break;
+		case 7:
+			HUD.BattleInfo->Text_BattleInfoLeftArrow = nullptr;
+			break;
+		case 8:
+			HUD.BattleInfo->Text_BattleInfoRightArrow = nullptr;
+			break;
+		case 9:
+			HUD.BattleInfo->Stat_Attack = nullptr;
+			break;
+		case 10:
+			HUD.BattleInfo->Stat_Defense = nullptr;
+			break;
+		case 11:
+			HUD.BattleInfo->Stat_SpAttack = nullptr;
+			break;
+		case 12:
+			HUD.BattleInfo->Stat_SpDefense = nullptr;
+			break;
+		case 13:
+			HUD.BattleInfo->Stat_Speed = nullptr;
+			break;
+		case 14:
+			HUD.BattleInfo->Stat_Accuracy = nullptr;
+			break;
+		case 15:
+			HUD.BattleInfo->Stat_Evasiveness = nullptr;
 			break;
 		default:
 			HUD.bNativeConstructed = false;
@@ -804,7 +942,7 @@ namespace BattleRuntimePresentationTests
 
 	bool FBattleHUDInitialFailClosedTest::RunTest(const FString& Parameters)
 	{
-		for (int32 MissingBindingIndex = 0; MissingBindingIndex < 5; ++MissingBindingIndex)
+		for (int32 MissingBindingIndex = 0; MissingBindingIndex < 17; ++MissingBindingIndex)
 		{
 			FNativeHUDHarness Harness;
 			if (!TestTrue(
@@ -861,6 +999,9 @@ namespace BattleRuntimePresentationTests
 		MissingUnavailableReason.Command.Bag.bAvailable = false;
 		MissingUnavailableReason.Command.Bag.UnavailableReason = FText::GetEmpty();
 		InvalidStates.Add(MissingUnavailableReason);
+		FBattleHUDDisplayState InvalidDefenseStage = MakeValidHUDDisplayState();
+		InvalidDefenseStage.PlayerStatStages.Defense = 7;
+		InvalidStates.Add(InvalidDefenseStage);
 
 		for (int32 InvalidIndex = 0; InvalidIndex < InvalidStates.Num(); ++InvalidIndex)
 		{
@@ -892,6 +1033,90 @@ namespace BattleRuntimePresentationTests
 				TEXT("Invalid initial data is never cached as presented"),
 				Harness.HUD->TryGetLastValidatedDisplayState(UnsetState));
 		}
+		return true;
+	}
+
+	IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+		FBattleInfoOpponentExactHPHiddenTest,
+		"PokemonSolarus.UI.Battle.Info.OpponentExactHPHidden",
+		EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+	bool FBattleInfoOpponentExactHPHiddenTest::RunTest(const FString& Parameters)
+	{
+		(void)Parameters;
+		FNativeHUDHarness Harness;
+		if (!TestTrue(TEXT("A native Battle Info fixture loads"), Harness.Initialize()))
+		{
+			return false;
+		}
+
+		const FBattleHUDDisplayState State = MakeValidHUDDisplayState();
+		if (!TestTrue(TEXT("The display-ready state applies"),
+			Harness.HUD->ApplyHUDDisplayState(State)))
+		{
+			return false;
+		}
+
+		FBattleRuntimePresentationTestFixture::RefreshBattleInfoForTarget(
+			*Harness.HUD, 0);
+		TestEqual(TEXT("The ally page shows exact HP"),
+			FBattleRuntimePresentationTestFixture::GetBattleInfoHealthText(*Harness.HUD),
+			FString(TEXT("153/153")));
+
+		FBattleRuntimePresentationTestFixture::RefreshBattleInfoForTarget(
+			*Harness.HUD, 1);
+		TestTrue(TEXT("The opponent page hides exact HP"),
+			FBattleRuntimePresentationTestFixture::GetBattleInfoHealthText(*Harness.HUD).IsEmpty());
+		return true;
+	}
+
+	IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+		FBattleInfoStatStageArrowsTest,
+		"PokemonSolarus.UI.Battle.Info.StatStageArrows",
+		EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+	bool FBattleInfoStatStageArrowsTest::RunTest(const FString& Parameters)
+	{
+		(void)Parameters;
+		FNativeHUDHarness Harness;
+		if (!TestTrue(TEXT("A native Battle Info fixture loads"), Harness.Initialize()))
+		{
+			return false;
+		}
+
+		FBattleHUDDisplayState State = MakeValidHUDDisplayState();
+		State.PlayerStatStages.Defense = -1;
+		State.OpponentStatStages.Attack = 2;
+		if (!TestTrue(TEXT("The stage-bearing HUD state applies"),
+			Harness.HUD->ApplyHUDDisplayState(State)))
+		{
+			return false;
+		}
+
+		FBattleRuntimePresentationTestFixture::RefreshBattleInfoForTarget(
+			*Harness.HUD, 0);
+		TestEqual(TEXT("A one-stage Defense drop shows one downward arrow"),
+			FBattleRuntimePresentationTestFixture::GetBattleInfoStatIndicator(
+				*Harness.HUD, EBattleStat::Defense, 1),
+			FString(TEXT("↓")));
+		TestEqual(TEXT("Unused Defense positions remain neutral dots"),
+			FBattleRuntimePresentationTestFixture::GetBattleInfoStatIndicator(
+				*Harness.HUD, EBattleStat::Defense, 2),
+			FString(TEXT("·")));
+
+		FBattleRuntimePresentationTestFixture::RefreshBattleInfoForTarget(
+			*Harness.HUD, 1);
+		for (int32 IndicatorIndex = 1; IndicatorIndex <= 2; ++IndicatorIndex)
+		{
+			TestEqual(TEXT("Each active Attack boost shows an upward arrow"),
+				FBattleRuntimePresentationTestFixture::GetBattleInfoStatIndicator(
+					*Harness.HUD, EBattleStat::Attack, IndicatorIndex),
+				FString(TEXT("↑")));
+		}
+		TestEqual(TEXT("Inactive Attack positions remain neutral dots"),
+			FBattleRuntimePresentationTestFixture::GetBattleInfoStatIndicator(
+				*Harness.HUD, EBattleStat::Attack, 3),
+			FString(TEXT("·")));
 		return true;
 	}
 

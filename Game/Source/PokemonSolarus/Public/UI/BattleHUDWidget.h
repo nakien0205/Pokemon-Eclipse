@@ -20,10 +20,10 @@ class FBattlePokemonSwitchRuntimeFlowTestFixture;
 #endif
 class UBattleHUDWidget;
 class UBattleBagWidget;
+class UBattleInfoWidget;
 class UBattlePokemonTargetPickerWidget;
 class UBattlePokemonHealthPanel;
 class UWidget;
-class UTextBlock;
 DECLARE_MULTICAST_DELEGATE_OneParam(
 	FOnBattleHUDConstructedNative,
 	UBattleHUDWidget&);
@@ -231,7 +231,9 @@ public:
 		int32 PlayerMaxHP,
 		const FText& OpponentPokemonName,
 		int32 OpponentCurrentHP,
-		int32 OpponentMaxHP);
+		int32 OpponentMaxHP,
+		int32 PlayerLevel = 0,
+		int32 OpponentLevel = 0);
 
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Health")
 	bool AnimatePlayerHPTo(int32 CurrentHP, int32 MaxHP, float DurationSeconds);
@@ -279,7 +281,7 @@ protected:
 	TObjectPtr<UBattlePokemonHealthPanel> HealthPanel_Opponent = nullptr;
 
 	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UWidget> Canvas_BattleInfoModal = nullptr;
+	TObjectPtr<UBattleInfoWidget> BattleInfo = nullptr;
 
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UWidget> Canvas_BagOverlay = nullptr;
@@ -292,18 +294,6 @@ protected:
 
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UBattlePokemonTargetPickerWidget> PokemonTargetPicker = nullptr;
-
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UTextBlock> Text_SelectedPokemonName = nullptr;
-
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UTextBlock> Text_SelectedPokemonHealth = nullptr;
-
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UTextBlock> Text_BattleInfoLeftArrow = nullptr;
-
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UTextBlock> Text_BattleInfoRightArrow = nullptr;
 
 private:
 #if WITH_DEV_AUTOMATION_TESTS
@@ -357,7 +347,6 @@ private:
 	void CollapseCommandChildFlows();
 	void BindBagFlowDelegates();
 	void UnbindBagFlowDelegates();
-	void HandleBagItemSelected(const FBattleBagItemSelectionIntent& Intent);
 	void HandleBagUseRequested(const FBattleBagUseIntent& Intent);
 	void HandlePokemonSwitchRequested(const FBattlePokemonSwitchIntent& Intent);
 	[[nodiscard]] int32 GetBattleInfoVisibleTargetCount() const;
@@ -374,8 +363,6 @@ private:
 	int32 BattleInfoVisibleTargetIndex = 0;
 	EBattleUICommand BattleInfoRestoreFocus = EBattleUICommand::Fight;
 	TOptional<EBattleUICommand> OpenChildFlowCommand;
-	FBattleBagProjection ActiveBagProjection;
-	bool bBagTargetPickerOpen = false;
 	bool bBattleFeedbackAcknowledgementPending = false;
 	FOnBattleHUDConstructedNative ConstructedNativeDelegate;
 	FBattleMoveSelectionRequestedNative MoveSelectionRequestedNative;

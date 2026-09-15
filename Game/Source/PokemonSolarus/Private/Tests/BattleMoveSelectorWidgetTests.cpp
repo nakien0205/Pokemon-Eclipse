@@ -292,8 +292,8 @@ namespace BattleMoveSelectorWidgetTests
 		Widget->TryGetDisplayState(State);
 		TestEqual(TEXT("Hold opens Details exactly at threshold"),
 			State.Mode, EBattleMoveSelectorMode::Details);
-		TestEqual(TEXT("Completed hold exposes full progress"),
-			State.ConfirmHoldProgress, 1.0f);
+		TestEqual(TEXT("Completed hold hides the ring after opening Details"),
+			State.ConfirmHoldProgress, 0.0f);
 		TestTrue(TEXT("Release after hold is consumed"),
 			Widget->HandleConfirmCompleted());
 		Widget->TryGetDisplayState(State);

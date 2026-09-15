@@ -14,7 +14,7 @@
 #   deprecated - retained as history after replacement
 
 version: 1
-last_updated: "2026-09-09"
+last_updated: "2026-09-15"
 
 governance:
   source_site: "The Sounds Resource"
@@ -44,13 +44,15 @@ assets:
   - id: pokeapi_generation_v_animated_sprites
     name: "PokeAPI Generation V animated Pokemon sprites"
     status: review_required
-    use_scope: "Existing local development source atlases and derived Unreal sprite assets only."
-    authorization: "No new import, source-control addition, packaging, release, or public distribution is authorized pending a documented rights decision by the Project Owner."
-    decision_refs: []
+    use_scope: "Existing local development assets plus default front/back field animations for Charizard, Venusaur, Blastoise, Gyarados, and Ninetales."
+    authorization: "On 2026-09-15 the Project Owner authorized local implementation using the supplied sprites tree, including missing default field animations. Source-control inclusion, packaging, release, and public redistribution remain unauthorized pending a separate rights decision."
+    decision_refs:
+      - "design/quick-specs/dynamic-field-pokemon-sprites-addition-2026-09-15.md"
     local_asset_paths:
       - "Game/SourceAssets/Pokemon/"
       - "Game/Content/Art/Pokemon/"
     local_inventory:
+      historical_inventory_note: "The counts below describe the earlier inventory and are not a current full-tree audit. The Step 8 default imports are recorded separately in docs/battle-field-sprite-editing.md."
       source_png_file_count: 826
       source_metadata_file_count: 826
       species_or_form_directory_count: 302
@@ -61,7 +63,7 @@ assets:
         - "Venusaur"
     source:
       repository_url: "https://github.com/PokeAPI/sprites"
-      acquisition_method: "Project Owner confirmed a Git clone on 2026-09-09."
+      acquisition_method: "Project Owner supplied a local sprites tree on 2026-09-15; the inspected copy has no .git metadata, so its commit cannot be verified."
       source_tree: "sprites/pokemon/versions/generation-v/black-white/animated"
       pinned_source_commit: null
     rights:
@@ -86,6 +88,39 @@ assets:
       package_license: "MIT, copyright 2020 Javi Aguilar"
       underlying_rights_notice: "The upstream README says its bundled data and graphics are extracted from Pokemon games and are Nintendo, Creatures Inc., and GAME FREAK intellectual property."
       clearance: "Not established. The package MIT license does not establish public redistribution rights for the underlying Pokemon symbols."
+
+  - id: pokesprite_medicine_outline_icons
+    name: "PokeSprite outlined Medicine item icons"
+    status: approved
+    use_scope: "Three local Step 8 Battle Bag Medicine Texture2D assets: Hyper Potion, Full Heal, and Revive."
+    authorization: "Project owner supplied the local items-outline folder and authorized the current Medicine-only Battle Bag implementation on 2026-09-12. This approval does not authorize source-control inclusion, packaging, release, or public distribution."
+    decision_refs: []
+    local_asset_paths:
+      - "Game/Content/UI/Bag/ItemIcons/Medicine/T_HyperPotion.uasset"
+      - "Game/Content/UI/Bag/ItemIcons/Medicine/T_FullHeal.uasset"
+      - "Game/Content/UI/Bag/ItemIcons/Medicine/T_Revive.uasset"
+    local_folder_label: "pokesprite/items-outline/medicine"
+    local_inventory:
+      imported_texture_count: 3
+      source_files:
+        - relative_path: "medicine/hyper-potion.png"
+          bytes: 686
+          sha256: "87a279f1044197c59be932713eba43ee37fcc9c5dad168844f5e4dfa1eb7efe2"
+        - relative_path: "medicine/full-heal.png"
+          bytes: 696
+          sha256: "ff2cc6fb0dfd90b52f69d0ef4bd0c6d960d8e69999e3801637f25800c76e227a"
+        - relative_path: "medicine/revive.png"
+          bytes: 437
+          sha256: "9fd224045fb5ba6ef86c8d2e2bd5decd2e80a8817a96832e5abe2975f5070388"
+    source:
+      repository_url: "https://github.com/msikma/pokesprite"
+      source_path: "items-outline/medicine/{hyper-potion,full-heal,revive}.png"
+      acquisition_method: "Project owner supplied a local PokeSprite items-outline folder."
+      accessed_on: "2026-09-12"
+    rights:
+      code_license: "MIT for the repository code and other non-sprite materials."
+      underlying_rights_notice: "The upstream repository states that its sprite images are copyright Nintendo, Creatures Inc., and GAME FREAK Inc."
+      clearance: "Not established for public redistribution. Approved only for the documented local playable scope."
 
   - id: pokemon_assets_type_badges_preview
     name: "pokemon-assets type badge SVGs"

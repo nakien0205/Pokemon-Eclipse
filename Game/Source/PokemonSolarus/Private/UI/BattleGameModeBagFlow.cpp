@@ -4,6 +4,7 @@
 #include "Battle/BattleEvent.h"
 #include "Battle/BattleOpponentPolicy.h"
 #include "Battle/BattleSnapshot.h"
+#include "BattleBagUseFeedback.h"
 #include "UI/BattleBagFlowState.h"
 #include "UI/BattleHUDWidget.h"
 #include "UI/BattlePlayerController.h"
@@ -41,6 +42,7 @@ bool ABattleGameMode::TryOpenBattleBag(FString& OutError)
 	FBattleBagProjection Projection;
 	if (!FBattlePresentationAdapter::TryBuildBagProjection(
 		Snapshot, Request, *BattleDisplayNames, *BattleItemDisplays,
+		PlayerBattleDisplayOrder,
 		Projection, OutError))
 	{
 		return false;
@@ -164,31 +166,6 @@ bool ABattleGameMode::TryResolveBagUse(
 		OutError = TEXT("The current Battle Bag transaction was rejected.");
 		return false;
 	}
-	int64 RestoredHP = 0;
-	int32 HealingEventCount = 0;
-	for (const FBattleEvent& Event : ItemResolution.GetEvents())
-	{
-		if (Event.GetType() != EBattleEventType::Healing)
-		{
-			continue;
-		}
-		if (!Event.GetNumericDelta().IsSet()
-			|| Event.GetNumericDelta().GetValue() <= 0
-			|| Event.GetTargets().Num() != 1
-			|| Event.GetTargets()[0].BattlerId != Intent.TargetBattlerId)
-		{
-			OutError = TEXT("The Battle Bag healing event did not match the selected target.");
-			return false;
-		}
-		RestoredHP = Event.GetNumericDelta().GetValue();
-		++HealingEventCount;
-	}
-	if (HealingEventCount != 1 || RestoredHP <= 0)
-	{
-		OutError = TEXT("The accepted Hyper Potion transaction published no single healing delta.");
-		return false;
-	}
-
 	const FBattleSnapshot AfterSnapshot =
 		BattleEngine->GetSnapshotForObserver(LocalTrainerId);
 	const FBattleObservedBattler* Target =
@@ -200,25 +177,34 @@ bool ABattleGameMode::TryResolveBagUse(
 		OutError = TEXT("The post-item HP projection could not be presented.");
 		return false;
 	}
-	if (Intent.TargetBattlerId == DisplayedPlayerBattlerId
+	if (CurrentAction->Decision.GetItemId() != Intent.ItemId)
+	{
+		OutError = TEXT("The resolved Bag action does not match the selected item.");
+		return false;
+	}
+	FBattleBagUseFeedbackPresentation Feedback;
+	if (!BattleBagUseFeedback::TryBuild(
+			CurrentAction->Decision.GetItemId(), Intent.TargetBattlerId, TargetName,
+			*BattleItemDisplays, ItemResolution.GetEvents(), Feedback, OutError))
+	{
+		return false;
+	}
+	if (Feedback.bAnimateHP
+		&& Intent.TargetBattlerId == DisplayedPlayerBattlerId
 		&& !HUD->AnimatePlayerHPTo(Target->CurrentHP, Target->MaxHP, 0.25f))
 	{
 		OutError = TEXT("The healed active Pokemon's HP could not be presented.");
 		return false;
 	}
 
-	const FText Feedback = FText::Format(
-		NSLOCTEXT("BattleGameModeBagFlow", "HyperPotionRestored",
-			"Hyper Potion restored {0} HP to {1}!"),
-		FText::AsNumber(RestoredHP), TargetName);
-	if (!HUD->BeginBagUseFeedback(Feedback))
+	if (!HUD->BeginBagUseFeedback(Feedback.Message))
 	{
 		OutError = TEXT("The Battle HUD could not enter item-use feedback.");
 		return false;
 	}
 	bAwaitingBagUseFeedback = true;
 	UE_LOG(LogBattleGameModeBagFlow, Log,
-		TEXT("Hyper Potion restored %lld HP; waiting for C or X before the opponent action."),
-		RestoredHP);
+		TEXT("Presented resolved Bag feedback: %s"),
+		*Feedback.Message.ToString());
 	return true;
 }

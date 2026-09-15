@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48" viewBox="0 0 64 48">
+  <!-- Open, shallow recess in the blue item-row rim; no plaque or rear wall. -->
+  <path d="M5 4 57 24 5 44" fill="none" stroke="#44758b" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M4 5 53 24 4 43" fill="none" stroke="#e0f5f4" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

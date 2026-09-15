@@ -19,7 +19,13 @@ public class PokemonSolarus : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
 			"EnhancedInput",
-			"Slate"
+			"Paper2D",
+			"Slate",
+			"SlateCore"
 		});
+		if (Target.bBuildEditor)
+		{
+			PrivateDependencyModuleNames.AddRange(new string[] { "RenderCore", "ImageCore" });
+		}
 	}
 }

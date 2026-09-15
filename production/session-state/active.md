@@ -3,16 +3,26 @@
 Mode: PLAYABLE
 Epic: Battle System
 Roadmap: Fast reusable Battle roadmap through strategic opponent AI
-Milestone: Step 6 — Special-Effect Expansion
-State: Step 6A owner-accepted complete in PIE; Step 7 not started
+Milestone: Step 8 — Refinement
+State: Step 8 Battle Info projection and reusable WBP_BattleInfo port are owner-accepted in PIE; opponent exact HP remains hidden and ally exact HP remains visible; Bag level text and local bounds remain in the refinement lane pending their separate owner checks; Step 7 remains paused
 
 <!-- /STATUS -->
 
 # Active Project State
 
-**Updated:** 2026-09-12
+**Updated:** 2026-09-13
 
 ## Current Goal
+
+Step 8 — Refinement is active. It is an ongoing lane for concrete fixes and
+small improvements to completed steps. Quick-design work, functional UI
+code-behind, VFX, and SFX may be handled as needs appear; the lane does not need
+a complete up-front plan. Each concrete task still needs its own scope,
+ownership, affected files, validation, and exclusions.
+
+The user owns visual design, layout, art, materials, VFX appearance, SFX
+treatment, and related assets. Codex may handle mechanics, code-behind,
+bindings, data, validation, and tests when the task authorizes them.
 
 Step 4 — Fifty-Pokemon Switching Set is complete and owner-accepted in PIE.
 Step 5 — Move Pools for Selected Pokemon is complete and owner-accepted in PIE.
@@ -222,7 +232,8 @@ the PIE result on 2026-09-10. This closes Step 3.
 The user approved the final Step 4 PIE result on 2026-09-11. This closes
 Step 4. The user confirmed the Step 5 PIE result as complete and accepted it
 on 2026-09-11. This closes Step 5. The user confirmed the Step 6A PIE result
-as complete and accepted it on 2026-09-12. This closes Step 6A.
+as complete and accepted it on 2026-09-12. This closes Step 6A. The user
+confirmed the Step 8 Bag in-menu targeting result in PIE on 2026-09-13.
 
 ## Next
 
@@ -277,3 +288,220 @@ targets, stat-stage wording and caps, ordered residual/faint feedback, and the
 associated event, replay, Bag, input, and lifecycle fixes. Step 7 is the next
 roadmap milestone; future weather, terrain, Abilities, held items, recovery,
 and other effect groups remain separate follow-up slices.
+
+## 2026-09-12 Step 7 paused
+
+Step 7 Strategic Opponent AI is stale and paused by owner. It is currently
+unnecessary to implement. Do not resume planning, approval, implementation,
+tests, builds, PIE handoff, or Git work for Step 7 unless the owner explicitly
+reactivates it. The complete planning and approval history is recorded in
+`production/session-logs/2026-09-12-step7-stale-record.md`.
+
+## 2026-09-12 Step 8 refinement lane
+
+Step 8 is the active on-the-go refinement lane. It may fix, tune, clarify, or
+polish completed steps when a concrete need is identified. Quick-design work,
+functional UI work, VFX, and SFX may be used alongside each task without a full
+Step 8 plan. Each individual task remains separately scoped and authorized,
+while unrelated work and the user's ownership of visual and audio decisions are
+preserved.
+
+## 2026-09-13 Step 8 Bag in-menu targeting checkpoint
+
+The authorized Hyper Potion refinement is owner-accepted in PIE. Bag owns its
+party-target mode, uses the Pokemon menu's battle display order with the active
+Pokemon in card 1, and presents sprite, level, held-item marker, HP progress,
+fainted state, selected-card scaling, selected item icon, and temporary
+rejection text inside the Bag overlay. The Pokemon target picker is limited to
+voluntary switching and mandatory replacement.
+
+The normal editor build succeeds. The focused Automation export at
+`Game/Saved/Automation/Step8Bag-2026-09-13-0001/index.json` reports 9 succeeded,
+0 warnings, and 0 failed. The boundary-navigation rejection assertion was then
+added and its focused rerun at
+`Game/Saved/Automation/Step8Bag-2026-09-13-0002/index.json` reports 1 succeeded,
+0 warnings, and 0 failed.
+
+The PokeSprite Hyper Potion texture is approved only for the local playable
+scope recorded in `docs/registry/external-assets.yaml`; source-control
+inclusion, packaging, release, and public distribution remain unauthorized.
+
+## 2026-09-13 Step 8 Bag item-row focus checkpoint
+
+The initial item-row focus PIE check exposed a layout regression: collapsing
+rows without projected items allowed the only populated row to expand across
+the full item column. The correction keeps all seven authored rows visible at
+their fixed equal height while clearing only unused row text. The
+hardcoded red arrow was removed from `WBP_BagItemRowSkeleton`; the Bag now owns
+one runtime arrow that keeps the existing texture and placement, moves to the
+focused visible item row on Up or Down, and hides while a Pokemon party card
+owns focus. Rows containing carried items receive their projected name and
+count; blank rows remain visible but cannot receive focus.
+
+The corrected editor build succeeds. The focused Step 8 Bag export at
+`Game/Saved/Automation/Step8BagItemArrow-2026-09-13-0006/index.json` reports 2
+succeeded, 0 warnings, and 0 failed. Its item-focus test requires all seven row
+widgets to remain visible, verifies one arrow moves between populated rows,
+and verifies that the arrow hides during party-target focus. The existing Bag
+open/select/cancel regression export at
+`Game/Saved/Automation/Step8BagItemArrow-2026-09-13-0002/index.json` reports 1
+succeeded, 0 warnings, and 0 failed. The next action is the owner's real PIE
+verification of the corrected fixed-height rows and arrow focus.
+
+## 2026-09-13 Step 8 Bag Medicine navigation checkpoint
+
+The playable player Bag now carries one Full Heal, one Hyper Potion, and one
+Revive. All three use their authored Medicine display names, descriptions, and
+locally approved PokeSprite icons. The established Battle setup
+canonicalization orders the runtime rows by stable item identity: Full Heal,
+Hyper Potion, then Revive. No new item mechanics or BattleEngine behavior was
+added; the extra carried items provide populated rows for the owner's arrow
+navigation check.
+
+The `step3` source import updated only the initial item-presentation and runtime
+scenario DataTables. Host source/importer validation reports 42 passed. The
+normal `PokemonSolarusEditor Win64 Development` build succeeds. The focused
+Step 8 Bag export at
+`Game/Saved/Automation/Step8BagMedicine-2026-09-13-0002/index.json` reports 2
+succeeded, 0 warnings, and 0 failed. The production DataTable proof at
+`Game/Saved/Automation/Step8BagMedicineData-2026-09-13-0002/index.json` reports
+1 succeeded, 0 warnings, and 0 failed. The next action is the owner's PIE check
+that the red arrow moves across these three equal-height rows and wraps in both
+directions.
+
+## 2026-09-13 Step 8 Bag resolved-feedback correction
+
+Owner PIE found that a successful Revive displayed the fixed message `Hyper
+Potion restored 69 HP to Charizard!`. The runtime Bag flow did contain a
+Hyper-Potion-specific feedback string and assumed every successful item emitted
+one healing event. That implementation was invalid once Full Heal and Revive
+were carried.
+
+`BattleBagUseFeedback.cpp` now requires the resolved `ItemUsed` and Medicine
+effect events to match the exact selected item and battler. It resolves the item
+display name from the item-presentation authority and the Pokemon name from the
+resolved target. Healing items report their real positive HP delta; Full Heal
+reports its real status-change result and does not request an HP animation. A
+mismatched item or target fails closed instead of presenting fallback text.
+The Bag widget regression also confirms that moving from card 1 to the Venusaur
+card submits Venusaur's party-slot and battler identities.
+
+The normal `PokemonSolarusEditor Win64 Development` build succeeds. The focused
+Step 8 Bag export at
+`Game/Saved/Automation/Step8BagItemFeedback-2026-09-13-0001/index.json` reports
+3 succeeded, 0 warnings, and 0 failed. The Step 3 Bag UI regression at
+`Game/Saved/Automation/Step8BagItemFeedbackStep3Regression-2026-09-13-0001/index.json`
+reports 2 succeeded, 0 warnings, and 0 failed. The PIE handoff required
+verifying that Revive names Revive and the actual revived Pokemon, Hyper Potion
+names Hyper Potion and its actual target, and Full Heal presents status-cure
+feedback.
+
+The owner then reported `PIE pass` for this correction on 2026-09-13. This
+closes the Step 8 resolved-feedback PIE gate.
+
+## 2026-09-13 Step 8 Bag WBP presentation ownership
+
+The owner requested correction of the small/dark item icon and collapsed/dark
+HP bars, with Editor-first authoring and Blueprint Graph as the default for
+new behavior. These ground rules are recorded in `AGENTS.md`, including
+permission to close the editor after saving all work successfully.
+
+The Bag adapter no longer creates images, HP widgets, text or selection arrows
+at runtime. Those widgets are authored in `WBP_BagBattleSkeleton`,
+`WBP_BagPartyCardSkeleton` and `WBP_BagItemRowSkeleton`. The dark parent
+button multipliers are neutralized; the item brush is 160 × 160 and HP content
+fills its existing authored region. Each row owns its arrow, with only the
+focused row showing it. Item textures, focus scales, opacity and rejection
+wording are editable in Bag Class Defaults. The Graph event
+`OnBagPresentationUpdated` runs after native data binding.
+
+The existing C++ adapter remains responsible for binding authoritative data.
+BattleEngine, item mechanics, target identity and input mappings are unchanged.
+The exact editing locations and owner PIE expectation are in
+`docs/bag-wbp-editing.md`.
+
+The normal editor build and all three affected WBP compiles succeed. Export
+`Game/Saved/Automation/Step8BagWBP-2026-09-13-0001/index.json` contains five
+passes and one test-authoring failure: the new size-preservation assertion
+confused desired-size override with brush size. After correcting that assertion,
+`Game/Saved/Automation/Step8BagWBP-2026-09-13-0002/index.json` contains two
+presentation passes, zero warnings and zero failures. Across the final results,
+all six selected Bag tests pass, including Step 3 input/feedback and Step 4
+active-target identity. Actual-size PIE verification and acceptance remain
+with the owner.
+
+## 2026-09-13 Step 8 Bag local coordinate containment
+
+The owner clarified that moving `Text_Fainted` out of the HP overlay did not
+break its binding; it and other card children were displaced far outside the
+card after Designer edits. Live inspection found the child WBP preview was
+`Fill Screen` at 1920 × 1080, while its Bag slot was card-sized. The reparented
+label had absolute offsets X 1124/Y 332 and no containing canvas clipping.
+
+`WBP_BagPartyCardSkeleton` now uses a 360 × 104 local design canvas and
+`WBP_BagItemRowSkeleton` uses 458 × 116. Both use
+`Scale_DesignBounds → Size_DesignBounds → Canvas`, scale the whole composition
+to fit the parent slot, clip child overflow at the canvas, and preview at
+`Desired` size. The Fainted label remains directly on the party card canvas;
+its full-screen position was converted into local coordinates, with enough
+height for its existing font. The sprite's owner-authored 0.9 scale remains.
+Both parent Bag WBPs were compiled and saved with their updated child widgets.
+Runtime bindings and Battle mechanics required no change.
+
+The normal editor build succeeds. The export
+`Game/Saved/Automation/Step8BagBounds-2026-09-13-0001/index.json` reports
+3 succeeded, 0 warnings and 0 failures. The new `LocalDesignBounds` test
+arranges real Slate widget geometry without PIE and checks that moving sprite,
+Fainted text and item-row text one local pixel moves only by the containing
+scale at 0.75, 1.0 and 1.5, without changing desired bounds. It also checks
+persisted Desired preview mode, canvas clipping and direct canvas parentage.
+The existing card presentation and row-focus tests pass with the new hierarchy.
+Owner PIE remains required; the editing and verification guide is
+`docs/bag-wbp-editing.md`.
+
+## 2026-09-13 Step 8 Battle Info projection and WBP port acceptance
+
+Battle Info now projects the active player and opponent stat stages from the
+observer snapshot. Each authored six-position stat row displays one `↑` per
+positive stage or one `↓` per negative stage, with unused positions remaining
+neutral dots. The complete authored panel is owned by the reusable
+`WBP_BattleInfo` child; `WBP_BattleHUD` remains the modal/session coordinator.
+The ally page shows exact current/max HP. The opponent page does not show exact
+HP text, while its HP bar remains available under the existing battle HUD rule.
+No visual asset, layout, font, color, or input decision was changed.
+
+The normal `PokemonSolarusEditor Win64 Development` build succeeds. The
+focused export at
+`Game/Saved/Automation/Step8-BattleInfoOpponentHP-20260913/index.json`
+reports 2 succeeded, 0 warnings, and 0 failed:
+`OpponentExactHPHidden` and `StatStageArrows`. The owner completed the real PIE
+check and reported `PIE pass` on 2026-09-13. This closes the Step 8 Battle Info
+projection and reusable-widget PIE gate.
+
+## 2026-09-15 Step 8 dynamic field sprites — owner PIE pending
+
+The authorized default-only field-sprite refinement is implemented for
+Charizard, Venusaur, Blastoise, Gyarados, and Ninetales. FoundationMap's two
+existing PaperFlipbookActors have explicit player/opponent tags. The editable
+`/Game/Art/Pokemon/DA_BattleFieldSprites` catalog maps each species to front/back
+animations; the existing actor transforms and material overrides are preserved.
+The four missing default Gyarados/Ninetales views were imported with the
+existing pipeline. BattleEngine and party rules are unchanged.
+
+Confirmed voluntary recall hides the outgoing sprite; acknowledging recall
+reveals and restarts the incoming sprite with `Go!`. Mandatory replacement
+applies directly with `Go!`. Canceling/rejecting a selection does not change
+field presentation. Player uses back views and opponent uses front views.
+
+The normal Editor Development build passes. Export
+`Game/Saved/Automation/Step8FieldSprites-2026-09-15-0001/index.json` reports
+8 succeeded, 0 warnings, 0 failed, and 0 not run. Tests cover field transitions,
+garbage-collection lifetime, saved catalog/map bindings, and affected native
+switch/feedback regressions. No PIE was performed by the agent.
+
+Next action for this refinement: the owner executes the exact checklist in
+`docs/battle-field-sprite-editing.md` and reports pass or the failing transition.
+The independent PokeAPI sprites index is in
+`docs/registry/source-indexes/pokeapi-sprites.md`; the four-index routing guide
+is `docs/registry/restricted-assets.md`. Local sprite assets and atlases remain
+excluded from Git. This checkpoint does not close other pending refinements.

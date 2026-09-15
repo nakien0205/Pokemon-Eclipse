@@ -4,5 +4,17 @@
     "Category": "Medicine",
     "DisplayName": "Hyper Potion",
     "Description": "Restores a Pokémon's HP by 120 points"
+  },
+  {
+    "Name": "Item.FullHeal",
+    "Category": "Medicine",
+    "DisplayName": "Full Heal",
+    "Description": "Cures a Pokémon's major status condition and confusion"
+  },
+  {
+    "Name": "Item.Revive",
+    "Category": "Medicine",
+    "DisplayName": "Revive",
+    "Description": "Revives a fainted Pokémon with half of its maximum HP"
   }
 ]

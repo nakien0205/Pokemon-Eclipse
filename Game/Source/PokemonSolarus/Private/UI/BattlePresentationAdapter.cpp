@@ -343,8 +343,55 @@ namespace
 			return false;
 		}
 		Candidate.CurrentHP = Battler->CurrentHP;
+		Candidate.Level = Battler->Level;
+		Candidate.SpeciesFormId = Battler->SpeciesFormId.GetDefinitionId().GetName();
 		Candidate.MaxHP = Battler->MaxHP;
 		OutState = MoveTemp(Candidate);
+		return true;
+	}
+
+	bool TryBuildBattleInfoStatStagesState(
+		const FBattleStatStages& StatStages,
+		const TCHAR* DisplayLabel,
+		FBattleInfoStatStagesDisplayState& OutState,
+		FString& OutError)
+	{
+		OutState = FBattleInfoStatStagesDisplayState();
+		const EBattleStat Stats[] = {
+			EBattleStat::Attack,
+			EBattleStat::Defense,
+			EBattleStat::SpecialAttack,
+			EBattleStat::SpecialDefense,
+			EBattleStat::Speed,
+			EBattleStat::Accuracy,
+			EBattleStat::Evasion};
+		int32* Stages[] = {
+			&OutState.Attack,
+			&OutState.Defense,
+			&OutState.SpecialAttack,
+			&OutState.SpecialDefense,
+			&OutState.Speed,
+			&OutState.Accuracy,
+			&OutState.Evasion};
+		for (int32 Index = 0; Index < UE_ARRAY_COUNT(Stats); ++Index)
+		{
+			if (!StatStages.TryGetStage(Stats[Index], *Stages[Index]))
+			{
+				OutState = FBattleInfoStatStagesDisplayState();
+				OutError = FString::Printf(
+					TEXT("%s active battler has unreadable stat stages."),
+					DisplayLabel);
+				return false;
+			}
+		}
+		if (!OutState.IsValid())
+		{
+			OutState = FBattleInfoStatStagesDisplayState();
+			OutError = FString::Printf(
+				TEXT("%s active battler has out-of-range stat stages."),
+				DisplayLabel);
+			return false;
+		}
 		return true;
 	}
 
@@ -514,13 +561,19 @@ bool FBattlePresentationAdapter::TryBuildHUDDisplayState(
 	const FBattleObservedActiveSlot* PlayerSlot = nullptr;
 	const FBattleObservedActiveSlot* OpponentSlot = nullptr;
 	if (!TryResolveHUDSlots(
-		ObserverSnapshot, ActingSlotId, PlayerSlot, OpponentSlot, OutError)
+			ObserverSnapshot, ActingSlotId, PlayerSlot, OpponentSlot, OutError)
 		|| !TryBuildHealthState(
 			ObserverSnapshot, *PlayerSlot, DisplayNameResolver,
 			TEXT("Player"), Candidate.Player, OutError)
 		|| !TryBuildHealthState(
 			ObserverSnapshot, *OpponentSlot, DisplayNameResolver,
-			TEXT("Opponent"), Candidate.Opponent, OutError))
+			TEXT("Opponent"), Candidate.Opponent, OutError)
+		|| !TryBuildBattleInfoStatStagesState(
+			ObserverSnapshot.FindObservedBattler(PlayerSlot->BattlerId)->StatStages,
+			TEXT("Player"), Candidate.PlayerStatStages, OutError)
+		|| !TryBuildBattleInfoStatStagesState(
+			ObserverSnapshot.FindObservedBattler(OpponentSlot->BattlerId)->StatStages,
+			TEXT("Opponent"), Candidate.OpponentStatStages, OutError))
 	{
 		return false;
 	}

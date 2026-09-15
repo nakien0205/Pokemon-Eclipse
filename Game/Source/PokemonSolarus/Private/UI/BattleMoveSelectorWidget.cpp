@@ -606,6 +606,9 @@ void UBattleMoveSelectorWidget::SetMode(
 	if (DisplayState.Mode != NewMode)
 	{
 		DisplayState.Mode = NewMode;
+		// The hold is consumed by the mode change; hide its visual cue even if
+		// Confirm remains physically held until release.
+		DisplayState.ConfirmHoldProgress = 0.0f;
 		BroadcastState();
 	}
 }

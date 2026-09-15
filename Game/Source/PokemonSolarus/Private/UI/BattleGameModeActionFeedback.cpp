@@ -8,6 +8,7 @@
 #include "Battle/BattleSnapshot.h"
 #include "UI/BattleHUDWidget.h"
 #include "UI/BattlePlayerController.h"
+#include "UI/BattlePokemonFieldPresentation.h"
 
 namespace BattleGameModeActionFeedbackPrivate
 {
@@ -322,7 +323,7 @@ bool ABattleGameMode::TryPresentFightActionFeedback(
 	}
 
 	Messages.RemoveAt(0);
-	PendingFightActionFeedbackMessages = MoveTemp(Messages);
+	PendingBattleFeedbackMessages = MoveTemp(Messages);
 	bAwaitingFightActionFeedback = true;
 	return true;
 }
@@ -376,10 +377,19 @@ void ABattleGameMode::HandleBattleFeedbackAcknowledged()
 		return;
 	}
 	if ((bAwaitingFightActionFeedback || bAwaitingPokemonSwitchFeedback)
-		&& !PendingFightActionFeedbackMessages.IsEmpty())
+		&& !PendingBattleFeedbackMessages.IsEmpty())
 	{
-		const FText NextMessage = PendingFightActionFeedbackMessages[0];
-		PendingFightActionFeedbackMessages.RemoveAt(0);
+		if (bAwaitingPokemonSwitchFeedback
+			&& (!PokemonFieldPresentation
+				|| !PokemonFieldPresentation->TryRevealPendingSwitch(Error)))
+		{
+			FailBattleRuntime(Error.IsEmpty()
+				? TEXT("The pending Pokemon switch field sprite could not be revealed.")
+				: Error);
+			return;
+		}
+		const FText NextMessage = PendingBattleFeedbackMessages[0];
+		PendingBattleFeedbackMessages.RemoveAt(0);
 		if (!HUD || BoundBattleHUD.Get() != HUD
 			|| !HUD->BeginBattleFeedback(NextMessage))
 		{

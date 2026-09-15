@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
+ <defs><linearGradient id="orange" x2="0" y2="1"><stop stop-color="#ffd15a"/><stop offset=".5" stop-color="#ffc13e"/><stop offset="1" stop-color="#fda421"/></linearGradient><pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff3ad" opacity=".3"/><circle cx="6" cy="6" r="1" fill="#dc8518" opacity=".15"/></pattern></defs>
+ <rect width="1024" height="512" fill="url(#orange)"/>
+ <path d="M0 0H512V256H0ZM512 256H1024V512H512Z" fill="#fff183" opacity=".12"/>
+ <path d="M512 0V512M0 256H1024" stroke="#e79422" opacity=".27" stroke-width="3"/>
+ <rect width="1024" height="512" fill="url(#dots)"/>
+</svg>

@@ -19,6 +19,7 @@ class FBattleSpecialEffectFeedbackTestFixture;
 #endif
 class ABattlePlayerController;
 class FBattleEndTurnFeedbackQueue;
+class FBattlePokemonFieldPresentation;
 class FBattleDecision;
 class FBattleDecisionRequest;
 class FBattleSnapshot;
@@ -27,6 +28,7 @@ struct FBattleLockedAction;
 class IBattleItemDisplayResolver;
 class UDataTable;
 class UBattleHUDWidget;
+class UBattlePokemonFieldSpriteCatalog;
 struct FBattleHUDDisplayState;
 struct FBattleMoveSelectionIntent;
 struct FBattleBagUseIntent;
@@ -211,12 +213,17 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Battle|Runtime")
 	TSoftObjectPtr<UDataTable> BattleRuntimeScenarioTable;
 
+	/** Owner-editable species/form to front/back animation mapping. */
+	UPROPERTY(EditDefaultsOnly, Category = "Battle|Field")
+	TSoftObjectPtr<UBattlePokemonFieldSpriteCatalog> BattleFieldSpriteCatalog;
+
 	TUniquePtr<IBattleRuntimeSource> BattleRuntimeSource;
 	TUniquePtr<FBattleEngine> BattleEngine;
 	FTrainerId LocalTrainerId;
 	TSharedPtr<const IBattleDisplayNameResolver> BattleDisplayNames;
 	TSharedPtr<const IBattleItemDisplayResolver> BattleItemDisplays;
 	TSharedPtr<const IBattleMoveDisplayResolver> BattleMoveDisplays;
+	TSharedPtr<FBattlePokemonFieldPresentation> PokemonFieldPresentation;
 	TWeakObjectPtr<ABattlePlayerController> BattlePlayerController;
 	TWeakObjectPtr<UBattleHUDWidget> BoundBattleHUD;
 	FDelegateHandle BattleHUDAvailableHandle;
@@ -229,7 +236,7 @@ private:
 	bool bAwaitingPokemonSwitchFeedback = false;
 	bool bAwaitingEndTurnSpecialEffectFeedback = false;
 	bool bAwaitingMandatoryReplacementSelection = false;
-	TArray<FText> PendingFightActionFeedbackMessages;
+	TArray<FText> PendingBattleFeedbackMessages;
 	TSharedPtr<FBattleEndTurnFeedbackQueue> PendingEndTurnSpecialEffectFeedback;
 	TArray<FBattlerId> PlayerBattleDisplayOrder;
 	bool bBattleRuntimeFailed = false;

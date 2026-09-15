@@ -73,7 +73,7 @@ EXPECTED_COUNTS = MappingProxyType(
         "type_chart": 18,
         "display_names": 54,
         "move_presentations": 20,
-        "item_presentations": 1,
+        "item_presentations": 3,
         "runtime_scenario": 1,
         "move_learnsets": 54,
     }
@@ -116,6 +116,12 @@ ACCEPTED_STEP5_HASHES = MappingProxyType(
         "move_learnsets": "696F2F4895B33046211C41C9F7716D89D079F0CF7C039DC8F6242B64E35640EB",
     }
 )
+ACCEPTED_STEP8_HASHES = MappingProxyType(
+    {
+        "item_presentations": "67035EF4C909D643ABD45AE3F99439E85D853854878F2FA9CED6F43BD257284D",
+        "runtime_scenario": "94365EFB81591448B3690E072857D0E52BEA037FE9E53279B075138A1E7D3A70",
+    }
+)
 ACCEPTED_SOURCE_HASHES = MappingProxyType(
     {
         **ACCEPTED_C10A_HASHES,
@@ -123,6 +129,7 @@ ACCEPTED_SOURCE_HASHES = MappingProxyType(
         **ACCEPTED_STEP3_HASHES,
         **ACCEPTED_STEP4_HASHES,
         **ACCEPTED_STEP5_HASHES,
+        **ACCEPTED_STEP8_HASHES,
     }
 )
 ACCEPTED_PINNED_MANIFEST_SHA256 = (
@@ -907,22 +914,36 @@ def _validate_item_presentations(
     rows: list[dict[str, Any]],
     item_ids: set[str],
 ) -> None:
-    expected = {
-        "Name": "Item.HyperPotion",
-        "Category": "Medicine",
-        "DisplayName": "Hyper Potion",
-        "Description": "Restores a Pokémon's HP by 120 points",
-    }
-    if len(rows) != 1:
-        _diag(items, "item_presentations", "document", "Name", "count.mismatch", "Expected exactly one Hyper Potion presentation row.")
+    expected_rows = (
+        {
+            "Name": "Item.HyperPotion",
+            "Category": "Medicine",
+            "DisplayName": "Hyper Potion",
+            "Description": "Restores a Pokémon's HP by 120 points",
+        },
+        {
+            "Name": "Item.FullHeal",
+            "Category": "Medicine",
+            "DisplayName": "Full Heal",
+            "Description": "Cures a Pokémon's major status condition and confusion",
+        },
+        {
+            "Name": "Item.Revive",
+            "Category": "Medicine",
+            "DisplayName": "Revive",
+            "Description": "Revives a fainted Pokémon with half of its maximum HP",
+        },
+    )
+    if len(rows) != len(expected_rows):
+        _diag(items, "item_presentations", "document", "Name", "count.mismatch", "Expected exactly the three supported Medicine presentation rows.")
         return
-    row = rows[0]
-    name = row.get("Name", "unknown")
-    if str(name).casefold() not in item_ids:
-        _diag(items, "item_presentations", name, "Name", "reference.missing", "Presentation Item is not in the catalog.")
-    for field, value in expected.items():
-        if row.get(field) != value:
-            _diag(items, "item_presentations", name, field, "text.mismatch", f"Expected {field} to equal the approved Step 3 value.")
+    for row, expected in zip(rows, expected_rows):
+        name = row.get("Name", "unknown")
+        if str(name).casefold() not in item_ids:
+            _diag(items, "item_presentations", name, "Name", "reference.missing", "Presentation Item is not in the catalog.")
+        for field, value in expected.items():
+            if row.get(field) != value:
+                _diag(items, "item_presentations", name, field, "text.mismatch", f"Expected {field} to equal the approved Medicine value.")
 
 
 def _rows_no_diag(value: object) -> list[dict[str, Any]]:
@@ -1129,7 +1150,11 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
             for trainer in trainers
             if isinstance(trainer, dict) and trainer.get("Role") == "Player"
         ]
-        expected_player_bag = [{"ItemId": "Item.HyperPotion", "Count": 1}]
+        expected_player_bag = [
+            {"ItemId": "Item.HyperPotion", "Count": 1},
+            {"ItemId": "Item.FullHeal", "Count": 1},
+            {"ItemId": "Item.Revive", "Count": 1},
+        ]
         if len(player_trainers) != 1 or player_trainers[0].get("Bag") != expected_player_bag:
             _diag(
                 items,
@@ -1137,7 +1162,7 @@ def _validate_scenario(items: list[Diagnostic], rows: list[dict[str, Any]], inde
                 name,
                 "Trainers.Player.Bag",
                 "loadout.mismatch",
-                "Expected the Step 3 player Bag to contain exactly one Hyper Potion.",
+                "Expected the playable player Bag to contain one each of Hyper Potion, Full Heal, and Revive.",
             )
     party = row.get("PartyEntries")
     battler_ids: set[str] = set()

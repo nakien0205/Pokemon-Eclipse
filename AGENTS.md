@@ -31,7 +31,19 @@ single-purpose name.
 * The agent must never launch Unreal Editor for PIE, enter or control PIE, or
   perform any PIE test. PIE execution and acceptance belong exclusively to the
   user; stop and hand over the written PIE expectation instead.
-* Primary implementation language: C++.
+* Editor-first authoring: use Unreal Editor assets and settings by default.
+* Blueprint Graph is the default for new behavior. Use C++ only when Graph is
+  insufficient for the concrete task; explain the specific reason first.
+* Every player-visible presentation value must be owner-editable in WBP
+  Designer, Graph, Class Defaults, or the relevant Unreal Editor asset.
+  Do not create hidden runtime UI or overwrite authored styling with C++
+  constants. Keep widgets, layout, size, colors, brushes, text styling,
+  presentation assets, and motion settings accessible to the owner.
+* Existing authoritative C++ systems remain stable libraries. This rule does
+  not authorize a wholesale migration of completed mechanics into Graph.
+* Codex may close or open Unreal Editor whenever needed without asking again, but must
+  first save all work and verify saving succeeded. Never discard unsaved work.
+  This does not authorize starting, stopping, controlling, or inspecting PIE.
 * Read `production/session-state/active.md` to determine the current development
   mode, milestone, scope, exclusions, and next action.
 * Use `index.md` to route repository reading.

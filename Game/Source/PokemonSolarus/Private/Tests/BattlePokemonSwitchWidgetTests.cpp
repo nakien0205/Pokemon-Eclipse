@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Components/CanvasPanelSlot.h"
+#include "Components/Image.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
 #include "Components/Widget.h"
@@ -202,6 +203,18 @@ bool FBattlePokemonSwitchWidgetTest::RunTest(const FString& Parameters)
 		UWidget* RightCard = ProductionPicker->GetWidgetFromName(
 			TEXT("PartyCard_04_Battle"));
 		UUserWidget* DamagedCard = Cast<UUserWidget>(RightCard);
+		UTextBlock* LevelText = DamagedCard
+			? Cast<UTextBlock>(DamagedCard->GetWidgetFromName(TEXT("Text_Level"))) : nullptr;
+		UWidget* LevelLabel = DamagedCard
+			? DamagedCard->GetWidgetFromName(TEXT("Text_LevelLabel")) : nullptr;
+		if (TestNotNull(TEXT("The refined card has live level digits"), LevelText)
+			&& TestNotNull(TEXT("The refined card has a separate level label"), LevelLabel))
+		{
+			TestEqual(TEXT("Level digits use the observed value without a duplicate label"),
+				LevelText->GetText().ToString(), FText::AsNumber(DamagedVoluntary.Cards[1].Level).ToString());
+			TestEqual(TEXT("An occupied card exposes its non-interactive level label"),
+				LevelLabel->GetVisibility(), ESlateVisibility::HitTestInvisible);
+		}
 		UProgressBar* DamagedHPBar = DamagedCard
 			? Cast<UProgressBar>(DamagedCard->GetWidgetFromName(TEXT("Progress_HP")))
 			: nullptr;
@@ -214,14 +227,31 @@ bool FBattlePokemonSwitchWidgetTest::RunTest(const FString& Parameters)
 			TEXT("PartyCard_02_Battle")));
 		UTextBlock* FaintedHPValue = FaintedCard
 			? Cast<UTextBlock>(FaintedCard->GetWidgetFromName(TEXT("Text_HPValue"))) : nullptr;
-		UTextBlock* FaintedText = FaintedCard
-			? Cast<UTextBlock>(FaintedCard->GetWidgetFromName(TEXT("Text_Fainted"))) : nullptr;
-		if (TestNotNull(TEXT("A fainted card has a dedicated Fainted text widget"), FaintedText))
+		UProgressBar* FaintedHPBar = FaintedCard
+			? Cast<UProgressBar>(FaintedCard->GetWidgetFromName(TEXT("Progress_HP"))) : nullptr;
+		UImage* FaintedImage = FaintedCard
+			? Cast<UImage>(FaintedCard->GetWidgetFromName(TEXT("Image_Fainted"))) : nullptr;
+		if (TestNotNull(TEXT("A fainted card has a dedicated Fainted image"), FaintedImage))
 		{
-			TestEqual(TEXT("The dedicated widget shows Fainted"),
-				FaintedText->GetText().ToString(), FString(TEXT("Fainted")));
-			TestEqual(TEXT("The dedicated fainted text is visible"),
-				FaintedText->GetVisibility(), ESlateVisibility::Visible);
+			if (TestNotNull(TEXT("The Fainted image has an authored texture"),
+				FaintedImage->GetBrush().GetResourceObject()))
+			{
+				TestEqual(TEXT("The dedicated image uses the Fainted texture"),
+					FaintedImage->GetBrush().GetResourceObject()->GetPathName(),
+					FString(TEXT("/Game/UI/Battle/assets/fainted.fainted")));
+			}
+			TestEqual(TEXT("The dedicated fainted image is visible"),
+				FaintedImage->GetVisibility(), ESlateVisibility::Visible);
+			const UCanvasPanelSlot* FaintedImageSlot =
+				Cast<UCanvasPanelSlot>(FaintedImage->Slot);
+			const UCanvasPanelSlot* FaintedHPBarSlot = FaintedHPBar
+				? Cast<UCanvasPanelSlot>(FaintedHPBar->Slot) : nullptr;
+			if (TestNotNull(TEXT("The Fainted image has a canvas slot"), FaintedImageSlot)
+				&& TestNotNull(TEXT("The fainted card HP bar has a canvas slot"), FaintedHPBarSlot))
+			{
+				TestTrue(TEXT("The Fainted image renders above the HP bar"),
+					FaintedImageSlot->GetZOrder() > FaintedHPBarSlot->GetZOrder());
+			}
 		}
 		if (TestNotNull(TEXT("A fainted card retains its HP-value widget"), FaintedHPValue))
 		{
@@ -241,6 +271,7 @@ bool FBattlePokemonSwitchWidgetTest::RunTest(const FString& Parameters)
 		UUserWidget* BlankCard = Cast<UUserWidget>(ProductionPicker->GetWidgetFromName(
 			TEXT("PartyCard_05_Battle")));
 		const FName BlankCardContentNames[] = {
+			TEXT("Text_LevelLabel"),
 			TEXT("Border_SpriteBay"),
 			TEXT("Border_HPFrame"),
 			TEXT("Progress_HP"),

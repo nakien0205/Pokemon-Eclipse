@@ -1,7 +1,7 @@
 #include "UI/BattleHUDWidget.h"
 
 #include "Components/Widget.h"
-#include "Components/TextBlock.h"
+#include "UI/BattleInfoWidget.h"
 #include "UI/BattlePokemonHealthPanel.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBattleHUDWidget, Log, All);
@@ -54,11 +54,8 @@ bool UBattleHUDWidget::IsStructurallyReady() const
 		&& HealthPanel_Player->IsStructurallyReady()
 		&& IsValid(HealthPanel_Opponent)
 		&& HealthPanel_Opponent->IsStructurallyReady()
-		&& IsValid(Canvas_BattleInfoModal)
-		&& IsValid(Text_SelectedPokemonName)
-		&& IsValid(Text_SelectedPokemonHealth)
-		&& IsValid(Text_BattleInfoLeftArrow)
-		&& IsValid(Text_BattleInfoRightArrow);
+		&& IsValid(BattleInfo)
+		&& BattleInfo->IsStructurallyReady();
 }
 
 bool UBattleHUDWidget::IsPresentationVisible() const
@@ -121,6 +118,8 @@ bool UBattleHUDWidget::ApplyValidatedHUDChildren(
 		DisplayState.Opponent.MaxHP,
 		false);
 	const bool bCommandApplied = CommandUI->ApplyDisplayState(DisplayState.Command);
+	HealthPanel_Player->SetPokemonLevel(DisplayState.Player.Level);
+	HealthPanel_Opponent->SetPokemonLevel(DisplayState.Opponent.Level);
 	return bPlayerApplied && bOpponentApplied && bCommandApplied;
 }
 
@@ -151,9 +150,9 @@ void UBattleHUDWidget::CollapsePresentation()
 
 void UBattleHUDWidget::SetBattleInfoModalVisible(const bool bVisible)
 {
-	if (Canvas_BattleInfoModal)
+	if (BattleInfo)
 	{
-		Canvas_BattleInfoModal->SetVisibility(
+		BattleInfo->SetVisibility(
 			bVisible ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	}
 }
@@ -400,14 +399,18 @@ bool UBattleHUDWidget::InitializeHealthPanels(
 	const int32 PlayerMaxHP,
 	const FText& OpponentPokemonName,
 	const int32 OpponentCurrentHP,
-	const int32 OpponentMaxHP)
+	const int32 OpponentMaxHP,
+	const int32 PlayerLevel,
+	const int32 OpponentLevel)
 {
 	FBattleHUDHealthDisplayState PlayerState;
 	PlayerState.PokemonName = PlayerPokemonName;
+	PlayerState.Level = PlayerLevel;
 	PlayerState.CurrentHP = PlayerCurrentHP;
 	PlayerState.MaxHP = PlayerMaxHP;
 	FBattleHUDHealthDisplayState OpponentState;
 	OpponentState.PokemonName = OpponentPokemonName;
+	OpponentState.Level = OpponentLevel;
 	OpponentState.CurrentHP = OpponentCurrentHP;
 	OpponentState.MaxHP = OpponentMaxHP;
 	return ApplyHealthPanelStates(PlayerState, OpponentState);
@@ -439,6 +442,11 @@ bool UBattleHUDWidget::ApplyHealthPanelStates(
 	{
 		LastValidatedDisplayState.Player = PlayerState;
 		LastValidatedDisplayState.Opponent = OpponentState;
+	}
+	if (bPlayerApplied && bOpponentApplied)
+	{
+		HealthPanel_Player->SetPokemonLevel(PlayerState.Level);
+		HealthPanel_Opponent->SetPokemonLevel(OpponentState.Level);
 	}
 	return bPlayerApplied && bOpponentApplied;
 }

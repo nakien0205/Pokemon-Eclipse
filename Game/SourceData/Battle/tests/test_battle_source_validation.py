@@ -96,7 +96,7 @@ class BattleSourceValidationTests(unittest.TestCase):
             result.import_families,
         )
 
-    def test_step3_import_profile_and_item_text_are_exact(self):
+    def test_step3_import_profile_and_medicine_text_are_exact(self):
         result = self.validate(families=validation.STEP3_IMPORT_FAMILIES)
         self.assertTrue(result.is_valid, result.diagnostics)
         self.assertEqual(validation.STEP3_IMPORT_FAMILIES, result.import_families)
@@ -117,7 +117,7 @@ class BattleSourceValidationTests(unittest.TestCase):
 
     def test_step3_player_bag_is_exact(self):
         def mutate(docs):
-            docs["runtime_scenario"][0]["Trainers"][0]["Bag"][0]["Count"] = 2
+            docs["runtime_scenario"][0]["Trainers"][0]["Bag"].pop()
 
         result = self.validate(
             mutate,
@@ -222,7 +222,8 @@ class BattleSourceValidationTests(unittest.TestCase):
         original_moves = {r["Name"] for r in docs["moves"][:62]}
         self.assertEqual(190, len(facts - original_moves))
         self.assertEqual(180, len(facts - {r["Name"] for r in docs["moves"]}))
-        for family, digest in validation.ACCEPTED_STEP5_HASHES.items():
+        for family in validation.ACCEPTED_STEP5_HASHES:
+            digest = validation.ACCEPTED_SOURCE_HASHES[family]
             self.assertEqual(digest, hashlib.sha256(self.valid_raw_documents[family]).hexdigest().upper())
 
     def test_learnset_schema_and_identity_fail_with_precise_diagnostics(self):

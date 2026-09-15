@@ -50,13 +50,11 @@ bool UBattleHUDWidget::OpenCommandChildFlow(const EBattleUICommand RequestedComm
 
 bool UBattleHUDWidget::OpenBattleBag(const FBattleBagProjection& Projection)
 {
-	if (!BagBattleSkeleton || !PokemonTargetPicker || !Projection.IsValid()
+	if (!BagBattleSkeleton || !Projection.IsValid()
 		|| !OpenCommandChildFlow(EBattleUICommand::Bag))
 	{
 		return false;
 	}
-	ActiveBagProjection = Projection;
-	bBagTargetPickerOpen = false;
 	if (!BagBattleSkeleton->ApplyProjection(Projection))
 	{
 		CollapseCommandChildFlows();
@@ -120,9 +118,8 @@ bool UBattleHUDWidget::NavigateCommandChildFlow(
 		return PokemonTargetPicker
 			&& PokemonTargetPicker->Navigate(CardinalDirection);
 	}
-	return bBagTargetPickerOpen
-		? PokemonTargetPicker && PokemonTargetPicker->Navigate(CardinalDirection)
-		: BagBattleSkeleton && BagBattleSkeleton->Navigate(CardinalDirection);
+	return BagBattleSkeleton
+		&& BagBattleSkeleton->Navigate(CardinalDirection);
 }
 
 bool UBattleHUDWidget::ConfirmCommandChildFlow()
@@ -136,9 +133,8 @@ bool UBattleHUDWidget::ConfirmCommandChildFlow()
 		return PokemonTargetPicker
 			&& PokemonTargetPicker->ConfirmFocusedTarget();
 	}
-	return bBagTargetPickerOpen
-		? PokemonTargetPicker && PokemonTargetPicker->ConfirmFocusedTarget()
-		: BagBattleSkeleton && BagBattleSkeleton->ConfirmFocusedItem();
+	return BagBattleSkeleton
+		&& BagBattleSkeleton->ConfirmFocusedSelection();
 }
 
 bool UBattleHUDWidget::CloseCommandChildFlow()
@@ -153,23 +149,9 @@ bool UBattleHUDWidget::CloseCommandChildFlow()
 		return false;
 	}
 	if (OpenChildFlowCommand.GetValue() == EBattleUICommand::Bag
-		&& bBagTargetPickerOpen)
+		&& BagBattleSkeleton && BagBattleSkeleton->HandleCancel())
 	{
-		if (PokemonTargetPicker)
-		{
-			PokemonTargetPicker->DeactivateTargetPicker();
-		}
-		if (Canvas_PokemonOverlay)
-		{
-			Canvas_PokemonOverlay->SetVisibility(ESlateVisibility::Collapsed);
-		}
-		if (Canvas_BagOverlay)
-		{
-			Canvas_BagOverlay->SetVisibility(ESlateVisibility::Visible);
-		}
-		bBagTargetPickerOpen = false;
-		return BagBattleSkeleton
-			&& BagBattleSkeleton->ApplyProjection(ActiveBagProjection);
+		return true;
 	}
 
 	CollapseCommandChildFlows();
@@ -187,12 +169,13 @@ bool UBattleHUDWidget::CloseCommandChildFlow()
 
 bool UBattleHUDWidget::PresentBagTargetRejection()
 {
-	if (!bBagTargetPickerOpen || !PokemonTargetPicker)
+	if (!OpenChildFlowCommand.IsSet()
+		|| OpenChildFlowCommand.GetValue() != EBattleUICommand::Bag
+		|| !BagBattleSkeleton)
 	{
 		return false;
 	}
-	PokemonTargetPicker->ShowRejection();
-	return true;
+	return BagBattleSkeleton->ShowTargetRejection();
 }
 
 bool UBattleHUDWidget::PresentPokemonSwitchRejection()
@@ -268,23 +251,18 @@ void UBattleHUDWidget::CollapseCommandChildFlows()
 		Canvas_PokemonOverlay->SetVisibility(ESlateVisibility::Collapsed);
 	}
 	OpenChildFlowCommand.Reset();
-	ActiveBagProjection = FBattleBagProjection();
-	bBagTargetPickerOpen = false;
 }
 
 void UBattleHUDWidget::BindBagFlowDelegates()
 {
 	if (BagBattleSkeleton)
 	{
-		BagBattleSkeleton->GetItemSelectedNativeDelegate().RemoveAll(this);
-		BagBattleSkeleton->GetItemSelectedNativeDelegate().AddUObject(
-			this, &UBattleHUDWidget::HandleBagItemSelected);
+		BagBattleSkeleton->GetUseRequestedNativeDelegate().RemoveAll(this);
+		BagBattleSkeleton->GetUseRequestedNativeDelegate().AddUObject(
+			this, &UBattleHUDWidget::HandleBagUseRequested);
 	}
 	if (PokemonTargetPicker)
 	{
-		PokemonTargetPicker->GetUseRequestedNativeDelegate().RemoveAll(this);
-		PokemonTargetPicker->GetUseRequestedNativeDelegate().AddUObject(
-			this, &UBattleHUDWidget::HandleBagUseRequested);
 		PokemonTargetPicker->GetSwitchRequestedNativeDelegate().RemoveAll(this);
 		PokemonTargetPicker->GetSwitchRequestedNativeDelegate().AddUObject(
 			this, &UBattleHUDWidget::HandlePokemonSwitchRequested);
@@ -295,39 +273,20 @@ void UBattleHUDWidget::UnbindBagFlowDelegates()
 {
 	if (BagBattleSkeleton)
 	{
-		BagBattleSkeleton->GetItemSelectedNativeDelegate().RemoveAll(this);
+		BagBattleSkeleton->GetUseRequestedNativeDelegate().RemoveAll(this);
 	}
 	if (PokemonTargetPicker)
 	{
-		PokemonTargetPicker->GetUseRequestedNativeDelegate().RemoveAll(this);
 		PokemonTargetPicker->GetSwitchRequestedNativeDelegate().RemoveAll(this);
 	}
 }
 
-void UBattleHUDWidget::HandleBagItemSelected(
-	const FBattleBagItemSelectionIntent& Intent)
-{
-	if (!OpenChildFlowCommand.IsSet()
-		|| OpenChildFlowCommand.GetValue() != EBattleUICommand::Bag
-		|| bBagTargetPickerOpen || !PokemonTargetPicker
-		|| !PokemonTargetPicker->ApplyTargetProjection(ActiveBagProjection, Intent))
-	{
-		return;
-	}
-	if (Canvas_BagOverlay)
-	{
-		Canvas_BagOverlay->SetVisibility(ESlateVisibility::Collapsed);
-	}
-	if (Canvas_PokemonOverlay)
-	{
-		Canvas_PokemonOverlay->SetVisibility(ESlateVisibility::Visible);
-	}
-	bBagTargetPickerOpen = true;
-}
-
 void UBattleHUDWidget::HandleBagUseRequested(const FBattleBagUseIntent& Intent)
 {
-	if (bBagTargetPickerOpen && Intent.IsValid())
+	if (OpenChildFlowCommand.IsSet()
+		&& OpenChildFlowCommand.GetValue() == EBattleUICommand::Bag
+		&& BagBattleSkeleton && BagBattleSkeleton->IsTargetSelectionActive()
+		&& Intent.IsValid())
 	{
 		BagUseRequestedNative.Broadcast(Intent);
 	}

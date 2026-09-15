@@ -11,6 +11,8 @@
 #include "UI/BattleHUDDisplayState.h"
 #include "UI/BattleHUDWidget.h"
 #include "UI/BattlePlayerController.h"
+#include "UI/BattlePokemonFieldPresentation.h"
+#include "UI/BattlePokemonFieldSpriteCatalog.h"
 #include "UI/BattlePresentationAdapter.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBattleGameMode, Log, All);
@@ -29,6 +31,9 @@ ABattleGameMode::ABattleGameMode()
 	bStartPlayersAsSpectators = true;
 	BattleRuntimeScenarioTable = TSoftObjectPtr<UDataTable>(
 		FSoftObjectPath(BattleGameModePrivate::DefaultBattleRuntimeScenarioPath));
+	PokemonFieldPresentation = MakeShared<FBattlePokemonFieldPresentation>();
+	BattleFieldSpriteCatalog = TSoftObjectPtr<UBattlePokemonFieldSpriteCatalog>(
+		FSoftObjectPath(TEXT("/Game/Art/Pokemon/DA_BattleFieldSprites.DA_BattleFieldSprites")));
 }
 
 ABattleGameMode::~ABattleGameMode() = default;
@@ -207,8 +212,12 @@ void ABattleGameMode::ResetBattleRuntime()
 	bAwaitingPokemonSwitchFeedback = false;
 	bAwaitingEndTurnSpecialEffectFeedback = false;
 	bAwaitingMandatoryReplacementSelection = false;
-	PendingFightActionFeedbackMessages.Reset();
+	PendingBattleFeedbackMessages.Reset();
 	PendingEndTurnSpecialEffectFeedback.Reset();
+	if (PokemonFieldPresentation)
+	{
+		PokemonFieldPresentation->Reset();
+	}
 	PlayerBattleDisplayOrder.Reset();
 	bBattleRuntimeFailed = false;
 	ResetPresentedRequest();

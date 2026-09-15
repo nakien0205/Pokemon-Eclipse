@@ -33,6 +33,12 @@ bool UBattlePokemonHealthPanel::ApplyDisplayState(
 	return SetHPImmediate(CurrentHP, MaxHP);
 }
 
+void UBattlePokemonHealthPanel::NativePreConstruct()
+{
+	Super::NativePreConstruct();
+	ApplyExactHPVisibility();
+}
+
 void UBattlePokemonHealthPanel::NativeConstruct()
 {
 	Super::NativeConstruct();
@@ -95,6 +101,19 @@ void UBattlePokemonHealthPanel::SetExactHPVisible(const bool bVisible)
 {
 	bExactHPVisible = bVisible;
 	ApplyExactHPVisibility();
+}
+
+void UBattlePokemonHealthPanel::SetPokemonLevel(const int32 Level)
+{
+	if (UTextBlock* LevelText = Cast<UTextBlock>(GetWidgetFromName(TEXT("Text_Level"))))
+	{
+		LevelText->SetText(Level > 0 ? FText::AsNumber(Level) : FText::GetEmpty());
+	}
+	if (UWidget* Label = GetWidgetFromName(TEXT("Text_LevelLabel")))
+	{
+		Label->SetVisibility(Level > 0 ? ESlateVisibility::HitTestInvisible
+			: ESlateVisibility::Collapsed);
+	}
 }
 
 bool UBattlePokemonHealthPanel::SetHPImmediate(
@@ -184,6 +203,26 @@ void UBattlePokemonHealthPanel::ApplyPokemonName()
 
 void UBattlePokemonHealthPanel::ApplyExactHPVisibility()
 {
+	if (UWidget* PlayerBacking = GetWidgetFromName(TEXT("Border_StatusBacking")))
+	{
+		PlayerBacking->SetVisibility(bShowStatusBackings && bExactHPVisible ? ESlateVisibility::HitTestInvisible
+			: ESlateVisibility::Collapsed);
+	}
+	if (UWidget* OpponentBacking = GetWidgetFromName(TEXT("Border_StatusBacking_Opponent")))
+	{
+		OpponentBacking->SetVisibility(bShowStatusBackings && !bExactHPVisible
+			? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	}
+
+	for (const FName Name : {FName(TEXT("Border_EXPPlaceholder")),
+		FName(TEXT("Progress_EXPPlaceholder"))})
+	{
+		if (UWidget* Placeholder = GetWidgetFromName(Name))
+		{
+			Placeholder->SetVisibility(bExactHPVisible ? ESlateVisibility::HitTestInvisible
+				: ESlateVisibility::Collapsed);
+		}
+	}
 	if (Text_HPValue)
 	{
 		Text_HPValue->SetVisibility(
@@ -210,7 +249,7 @@ void UBattlePokemonHealthPanel::ApplyHPVisuals()
 			? FMath::Clamp(FMath::RoundToInt(DisplayedPercent * MaximumHP), 0, MaximumHP)
 			: TargetCurrentHP;
 		Text_HPValue->SetText(FText::Format(
-			LOCTEXT("ExactHPFormat", "{0} / {1}"),
+			LOCTEXT("ExactHPFormat", "{0}/{1}"),
 			FText::AsNumber(DisplayedCurrentHP),
 			FText::AsNumber(MaximumHP)));
 	}

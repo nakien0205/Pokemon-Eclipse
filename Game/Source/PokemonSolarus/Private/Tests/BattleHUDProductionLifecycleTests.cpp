@@ -11,6 +11,7 @@
 #include "UI/BattleGameMode.h"
 #include "UI/BattleHUDDisplayState.h"
 #include "UI/BattleHUDWidget.h"
+#include "UI/BattleInfoWidget.h"
 #include "UI/BattleMoveSelectorWidget.h"
 #include "UI/BattlePlayerController.h"
 #include "UI/BattlePokemonHealthPanel.h"
@@ -399,12 +400,20 @@ namespace BattleHUDProductionLifecycleTests
 				BattleText.ToString(),
 				FString(TEXT("There are no usable items.")));
 
-			UTextBlock* BattleInfoName = Cast<UTextBlock>(
-				HUD.GetWidgetFromName(TEXT("Text_SelectedPokemonName")));
-			UTextBlock* BattleInfoLeftArrow = Cast<UTextBlock>(
-				HUD.GetWidgetFromName(TEXT("Text_BattleInfoLeftArrow")));
-			UTextBlock* BattleInfoRightArrow = Cast<UTextBlock>(
-				HUD.GetWidgetFromName(TEXT("Text_BattleInfoRightArrow")));
+			UBattleInfoWidget* BattleInfo = Cast<UBattleInfoWidget>(
+				HUD.GetWidgetFromName(TEXT("BattleInfo")));
+			UTextBlock* BattleInfoName = BattleInfo
+				? Cast<UTextBlock>(BattleInfo->GetWidgetFromName(
+					TEXT("Text_SelectedPokemonName"))) : nullptr;
+			UTextBlock* BattleInfoLeftArrow = BattleInfo
+				? Cast<UTextBlock>(BattleInfo->GetWidgetFromName(
+					TEXT("Text_BattleInfoLeftArrow"))) : nullptr;
+			UTextBlock* BattleInfoRightArrow = BattleInfo
+				? Cast<UTextBlock>(BattleInfo->GetWidgetFromName(
+					TEXT("Text_BattleInfoRightArrow"))) : nullptr;
+			Test.TestNotNull(
+				TEXT("The real HUD generated the reusable Battle Info child widget"),
+				BattleInfo);
 			Test.TestNotNull(
 				TEXT("The real HUD generated the selected-Pokemon Battle Info name field"),
 				BattleInfoName);

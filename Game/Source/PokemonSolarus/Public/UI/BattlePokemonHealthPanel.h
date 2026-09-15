@@ -33,6 +33,9 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Health")
 	void SetPokemonName(const FText& PokemonName);
 
+	/** Presents an already-observed level. Zero clears an unavailable value. */
+	void SetPokemonLevel(int32 Level);
+
 	/** Shows exact current/maximum HP for the player or hides it for an opponent. */
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Battle|UI|Health")
 	void SetExactHPVisible(bool bVisible);
@@ -53,6 +56,11 @@ public:
 	bool IsHPAnimating() const { return bHPAnimationActive; }
 
 protected:
+	/** Disable on a Battle Info instance to reuse the panel without either backing. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Battle|UI|Health")
+	bool bShowStatusBackings = true;
+
+	virtual void NativePreConstruct() override;
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;

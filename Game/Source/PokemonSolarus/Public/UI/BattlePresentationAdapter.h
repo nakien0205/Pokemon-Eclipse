@@ -66,6 +66,7 @@ public:
 		const FBattleDecisionRequest& PresentedRequest,
 		const IBattleDisplayNameResolver& DisplayNameResolver,
 		const IBattleItemDisplayResolver& ItemDisplayResolver,
+		TConstArrayView<FBattlerId> BattleDisplayOrder,
 		FBattleBagProjection& OutProjection,
 		FString& OutError);
 

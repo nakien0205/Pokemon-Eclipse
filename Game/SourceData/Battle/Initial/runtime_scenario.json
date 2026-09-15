@@ -44,6 +44,14 @@
           {
             "ItemId": "Item.HyperPotion",
             "Count": 1
+          },
+          {
+            "ItemId": "Item.FullHeal",
+            "Count": 1
+          },
+          {
+            "ItemId": "Item.Revive",
+            "Count": 1
           }
         ]
       },

@@ -36,6 +36,7 @@ bool FBattlePresentationAdapter::TryBuildBagProjection(
 	const FBattleDecisionRequest& PresentedRequest,
 	const IBattleDisplayNameResolver& DisplayNameResolver,
 	const IBattleItemDisplayResolver& ItemDisplayResolver,
+	const TConstArrayView<FBattlerId> BattleDisplayOrder,
 	FBattleBagProjection& OutProjection,
 	FString& OutError)
 {
@@ -114,6 +115,7 @@ bool FBattlePresentationAdapter::TryBuildBagProjection(
 		}
 	}
 
+	TArray<const FBattleObservedBattler*> Party;
 	for (const FBattleObservedBattler& Battler : ObserverSnapshot.GetObservedBattlers())
 	{
 		if (Battler.TrainerId != ObserverSnapshot.GetObserverTrainerId()
@@ -121,8 +123,51 @@ bool FBattlePresentationAdapter::TryBuildBagProjection(
 		{
 			continue;
 		}
+		Party.Add(&Battler);
+	}
+	TArray<const FBattleObservedBattler*> OrderedParty;
+	if (BattleDisplayOrder.IsEmpty())
+	{
+		OrderedParty = Party;
+		OrderedParty.Sort(
+			[](const FBattleObservedBattler& Left,
+				const FBattleObservedBattler& Right)
+			{
+				return Left.PartySlotId.GetIndex() < Right.PartySlotId.GetIndex();
+			});
+	}
+	else
+	{
+		if (BattleDisplayOrder.Num() != Party.Num())
+		{
+			OutError = TEXT("The Bag card order does not cover the visible party.");
+			return false;
+		}
+		for (const FBattlerId BattlerId : BattleDisplayOrder)
+		{
+			const FBattleObservedBattler* const* Match = Party.FindByPredicate(
+				[BattlerId](const FBattleObservedBattler* Candidate)
+				{
+					return Candidate && Candidate->BattlerId == BattlerId;
+				});
+			if (!Match || OrderedParty.Contains(*Match))
+			{
+				OutError = TEXT("The Bag card order is stale or duplicated.");
+				return false;
+			}
+			OrderedParty.Add(*Match);
+		}
+	}
+
+	for (const FBattleObservedBattler* Battler : OrderedParty)
+	{
+		if (!Battler)
+		{
+			OutError = TEXT("The Bag card order contains an invalid party member.");
+			return false;
+		}
 		FText DisplayName;
-		if (!DisplayNameResolver.TryResolveSpeciesName(Battler.SpeciesFormId, DisplayName))
+		if (!DisplayNameResolver.TryResolveSpeciesName(Battler->SpeciesFormId, DisplayName))
 		{
 			OutError = TEXT("A visible party target has no display name.");
 			return false;
@@ -130,21 +175,15 @@ bool FBattlePresentationAdapter::TryBuildBagProjection(
 		FBattleBagPartyTargetDisplayState& Target =
 			Candidate.PartyTargets.AddDefaulted_GetRef();
 		Target.PokemonName = DisplayName;
-		Target.PokemonSpriteId = Battler.SpeciesFormId.GetDefinitionId().GetName();
-		Target.PartySlotIndex = Battler.PartySlotId.GetIndex();
-		Target.Level = Battler.Level;
-		Target.CurrentHP = Battler.CurrentHP;
-		Target.MaxHP = Battler.MaxHP;
-		Target.bHasHeldItem = Battler.bHeldItemKnown && Battler.HeldItemId.IsValid();
-		Target.NativePartySlotId = Battler.PartySlotId;
-		Target.NativeBattlerId = Battler.BattlerId;
+		Target.PokemonSpriteId = Battler->SpeciesFormId.GetDefinitionId().GetName();
+		Target.PartySlotIndex = Battler->PartySlotId.GetIndex();
+		Target.Level = Battler->Level;
+		Target.CurrentHP = Battler->CurrentHP;
+		Target.MaxHP = Battler->MaxHP;
+		Target.bHasHeldItem = Battler->bHeldItemKnown && Battler->HeldItemId.IsValid();
+		Target.NativePartySlotId = Battler->PartySlotId;
+		Target.NativeBattlerId = Battler->BattlerId;
 	}
-	Candidate.PartyTargets.Sort(
-		[](const FBattleBagPartyTargetDisplayState& Left,
-			const FBattleBagPartyTargetDisplayState& Right)
-		{
-			return Left.PartySlotIndex < Right.PartySlotIndex;
-		});
 
 	if (!Candidate.IsValid())
 	{

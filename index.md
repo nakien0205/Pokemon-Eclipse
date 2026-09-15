@@ -53,6 +53,13 @@ Do not broadly scan `.uasset` or `.umap` files.
 
 - `Game/SourceAssets/Pokemon/` — large sprite atlas/manifest tree.
 - `Game/Tools/PokemonSpriteImporter/` — sprite download/conversion/import tooling and tests.
+- `docs/battle-field-sprite-editing.md` — editable field animation catalog,
+  map bindings, current source lookup, and owner PIE checklist.
+- `docs/registry/source-indexes/pokeapi-sprites.md` — standalone inventory and
+  lookup guide for the active PokeAPI animated-sprite source.
+- `docs/registry/restricted-assets.md` — local-only external-asset map and
+  source-library index locations; consult it before inspecting or importing
+  third-party Pokemon assets.
 
 **Do not recursively scan `Game/SourceAssets/Pokemon/`.** Open only the specific Pokemon/manifest needed.
 

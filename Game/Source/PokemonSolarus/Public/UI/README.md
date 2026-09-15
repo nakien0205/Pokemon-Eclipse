@@ -30,6 +30,15 @@ Public contract for local Fight / Bag / Pokémon / Run focus, navigation, availa
 
 The widget does not own Battle-core state.
 
+### Battle Bag
+
+* `BattleBagFlowState.h`
+* `BattleBagWidget.h`
+
+These define the observer-safe item/party projection and the Bag-local browsing
+and party-target intent boundary. Bag target selection stays in the Bag widget;
+the Pokemon target picker is reserved for switching and replacement.
+
 ### Root HUD
 
 * `BattleHUDWidget.h`

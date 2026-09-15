@@ -5,6 +5,7 @@
 #include "Battle/BattleEvent.h"
 #include "Battle/BattleSnapshot.h"
 #include "UI/BattleHUDWidget.h"
+#include "UI/BattlePokemonFieldPresentation.h"
 #include "UI/BattlePlayerController.h"
 #include "UI/BattlePresentationAdapter.h"
 
@@ -384,7 +385,8 @@ bool ABattleGameMode::TryPresentPokemonSwitchFeedback(
 			Opponent->SpeciesFormId, OpponentName)
 		|| !HUD->InitializeHealthPanels(
 			PlayerName, Player->CurrentHP, Player->MaxHP,
-			OpponentName, Opponent->CurrentHP, Opponent->MaxHP))
+			OpponentName, Opponent->CurrentHP, Opponent->MaxHP,
+			Player->Level, Opponent->Level))
 	{
 		OutError = TEXT("The confirmed switch could not update the active health panels.");
 		return false;
@@ -394,8 +396,23 @@ bool ABattleGameMode::TryPresentPokemonSwitchFeedback(
 		OutError = TEXT("The Battle HUD rejected Pokemon switch feedback.");
 		return false;
 	}
+	UWorld* World = GetWorld();
+	if (!World || !PokemonFieldPresentation
+		|| !PokemonFieldPresentation->TryBeginConfirmedSwitch(
+			*World,
+			bIncomingIsPlayer ? EBattleSide::Player : EBattleSide::Opponent,
+			Incoming->SpeciesFormId,
+			bIncludeRecall,
+			OutError))
+	{
+		if (OutError.IsEmpty())
+		{
+			OutError = TEXT("The confirmed switch could not update its field sprite.");
+		}
+		return false;
+	}
 	Messages.RemoveAt(0);
-	PendingFightActionFeedbackMessages = MoveTemp(Messages);
+	PendingBattleFeedbackMessages = MoveTemp(Messages);
 	bAwaitingPokemonSwitchFeedback = true;
 	if (bIncomingIsPlayer)
 	{

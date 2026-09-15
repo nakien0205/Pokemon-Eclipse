@@ -7,9 +7,8 @@
 enum class EBattlePokemonMenuMode : uint8
 {
 	Inactive = 0,
-	BagTarget = 1,
-	VoluntarySwitch = 2,
-	MandatoryReplacement = 3
+	VoluntarySwitch = 1,
+	MandatoryReplacement = 2
 };
 
 /** One observer-safe card in the fixed six-slot battle presentation. */

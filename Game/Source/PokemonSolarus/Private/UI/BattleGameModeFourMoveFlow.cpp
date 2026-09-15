@@ -8,6 +8,8 @@
 #include "UI/BattleHUDWidget.h"
 #include "UI/BattleMoveSelectorState.h"
 #include "UI/BattlePlayerController.h"
+#include "UI/BattlePokemonFieldPresentation.h"
+#include "UI/BattlePokemonFieldSpriteCatalog.h"
 #include "UI/BattlePresentationAdapter.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBattleGameModeFourMoveFlow, Log, All);
@@ -651,7 +653,9 @@ bool ABattleGameMode::TryPresentTerminalState(
 		PlayerBattler->MaxHP,
 		LastDisplayState.Opponent.PokemonName,
 		OpponentBattler->CurrentHP,
-		OpponentBattler->MaxHP))
+		OpponentBattler->MaxHP,
+		PlayerBattler->Level,
+		OpponentBattler->Level))
 	{
 		OutError = TEXT("The Battle HUD rejected authoritative terminal health.");
 		return false;
@@ -872,6 +876,25 @@ bool ABattleGameMode::TryApplyHUDDisplayState(
 	{
 		return false;
 	}
+	UWorld* World = GetWorld();
+	if (PokemonFieldPresentation)
+	{
+		PokemonFieldPresentation->SetCatalog(BattleFieldSpriteCatalog.LoadSynchronous());
+	}
+	if (!World || !PokemonFieldPresentation
+		|| !PokemonFieldPresentation->TryApplyInitialSprites(
+			*World,
+			Snapshot.FindObservedBattler(PlayerBattlerId)->SpeciesFormId,
+			Snapshot.FindObservedBattler(OpponentBattlerId)->SpeciesFormId,
+			OutError))
+	{
+		if (OutError.IsEmpty())
+		{
+			OutError = TEXT("The Battle field sprite presentation is unavailable.");
+		}
+		return false;
+	}
+
 	if (!PlayerController.ApplyStep1BattleHUDDisplayState(
 		DisplayState,
 		MoveProjection,

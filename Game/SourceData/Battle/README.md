@@ -137,6 +137,10 @@ This prototype adds no leveling, evolution, reminder, TM/HM, or learnset runtime
 service. A later level-gain consumer uses `oldLevel < Level <= newLevel`, while
 a successful evolution uses the new species' evolution entries in order.
 
+Select `C10B_IMPORT_PROFILE=step3` for the item-presentation and runtime-scenario
+tables. The current Step 8 playable inventory uses this profile for Hyper
+Potion, Full Heal, and Revive.
+
 ## Move presentation text authority
 
 For Step 1 move presentation rows, use the move descriptions from the

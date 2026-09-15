@@ -18,6 +18,11 @@ HUD / command / health widgets
 
 UI code must not become a second Battle-rules engine.
 
+New presentation work starts in Unreal Editor: WBP Designer and Blueprint Graph.
+The Bag's native adapter binds data to authored widgets and exposes a final
+`OnBagPresentationUpdated` Graph hook. See
+`docs/bag-wbp-editing.md` for its editable widgets and Class Defaults.
+
 ## Agent routing rule
 
 Start with the implementation file that owns the presentation responsibility.
@@ -52,6 +57,14 @@ This is the Battle runtime composition/orchestration boundary. It initializes th
 Use it for runtime wiring or the handoff between accepted UI requests and Battle operations.
 
 Battle-rule authority remains in `Private/Battle/` / `Public/Battle/`, not in the GameMode.
+
+### Active Pokemon field animations
+
+`BattlePokemonFieldPresentation.cpp` resolves the active species/form through
+the editor-authored `BattlePokemonFieldSpriteCatalog`, binds the two tagged map
+actors, and applies recall/send-out timing requested by GameMode. It contains no
+Battle rules or species-specific branches. See `docs/battle-field-sprite-editing.md`
+for asset choices, tags, and validation expectations.
 
 ### Ordered special-effect feedback
 
@@ -93,6 +106,27 @@ This owns local Fight / Bag / Pokémon / Run menu behavior such as focus, cardin
 
 It intentionally does not read or mutate Battle-core state.
 
+### Battle Bag and party targeting
+
+Start with:
+
+* `BattleBagWidget.cpp`
+* `BattleGameModeBagFlow.cpp`
+
+`BattleBagWidget` owns Medicine browsing, the in-Bag party-card focus state,
+temporary rejection text, and exact use intents. `BattleGameModeBagFlow`
+revalidates those intents against the current observer-safe request and hands
+accepted decisions to BattleEngine. The widget displays legality results but
+does not calculate item legality.
+
+`BattleBagUseFeedback.cpp` validates the resolved `ItemUsed` and Medicine
+effect events against the selected item and target, then formats feedback from
+the item-display resolver and resolved target name. It must not contain fixed
+item or Pokemon names.
+
+`BattlePokemonTargetPickerWidget.cpp` is limited to voluntary switching and
+mandatory replacement. Bag item targeting must not be routed through it.
+
 ### Root Battle HUD
 
 Start with:
@@ -131,6 +165,7 @@ The panel presents authoritative HP values; visual animation must not mutate or 
 Current native code references assets such as:
 
 * `WBP_BattleHUD.uasset`
+* `WBP_BattleInfo.uasset`
 * `WBP_BattleCommandUI.uasset`
 * `WBP_BattlePokemonHealthPanel.uasset`
 

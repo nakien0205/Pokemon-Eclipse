@@ -11,8 +11,8 @@
 
 ## Overview
 
-This index covers only the seven playable Battle steps between the completed
-one-move prototype and a strategic opponent AI. It deliberately excludes the
+This index covers the playable Battle steps and the ongoing refinement lane
+between the completed one-move prototype and later systems. It deliberately excludes the
 overworld and other full-game systems. Each step must remain small and playable
 while keeping generic Battle code reusable within this roadmap. Existing
 BattleEngine, catalog, runtime, decision, replay, HUD, and presentation
@@ -26,7 +26,8 @@ its own scope, design, and approval.
 
 ## Roadmap Rules
 
-- Delivery order is strictly `1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7`.
+- Delivery order for foundational feature steps is strictly `1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7`.
+- Step 8 is an ongoing refinement lane; it does not require a complete plan in advance.
 - A later step begins only after the previous step is playable and separately
   approved.
 - Generic runtime code must not branch on Charizard, Venusaur, a particular
@@ -66,9 +67,9 @@ its own scope, design, and approval.
 | 5 | Move Pools for Selected Pokemon | Content / Gameplay | Alpha | Complete — owner-accepted in PIE | — | Step 1 move selector and completed Step 4 Pokemon set |
 | 6 | Special-Effect Expansion | Gameplay / Presentation | Alpha | Complete — owner-accepted in PIE | — | Step 5 move pools and existing reusable effect and presentation boundaries |
 | 7 | Strategic Opponent AI | AI | Alpha | Not Started | — | Step 1 replaceable selector plus the legal actions and readable effects available after steps 5 and 6 |
+| 8 | Refinement | Cross-system refinement | Ongoing | Active | — | Any completed step; each concrete task is separately scoped and authorized |
 
-The completed one-move playable battle is the implemented baseline. It is not
-an eighth roadmap system.
+The completed one-move playable battle is the implemented baseline.
 
 Step 4 was owner-accepted as complete in PIE on 2026-09-11. Its implementation,
 focused validation, and Pokemon-menu presentation pass are closed. Step 5 was
@@ -143,6 +144,9 @@ gap:
    effects in small playable groups.
 6. **Strategic Opponent AI** — replaces the temporary random policy after the
    legal action space and its visible consequences exist.
+7. **Refinement** — handles on-the-go fixes and small improvements across
+   completed steps, including quick design, functional UI code-behind, VFX, and
+   SFX tasks as separately scoped work.
 
 ### Presentation Layer
 
@@ -168,6 +172,7 @@ allowed only when required to make the active step readable and playable.
 | 5 | Move Pools for Selected Pokemon | Alpha | Feature | User content decisions + Codex data contracts and validation | L |
 | 6 | Special-Effect Expansion | Alpha | Feature | User decisions + Codex mechanics, validation, and tests | L |
 | 7 | Strategic Opponent AI | Alpha | Feature | User behavior decisions + Codex AI mechanics and validation | L |
+| 8 | Refinement | Ongoing | Cross-system | User-directed task decisions + scoped implementation and validation | On demand |
 
 Design effort uses the map-systems convention: `S` is one focused design
 session, `M` is two or three, and `L` is four or more. These are design-session
@@ -211,6 +216,7 @@ scheduled by this index.
 | Move Pools for Selected Pokemon | "Move pool" could mean four equipped moves or a complete learnset. | Decide the meaning before implementation and expose only behavior the playable build supports. |
 | Special-Effect Expansion | Weather, terrain, status, stat changes, Abilities, and held items can grow without a clear stop. | Add small playable groups with separate approval and readable in-battle acceptance. |
 | Strategic Opponent AI | AI could bypass legal requests, inspect hidden choices, or become a broad framework. | Use the existing controller policy boundary and only permitted public or revealed information. |
+| Refinement | Ongoing work could become unbounded cleanup or redesign. | Keep each task concrete with its own scope, ownership, affected files, validation, and exclusions. |
 
 ---
 
@@ -218,7 +224,7 @@ scheduled by this index.
 
 | Metric | Count |
 |---|---:|
-| Total roadmap systems | 7 |
+| Total roadmap systems | 8 |
 | Design docs started | 3 |
 | Design docs reviewed | 1 |
 | Design docs approved | 2 |

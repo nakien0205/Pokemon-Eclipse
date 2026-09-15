@@ -1,15 +1,11 @@
 #include "UI/BattleHUDWidget.h"
 
-#include "Components/TextBlock.h"
-
-#define LOCTEXT_NAMESPACE "BattleHUDWidgetBattleInfo"
+#include "UI/BattleInfoWidget.h"
 
 namespace BattleHUDWidgetBattleInfoPrivate
 {
 	constexpr int32 PlayerVisibleTargetIndex = 0;
 	constexpr int32 OpponentVisibleTargetIndex = 1;
-	const FLinearColor InactiveArrowOutline = FLinearColor::Black;
-	const FLinearColor ActiveArrowOutline(1.0f, 0.0f, 0.0f, 1.0f);
 }
 
 bool UBattleHUDWidget::OpenBattleInfo()
@@ -80,15 +76,14 @@ bool UBattleHUDWidget::IsBattleInfoOpen() const
 {
 	return bBattleInfoOpen
 		&& IsPresentationVisible()
-		&& Canvas_BattleInfoModal
-		&& Canvas_BattleInfoModal->GetVisibility() == ESlateVisibility::Visible;
+		&& BattleInfo
+		&& BattleInfo->GetVisibility() == ESlateVisibility::Visible;
 }
 
 void UBattleHUDWidget::RefreshBattleInfoProjection()
 {
 	if (!bHasValidatedDisplayState
-		|| !Text_SelectedPokemonName
-		|| !Text_SelectedPokemonHealth)
+		|| !BattleInfo)
 	{
 		return;
 	}
@@ -98,35 +93,28 @@ void UBattleHUDWidget::RefreshBattleInfoProjection()
 		== BattleHUDWidgetBattleInfoPrivate::OpponentVisibleTargetIndex
 		? LastValidatedDisplayState.Opponent
 		: LastValidatedDisplayState.Player;
-	Text_SelectedPokemonName->SetText(SelectedPokemon.PokemonName);
-	FFormatNamedArguments HealthArguments;
-	HealthArguments.Add(TEXT("CurrentHP"), SelectedPokemon.CurrentHP);
-	HealthArguments.Add(TEXT("MaxHP"), SelectedPokemon.MaxHP);
-	Text_SelectedPokemonHealth->SetText(FText::Format(
-		LOCTEXT("HealthFormat", "{CurrentHP}/{MaxHP}"),
-		HealthArguments));
+	const FBattleInfoStatStagesDisplayState& SelectedStatStages =
+		BattleInfoVisibleTargetIndex
+		== BattleHUDWidgetBattleInfoPrivate::OpponentVisibleTargetIndex
+		? LastValidatedDisplayState.OpponentStatStages
+		: LastValidatedDisplayState.PlayerStatStages;
+	FBattleInfoDisplayState DisplayState;
+	DisplayState.Pokemon = SelectedPokemon;
+	DisplayState.StatStages = SelectedStatStages;
+	DisplayState.bShowPokemonExactHP = BattleInfoVisibleTargetIndex
+		== BattleHUDWidgetBattleInfoPrivate::PlayerVisibleTargetIndex;
+	if (!BattleInfo->ApplyDisplayState(DisplayState))
+	{
+		return;
+	}
 }
 
 void UBattleHUDWidget::SetBattleInfoArrowOutline(const int32 PressedArrowIndex)
 {
-	const auto ApplyOutline = [PressedArrowIndex](
-		UTextBlock* Arrow,
-		const int32 ArrowIndex)
+	if (BattleInfo)
 	{
-		if (!Arrow)
-		{
-			return;
-		}
-
-		FSlateFontInfo Font = Arrow->GetFont();
-		Font.OutlineSettings.OutlineColor = PressedArrowIndex == ArrowIndex
-			? BattleHUDWidgetBattleInfoPrivate::ActiveArrowOutline
-			: BattleHUDWidgetBattleInfoPrivate::InactiveArrowOutline;
-		Arrow->SetFont(Font);
-	};
-
-	ApplyOutline(Text_BattleInfoLeftArrow, 0);
-	ApplyOutline(Text_BattleInfoRightArrow, 1);
+		BattleInfo->SetNavigationArrowOutline(PressedArrowIndex);
+	}
 }
 
 void UBattleHUDWidget::ClearBattleInfoSession()
@@ -146,5 +134,3 @@ int32 UBattleHUDWidget::GetBattleInfoVisibleTargetCount() const
 	// The local target list is intentionally bounded to the two active Single Battle battlers.
 	return 2;
 }
-
-#undef LOCTEXT_NAMESPACE

@@ -515,6 +515,25 @@ public:
 		}
 	}
 
+	static void ApplyObservedStatStage(
+		FBattleSnapshot& Snapshot,
+		const FBattlerId BattlerId,
+		const EBattleStat Stat,
+		const int32 Delta)
+	{
+		if (FBattleObservedBattler* Battler =
+			Snapshot.ObservedBattlers.FindByPredicate(
+				[BattlerId](const FBattleObservedBattler& Candidate)
+				{
+					return Candidate.BattlerId == BattlerId;
+				}))
+		{
+			const FBattleStatStageChangeResult Result =
+				Battler->StatStages.ApplyChange(Stat, Delta);
+			check(Result.Outcome == EBattleStatStageChangeOutcome::Applied);
+		}
+	}
+
 	static void ClearEffectiveness(FBattleSnapshot& Snapshot)
 	{
 		Snapshot.MoveEffectivenessKnowledge.Reset();
@@ -570,6 +589,7 @@ namespace BattlePresentationAdapterTests
 				Requests[0],
 				DisplayNames,
 				ItemDisplays,
+				{},
 				Projection,
 				Error));
 		TestTrue(TEXT("Successful projection has no diagnostic"), Error.IsEmpty());
@@ -595,6 +615,22 @@ namespace BattlePresentationAdapterTests
 				Projection.PartyTargets[0].PokemonSpriteId,
 				FName(SpeciesName));
 		}
+		const TArray<FBattlerId> BattleDisplayOrder = {
+			MakeNumericId<FBattlerId>(PlayerReserveBattlerValue),
+			MakeNumericId<FBattlerId>(PlayerBattlerValue)};
+		FBattleBagProjection ReorderedProjection;
+		TestTrue(TEXT("The Bag accepts the Pokemon menu battle display order"),
+			FBattlePresentationAdapter::TryBuildBagProjection(
+				Snapshot, Requests[0], DisplayNames, ItemDisplays,
+				BattleDisplayOrder, ReorderedProjection, Error));
+		if (ReorderedProjection.PartyTargets.Num() == 2)
+		{
+			TestEqual(TEXT("The first Bag card follows the supplied display order"),
+				ReorderedProjection.PartyTargets[0].NativeBattlerId,
+				MakeNumericId<FBattlerId>(PlayerReserveBattlerValue));
+			TestEqual(TEXT("Display order does not rewrite party identity"),
+				ReorderedProjection.PartyTargets[0].PartySlotIndex, 1);
+		}
 
 		FBattleSnapshot ConsumedSnapshot = Snapshot;
 		FBattlePresentationAdapterTestFixture::SetObservedBagItemCount(
@@ -608,6 +644,7 @@ namespace BattlePresentationAdapterTests
 				Requests[0],
 				DisplayNames,
 				ItemDisplays,
+				{},
 				EmptyProjection,
 				Error));
 		TestTrue(TEXT("A zero-count omission has no diagnostic"), Error.IsEmpty());
@@ -623,6 +660,7 @@ namespace BattlePresentationAdapterTests
 				MakeRequest(StaleSpec),
 				DisplayNames,
 				ItemDisplays,
+				{},
 				StaleProjection,
 				Error));
 		TestFalse(TEXT("A rejected projection exposes no partial data"),
@@ -759,7 +797,17 @@ namespace BattlePresentationAdapterTests
 
 	bool FBattlePresentationFullHUDMappingTest::RunTest(const FString& Parameters)
 	{
-		const FBattleSnapshot Snapshot = MakeSelectingObserverSnapshot(FPresentationScenario());
+		FBattleSnapshot Snapshot = MakeSelectingObserverSnapshot(FPresentationScenario());
+		FBattlePresentationAdapterTestFixture::ApplyObservedStatStage(
+			Snapshot,
+			MakeNumericId<FBattlerId>(PlayerBattlerValue),
+			EBattleStat::Defense,
+			-1);
+		FBattlePresentationAdapterTestFixture::ApplyObservedStatStage(
+			Snapshot,
+			MakeNumericId<FBattlerId>(OpponentBattlerValue),
+			EBattleStat::Attack,
+			2);
 		const FPresentationDisplayNameResolver Resolver;
 		FBattleHUDDisplayState DisplayState;
 		FString Error;
@@ -773,6 +821,8 @@ namespace BattlePresentationAdapterTests
 				Error));
 		TestTrue(TEXT("A successful full-state build clears its diagnostic"), Error.IsEmpty());
 		TestTrue(TEXT("The complete HUD state validates atomically"), DisplayState.IsValid());
+		TestEqual(TEXT("The player level is observer-authoritative"), DisplayState.Player.Level, 50);
+		TestEqual(TEXT("The opponent level is observer-authoritative"), DisplayState.Opponent.Level, 50);
 		TestEqual(
 			TEXT("The player name comes from the required resolver"),
 			DisplayState.Player.PokemonName.ToString(),
@@ -789,6 +839,10 @@ namespace BattlePresentationAdapterTests
 			DisplayState.Opponent.CurrentHP, 200);
 		TestEqual(TEXT("The opponent maximum HP is observer-authoritative"),
 			DisplayState.Opponent.MaxHP, 200);
+		TestEqual(TEXT("The player's Defense drop is observer-authoritative"),
+			DisplayState.PlayerStatStages.Defense, -1);
+		TestEqual(TEXT("The opponent's Attack boosts are observer-authoritative"),
+			DisplayState.OpponentStatStages.Attack, 2);
 		TestTrue(TEXT("The complete state retains Fight availability"),
 			DisplayState.Command.Fight.bAvailable);
 		TestFalse(TEXT("The complete state retains the Trainer Run restriction"),

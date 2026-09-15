@@ -64,7 +64,7 @@ public:
 	}
 };
 
-namespace
+namespace BattleCaptureTestsPrivate
 {
 	using BattleTest::FSequenceBattleRandom;
 
@@ -999,7 +999,6 @@ namespace
 		OutResult = Preparation.PreparedResult;
 		return OutResult.bValid;
 	}
-}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FBattleC09BCaptureCalculationTest,
@@ -1708,5 +1707,7 @@ bool FBattleADR00023D3CaptureOutcomePersistenceTest::RunTest(const FString& Para
 		DefeatEngine->GetSnapshot().GetPendingCaptures() == DefeatPendingBefore);
 	return true;
 }
+
+} // namespace BattleCaptureTestsPrivate
 
 #endif // WITH_DEV_AUTOMATION_TESTS

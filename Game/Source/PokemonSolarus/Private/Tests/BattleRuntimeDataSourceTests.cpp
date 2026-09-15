@@ -456,6 +456,31 @@ bool FBattleRuntimeProductionDataSourceTest::RunTest(const FString& Parameters)
 		Snapshot.GetEncounterKind(), EBattleEncounterKind::Trainer);
 	TestEqual(TEXT("The format is Single"), Snapshot.GetFormat(), EBattleFormat::Single);
 	TestEqual(TEXT("The setup has six party entries"), Snapshot.GetPartyEntries().Num(), 6);
+	const FBattleTrainerSetup* PlayerTrainer = Snapshot.GetTrainers().FindByPredicate(
+		[](const FBattleTrainerSetup& Trainer)
+		{
+			return Trainer.TrainerId == MakeNumericId<FTrainerId>(1);
+		});
+	if (!TestNotNull(TEXT("The local Trainer setup is present"), PlayerTrainer))
+	{
+		return false;
+	}
+	TestEqual(TEXT("The local Trainer carries three Medicine items"),
+		PlayerTrainer->Bag.Num(), 3);
+	if (PlayerTrainer->Bag.Num() == 3)
+	{
+		TestEqual(TEXT("Canonical Bag row one is Full Heal"),
+			PlayerTrainer->Bag[0].ItemId, FBattleBagItemRules::GetFullHealId());
+		TestEqual(TEXT("Canonical Bag row two is Hyper Potion"),
+			PlayerTrainer->Bag[1].ItemId, FBattleBagItemRules::GetHyperPotionId());
+		TestEqual(TEXT("Bag row three is Revive"),
+			PlayerTrainer->Bag[2].ItemId, FBattleBagItemRules::GetReviveId());
+		for (int32 BagIndex = 0; BagIndex < PlayerTrainer->Bag.Num(); ++BagIndex)
+		{
+			TestEqual(TEXT("Each authored Medicine item starts with one use"),
+				PlayerTrainer->Bag[BagIndex].Count, 1);
+		}
+	}
 
 	const FBattlePartyEntrySetup* Charizard =
 		Snapshot.FindBattler(MakeNumericId<FBattlerId>(11));
@@ -582,6 +607,28 @@ bool FBattleRuntimeProductionDataSourceTest::RunTest(const FString& Parameters)
 		FString(TEXT("Restores a Pokémon's HP by 120 points")));
 	TestEqual(TEXT("Hyper Potion is in the Medicine tab"),
 		HyperPotionFacts.Category, EBattleBagCategory::Medicine);
+	FBattleItemDisplayFacts FullHealFacts;
+	TestTrue(TEXT("Full Heal has immutable presentation facts"),
+		Bundle.ItemDisplays->TryResolveItem(
+			FBattleBagItemRules::GetFullHealId(), FullHealFacts));
+	TestEqual(TEXT("Full Heal uses the approved display name"),
+		FullHealFacts.DisplayName.ToString(), FString(TEXT("Full Heal")));
+	TestEqual(TEXT("Full Heal uses the approved exact description"),
+		FullHealFacts.Description.ToString(),
+		FString(TEXT("Cures a Pokémon's major status condition and confusion")));
+	TestEqual(TEXT("Full Heal is in the Medicine tab"),
+		FullHealFacts.Category, EBattleBagCategory::Medicine);
+	FBattleItemDisplayFacts ReviveFacts;
+	TestTrue(TEXT("Revive has immutable presentation facts"),
+		Bundle.ItemDisplays->TryResolveItem(
+			FBattleBagItemRules::GetReviveId(), ReviveFacts));
+	TestEqual(TEXT("Revive uses the approved display name"),
+		ReviveFacts.DisplayName.ToString(), FString(TEXT("Revive")));
+	TestEqual(TEXT("Revive uses the approved exact description"),
+		ReviveFacts.Description.ToString(),
+		FString(TEXT("Revives a fainted Pokémon with half of its maximum HP")));
+	TestEqual(TEXT("Revive is in the Medicine tab"),
+		ReviveFacts.Category, EBattleBagCategory::Medicine);
 
 	static const TPair<const TCHAR*, const TCHAR*> ExpectedDisplayNames[] =
 	{
