@@ -72,8 +72,33 @@ checkpoint sequence. It consumes event-validated transition requests composed
 by `BattleGameModePokemonTransition.cpp`, uses tokenized timers, and resumes the
 GameMode exactly once after reaching a stable field state. The transient
 `BattlePokemonTransitionPresenter` adapts coordinator checkpoints to the shared
-field-sprite presentation. Timing is copied from Project Settings -> Pokemon
-Solarus -> Battle Transition when a coordinator is created.
+field-sprite presentation and the tagged
+`BP_BattlePokemonTransitionPresenter` controller in FoundationMap. The controller
+blends the player view from `BattleMainCamera` to `BattleSwitchCamera`, binds the
+separate `BP_BattlePokemonPlayer` and optional `BP_BattlePokemonTrainer` actors,
+emits semantic Blueprint cues, and restores the main view before the coordinator
+resumes Battle flow. Each visible actor owns its own editor-visible flipbook,
+feet-root, and hand/framing/storage anchors.
+`BattlePokemonBallActor.cpp` owns independent ball preview, release/impact
+anchors, flight playback, and upward-arc travel.
+`BattlePokemonExplosionActor.cpp` owns independent burst preview and playback.
+`BattlePokemonTransitionPresenterActor.cpp` sequences these actors through
+bindings and flight-completion callbacks. The ball starts at Throw, stops at
+Ball Open, and hides at Reveal/cleanup. Reset cancels flight without emitting a
+late completion cue. None owns Battle state or transition ordering. Text
+and checkpoint timing is copied from Project Settings -> Pokemon Solarus ->
+Battle Transition when a coordinator is created; camera/ball movement values
+remain owner-editable on the owning Blueprint defaults and ball/explosion
+instances. Camera transforms are authored
+on the two camera actors, never moved by the presenter. Trainer runtime gates
+use Hidden in Game so they do not remove the editor preview.
+
+`BattlePokemonTransitionPresenterAudio.cpp` maps only the existing semantic
+transition cues to the presenter Blueprint's owner-editable SoundWave settings.
+`BattlePokemonTransitionAudioPlayback.cpp` owns transient 2D audio components:
+checkpoint sounds are stopped on skip/reveal, reveal accents and cries may tail
+after presentation completion, and teardown stops everything. Missing optional
+assignments continue silently and never affect Battle facts or input ownership.
 
 ### Ordered special-effect feedback
 

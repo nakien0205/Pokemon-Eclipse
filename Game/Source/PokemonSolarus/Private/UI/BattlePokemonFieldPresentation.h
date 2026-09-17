@@ -6,6 +6,7 @@
 
 class APaperFlipbookActor;
 class UPaperFlipbook;
+class UPaperFlipbookComponent;
 class UWorld;
 class UBattlePokemonFieldSpriteCatalog;
 
@@ -45,6 +46,7 @@ public:
 	[[nodiscard]] bool TryRevealPendingSwitch(FString& OutError);
 	[[nodiscard]] bool TryRevealPendingSwitch(EBattleSide Side, FString& OutError);
 	void HideSide(EBattleSide Side);
+	[[nodiscard]] UPaperFlipbookComponent* GetFieldSpriteComponent(EBattleSide Side) const;
 	void ClearPendingSwitches();
 	void Reset();
 

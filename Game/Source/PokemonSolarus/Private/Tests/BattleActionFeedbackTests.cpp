@@ -3,6 +3,7 @@
 #include "Battle/BattleBagItem.h"
 #include "Battle/BattleEvent.h"
 #include "Battle/BattleDataTableRuntimeSource.h"
+#include "Battle/BattleVolatile.h"
 #include "BattleOpponentPolicyTestSupport.h"
 #include "BattleCanonicalIntegrationTestSupport.h"
 #include "Engine/DataTable.h"
@@ -379,6 +380,34 @@ namespace BattleActionFeedbackTests
 		}
 		return Count;
 	}
+
+	bool TryCreateActionFeedbackEvent(
+		const FBattleEvent& Template,
+		const EBattleEventType Type,
+		const EBattleEventCause Cause,
+		const TOptional<int64> NumericBefore,
+		const TOptional<int64> NumericAfter,
+		const TOptional<int64> NumericDelta,
+		const TOptional<FConditionId> AffectedConditionId,
+		FBattleEvent& OutEvent)
+	{
+		FBattleEventSpec Spec;
+		Spec.EventOrdinal = Template.GetEventOrdinal() + 1;
+		Spec.BattleId = Template.GetBattleId();
+		Spec.TurnId = Template.GetTurnId();
+		Spec.ActionId = Template.GetActionId();
+		Spec.ResolutionId = Template.GetResolutionId();
+		Spec.Type = Type;
+		Spec.Cause = Cause;
+		Spec.CauseActionKind = Template.GetCauseActionKind();
+		Spec.Source = Template.GetSource();
+		Spec.NumericBefore = NumericBefore;
+		Spec.NumericAfter = NumericAfter;
+		Spec.NumericDelta = NumericDelta;
+		Spec.AffectedConditionId = AffectedConditionId;
+		Spec.Visibility.Level = EBattleVisibilityLevel::Public;
+		return FBattleEvent::TryCreate(Spec, OutEvent);
+	}
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
@@ -540,6 +569,144 @@ bool FBattleActionFeedbackRealRuntimeTurnTest::RunTest(const FString& Parameters
 	}
 	TestEqual(TEXT("The actual move announcement is first"),
 		Messages.IsValidIndex(0) ? Messages[0].ToString() : FString(),
+		FString(TEXT("Venusaur used Vine Whip!")));
+	const FBattleEvent* MoveUsedEvent = OpponentEvents.FindByPredicate(
+		[](const FBattleEvent& Event)
+		{
+			return Event.GetType() == EBattleEventType::MoveUsed;
+		});
+	if (!TestNotNull(TEXT("The feedback action contains its public move event"),
+		MoveUsedEvent))
+	{
+		return false;
+	}
+	FBattleEvent ConfusionGateEvent;
+	if (!TestTrue(TEXT("A public Confusion gate event is valid"),
+		TryCreateActionFeedbackEvent(
+			*MoveUsedEvent,
+			EBattleEventType::RandomCheck,
+			EBattleEventCause::Rule,
+			TOptional<int64>(0),
+			TOptional<int64>(67),
+			TOptional<int64>(99),
+			TOptional<FConditionId>(FBattleVolatileRules::GetConfusionId()),
+			ConfusionGateEvent)))
+	{
+		return false;
+	}
+	TArray<FBattleEvent> ConfusedMoveEvents = OpponentEvents;
+	ConfusedMoveEvents.Add(ConfusionGateEvent);
+	Messages.Reset();
+	if (!TestTrue(TEXT("A Confused Pokemon that acts normally has specific feedback"),
+		FBattleActionFeedbackTestFixture::TryBuildFeedback(
+			*GameMode,
+			OpponentAction,
+			BeforeOpponent,
+			AfterOpponent,
+			ConfusedMoveEvents,
+			Messages,
+			FeedbackError)))
+	{
+		AddError(FeedbackError);
+		return false;
+	}
+	TestEqual(TEXT("The Confused successful action has two messages"), Messages.Num(), 2);
+	TestEqual(TEXT("Confusion is announced before the selected move"),
+		Messages.IsValidIndex(0) ? Messages[0].ToString() : FString(),
+		FString(TEXT("Venusaur is confused!")));
+	TestEqual(TEXT("The selected move remains normal after passing Confusion"),
+		Messages.IsValidIndex(1) ? Messages[1].ToString() : FString(),
+		FString(TEXT("Venusaur used Vine Whip!")));
+
+	FBattleEvent CanceledEvent;
+	if (!TestTrue(TEXT("A public canceled Fight event is valid"),
+		TryCreateActionFeedbackEvent(
+			*MoveUsedEvent,
+			EBattleEventType::ActionCanceled,
+			EBattleEventCause::Rule,
+			TOptional<int64>(),
+			TOptional<int64>(),
+			TOptional<int64>(),
+			TOptional<FConditionId>(),
+			CanceledEvent)))
+	{
+		return false;
+	}
+	FBattleEvent ConfusionSelfHitEvent;
+	if (!TestTrue(TEXT("A public Confusion self-hit event is valid"),
+		TryCreateActionFeedbackEvent(
+			*MoveUsedEvent,
+			EBattleEventType::EffectPrevented,
+			EBattleEventCause::Rule,
+			TOptional<int64>(),
+			TOptional<int64>(),
+			TOptional<int64>(),
+			TOptional<FConditionId>(FBattleVolatileRules::GetConfusionId()),
+			ConfusionSelfHitEvent)))
+	{
+		return false;
+	}
+	const TArray<FBattleEvent> ConfusionSelfHitEvents{
+		ConfusionGateEvent,
+		ConfusionSelfHitEvent,
+		CanceledEvent};
+	Messages.Reset();
+	if (!TestTrue(TEXT("A Confusion self-hit has specific feedback"),
+		FBattleActionFeedbackTestFixture::TryBuildFeedback(
+			*GameMode,
+			OpponentAction,
+			BeforeOpponent,
+			AfterOpponent,
+			ConfusionSelfHitEvents,
+			Messages,
+			FeedbackError)))
+	{
+		AddError(FeedbackError);
+		return false;
+	}
+	TestEqual(TEXT("The Confusion self-hit has two messages"), Messages.Num(), 2);
+	TestEqual(TEXT("The self-hit keeps the Confusion announcement"),
+		Messages.IsValidIndex(0) ? Messages[0].ToString() : FString(),
+		FString(TEXT("Venusaur is confused!")));
+	TestEqual(TEXT("The generic cancellation is replaced by the self-hit text"),
+		Messages.IsValidIndex(1) ? Messages[1].ToString() : FString(),
+		FString(TEXT("It hurt itself in its confusion!")));
+
+	FBattleEvent ConfusionEndedEvent;
+	if (!TestTrue(TEXT("A public Confusion end event is valid"),
+		TryCreateActionFeedbackEvent(
+			*MoveUsedEvent,
+			EBattleEventType::StatusChanged,
+			EBattleEventCause::Rule,
+			TOptional<int64>(1),
+			TOptional<int64>(0),
+			TOptional<int64>(-1),
+			TOptional<FConditionId>(FBattleVolatileRules::GetConfusionId()),
+			ConfusionEndedEvent)))
+	{
+		return false;
+	}
+	const TArray<FBattleEvent> ConfusionEndedEvents{*MoveUsedEvent, ConfusionEndedEvent};
+	Messages.Reset();
+	if (!TestTrue(TEXT("A Pokemon that snaps out of Confusion has specific feedback"),
+		FBattleActionFeedbackTestFixture::TryBuildFeedback(
+			*GameMode,
+			OpponentAction,
+			BeforeOpponent,
+			AfterOpponent,
+			ConfusionEndedEvents,
+			Messages,
+			FeedbackError)))
+	{
+		AddError(FeedbackError);
+		return false;
+	}
+	TestEqual(TEXT("Snapping out of Confusion has two messages"), Messages.Num(), 2);
+	TestEqual(TEXT("Snapping out is announced before the selected move"),
+		Messages.IsValidIndex(0) ? Messages[0].ToString() : FString(),
+		FString(TEXT("Venusaur snapped out of its confusion!")));
+	TestEqual(TEXT("The selected move follows the snapped-out text"),
+		Messages.IsValidIndex(1) ? Messages[1].ToString() : FString(),
 		FString(TEXT("Venusaur used Vine Whip!")));
 
 	TestTrue(TEXT("Only end-turn resolution creates the next player request"),

@@ -83,6 +83,7 @@ namespace BattleEngineEventsPrivate
 		const TOptional<int64> NumericBefore = TOptional<int64>(),
 		const TOptional<int64> NumericAfter = TOptional<int64>(),
 		const TOptional<int64> NumericDelta = TOptional<int64>(),
+		const TOptional<FConditionId> AffectedConditionId = TOptional<FConditionId>(),
 		const EBattleVisibilityLevel Visibility = EBattleVisibilityLevel::Public)
 	{
 		FBattleEventSpec Spec;
@@ -98,6 +99,7 @@ namespace BattleEngineEventsPrivate
 		Spec.NumericBefore = NumericBefore;
 		Spec.NumericAfter = NumericAfter;
 		Spec.NumericDelta = NumericDelta;
+		Spec.AffectedConditionId = AffectedConditionId;
 		Spec.Visibility.Level = Visibility;
 
 		FBattleEvent Event;

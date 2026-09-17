@@ -4,13 +4,13 @@ Mode: PLAYABLE
 Epic: Battle System
 Roadmap: Fast reusable Battle roadmap through strategic opponent AI
 Milestone: Step 8 — Refinement
-State: Step 8 Battle Info projection and reusable WBP_BattleInfo port are owner-accepted in PIE; opponent exact HP remains hidden and ally exact HP remains visible; Bag level text and local bounds remain in the refinement lane pending their separate owner checks; Step 7 remains paused
+State: Step 8 Battle Info projection and reusable WBP_BattleInfo port are owner-accepted in PIE; opponent exact HP remains hidden and ally exact HP remains visible; the blocky release burst, dynamic Pokemon formation, and independent trainer, ball, and explosion actors are owner-accepted in PIE; Bag level text and local bounds remain in the refinement lane pending their separate owner checks; Step 7 remains paused
 
 <!-- /STATUS -->
 
 # Active Project State
 
-**Updated:** 2026-09-13
+**Updated:** 2026-09-16
 
 ## Current Goal
 
@@ -306,6 +306,128 @@ Step 8 plan. Each individual task remains separately scoped and authorized,
 while unrelated work and the user's ownership of visual and audio decisions are
 preserved.
 
+## 2026-09-16 Switch transition Slices 3 and 4 audio acceptance
+
+Slice 3 — authored trainer and camera presentation shell is finished and
+owner-accepted in PIE. The acceptance was reported by the owner on 2026-09-16
+and is recorded in `docs/battle-field-sprite-editing.md`.
+
+The accepted scope includes the authored presenter/trainer Blueprint and
+existing-camera integration. Slice 4 audio is also implemented and
+owner-accepted in PIE: four transition SoundWaves and five current playable
+Pokemon cries are visible and previewable in the Content Browser, assigned on
+the presenter Blueprint defaults, and use the same non-spatial treatment for
+player and opponent legs as heard by the human player. Recall Conversion and
+Recall Capture intentionally remain silent. The owner reported that the audio
+is correct and the overall presentation passes, while noting that its current
+pacing feels fast. No timing values were changed.
+
+The saved Battle Animations setting was verified enabled at acceptance. The
+no-visible-Poke-Ball fallback remains intentional. Recall/materialization VFX
+and material authoring remain deferred and were not implemented or accepted as
+part of this audio slice. Automated evidence is
+`Game/Saved/Automation/SwitchTransitionVFXAudio-20260916-104208/index.json`:
+21 succeeded, 0 warnings, 0 failed, 0 not run, and 0 in process.
+
+## 2026-09-16 World Poke Ball flight owner acceptance and anchor editing
+
+The owner approved the generated closed-ball rotation sheet for local Battle
+use. Its 12 drawings were mechanically masked into a transparent atlas and
+imported as 12 PaperSprites plus `FB_PokeBallRotation` under
+`/Game/Presentation/Battle/PokemonTransition/Ball/`. Both trainer Blueprints
+assign the same editable flipbook. The existing presenter moves it along an
+owner-editable upward arc, synchronizes the rotation with flight, and stops it
+at Ball Open. The normal editor build passes. Focused non-PIE Automation at
+`Game/Saved/Automation/BattleBall-20260916-03/index.json` reports 14 succeeded,
+zero warnings, failures, not-run, or in-process tests. The owner then completed
+the FoundationMap check and reported `PIE pass`, accepting the
+closed-ball asset, rotation, flight timing, upward arc, Ball Open stop, and
+reveal cleanup. The owner subsequently reconfirmed `Ball PIE pass` after the
+manual anchor-editing change. The added 12-distinct-frame assertion passed at
+`Game/Saved/Automation/BattleBall-20260916-04/index.json` (1 succeeded, no
+warnings or failures). The placed FoundationMap actor binding check passed at
+`Game/Saved/Automation/BattleBall-20260916-05/index.json` (1 succeeded, no
+warnings or failures). Ball opening
+art and recall/materialization energy remain deferred.
+
+The owner reported that the ball location needs correction and requested direct
+manual control. `TrainerHandBallAttachLocation`, `BallReleaseLocation`,
+`BallOpenLocation`, `TrainerFramingLocation`, and `BeltStorageFallbackLocation`
+are now `EditAnywhere` `MakeEditWidget` vectors. They can be moved on each
+placed player/trainer actor in FoundationMap, or changed in the corresponding
+Blueprint defaults when the correction should be shared. `BallArcHeight`, ball
+flight timing, and the inherited `BallFlight` scale/orientation remain
+owner-editable. The acceptance and correction record is
+`production/session-logs/2026-09-16-pokeball-flight-pie-acceptance-and-anchor-editing.md`.
+After the editor was closed safely, the post-change Editor Development build
+succeeded. Focused export
+`Game/Saved/Automation/BattleBall-20260916-07/index.json` reports 14 succeeded,
+zero warnings, failures, not-run, or in-process tests. The authored-content test
+now explicitly verifies that all five anchor properties are editable on placed
+actor instances.
+
+## 2026-09-16 Blocky release burst and dynamic Pokemon formation
+
+The owner replaced visible ball-opening art with a closed-ball explosion flow:
+small blocky flash, larger blocky burst, largest blocky explosion, then gradual
+formation of the actual incoming Pokemon sprite. The three approved artwork
+cells were converted to a transparent atlas and imported as three PaperSprites
+plus `FB_PokemonReleaseBurst` under
+`/Game/Presentation/Battle/PokemonTransition/ReleaseBurst/`. The presenter
+Blueprint binds and previews that flipbook.
+
+At the existing semantic Ball Open checkpoint, the closed ball disappears and
+the release flipbook plays at that side's authored `BallOpenLocation`. The next
+phase directly animates the real incoming field component from a small
+cyan-white form to its authored scale and tint. Because it uses the resolved
+component, player back views, opponent front views, and every species/form
+outline stay dynamic without species-specific runtime branches. Reveal, skip,
+teardown, and the Animations Off path restore authored presentation state and
+clear the temporary burst.
+
+The normal Editor Development build passed. The presenter Blueprint compiled
+with warnings treated as errors and remained saved/clean. Editor inspection
+confirmed all five imported assets and the transparent three-stage preview.
+`Game/Saved/Automation/BattleReleaseVFX-20260916-02/index.json` reports 15
+succeeded, 0 warnings, 0 failed, 0 not run, and 0 in process across the full
+affected Pokemon-transition filter. The owner reported `PIE pass` and requested
+logging this slice as successful. The release burst and dynamic Pokemon formation
+are now owner-accepted. Codex did not run or inspect PIE.
+
+The owner separately requested independent trainer, ball, and explosion
+authoring because the current grouping is cumbersome. Inspection confirms the
+ball remains a child component of each trainer actor, while the explosion is a
+component of the shared presenter, with independent `ReleaseBurstWorldScale`.
+This follow-up is not implemented or accepted by the release-VFX PIE pass.
+
+The owner confirmed that trainer, ball, and explosion must be separately
+selectable Blueprint actors, each with independent size, rotation, and preview.
+The bounded split is now implemented under the Atomic Responsibility and
+Universal Independence rules. Trainers retain only their trainer visual and
+hand/framing/storage anchors. `BP_BattlePokemonBall` independently owns its
+preview, release/impact path, arc, flight timing, playback, and cancellation.
+`BP_BattlePokemonExplosion` independently owns its preview, transform, duration,
+and playback. FoundationMap contains `BattlePlayerBall`, `BattleOpponentBall`,
+`BattlePlayerExplosion`, and `BattleOpponentExplosion`, separately bound on
+the existing presenter and unattached to other actors.
+
+The native Editor Development build passed, including independent compilation
+of changed actor sources and tests. Captured baseline comparisons preserve both
+trainers' transforms, ball world size/orientation and release/impact positions,
+explosion world size/orientation, and both authored 0.7-second flights.
+Changed Blueprints and FoundationMap are saved. Non-PIE viewport captures verify
+real rendered previews. Focused export
+`Game/Saved/Automation/BattleIndependentActors-20260916-01/index.json` reports
+15 succeeded, 0 warnings, 0 failed, 0 not run, and 0 in process. Tests retain
+their existing identities and verify independent transforms, canceled-flight
+cleanup, authored assets, cue order, camera, formation, and runtime contracts.
+
+Accepted artwork, dynamic formation, audio assets, camera composition,
+switching rules, and BattleEngine were not changed. The owner reported `PIE
+pass` for the split on 2026-09-16. The independent trainer, ball, and explosion
+actors are now owner-accepted in PIE. Codex did not run or inspect PIE and did
+not commit or stage anything.
+
 ## 2026-09-13 Step 8 Bag in-menu targeting checkpoint
 
 The authorized Hyper Potion refinement is owner-accepted in PIE. Bag owns its
@@ -499,9 +621,47 @@ The normal Editor Development build passes. Export
 garbage-collection lifetime, saved catalog/map bindings, and affected native
 switch/feedback regressions. No PIE was performed by the agent.
 
-Next action for this refinement: the owner executes the exact checklist in
-`docs/battle-field-sprite-editing.md` and reports pass or the failing transition.
+The field-sprite, transition audio, and closed-ball flight owner checks are
+accepted. Any later pacing or placement change remains an owner-directed tuning
+task through Project Settings -> Pokemon Solarus -> Battle Transition, the
+player/trainer Blueprint Class Defaults, or the placed FoundationMap actor
+anchor overrides documented in `docs/battle-field-sprite-editing.md`.
+Ball opening art is intentionally unused; the accepted release burst replaces
+it. Recall-energy visuals remain deferred. Independent actor splitting still
+requires its separate owner PIE acceptance.
 The independent PokeAPI sprites index is in
 `docs/registry/source-indexes/pokeapi-sprites.md`; the four-index routing guide
 is `docs/registry/restricted-assets.md`. Local sprite assets and atlases remain
 excluded from Git. This checkpoint does not close other pending refinements.
+
+## 2026-09-17 StartTown independent camera and player movement
+
+StartTown now uses a separately placed `BP_OverworldCamera` actor named
+`StartTownCamera`. The player Blueprint no longer owns a CameraBoom or
+FollowCamera. The camera has editable transform, lens, follow target, follow
+toggle, and per-axis follow settings. It follows player position deltas while
+preserving its own rotation, scale, and lens values.
+
+`BP_Trainer` now maps the existing trainer front, back, and side idle, walking,
+and running flipbooks. Arrow movement remains grid based at 16 units per step;
+LeftShift selects the existing agreed running mode. Walking and running mode
+is captured per step, direction changes during a step are ignored, held input
+repeats steps, right-facing side art mirrors on X only, and blocked steps stop
+without overshooting.
+
+The saved defaults are 0.2 seconds per walking step and 0.1 seconds per running
+step. Blueprint compilation passed with warnings treated as errors. Agent PIE
+focused validation passed for all four walking directions, all four running
+directions, flipbook playback, exact block endpoints, held-input repetition,
+mid-step direction rejection, independent camera edits, follow-axis masking,
+and independence from player rotation and scale. Temporary PIE overrides and
+diagnostic variables were removed before saving.
+
+Evidence and captured frames are in
+`Game/Saved/Validation/StartTownCameraAnimation-20260917/validation.json`.
+Editing guides are `docs/starttown-camera-editing.md` and
+`docs/starttown-player-animation.md`; reviewable Blueprint graph sources are
+in `Game/Tools/Overworld/blueprints/`. The Windows computer-use API can send
+short key chords but cannot hold a physical key, so a physical LeftShift hold
+was not verified by the agent. Owner PIE verification remains the final
+acceptance gate.

@@ -17,7 +17,8 @@ enum class EBattlePokemonTransitionPhase : uint8
 {
 	Idle,
 	RecallText,
-	SendOutText
+	SendOutText,
+	SettleAndReturn
 };
 
 struct FBattlePokemonTransitionLeg
@@ -88,9 +89,12 @@ private:
 	void HandleReadableFallback(uint64 SequenceToken, uint64 PhaseSerial);
 	void HandleCheckpointHold(uint64 SequenceToken, uint64 PhaseSerial);
 	void HandlePhaseTimeout(uint64 SequenceToken, uint64 PhaseSerial);
+	void HandleSettleComplete(uint64 SequenceToken, uint64 PhaseSerial);
 	void AdvanceToNextCheckpoint(uint64 SequenceToken, uint64 PhaseSerial);
 	void ApplyRecallCapture(FRuntimeLeg& RuntimeLeg);
 	void ApplyPokemonReveal(FRuntimeLeg& RuntimeLeg);
+	void BeginSettleAndReturn(FRuntimeLeg& RuntimeLeg);
+	void FinishCurrentLeg();
 	void PrepareRuntimeLeg(FRuntimeLeg& RuntimeLeg, bool bApplyHidden);
 	void CompleteActiveSequence();
 	[[nodiscard]] bool MatchesActiveCallback(
@@ -118,4 +122,5 @@ private:
 	FTimerHandle ReadableFallbackTimer;
 	FTimerHandle CheckpointHoldTimer;
 	FTimerHandle PhaseTimeoutTimer;
+	FTimerHandle SettleTimer;
 };

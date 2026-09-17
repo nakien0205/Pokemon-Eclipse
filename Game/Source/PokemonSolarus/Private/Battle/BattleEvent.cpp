@@ -432,7 +432,9 @@ bool FBattleEvent::TryCreate(const FBattleEventSpec& Spec, FBattleEvent& OutEven
 	if (Spec.AffectedConditionId.IsSet()
 		&& (!Spec.AffectedConditionId.GetValue().IsValid()
 			|| (Spec.Type != EBattleEventType::StatusChanged
-				&& Spec.Type != EBattleEventType::EffectFailed)))
+				&& Spec.Type != EBattleEventType::EffectFailed
+				&& Spec.Type != EBattleEventType::EffectPrevented
+				&& Spec.Type != EBattleEventType::RandomCheck)))
 	{
 		return false;
 	}

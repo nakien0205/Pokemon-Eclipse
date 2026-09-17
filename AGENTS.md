@@ -24,6 +24,35 @@ not carry unrelated state, behavior, or presentation. Split it when it would
 otherwise take on a second responsibility, and give every result a precise,
 single-purpose name.
 
+## Universal Independence Rule
+
+Independence is the project default. Anything that can have its own
+responsibility, lifecycle, state, data, asset, transform, styling, timing,
+configuration, or owner without breaking a required contract must be kept
+independent. Do not bundle separate concerns merely for implementation
+convenience.
+
+This applies universally to code, data, assets, Unreal actors and components,
+Blueprints, widgets, materials, effects, audio, tests, tools, and documentation.
+Each independent concern must have a precise name, a clear owner, and an
+appropriate authoring or editing surface. Independent player-visible objects
+must be separately selectable, previewable, and editable, with their own
+assets and presentation settings.
+
+Orchestrators may reference and sequence independent concerns, but must not
+become the owner of their unrelated state or presentation. Runtime composition
+or temporary attachment is allowed when required by a functional relationship;
+it must preserve each concern's independent authoring, identity, scale,
+rotation, placement, lifecycle, and cleanup. Runtime coupling must not silently
+inherit unrelated values from the object it is attached to.
+
+Keep parts together only when they are genuinely inseparable: splitting them
+would break a required functional contract, atomic transaction, lifecycle
+guarantee, or authoring workflow. Before introducing such coupling, document
+the concrete dependency and obtain a task-specific owner exception when the
+coupling affects otherwise independent concerns. This rule does not authorize
+unrelated legacy refactoring outside the current task.
+
 ## Project
 
 * The authoritative Unreal project is `Game/PokemonSolarus.uproject`.
@@ -39,6 +68,14 @@ single-purpose name.
   Do not create hidden runtime UI or overwrite authored styling with C++
   constants. Keep widgets, layout, size, colors, brushes, text styling,
   presentation assets, and motion settings accessible to the owner.
+* Every player-visible asset must also be visible and directly editable in its
+  appropriate Unreal Editor authoring view without starting PIE: WBP Designer,
+  Blueprint viewport, material/asset preview, or the level viewport for placed
+  world content such as FoundationMap. Assign real preview assets in the editor;
+  runtime-only assignment and invisible components do not satisfy this rule.
+  Runtime visibility gates must preserve editor visibility. Only code, logic,
+  and underlying nonvisual systems may lack a visual editor representation.
+  Verify the rendered editor result before handing off visual authoring work.
 * Existing authoritative C++ systems remain stable libraries. This rule does
   not authorize a wholesale migration of completed mechanics into Graph.
 * Codex may close or open Unreal Editor whenever needed without asking again, but must

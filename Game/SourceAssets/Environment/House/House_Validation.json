@@ -1,0 +1,39 @@
+{
+  "reopened_file": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\House\\USUM_House_Variants.blend",
+  "active_scene": "House_Comparison",
+  "variants": {
+    "Proportional": {
+      "parts": 287,
+      "triangles": 3458,
+      "dimensions": [
+        12.088,
+        10.057,
+        6.255
+      ],
+      "mesh_issues": [],
+      "packed_textures": {
+        "T_Proportional_Wood": true,
+        "T_Proportional_Base": true,
+        "T_Proportional_Roof": true,
+        "T_Proportional_Siding": true
+      }
+    },
+    "Compact": {
+      "parts": 287,
+      "triangles": 3458,
+      "dimensions": [
+        8.945,
+        7.644,
+        6.248
+      ],
+      "mesh_issues": [],
+      "packed_textures": {
+        "T_Compact_Base": true,
+        "T_Compact_Roof": true,
+        "T_Compact_Siding": true,
+        "T_Compact_Wood": true
+      }
+    }
+  },
+  "dirty": false
+}

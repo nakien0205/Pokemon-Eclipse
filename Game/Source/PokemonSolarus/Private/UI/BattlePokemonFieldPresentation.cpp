@@ -348,6 +348,16 @@ void FBattlePokemonFieldPresentation::HideSide(const EBattleSide Side)
 	}
 }
 
+UPaperFlipbookComponent* FBattlePokemonFieldPresentation::GetFieldSpriteComponent(
+	const EBattleSide Side) const
+{
+	if (APaperFlipbookActor* Actor = GetActor(Side); IsValid(Actor))
+	{
+		return Actor->GetRenderComponent();
+	}
+	return nullptr;
+}
+
 void FBattlePokemonFieldPresentation::ClearPendingSwitches()
 {
 	PendingPlayerFlipbook.Reset();

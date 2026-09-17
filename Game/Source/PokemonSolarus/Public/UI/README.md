@@ -54,12 +54,35 @@ timing or Battle facts.
 ### Pokemon transition presentation
 
 * `BattlePokemonTransitionPresenter.h`
+* `BattlePokemonTransitionAudioSettings.h`
+* `BattlePokemonTrainerActor.h`
+* `BattlePokemonBallActor.h`
+* `BattlePokemonExplosionActor.h`
+* `BattlePokemonTransitionPresenterActor.h`
 * `BattlePokemonTransitionSettings.h`
 
 The presenter is a narrow UObject adapter around the private shared field-sprite
-presentation. The settings expose the prototype Animations On/Off choice and
-five validated timing values under Project Settings -> Pokemon Solarus ->
-Battle Transition. Each active coordinator receives an immutable timing copy.
+presentation and the one tagged authored presenter placed in FoundationMap.
+`ABattlePokemonTrainerActor` owns one Blueprint-editable, editor-visible
+trainer/player sprite, its feet-root, hand/framing/storage anchors, and side
+camera timing. Separate player
+and opponent Blueprint assets derive from it. `ABattlePokemonTransitionPresenterActor`
+coordinates shared camera blending, actor bindings, semantic
+cue dispatch, and owner-editable audio assignments.
+`ABattlePokemonBallActor` independently owns the
+closed-ball preview, release/impact anchors, arc, flight timing, and playback.
+`ABattlePokemonExplosionActor` independently owns the release-burst preview,
+duration, placement, size, and rotation. FoundationMap binds a separate ball
+and explosion for each side; neither is attached to a trainer or controller.
+Transition SoundWaves are
+real Content Browser assets assigned on the presenter Blueprint defaults; the
+audio settings map species IDs to the five current playable Pokemon cries. Its
+`BattleCamera` (displayed as Battle Main Camera) and
+`BattleSwitchCamera` references bind the two directly editable map cameras.
+Transitions do not overwrite their transforms. The settings expose the prototype Animations On/Off choice and
+five validated text/checkpoint timing values under Project Settings -> Pokemon
+Solarus -> Battle Transition. Each active coordinator receives an immutable
+timing copy.
 
 ### Player controller and input
 

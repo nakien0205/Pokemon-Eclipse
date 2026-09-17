@@ -95,6 +95,12 @@ Presentation-related Battle tests include:
 * `BattleHUDProductionLifecycleTests.cpp`
 * `BattlePresentationAdapterTests.cpp`
 * `BattleRuntimePresentationTests.cpp`
+* `BattlePokemonTransitionCoordinatorTests.cpp`
+* `BattlePokemonTransitionCameraTests.cpp`
+* `BattlePokemonTransitionAuthoredContentTests.cpp`
+* `BattlePokemonTransitionAudioTests.cpp`
+* `BattlePokemonTransitionBallTests.cpp`
+* `BattlePokemonTransitionReleaseVFXTests.cpp`
 
 Use these for functional UI code-behind, presentation adaptation, HUD lifecycle, or Battle runtime-to-UI integration.
 

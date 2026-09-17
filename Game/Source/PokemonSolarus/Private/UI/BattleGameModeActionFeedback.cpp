@@ -6,12 +6,20 @@
 #include "Battle/BattleMajorStatus.h"
 #include "Battle/BattleMoveDisplayResolver.h"
 #include "Battle/BattleSnapshot.h"
+#include "Battle/BattleVolatile.h"
 #include "UI/BattleHUDWidget.h"
 #include "UI/BattlePlayerController.h"
 #include "UI/BattlePokemonFieldPresentation.h"
 
 namespace BattleGameModeActionFeedbackPrivate
 {
+	enum class EConfusionActionFeedback : uint8
+	{
+		None,
+		Active,
+		Ended
+	};
+
 	const FBattleObservedBattler* FindBattler(
 		const FBattleSnapshot& Primary,
 		const FBattleSnapshot& Fallback,
@@ -56,6 +64,85 @@ namespace BattleGameModeActionFeedbackPrivate
 		const FBattleObservedBattler* Target = BeforeSnapshot.FindObservedBattler(
 			Event.GetTargets()[0].BattlerId);
 		return Target != nullptr && Target->MajorStatusId.IsValid();
+	}
+
+	bool TryClassifyConfusionActionFeedback(
+		const FBattleLockedAction& Action,
+		const TConstArrayView<FBattleEvent> Events,
+		EConfusionActionFeedback& OutFeedback,
+		bool& bOutSelfHit)
+	{
+		OutFeedback = EConfusionActionFeedback::None;
+		bOutSelfHit = false;
+		int32 ActiveCount = 0;
+		int32 EndedCount = 0;
+		int32 SelfHitCount = 0;
+		for (const FBattleEvent& Event : Events)
+		{
+			if (Event.GetActionId() != Action.ActionId
+				|| Event.GetAffectedConditionId()
+					!= TOptional<FConditionId>(FBattleVolatileRules::GetConfusionId()))
+			{
+				continue;
+			}
+			if (Event.GetCause() != EBattleEventCause::Rule)
+			{
+				continue;
+			}
+			if (Event.GetVisibility().Level != EBattleVisibilityLevel::Public
+				|| Event.GetSource().BattlerId
+					!= Action.Decision.GetActingBattlerId())
+			{
+				return false;
+			}
+			if (Event.GetType() == EBattleEventType::RandomCheck)
+			{
+				if (!Event.GetNumericBefore().IsSet()
+					|| !Event.GetNumericAfter().IsSet()
+					|| !Event.GetNumericDelta().IsSet()
+					|| Event.GetNumericBefore().GetValue() != 0
+					|| Event.GetNumericAfter().GetValue() < 0
+					|| Event.GetNumericAfter().GetValue() > 99
+					|| Event.GetNumericDelta().GetValue() != 99)
+				{
+					return false;
+				}
+				++ActiveCount;
+				continue;
+			}
+			if (Event.GetType() == EBattleEventType::EffectPrevented)
+			{
+				if (Event.GetNumericBefore().IsSet()
+					|| Event.GetNumericAfter().IsSet()
+					|| Event.GetNumericDelta().IsSet())
+				{
+					return false;
+				}
+				++SelfHitCount;
+				continue;
+			}
+			if (Event.GetType() != EBattleEventType::StatusChanged
+				|| Event.GetNumericBefore() != TOptional<int64>(1)
+				|| Event.GetNumericAfter() != TOptional<int64>(0)
+				|| Event.GetNumericDelta() != TOptional<int64>(-1))
+			{
+				return false;
+			}
+			++EndedCount;
+		}
+		if (ActiveCount > 1 || EndedCount > 1 || SelfHitCount > 1
+			|| (ActiveCount > 0 && EndedCount > 0)
+			|| (SelfHitCount > 0 && ActiveCount != 1))
+		{
+			return false;
+		}
+		OutFeedback = ActiveCount == 1
+			? EConfusionActionFeedback::Active
+			: EndedCount == 1
+				? EConfusionActionFeedback::Ended
+				: EConfusionActionFeedback::None;
+		bOutSelfHit = SelfHitCount == 1;
+		return true;
 	}
 }
 
@@ -126,26 +213,55 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 		OutError = TEXT("The Fight action actor name could not be resolved.");
 		return false;
 	}
+	EConfusionActionFeedback ConfusionFeedback = EConfusionActionFeedback::None;
+	bool bConfusionSelfHit = false;
+	if (!TryClassifyConfusionActionFeedback(
+			Action, Events, ConfusionFeedback, bConfusionSelfHit))
+	{
+		OutError = TEXT("The Confusion action facts are invalid or ambiguous.");
+		return false;
+	}
+	if (ConfusionFeedback == EConfusionActionFeedback::Active)
+	{
+		Messages.Add(FText::Format(NSLOCTEXT(
+			"BattleGameModeActionFeedback", "ConfusionActive", "{0} is confused!"),
+			ActorName));
+	}
+	else if (ConfusionFeedback == EConfusionActionFeedback::Ended)
+	{
+		Messages.Add(FText::Format(NSLOCTEXT(
+			"BattleGameModeActionFeedback", "ConfusionEnded",
+			"{0} snapped out of its confusion!"), ActorName));
+	}
 
 	if (MoveUsedEvent == nullptr)
 	{
-		bool bStatusPreventionHandled = false;
-		FText StatusPreventionMessage;
-		if (!TryBuildMajorStatusActionPreventionFeedback(
-				Action,
-				BeforeSnapshot,
-				Events,
-				bStatusPreventionHandled,
-				StatusPreventionMessage,
-				OutError))
+		if (bConfusionSelfHit)
 		{
-			return false;
+			Messages.Add(NSLOCTEXT(
+				"BattleGameModeActionFeedback", "ConfusionSelfHit",
+				"It hurt itself in its confusion!"));
 		}
-		Messages.Add(bStatusPreventionHandled
-			? StatusPreventionMessage
-			: FText::Format(NSLOCTEXT(
-				"BattleGameModeActionFeedback", "ActionCanceled",
-				"{0} couldn't move!"), ActorName));
+		else
+		{
+			bool bStatusPreventionHandled = false;
+			FText StatusPreventionMessage;
+			if (!TryBuildMajorStatusActionPreventionFeedback(
+					Action,
+					BeforeSnapshot,
+					Events,
+					bStatusPreventionHandled,
+					StatusPreventionMessage,
+					OutError))
+			{
+				return false;
+			}
+			Messages.Add(bStatusPreventionHandled
+				? StatusPreventionMessage
+				: FText::Format(NSLOCTEXT(
+					"BattleGameModeActionFeedback", "ActionCanceled",
+					"{0} couldn't move!"), ActorName));
+		}
 	}
 	else
 	{

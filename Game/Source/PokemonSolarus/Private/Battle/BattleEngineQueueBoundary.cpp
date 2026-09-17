@@ -592,6 +592,7 @@ namespace BattleEngineQueueBoundaryPrivate
 				static_cast<int64>(DrawRecord.Draw.InclusiveMinimum),
 				static_cast<int64>(DrawRecord.Draw.Result),
 				static_cast<int64>(DrawRecord.Draw.InclusiveMaximum),
+				TOptional<FConditionId>(),
 				EBattleVisibilityLevel::CoreOnly));
 			if (DrawRecord.bActivated
 				&& !TryAppendItemActivationForPhase(

@@ -986,6 +986,7 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 			bool bVolatileDeniedAction = false;
 			bool bConfusionSelfHit = false;
 			bool bVolatileRemoved = false;
+			bool bConfusionRemoved = false;
 			auto RemoveVolatile = [&](const FConditionId& VolatileId) -> bool
 			{
 				if (!TryCleanupVolatileTriggers(
@@ -1002,6 +1003,8 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 						return Condition.ConditionId == VolatileId;
 					});
 				bVolatileRemoved = true;
+				bConfusionRemoved |= VolatileId
+					== FBattleVolatileRules::GetConfusionId();
 				return true;
 			};
 
@@ -1106,10 +1109,12 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 							ResolutionId,
 							Action,
 							EBattleEventType::RandomCheck,
-							EBattleEventCause::Rule,
-							static_cast<int64>(Gate.Draw.InclusiveMinimum),
-							static_cast<int64>(Gate.Draw.Result),
-							static_cast<int64>(Gate.Draw.InclusiveMaximum)));
+						EBattleEventCause::Rule,
+						static_cast<int64>(Gate.Draw.InclusiveMinimum),
+						static_cast<int64>(Gate.Draw.Result),
+						static_cast<int64>(Gate.Draw.InclusiveMaximum),
+						TOptional<FConditionId>(
+							FBattleVolatileRules::GetConfusionId())));
 					}
 					bConfusionSelfHit = Gate.Outcome
 						== EBattleVolatileActionOutcome::ConfusionSelfHit;
@@ -1180,7 +1185,11 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 					EBattleEventCause::Rule,
 					static_cast<int64>(1),
 					static_cast<int64>(0),
-					static_cast<int64>(-1)));
+					static_cast<int64>(-1),
+					bConfusionRemoved
+						? TOptional<FConditionId>(
+							FBattleVolatileRules::GetConfusionId())
+						: TOptional<FConditionId>()));
 			}
 
 			if (bConfusionSelfHit)
@@ -1462,7 +1471,14 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 					ResolutionId,
 					Action,
 					EBattleEventType::EffectPrevented,
-					EBattleEventCause::Rule));
+					EBattleEventCause::Rule,
+					TOptional<int64>(),
+					TOptional<int64>(),
+					TOptional<int64>(),
+					bConfusionSelfHit
+						? TOptional<FConditionId>(
+							FBattleVolatileRules::GetConfusionId())
+						: TOptional<FConditionId>()));
 				Events.Add(MakeActionDetailEvent(
 					Projection,
 					ResolutionId,

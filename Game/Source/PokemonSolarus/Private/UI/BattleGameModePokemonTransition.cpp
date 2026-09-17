@@ -186,7 +186,7 @@ bool ABattleGameMode::TryEnsurePokemonTransitionCoordinator(FString& OutError)
 	}
 	if (PokemonTransitionPresenter)
 	{
-		PokemonTransitionPresenter->Initialize(PokemonFieldPresentation);
+		PokemonTransitionPresenter->Initialize(*World, PokemonFieldPresentation);
 	}
 	if (PokemonTransitionCoordinator)
 	{

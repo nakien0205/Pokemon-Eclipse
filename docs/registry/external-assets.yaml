@@ -14,7 +14,7 @@
 #   deprecated - retained as history after replacement
 
 version: 1
-last_updated: "2026-09-15"
+last_updated: "2026-09-16"
 
 governance:
   source_site: "The Sounds Resource"
@@ -164,9 +164,9 @@ assets:
 
   - id: pokemon_sun_moon_attack_move_sfx_tsr
     name: "Pokemon Sun/Moon Attack Move Sound Effects"
-    status: proposed
-    use_scope: "Exact allowlisted battle move cues only."
-    authorization: "No import or use until each file and cue placement receives explicit project-owner approval."
+    status: approved
+    use_scope: "Four local Battle Pokemon transition SoundWaves derived from exact owner-selected segments of two source files; existing move-cue candidates remain audition-only."
+    authorization: "Project owner approved the exact transition source files, cuts, local import, and playback on 2026-09-16. Assets must remain untracked and excluded from source control, packaging, release, and public distribution. No other file or cue placement is authorized by this approval."
     decision_refs: []
     local_folder_label: "Gen 7 Moves SFX"
     local_inventory:
@@ -187,7 +187,32 @@ assets:
     rights:
       source_game_notice: "Pokemon Sun and Pokemon Moon ©2016 Pokemon. ©1995–2016 Nintendo/Creatures Inc./GAME FREAK inc."
       uploader_role: "Extractor/uploader provenance and courtesy credit; not recorded as underlying rights owner or licensor."
-      clearance: "Not established by the archive or this registry."
+      clearance: "Not established by the archive or this registry. Approved only for the exact documented local playable scope."
+    approved_transition_cues:
+      - relative_path: "In-Battle Recall Switch Pokeball.mp3"
+        source_sha256: "795487205d5d4596eaa42ff25c4ec5ba927dab239f5646f8b0f2ab0b77cbfee9"
+        source_bytes: 162499
+        outputs:
+          - cue: "Ball Throw"
+            source_segment_seconds: "0.00-0.63"
+            destination_object_path: "/Game/Presentation/Battle/PokemonTransition/Audio/SFX/SW_Transition_BallThrow.SW_Transition_BallThrow"
+            derived_wav_sha256: "8138729e532fde3fd343d7440cae895add242d6f94ffd404936bad141efef564"
+          - cue: "Ball Open"
+            source_segment_seconds: "0.80-1.40"
+            destination_object_path: "/Game/Presentation/Battle/PokemonTransition/Audio/SFX/SW_Transition_BallOpen.SW_Transition_BallOpen"
+            derived_wav_sha256: "6ba37d3c4956d0a50907bba02bbd63d86b993faeb2de35d1649b22b098664cbe"
+      - relative_path: "In-Battle Recall Switch Alive.mp3"
+        source_sha256: "c562843fbd90f34ca8063673ced57187b481257d39b241a5c2478be70adc2f06"
+        source_bytes: 191750
+        outputs:
+          - cue: "Materialization Energy"
+            source_segment_seconds: "0.00-0.30"
+            destination_object_path: "/Game/Presentation/Battle/PokemonTransition/Audio/SFX/SW_Transition_Materialization.SW_Transition_Materialization"
+            derived_wav_sha256: "cbc2b7001afcdab287f0a52d029f15951b182da156f88dc9f1a8afe3e9e04922"
+          - cue: "Pokemon Reveal"
+            source_segment_seconds: "0.64-2.00"
+            destination_object_path: "/Game/Presentation/Battle/PokemonTransition/Audio/SFX/SW_Transition_RevealAccent.SW_Transition_RevealAccent"
+            derived_wav_sha256: "18ab518878546c867dfa8725725d8592b0ee8e25eeba44ca395e23baec0de5ac"
     initial_candidate_files:
       - move_id: Flamethrower
         cue_id: "gen7_flamethrower_main"
@@ -238,9 +263,9 @@ assets:
 
   - id: pokemon_ultra_sun_ultra_moon_cries_tsr
     name: "Pokemon Ultra Sun/Ultra Moon Pokemon Cries, Generations 1–7"
-    status: deferred
-    use_scope: "None. Recorded for future discovery only; cries are outside the current approved move-cue scope."
-    authorization: "Not approved for import, cook, playback, repository inclusion, or distribution."
+    status: approved
+    use_scope: "Five exact normal-form local cries for the current playable Battle Pokemon transition presentation: Venusaur, Charizard, Blastoise, Ninetales, and Gyarados."
+    authorization: "Project owner approved the five exact files for local import and Pokemon Reveal playback on 2026-09-16. Assets must remain untracked and excluded from source control, packaging, release, and public distribution. No forms or other cries are authorized."
     decision_refs: []
     local_folder_label: "Gen 7 Cry SFX"
     local_inventory:
@@ -266,7 +291,33 @@ assets:
       accessed_on: "2026-08-26"
     rights:
       uploader_role: "Extractor/uploader provenance and optional courtesy credit."
-      clearance: "Not established by the archive or this registry."
+      clearance: "Not established by the archive or this registry. Approved only for the exact documented local playable scope."
+    approved_cries:
+      - species_id: "Species.Venusaur"
+        relative_path: "Gen 1/003 - Venusaur.wav"
+        sha256: "e11a6131e36d2d214f7175159da90128e02d7411d3173c660c237e9360c70dbe"
+        bytes: 69676
+        destination_object_path: "/Game/Presentation/Battle/PokemonTransition/Audio/Cries/SW_Cry_Venusaur.SW_Cry_Venusaur"
+      - species_id: "Species.Charizard"
+        relative_path: "Gen 1/006 - Charizard.wav"
+        sha256: "498010c4568871e5332fb22526e73931bde7cae21ce3e6e42ac6e40b56662982"
+        bytes: 65580
+        destination_object_path: "/Game/Presentation/Battle/PokemonTransition/Audio/Cries/SW_Cry_Charizard.SW_Cry_Charizard"
+      - species_id: "Species.Blastoise"
+        relative_path: "Gen 1/009 - Blastoise.wav"
+        sha256: "59acc1cf27ee53a7c0e1eeac628f1a761477ce60d5bd74928937f69e81792d5f"
+        bytes: 71724
+        destination_object_path: "/Game/Presentation/Battle/PokemonTransition/Audio/Cries/SW_Cry_Blastoise.SW_Cry_Blastoise"
+      - species_id: "Species.Ninetales"
+        relative_path: "Gen 1/038 - Ninetales.wav"
+        sha256: "28d96aefb18eae484de247ab6455d581e899c6a9603160b30d68563aeeaf168a"
+        bytes: 84012
+        destination_object_path: "/Game/Presentation/Battle/PokemonTransition/Audio/Cries/SW_Cry_Ninetales.SW_Cry_Ninetales"
+      - species_id: "Species.Gyarados"
+        relative_path: "Gen 1/130 - Gyarados.wav"
+        sha256: "81fc68c8214c014abfd3c8496ee8ffc30e5ce3da536e2d3d75b2c4a42dea6454"
+        bytes: 71724
+        destination_object_path: "/Game/Presentation/Battle/PokemonTransition/Audio/Cries/SW_Cry_Gyarados.SW_Cry_Gyarados"
 
   - id: pokemon_sun_moon_jingles_tsr
     name: "Pokemon Sun/Moon Jingles"

@@ -200,7 +200,7 @@ void FBattlePokemonTransitionCoordinator::PrepareRuntimeLeg(
 		RuntimeLeg.Leg.IncomingSpeciesFormId,
 		Error);
 	if (RuntimeLeg.bIncomingPrepared && bApplyHidden
-		&& !BoundPresenter->TryApplyRecallCapture(RuntimeLeg.Leg.Side, Error))
+		&& !BoundPresenter->TryApplyIncomingHidden(RuntimeLeg.Leg.Side, Error))
 	{
 		RuntimeLeg.bIncomingPrepared = false;
 		BoundPresenter->HideSide(RuntimeLeg.Leg.Side);
@@ -222,12 +222,24 @@ void FBattlePokemonTransitionCoordinator::StartCurrentLeg()
 		return;
 	}
 	const FRuntimeLeg& RuntimeLeg = RuntimeLegs[CurrentLegIndex];
+	if (UBattlePokemonTransitionPresenter* BoundPresenter = Presenter.Get())
+	{
+		BoundPresenter->BeginTransitionLeg(
+			RuntimeLeg.Leg.Side,
+			RuntimeLeg.Leg.bIncludeRecall,
+			bAnimationsEnabled);
+	}
 	if (RuntimeLeg.Leg.bIncludeRecall)
 	{
 		BeginLine(EBattlePokemonTransitionPhase::RecallText, RuntimeLeg.Leg.RecallText);
 	}
 	else
 	{
+		if (UBattlePokemonTransitionPresenter* BoundPresenter = Presenter.Get())
+		{
+			BoundPresenter->BeginSendOut(
+				RuntimeLeg.Leg.Side, bAnimationsEnabled);
+		}
 		BeginLine(EBattlePokemonTransitionPhase::SendOutText, RuntimeLeg.Leg.SendOutText);
 	}
 }
@@ -375,6 +387,11 @@ void FBattlePokemonTransitionCoordinator::AdvanceToNextCheckpoint(
 	if (Phase == EBattlePokemonTransitionPhase::RecallText)
 	{
 		ApplyRecallCapture(RuntimeLeg);
+		if (UBattlePokemonTransitionPresenter* BoundPresenter = Presenter.Get())
+		{
+			BoundPresenter->BeginSendOut(
+				RuntimeLeg.Leg.Side, bAnimationsEnabled);
+		}
 		BeginLine(
 			EBattlePokemonTransitionPhase::SendOutText,
 			RuntimeLeg.Leg.SendOutText);
@@ -387,6 +404,75 @@ void FBattlePokemonTransitionCoordinator::AdvanceToNextCheckpoint(
 	}
 
 	ApplyPokemonReveal(RuntimeLeg);
+	BeginSettleAndReturn(RuntimeLeg);
+}
+
+void FBattlePokemonTransitionCoordinator::BeginSettleAndReturn(
+	FRuntimeLeg& RuntimeLeg)
+{
+	float ReturnSeconds = 0.0f;
+	if (UBattlePokemonTransitionPresenter* BoundPresenter = Presenter.Get())
+	{
+		ReturnSeconds = BoundPresenter->BeginSettleAndReturn(
+			RuntimeLeg.Leg.Side, bAnimationsEnabled);
+	}
+	if (!FMath::IsFinite(ReturnSeconds) || ReturnSeconds <= 0.0f)
+	{
+		if (UBattlePokemonTransitionPresenter* BoundPresenter = Presenter.Get())
+		{
+			BoundPresenter->CompleteSettleAndReturn(RuntimeLeg.Leg.Side);
+		}
+		FinishCurrentLeg();
+		return;
+	}
+	if (PhaseSerial == MAX_uint64)
+	{
+		CompleteImmediately();
+		return;
+	}
+	Phase = EBattlePokemonTransitionPhase::SettleAndReturn;
+	bActiveLineReadable = false;
+	ActiveHUDLineSerial = 0;
+	++PhaseSerial;
+	UWorld* BoundWorld = World.Get();
+	if (!BoundWorld)
+	{
+		CompleteImmediately();
+		return;
+	}
+	const uint64 CapturedSequenceToken = SequenceToken;
+	const uint64 CapturedPhaseSerial = PhaseSerial;
+	BoundWorld->GetTimerManager().SetTimer(
+		SettleTimer,
+		FTimerDelegate::CreateLambda(
+			[this, CapturedSequenceToken, CapturedPhaseSerial]()
+			{
+				HandleSettleComplete(CapturedSequenceToken, CapturedPhaseSerial);
+			}),
+		ReturnSeconds,
+		false);
+}
+
+void FBattlePokemonTransitionCoordinator::HandleSettleComplete(
+	const uint64 CapturedSequenceToken,
+	const uint64 CapturedPhaseSerial)
+{
+	if (!MatchesActiveCallback(CapturedSequenceToken, CapturedPhaseSerial)
+		|| Phase != EBattlePokemonTransitionPhase::SettleAndReturn
+		|| !RuntimeLegs.IsValidIndex(CurrentLegIndex))
+	{
+		return;
+	}
+	if (UBattlePokemonTransitionPresenter* BoundPresenter = Presenter.Get())
+	{
+		BoundPresenter->CompleteSettleAndReturn(
+			RuntimeLegs[CurrentLegIndex].Leg.Side);
+	}
+	FinishCurrentLeg();
+}
+
+void FBattlePokemonTransitionCoordinator::FinishCurrentLeg()
+{
 	++CurrentLegIndex;
 	if (RuntimeLegs.IsValidIndex(CurrentLegIndex))
 	{
@@ -423,7 +509,10 @@ void FBattlePokemonTransitionCoordinator::ApplyPokemonReveal(
 	{
 		FString Error;
 		if (!RuntimeLeg.bIncomingPrepared
-			|| !BoundPresenter->TryRevealIncoming(RuntimeLeg.Leg.Side, Error))
+		|| !BoundPresenter->TryRevealIncoming(
+			RuntimeLeg.Leg.Side,
+			RuntimeLeg.Leg.IncomingSpeciesFormId,
+			Error))
 		{
 			BoundPresenter->HideSide(RuntimeLeg.Leg.Side);
 			UE_LOG(LogBattlePokemonTransitionCoordinator, Warning,
@@ -452,10 +541,23 @@ void FBattlePokemonTransitionCoordinator::CompleteImmediately()
 		(void)BoundHUD->ForceCompletePokemonTransitionLine(ActiveHUDLineSerial);
 		BoundHUD->EndPokemonTransitionLine(ActiveHUDLineSerial);
 	}
-	for (int32 Index = FMath::Max(CurrentLegIndex, 0); Index < RuntimeLegs.Num(); ++Index)
+	int32 FirstUnrevealedIndex = FMath::Max(CurrentLegIndex, 0);
+	if (Phase == EBattlePokemonTransitionPhase::SettleAndReturn
+		&& RuntimeLegs.IsValidIndex(CurrentLegIndex))
+	{
+		if (UBattlePokemonTransitionPresenter* BoundPresenter = Presenter.Get())
+		{
+			BoundPresenter->CompleteSettleAndReturn(
+				RuntimeLegs[CurrentLegIndex].Leg.Side);
+		}
+		FirstUnrevealedIndex = CurrentLegIndex + 1;
+	}
+	for (int32 Index = FirstUnrevealedIndex; Index < RuntimeLegs.Num(); ++Index)
 	{
 		FRuntimeLeg& RuntimeLeg = RuntimeLegs[Index];
-		if (RuntimeLeg.Leg.bIncludeRecall)
+		const bool bRecallStillPending = Index != CurrentLegIndex
+			|| Phase == EBattlePokemonTransitionPhase::RecallText;
+		if (RuntimeLeg.Leg.bIncludeRecall && bRecallStillPending)
 		{
 			ApplyRecallCapture(RuntimeLeg);
 		}
@@ -480,6 +582,10 @@ void FBattlePokemonTransitionCoordinator::CompleteActiveSequence()
 	bActiveLineReadable = false;
 	bAnimationsEnabled = true;
 	ActiveHUDLineSerial = 0;
+	if (UBattlePokemonTransitionPresenter* BoundPresenter = Presenter.Get())
+	{
+		BoundPresenter->CompletePresentation();
+	}
 	if (CompletionToRun)
 	{
 		CompletionToRun();
@@ -493,10 +599,12 @@ void FBattlePokemonTransitionCoordinator::ClearTimers()
 		BoundWorld->GetTimerManager().ClearTimer(ReadableFallbackTimer);
 		BoundWorld->GetTimerManager().ClearTimer(CheckpointHoldTimer);
 		BoundWorld->GetTimerManager().ClearTimer(PhaseTimeoutTimer);
+		BoundWorld->GetTimerManager().ClearTimer(SettleTimer);
 	}
 	ReadableFallbackTimer.Invalidate();
 	CheckpointHoldTimer.Invalidate();
 	PhaseTimeoutTimer.Invalidate();
+	SettleTimer.Invalidate();
 }
 
 void FBattlePokemonTransitionCoordinator::ClearActiveLine()

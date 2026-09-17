@@ -41,6 +41,8 @@ pinned submodule identity but does not contain the media.
 | `Game/Content/UI/Battle/assets/move-status-home.uasset` | `hexparrot/pokemon-assets`, `assets/img/symbols` | Move-category presentation in the move-tile flow | Local-only. Do not copy or commit. |
 | `Game/Content/UI/Battle/SFX/SEQ_SE_DECIDE1.uasset` | Pokémon Black/White sound effects via The Sounds Resource | `WBP_BattleCommandUI` command-selection feedback | Local-only. Do not copy or commit. |
 | `Game/Content/UI/Battle/SFX/select.uasset` | Pokémon Black/White sound effects via The Sounds Resource | `WBP_BattleCommandUI` command-selection feedback | Local-only. Do not copy or commit. |
+| `Game/SourceAssets/Presentation/Battle/PokemonTransition/Audio/` | Owner-approved local derivatives of Pokémon Sun/Moon transition SFX and exact normal-form Pokémon cries | Editable local source audio for the Battle Pokémon transition presenter | Local-only. Do not copy or commit. |
+| `Game/Content/Presentation/Battle/PokemonTransition/Audio/` | Imported derivatives of the approved transition audio sources | Ball throw/open, materialization/reveal accents, and five current playable Pokémon cries | Local-only. Do not copy or commit. |
 
 ## What remains in Git
 

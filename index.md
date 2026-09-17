@@ -47,6 +47,12 @@ Prefer editable source data over generated/imported assets.
 - `Game/Content/Art/Pokemon/` — imported Paper2D Pokemon assets.
 - `Game/Content/Python/` — Unreal Editor Python tooling.
 
+For StartTown overworld work:
+
+- `docs/starttown-camera-editing.md` — independent placed camera and its editor settings.
+- `docs/starttown-player-animation.md` — grid walking/running, flipbook settings, and focused PIE evidence.
+- `Game/Tools/Overworld/blueprints/` — bounded Blueprint graph source.
+
 Do not broadly scan `.uasset` or `.umap` files.
 
 ## Pokemon sprite pipeline

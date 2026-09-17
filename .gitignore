@@ -230,3 +230,5 @@ Game/Content/UI/TypeIcons/
 Game/Content/UI/Battle/assets/move-physical-home.uasset
 Game/Content/UI/Battle/assets/move-special-home.uasset
 Game/Content/UI/Battle/assets/move-status-home.uasset
+Game/SourceAssets/Presentation/Battle/PokemonTransition/Audio/
+Game/Content/Presentation/Battle/PokemonTransition/Audio/

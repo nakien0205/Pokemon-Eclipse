@@ -16,6 +16,37 @@ The owner approved the following gameplay decisions on 2026-09-15:
 - Confirm or Cancel may skip eligible presentation after the active line is
   readable, and every skip lands on a stable checkpoint.
 
+### 2026-09-15 owner camera and editor-visibility amendment
+
+The owner explicitly replaced the single-camera authoring restriction: rename
+the existing camera `BattleMainCamera`, add `BattleSwitchCamera`, and blend the
+view to the switch camera for transitions before restoring the main view.
+Both camera actors remain directly editable/pilotable in FoundationMap; runtime
+presentation must not overwrite their authored transforms. The current two
+sides share the switch view. This amendment supersedes older single-camera and
+per-side camera-transform wording below, including acceptance criterion 7; it
+does not authorize a shot library or change any gameplay/sequence checkpoint.
+
+Both trainer sprites must be visible in the level editor without PIE. All
+player-visible content needs a real preview in its appropriate authoring view
+(level/Blueprint viewport, WBP Designer, or asset/material preview). Runtime
+visibility gates must preserve those editor previews. Final height, scale and
+camera composition remain owner-editable and owner-approved.
+
+### 2026-09-16 owner release-VFX amendment
+
+The owner replaced the earlier visible ball-opening direction. The closed ball
+now reaches the release point, disappears in an explosion, and does not hinge or
+open. The approved readable order is: small blocky cyan-white flash, larger
+blocky burst, largest blocky explosion, then formation of the actual incoming
+Pokemon field sprite. Formation must use the resolved front or back sprite for
+that species/form, so it cannot be one baked generic silhouette sequence.
+
+The existing internal `Ball Open` cue and `BallOpenLocation` name remain a
+compatibility seam for timing and placement; visually they mean release impact,
+not an opening shell. This amendment supersedes visible-opening, generic energy
+mass, and generic silhouette wording below where those conflict.
+
 ## 1. Overview
 
 This feature defines the player-visible presentation used when a trainer recalls
@@ -40,10 +71,9 @@ The player and opposing trainer use the same behavioral sequence and cue
 contract. Their exact trainer pose, camera framing, ball path, timing offsets,
 and composition remain independently owner-editable.
 
-The first playable implementation must work with the battle's existing single
-camera. It may move that camera to reveal a trainer, follow the action, and
-return to the normal battle position. It must not require camera cuts or a
-second camera.
+The current playable implementation uses the existing `BattleMainCamera` for
+normal battle and a separately authored `BattleSwitchCamera` for transitions,
+as required by the owner amendment above.
 
 ## 2. Player Experience Goal
 
@@ -394,36 +424,30 @@ deployment.
 - The trainer enters the owner-authored throw state.
 - The Poke Ball detaches from the trainer hand at the semantic Throw Released
   cue, not at an arbitrary timer unrelated to the animation.
-- The ball travels toward a side-appropriate world-space opening location.
+- The ball travels toward a side-appropriate world-space release location.
 - Its path must have a readable arc or curve, spin, and sense of weight.
 - The first playable version does not require physical simulation.
 - Player and opponent trajectories may be composed differently.
 
-#### C. Ball opening
+#### C. Ball release explosion
 
-- At the Ball Opened cue, flight ends and the ball enters its open/release state.
-- The release VFX and release SFX begin at this cue.
-- White-hot cyan energy expands from the ball toward the Pokemon spawn anchor.
-- The ball may remain visible, become obscured by bloom, or begin its return
-  presentation according to owner-authored visuals.
+- At the legacy Ball Open cue, flight ends and the closed ball disappears into
+  its release explosion. No hinged or separated-shell opening is shown.
+- The release VFX and release SFX begin together at this cue.
+- The explosion plays the three approved blocky cyan-white stages in order:
+  small flash, larger burst, and largest explosion.
 
-#### D. Energy gathering
+#### D. Dynamic Pokemon formation
 
-- Cyan-white tendrils converge around the authoritative Pokemon spawn position.
-- Trails should be irregular and lively but flow softly instead of snapping like
-  aggressive conventional lightning.
-- Energy forms a bright, energetic mass or sphere.
-- The mass must not look like a perfectly solid object or a transformation shell.
+- After the largest explosion, the actual resolved incoming field sprite becomes
+  visible as a small cyan-white form and grows back to its authored size and
+  color.
+- Player presentation uses the authoritative back sprite and opponent
+  presentation uses the authoritative front sprite.
+- The effect must preserve the incoming species/form outline dynamically. A
+  generic baked Pokemon silhouette is not an acceptable replacement.
 
-#### E. Pokemon silhouette
-
-- The mass rapidly assumes the rough silhouette of the incoming Pokemon.
-- The silhouette is white-hot with cyan/light-blue bloom.
-- The phase is deliberately brief but long enough for the conversion to read.
-- The authoritative incoming species/form field animation is ready while still
-  hidden beneath or behind this presentation.
-
-#### F. Pokemon reveal and cry
+#### E. Pokemon reveal and cry
 
 - The luminous silhouette resolves into the normal side-appropriate Pokemon
   field sprite.
@@ -435,7 +459,7 @@ deployment.
 - The cry does not need to finish before control returns, but it must have been
   started or explicitly skipped because its asset is unavailable.
 
-#### G. Settle and return
+#### F. Settle and return
 
 - The trainer returns toward Idle.
 - The current camera returns to the normal battle viewpoint.
@@ -639,16 +663,16 @@ screen coordinate.
 
 ### 16.1 First playable version
 
-- Use the current battle camera.
+- Use `BattleMainCamera` and `BattleSwitchCamera` as authored level actors.
 - Begin from the normal battle viewpoint.
-- Move or reframe it enough to make the acting trainer readable.
+- Blend to the switch view, authored to make the acting trainer readable.
 - Keep the Pokemon, throw path, or materialization readable according to the
   current phase.
 - Return to the normal battle viewpoint before Required Completion.
-- Do not require a camera cut, second camera, or alternate viewpoint.
+- Do not move either camera actor or require a shot library.
 
-Player and opponent can use different movements or offsets while controlling the
-same camera.
+Player and opponent currently use the same switch camera, with independently
+editable blend durations. More viewpoints are not part of this change.
 
 ### 16.2 Future alternate viewpoints
 
@@ -660,7 +684,7 @@ hardcoded shot:
 - Frame Materialization;
 - Return to Battle.
 
-The first implementation maps these moments to movement of the current camera.
+The current implementation maps these moments to blends between the two cameras.
 A future camera presentation provider may select alternate viewpoints for the
 same moments. Recall, ball, materialization, sprite, and audio cues remain bound
 to world-space anchors and do not need to be rebuilt.
@@ -680,11 +704,11 @@ graphs, materials, or sounds.
 | Recall Transfer | Energy begins moving toward ball | Recall Capture | Conversion and bloom |
 | Recall Capture | Final energy reaches ball | Ball Exchange/Send-Out may fully proceed | Non-blocking recall tails |
 | Ball Throw | Ball detaches from hand | Ball Opened | Follow-through, camera movement, throw SFX |
-| Ball Open | Ball reaches release point | Materialization can begin | Release SFX and bloom |
-| Materialization Tendrils | Energy leaves the ball | Silhouette is formed | Bloom, camera framing |
-| Energy Mass | Energy gathers at spawn | Silhouette is formed | Tendrils and release tail |
-| Pokemon Silhouette | Mass becomes Pokemon-shaped | Normal sprite reveal | Bloom and cry lead-in if authored |
-| Pokemon Reveal | Normal sprite replaces silhouette | Required Completion | Cry, VFX decay, camera return |
+| Ball Open | Closed ball reaches release point and explodes | Dynamic formation can begin | Release SFX and blocky burst |
+| Materialization Tendrils | Compatibility cue after the explosion | Pokemon formation is underway | Materialization SFX and camera framing |
+| Energy Mass | Optional compatibility cue | Pokemon formation is underway | Release tail |
+| Pokemon Silhouette | Actual incoming field sprite begins forming | Normal sprite reveal | Cyan-white tint and cry lead-in if authored |
+| Pokemon Reveal | Actual sprite reaches its normal presentation | Required Completion | Cry, VFX decay, camera return |
 | Cry | Pokemon Reveal checkpoint | Does not block completion after starting | Reveal, return, harmless tails |
 
 Required cues must report completion or use a bounded fallback. Optional visual
@@ -853,8 +877,8 @@ Code must not overwrite these visual choices with hidden presentation constants.
 6. Initial deployment presents the opponent first, allows player preparation
    during the opponent's harmless visual tail, and keeps openings and cries
    readable.
-7. The first playable version works entirely through movement/reframing of the
-   current battle camera and requires no cut or alternate camera.
+7. The playable version uses the two editor-authored camera actors without
+   overwriting their transforms, and both trainers are visible outside PIE.
 8. The normal battle camera is restored before Required Completion.
 9. Text and animation phases automatically chain without mandatory
    acknowledgement presses.

@@ -978,6 +978,27 @@ bool FBattleSpecialEffectConfusionWithMajorStatusTest::RunTest(
 	}
 	TArray<FText> Messages;
 	if (!TestTrue(
+			TEXT("Full Fight feedback accepts a move-caused Confusion application"),
+			FBattleSpecialEffectFeedbackTestFixture::TryBuildFight(
+				*GameMode,
+				Confusion.Action,
+				Confusion.Before,
+				Confusion.After,
+				Confusion.Events,
+				Messages,
+				Error)))
+	{
+		AddError(Error);
+		return false;
+	}
+	TestEqual(TEXT("Full Confusion application feedback has two messages"),
+		Messages.Num(), 2);
+	TestEqual(
+		TEXT("Full Fight feedback preserves the affected-target Confusion wording"),
+		Messages.IsValidIndex(1) ? Messages[1].ToString() : FString(),
+		FString(TEXT("Blastoise became confused!")));
+	Messages.Reset();
+	if (!TestTrue(
 			TEXT("Confusion feedback builds for a major-status target"),
 			FBattleSpecialEffectFeedbackTestFixture::TryAppend(
 				*GameMode,
