@@ -49,8 +49,8 @@ Prefer editable source data over generated/imported assets.
 
 For StartTown overworld work:
 
-- `docs/starttown-camera-editing.md` — independent placed camera and its editor settings.
-- `docs/starttown-player-animation.md` — continuous ground movement, editable walk/run and flipbook settings, non-PIE checks, and owner PIE checklist.
+- `docs/editor-guides/overworld/starttown-camera.md` — independent placed camera and its editor settings.
+- `docs/editor-guides/overworld/starttown-movement.md` — continuous ground movement, editable walk/run and flipbook settings, non-PIE checks, and owner PIE checklist.
 - `Game/Tools/Overworld/blueprints/` — bounded Blueprint graph source.
 
 Do not broadly scan `.uasset` or `.umap` files.
@@ -59,11 +59,11 @@ Do not broadly scan `.uasset` or `.umap` files.
 
 - `Game/SourceAssets/Pokemon/` — large sprite atlas/manifest tree.
 - `Game/Tools/PokemonSpriteImporter/` — sprite download/conversion/import tooling and tests.
-- `docs/battle-field-sprite-editing.md` — editable field animation catalog,
+- `docs/editor-guides/battle/field-and-transition.md` — editable field animation catalog,
   map bindings, current source lookup, and owner PIE checklist.
-- `docs/registry/source-indexes/pokeapi-sprites.md` — standalone inventory and
+- `docs/asset-pipeline/source-indexes/pokeapi-sprites.md` — standalone inventory and
   lookup guide for the active PokeAPI animated-sprite source.
-- `docs/registry/restricted-assets.md` — local-only external-asset map and
+- `docs/asset-pipeline/restricted-assets.md` — local-only external-asset map and
   source-library index locations; consult it before inspecting or importing
   third-party Pokemon assets.
 
@@ -81,17 +81,18 @@ Read only the design document relevant to the task.
 ## Battle roadmap and completed mechanics
 
 - `design/gdd/systems-index.md` — current approved playable Battle roadmap.
-- `plan/battle_mechanics/` — completed Battle mechanics implementation packages for the existing foundation. Consult only when the current task depends on them. See `plan/battle_mechanics/README.md`.
-- `plan/battle_mechanics/reference/modern-rules-snapshot.md` — frozen modern-Pokémon rules reference.
+- `docs/archive/completed-roadmaps/battle-mechanics/` — completed Battle mechanics implementation packages for the existing foundation. Consult only when the current task depends on them. See `docs/archive/completed-roadmaps/battle-mechanics/README.md`.
+- `docs/archive/completed-roadmaps/battle-mechanics/reference/modern-rules-snapshot.md` — frozen modern-Pokémon rules reference.
 
-Use `production/session-state/active.md` to identify the current milestone and accepted design. Do not treat `plan/battle_mechanics/00-roadmap-index.md` as current project status.
+Use `production/session-state/active.md` to identify the current milestone and accepted design. Do not treat `docs/archive/completed-roadmaps/battle-mechanics/00-roadmap-index.md` as current project status.
 
 ## Architecture and technical docs
 
-- `docs/registry/architecture.yaml` — compact current architecture registry.
-- `docs/registry/architecture/` — accepted ADRs.
-- `docs/code-file-organization.md` — code/test organization rules.
-- `docs/engine-reference/` — version-pinned Unreal references.
+- `docs/architecture/architecture.yaml` — compact current architecture registry.
+- `docs/architecture/` — accepted ADRs.
+- `docs/engineering/code-file-organization.md` — code/test organization rules.
+- `docs/asset-pipeline/asset-creation.md` — current Blender-source asset-creation contract.
+- `docs/engineering/unreal/` — version-pinned Unreal references.
 - other `docs/*.md` — handoffs, detailed records, and historical evidence.
 
 Prefer `architecture.yaml` before opening full ADRs. Do not load historical docs by default.
@@ -99,8 +100,10 @@ Prefer `architecture.yaml` before opening full ADRs. Do not load historical docs
 ## Production
 
 - `production/session-state/active.md` — current active project state.
+- `production/acceptance/completed-milestones.md` — concise tracked record of
+  completed milestones; local session logs are transient and not authoritative.
 - `production/qa/` — bug/QA records.
-- `production/gate-checks/` — historical validation evidence.
+- `production/acceptance/gate-checks/` — historical validation evidence.
 - `production/epics/` — story/feature records.
 
 Only read QA, gate, or epic records when the task depends on them.

@@ -45,7 +45,7 @@ quests, procedural worlds, or a production content pipeline.
 
 ## Reference Layout
 
-The active files under `docs/engine-reference/unreal/` are lean, project-scoped
+The active files under `docs/engineering/unreal/` are lean, project-scoped
 UE 5.8.1 references. Earlier generic engine notes have been removed from the
 live tree and remain recoverable through Git history if historical context is
 ever required.
@@ -123,7 +123,7 @@ not a console-release target. Mouse and touch gameplay are unsupported.
 Prompts follow the most recent meaningful keyboard or gamepad input. Recognized
 controllers show matching glyphs; unknown controllers use generic gamepad
 prompts. The exact mappings and conflict rules live in
-`docs/engine-reference/unreal/modules/input.md`.
+`docs/engineering/unreal/modules/input.md`.
 
 ## Minimal Learning Path
 

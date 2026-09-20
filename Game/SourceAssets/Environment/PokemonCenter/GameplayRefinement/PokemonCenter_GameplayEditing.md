@@ -63,20 +63,17 @@ Nearby lamps, fences, landscaping, roads and characters are not included.
 
 ## Preservation and verification
 
-The accepted `../SketchfabBackbone/PokemonCenter_SketchfabBackbone.blend`
-remains unchanged (SHA-256
-`8519CAC756062BA538AFB0BEC08E2848F75179C98270D2400E5B593106383EAB`).
-The earlier `../PokemonCenter_Exterior_Core.blend`, its FBX and its four previews
-also retain their recorded hashes. Unsaved live Blender state was saved to
-separate dated preservation copies before opening this source.
+The final source is the only retained Pokemon Center source. The earlier first
+pass, Sketchfab-backbone source, their FBX/previews, and dated snapshots were
+removed after owner visual acceptance. Regenerate a SHA-256 after any future
+owner edit if a new preservation record is needed.
 
 `PokemonCenter_GameplayValidation.json` records passing source reopen,
 manifold/positive-volume/nondegenerate geometry, finite face UVs, unit scale,
 independent visible meshes, expected structural parts and FBX reimport checks.
 Reimport checks cover mesh/triangle counts, material slots, UV presence and
-per-part bounds within 0.0001 m. The 296 unchanged original meshes are also
-compared against the accepted source. These checks do not prove the absence of
-all inter-object intersections or replace owner visual acceptance.
+per-part bounds within 0.0001 m. These checks do not prove the absence of all
+inter-object intersections or replace owner visual acceptance.
 
 Fresh front/three-quarter renders were repeatedly inspected against the supplied
 game images; side/rear/top renders and the live Blender viewport were checked.
@@ -84,15 +81,11 @@ This caught and corrected new canopy-trim overlap and badge-rim interference.
 
 ## Recipes
 
-- `PokemonCenter_GameplayRefine.py`: creates this refinement from the accepted
-  saved backbone without writing to that source.
 - `PokemonCenter_GameplayReview.py`: review framing and the five PNG renders.
 - `PokemonCenter_GameplayValidate.py`: source/FBX checks and preservation proof.
 
-Run these with background Blender. Refine refuses an existing output unless
-`--replace-generated` is explicitly supplied; that option discards manual edits
-to the generated refinement, so save a separate variant first. Review takes the
-saved blend as input; Validate reopens it itself. Recipes depend on the adjacent
-preserved backbone helpers and parent `PokemonCenter_Geometry.py` /
-`PokemonCenter_Validate.py`. Editing the blend directly is supported and does
+Run these with background Blender. Review takes the saved blend as input;
+Validate reopens it itself. The final Blender source is directly editable;
+save a separately named owner variant before a material or geometry experiment.
+The remaining helpers are self-contained in this folder. Editing the blend does
 not require regeneration; refresh export, validation and previews after edits.

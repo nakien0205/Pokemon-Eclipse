@@ -108,9 +108,9 @@ Read every in-scope file completely:
 
 #### Architecture inputs
 
-- every ADR in 'docs/registry/architecture/';
-- 'docs/registry/architecture/architecture.md' when present;
-- 'docs/registry/architecture/tr-registry.yaml' when present;
+- every ADR in 'docs/architecture/';
+- 'docs/architecture/architecture.md' when present;
+- 'docs/architecture/tr-registry.yaml' when present;
 - any architecture index or decision register referenced by the project.
 
 #### Engine and standards inputs
@@ -180,7 +180,7 @@ technical until proven otherwise.
 
 ### Stable TR-ID matching
 
-Read 'docs/registry/architecture/tr-registry.yaml' before assigning IDs.
+Read 'docs/architecture/tr-registry.yaml' before assigning IDs.
 
 1. Reuse an existing ID when the intent matches, even if wording changed.
 2. Assign the next per-system ID only when no intent match exists.
@@ -557,7 +557,7 @@ Show the exact draft content and exact paths before asking:
 Offer structured options:
 
 - write the review report to
-  'docs/registry/architecture/architecture-review-[date].md';
+  'docs/architecture/architecture-review-[date].md';
 - write or replace the full architecture traceability index at the canonical
   project path identified in Phase 0; if no canonical path exists, ask before
   choosing one;

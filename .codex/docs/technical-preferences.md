@@ -20,7 +20,7 @@
 - **Primary Input**: Keyboard arrows plus C Confirm, X Cancel, and V Battle Info
 - **Gamepad Support**: Frozen indefinitely until the project owner explicitly reopens controller work; not a current implementation or validation target
 - **Touch Support**: None
-- **Platform Notes**: Keep Unreal's `ABattlePlayerController` as minimal keyboard/HUD plumbing. See `docs/engine-reference/unreal/modules/input.md` for current keyboard mappings and `docs/future/battle/input-gamepad.md` for non-authoritative frozen gamepad notes.
+- **Platform Notes**: Keep Unreal's `ABattlePlayerController` as minimal keyboard/HUD plumbing. See `docs/engineering/unreal/modules/input.md` for the current input contract.
 
 ## Naming Conventions
 
@@ -56,7 +56,7 @@
 
 ## Architecture Decisions Log
 
-<!-- Quick reference linking to full ADRs in docs/registry/architecture/ -->
+<!-- Quick reference linking to full ADRs in docs/architecture/ -->
 - [No ADRs yet — use /architecture-decision-production to create one]
 
 ## First-Battle Scope Boundary

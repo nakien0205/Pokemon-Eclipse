@@ -722,217 +722,33 @@ effectiveness, targeting, or opponent selection.
 
 ## Acceptance Criteria
 
-1. **GIVEN** the approved showcase data, **WHEN** it loads, **THEN** Charizard
-   has Swift and Earthquake in slots 1 and 2, Venusaur has Vine Whip and
-   Earthquake in slots 1 and 2, slots 3–4 contain no Move IDs, and every assigned
-   move resolves a non-empty localized name and short description.
+The selector is accepted when it preserves these contracts:
 
-2. **GIVEN** each approved move is legal in a fresh Singles battle, **WHEN** Vine
-   Whip is selected, **THEN** its decision contains the exact Move ID and
-   sole-opponent target. **WHEN** Swift or Earthquake is selected, **THEN** its
-   decision contains the exact Move ID with no selector-supplied target and
-   `BattleEngine` resolves its fixed target set. In both cases, the opponent
-   submits a complete legal decision, the selected move spends one PP, and the
-   turn resolves.
+- Authored moves keep slots 1–4; blank slots are not focusable or actionable.
+  Ordinary moves use the exact Move ID and target shape supplied by the current
+  request. Engine-owned fixed targets are never inferred by the selector.
+- Assigned unavailable moves remain visible and inspectable, never submit or
+  consume PP, and expose their typed reason. When no ordinary move is legal,
+  the request-provided typeless Struggle tile is the sole selectable option.
+- Up and Down use authored order without wrapping. Tap, hold, Cancel, focus
+  loss, stale requests, and Battle Info preserve the input-state rules in this
+  GDD without submitting an old choice.
+- Battle Info freezes selector input and restores the same mode and focus only
+  for the same current request.
+- Missing or contradictory move, presentation, PP, or effectiveness data fails
+  closed with the typed error contract; it never presents misleading fallback
+  data or mutates BattleEngine state.
+- The opponent policy consumes only its filtered observation and complete legal
+  candidates. It publishes at most one successful current decision and its
+  required RNG/replay facts; failure or staleness publishes nothing.
+- Idle selector presentation performs no engine call or authoritative mutation.
+- The user alone accepts actual-size UI, styling, motion, descriptions, and
+  audio treatment in PIE at the supported resolutions.
 
-3. **GIVEN** one opponent legal decision, **WHEN** the uniform policy runs,
-   **THEN** it selects `C[0]` without an RNG draw. **GIVEN** `N = 2`, `3`, and
-   `4`, **WHEN** controlled RNG returns every valid index for each `N`, **THEN**
-   the operation selects the exact complete decision `C[index]` after one
-   semantic traced draw, without reordering or invalid-slot retries. The test
-   proves that ordinary candidates in `C` follow ascending source Move Slot
-   Index and then stable active-target order rather than lexical request-array
-   order, and a deterministic replay reproduces the decision and trace ordering.
-   **GIVEN** built-in Struggle is the opponent's sole legal move, **WHEN** its
-   candidate is built, **THEN** `C[0]` contains Struggle and the sole opponent as
-   its explicit target, has no source Move Slot Index, and is selected without
-   RNG; selector slot 1 is not used as equipped-slot identity.
-   **GIVEN** candidate construction has zero decisions or attempts to add a
-   fifth decision, **WHEN** construction validates its hard `1–4` capacity,
-   **THEN** it returns `InvalidOpponentCandidateCount` before a policy input or
-   RNG transaction exists, publishes nothing, performs no retry, and does not
-   clamp or truncate the list.
-
-4. **GIVEN** a move with one known typed unavailable reason, **WHEN** it is
-   focused or tapped in Move Selection or Move Details, **THEN** the exact
-   reason remains readable, Details stays open when already open, and no
-   decision, PP, state-version, RNG, trace, or replay value changes. **WHEN**
-   `BattleEngine` can determine a valid current target set independently of that
-   availability restriction, **THEN** the observer-safe snapshot supplies the
-   move's typed effectiveness summary. **WHEN** it cannot, **THEN** it supplies
-   typed `Unknown`. The UI performs no effectiveness calculation or inference.
-
-5. **GIVEN** a move with one PP, **WHEN** its accepted use spends that PP and
-   the next request opens, **THEN** its PP is zero, it remains visible in its
-   authored position, it is absent from legal decisions, and it has the
-   engine-provided unavailable reason.
-
-6. **GIVEN** assigned moves followed by blank slots, **WHEN** Move Selection
-   opens, **THEN** the first legal assigned move is focused. Up and Down traverse
-   assigned order, including unavailable assigned moves, and never focus a
-   blank slot. Up on the top assigned move and Down on the bottom assigned move
-   leave focus unchanged; no navigation wraps. Blank slots show no text, open no
-   Details, and accept no confirmation.
-
-7. **GIVEN** the user-approved positive `T_tap`, `T_hold`, and `C` as Confirm:
-
-   - **WHEN** Confirm is released while `0 <= t <= T_tap`, **THEN** exactly one tap
-     result occurs for the captured current request and Move ID.
-   - **WHEN** Confirm is released while `T_tap < t < T_hold`, **THEN** the
-     attempted hold and `H` reset, the current mode and focus remain, and no
-     decision is submitted.
-   - **WHEN** Confirm reaches `t >= T_hold` in Move Selection, **THEN** `H`
-     reaches `1`, Move Details opens once, and the following release submits
-     nothing.
-   - **WHEN** Confirm reaches `t >= T_hold` in Move Details, **THEN** the
-     circular progress completes, Details closes once, and release submits
-     nothing.
-   - **WHEN** Cancel is pressed in Move Details, **THEN** Details closes
-     immediately without showing or waiting for circular progress.
-   - **WHEN** key repeats, focus changes, input is cancelled, the application
-     loses focus, Battle Info opens, or the request becomes stale, **THEN** the
-     pending gesture and `H` reset without submission.
-   - **GIVEN** either threshold is non-finite or not positive, or `T_tap >=
-     T_hold`, **WHEN** tap/hold configuration validates, **THEN** it returns
-     `InvalidHoldThreshold` before selector input activates and no Confirm
-     gesture can begin.
-
-8. **GIVEN** Move Selection or Move Details on a current request, **WHEN** `V`
-   opens Battle Info, **THEN** selector input is frozen and its mode, request,
-   and focused Move ID are retained. **WHEN** `V` or Cancel closes Battle Info
-   on the same request, **THEN** the exact mode and focus return without a
-   decision or battle-state change. The user verifies this criterion manually;
-   no automated test of the `V` binding is required.
-
-9. **GIVEN** Move Details or Battle Info is open, **WHEN** its request becomes
-   stale, **THEN** old input is disabled, the pending Confirm gesture resets,
-   the overlay closes, and current presentation replaces it. The same Move ID
-   retains focus when still visible; otherwise the first legal authored move is
-   focused, or Struggle is focused when it is the sole legal decision. Old
-   input cannot submit or change PP, RNG, trace, replay, or current battle
-   state.
-
-10. **GIVEN** all assigned moves are unusable, **WHEN** player selection opens,
-    **THEN** Struggle is shown and focused in slot 1, slots 2–4 stay blank, and
-    Struggle's PP is a dash.
-    **WHEN** Confirm reaches `T_hold`, **THEN** full Details opens with the
-    localized Struggle name and short description, Physical Category, Power
-     `50`, and typed `AlwaysHits`; the tile remains typeless with a PP dash, Up
-     and Down leave focus unchanged, and no Battle value changes.
-     **WHEN** Struggle is tapped in Move Selection or Details, **THEN** it is
-     accepted with the sole opponent as its explicit target. **GIVEN** Struggle
-     is the opponent's sole legal decision after the player choice is accepted,
-     **WHEN** opponent policy runs, **THEN** it selects Struggle with that same
-     explicit target and without RNG.
-
-11. **GIVEN** showcase and presentation validation, **WHEN** configuration
-    differs from the exact assignments in Core Rule 1, has duplicate Move IDs
-    within one Pokemon's non-empty assigned slots, a missing gameplay record, a
-    missing or empty localized name or description, an unsupported effect, an
-    invalid ordinary accuracy, or contradictory display sources, **THEN** it
-    fails closed with the matching exact code from the Typed Error Contract:
-    `ShowcaseAssignmentsMismatch`, `DuplicateAssignedMove`,
-     `MissingMoveDefinition`, `MissingMovePresentation`,
-     `EmptyMovePresentationText`, `UnsupportedMoveEffect`,
-     `InvalidMoveAccuracy`, or `ContradictoryMoveData`. The same Move ID assigned
-    once to each of two different Pokemon is valid and shares one ordinary
-    presentation record.
-    Fewer than four assigned moves does not fail merely because trailing slots
-    are empty. A valid damaging `bAlwaysHits` record produces `AlwaysHits`, never
-    numeric zero. These checks do not change the engine-wide zero-to-four move
-     assignment rule.
-     **GIVEN** one validation input triggers more than one listed error, **WHEN**
-     it fails, **THEN** exactly one code is exposed: the first match in the
-     showcase-and-presentation precedence list. In particular, a duplicate that
-     also changes the exact showcase assignment returns `DuplicateAssignedMove`,
-    not `ShowcaseAssignmentsMismatch` or a catch-all code.
-    **GIVEN** a complete valid display was applied previously, **WHEN** a later
-    selector or Details projection fails that validation, **THEN** no part of
-    the candidate projection is applied, the pending gesture resets, overlays
-    close, selector and command input stop, the last valid base display remains,
-    and that exact presentation error code and localized text are exposed
-    without any selector-to-engine call or Battle-state change. **GIVEN** no
-    valid Battle display was ever
-    applied, **WHEN** the same failure occurs, **THEN** the HUD and selector stay
-    hidden, input stays disabled, and the typed error is exposed.
-
-12. **GIVEN** the selector waits without input or a request update, **WHEN** a
-    bounded idle test advances frames, **THEN** no selector-to-engine call,
-    state-version change, RNG trace change, or replay change occurs. Refresh is
-    driven only by input or an accepted request/state update.
-
-13. **GIVEN** the opponent-only policy operation after its required ADR is
-    approved:
-
-    - **WHEN** its input is inspected, **THEN** it contains only the exact
-      opponent-filtered observation, matching request identity, and complete
-      legal decisions; it exposes no accepted player choice or raw core state.
-    - **WHEN** a policy returns a wrong-owner, illegal-target, rejected, RNG-
-      failure, invalid-candidate-count, or internal-failure result, **THEN** the
-      matching `OpponentPolicyWrongOwner`, `OpponentPolicyIllegalTarget`,
-      `OpponentPolicyRejected`, `OpponentPolicyRandomFailure`,
-      `InvalidOpponentCandidateCount`, or `OpponentPolicyInternalFailure` code
-      is returned, no opponent decision, state version, RNG progress, trace,
-      immediate decision-resolution record, replay value, or queue lock changes
-      from operation entry, and no retry or fallback policy runs.
-    - **GIVEN** one completed opponent validation stage detects overlapping
-      triggers, **WHEN** it fails, **THEN** it exposes exactly the first matching
-      code in the opponent-policy precedence list; a specific code is never
-      replaced by `OpponentPolicyRejected` or `OpponentPolicyInternalFailure`.
-    - **WHEN** the first operation becomes stale, **THEN** all its staged work
-      rolls back. At most one distinct fresh operation may run only against the
-      named current opponent request while the accepted player choice remains
-      valid. **WHEN** that fresh operation succeeds, **THEN** it publishes
-      exactly its own decision, RNG progress, trace, immediate decision records,
-      replay records, and queue lock once, while the stale operation publishes
-      nothing. A second stale result halts with `OpponentPolicyStale` and no
-      further retry.
-    - **WHEN** the opponent operation succeeds, **THEN** its atomic boundary ends
-      after opponent acceptance, action-queue locking, and publication of those
-      immediate records. **WHEN** a later locked action resolves or fails,
-      **THEN** ADR-0002 handles it as a separate checkpoint and it does not roll
-      back the completed opponent operation, accepted decisions, or queue lock.
-
-14. **GIVEN** the completed Singles feature in FoundationMap PIE at 1920x1080
-    and 1280x720, **WHEN** Fight is selected, **THEN** the vertical four-slot
-    selector replaces the command menu, assigned moves occupy their authored
-    slots, trailing slots stay blank, the first legal move is focused, Up and
-    Down stop at the boundaries, unavailable moves remain inspectable, and
-    Cancel returns to Command Selection without a decision or Battle-state
-    change.
-
-15. **GIVEN** the user-approved `T_tap`, `T_hold`, and completed selector in FoundationMap
-    PIE:
-
-    - **WHEN** Confirm is tapped on a legal focused move in Move Selection or
-      Move Details, **THEN** exactly one decision is submitted on release.
-    - **WHEN** Confirm is released after `T_tap` but before `T_hold`, **THEN**
-      progress resets and no decision is submitted.
-    - **WHEN** Confirm is held to `T_hold` in either mode, **THEN** progress
-      reaches `H = 1`, Details opens or closes exactly once, and the following
-      release submits nothing. Struggle Details show the exact system payload
-      from Acceptance Criterion 10.
-    - **WHEN** Battle Info opens or a request becomes stale, **THEN** input
-      freezes or refreshes by Acceptance Criteria 8 and 9 without accepting old
-      input.
-
-16. **GIVEN** controlled FoundationMap PIE scenarios for Vine Whip, Swift,
-    Earthquake, an unavailable ordinary move, and Struggle, **WHEN** each legal
-    player decision is confirmed, **THEN** the exact required decision shape is
-    accepted, the temporary opponent policy supplies its complete legal
-    decision, each PP-using accepted move spends one PP, Struggle spends none,
-    and the authoritative turn either presents the next current request or the
-    final Battle result. **WHEN** the unavailable move is confirmed, **THEN**
-    its reason is shown and no Battle value changes.
-
-17. **GIVEN** the user has supplied final dimensions, spacing, styling,
-    circular-cue appearance, move descriptions, and the `AlwaysHits` display
-    treatment, **WHEN** the completed selector is viewed at actual size in
-    FoundationMap PIE at 1920x1080 and 1280x720, **THEN** every required label,
-    PP value, effectiveness value, unavailable reason, focus state, and hold
-    state remains readable without clipping or relying only on colour, sound,
-    or animation. The user alone judges layout and appearance.
-
+Focused validation must cover move-data validity, target construction, PP use,
+Struggle, navigation, gesture reset, stale-request recovery, fail-closed
+presentation, and opponent-policy atomicity. Detailed test cases belong in the
+implementation task or `production/qa/`, not this design contract.
 ## Open Questions
 
 | Question | Owner | Resolve by | Current resolution |

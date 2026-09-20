@@ -86,9 +86,9 @@ unrelated legacy refactoring outside the current task.
 * Use `index.md` to route repository reading.
 * Do **not** read the whole repository before beginning work.
 * Search first, then read only the files directly relevant to the current task.
-* Read `docs/code-file-organization.md` before planning, creating, or modifying
+* Read `docs/engineering/code-file-organization.md` before planning, creating, or modifying
   hand-authored code or automated tests.
-* Read `docs/registry/external-assets.yaml` only when third-party asset use,
+* Read `docs/asset-pipeline/external-assets.yaml` only when third-party asset use,
   import, provenance, or distribution is relevant.
 * Historical plans, reports, ADRs, and evidence are not default context. Read
   them only when the current task depends on them.
@@ -321,42 +321,3 @@ Do not run or analyze the entire Battle suite after every local feature change.
 * Do not modify generated Unreal folders such as `Game/Intermediate`,
   `Game/Binaries`, or `Game/Saved` except while running approved validation.
 * Git publication is always separately authorized.
-
-## Model and Reasoning Recommendation
-
-Before or after working, briefly recommend the suitable model/reasoning
-configuration that is sufficient for the task.
-
-Default ladder:
-
-* **Luna / Light** — discovery, repository search, mechanical edits, formatting,
-  simple documentation, and straightforward log/test inspection.
-* **Terra / Medium** — normal implementation, routine debugging, tests,
-  refactoring, and moderately complex multi-file work.
-* **Sol / High** — difficult implementation, complex debugging,
-  cross-subsystem changes, architecture-sensitive work, and substantial review.
-* **Astra / Max** — reserve for the hardest ambiguous end-to-end tasks, major
-  architecture decisions, unresolved problems after a serious Sol attempt, or
-  critical independent review of high-impact changes.
-
-Reasoning may be adjusted independently:
-
-* Light — obvious/mechanical work.
-* Medium — normal multi-step work.
-* High — difficult dependencies or debugging.
-* Extra High — when High is demonstrably insufficient.
-* Max — only when maximum reasoning is genuinely justified.
-
-State the recommendation briefly as:
-
-`Recommended: <Model> / <Reasoning>`
-
-The recommendation is advisory. Do not stop, restart, or switch models unless
-the user asks.
-
-## Drafting output default
-
-For implementation drafts or just super long reply to me, apply the installed
-`i-have-adhd` skill by default without requiring an explicit `$i-have-adhd`
-invocation. Do not apply this default tounrelated tasks unless the user
-explicitly invokes the skill.

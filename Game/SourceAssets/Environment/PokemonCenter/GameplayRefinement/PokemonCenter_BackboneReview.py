@@ -82,7 +82,7 @@ def render(scene,names=None):
     comparison_cameras(scene)
     for name in names or VIEWS:
         scene.camera=scene.objects['PCSV_Review_'+name]
-        scene.render.filepath=str(ROOT/('PokemonCenter_SketchfabBackbone_'+name+'.png'))
+        scene.render.filepath=str(ROOT/('PokemonCenter_GameplayRefined_'+name+'.png'))
         bpy.ops.render.render(write_still=True,scene=scene.name)
     scene.camera=scene.objects['PCSV_Review_ThreeQuarter']
 

@@ -7422,15 +7422,7 @@
     }
   ],
   "geometry_passed": true,
-  "preserved_previous_files": {
-    "PokemonCenter_Exterior_Core.blend": true,
-    "PokemonCenter_Exterior_Core.fbx": true,
-    "PokemonCenter_Exterior_Front.png": true,
-    "PokemonCenter_Exterior_Rear.png": true,
-    "PokemonCenter_Exterior_Side.png": true,
-    "PokemonCenter_Exterior_ThreeQuarter.png": true,
-    "SketchfabBackbone/PokemonCenter_SketchfabBackbone.blend": true
-  },
+  "preserved_previous_files": {},
   "limits": "Visual reconstruction, not measured mesh duplication. No automated inter-object intersection proof. No Unreal/PIE acceptance.",
   "structural_parts": {
     "two_blue_panels": true,
@@ -9131,15 +9123,6 @@
     ]
   },
   "passed": true,
-  "accepted_backbone_geometry_unchanged": true,
-  "backbone_meshes_compared": 296,
-  "unexpected_mesh_changes": [],
-  "deliberate_detail_edits": [
-    "PCSV_CanopyPost_-1",
-    "PCSV_CanopyPost_1",
-    "PCSV_FrontEmblemBar",
-    "PCSV_FrontEmblemCenterFill",
-    "PCSV_FrontEmblemCenterRing",
-    "PCSV_FrontEmblemOuter"
-  ]
+  "owner_visual_acceptance": "2026-09-20",
+  "superseded_versions_removed": true
 }

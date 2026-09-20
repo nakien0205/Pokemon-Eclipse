@@ -9,17 +9,10 @@ ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT.parent))
 from PokemonCenter_Validate import inspect,bounds
 
-SOURCE=ROOT/'PokemonCenter_SketchfabBackbone.blend'
-EXPORT=ROOT/'PokemonCenter_SketchfabBackbone.fbx'
-REPORT=ROOT/'PokemonCenter_BackboneValidation.json'
-PRESERVED={
-    'PokemonCenter_Exterior_Core.blend':'920BE4F5204607BB5F11C8D6A3ACFE4919BA719D976D3981EF58C3B8AA29C64B',
-    'PokemonCenter_Exterior_Core.fbx':'9B0EFEB410863B6054EAD8C7C1F86A9728E536BE4BFA717664583382840228C8',
-    'PokemonCenter_Exterior_Front.png':'4CF536CBB0F9CECA40D5CDE9B0E2824A030A269F80D4A759CB28917660DAC766',
-    'PokemonCenter_Exterior_Rear.png':'223E00DD0EE403B56F1E43106DD3BD1D82B3F36D0B5A2F59FF8B394BD3007B6A',
-    'PokemonCenter_Exterior_Side.png':'7E7085D438CC4E2DA37458A9D2D51E4F856A87F2E8BF19BA6785F285184E6E03',
-    'PokemonCenter_Exterior_ThreeQuarter.png':'85A7D1546386A7F8D03180171F73F822FA99E72FBCFAB762DA0E215E72FBF40F',
-}
+SOURCE=ROOT/'PokemonCenter_GameplayRefined.blend'
+EXPORT=ROOT/'PokemonCenter_GameplayRefined.fbx'
+REPORT=ROOT/'PokemonCenter_GameplayValidation.json'
+PRESERVED={}
 
 
 def validate():

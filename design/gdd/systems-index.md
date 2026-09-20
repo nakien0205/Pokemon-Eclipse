@@ -4,7 +4,8 @@
 > **Created**: 2026-09-02
 > **Last Updated**: 2026-09-11
 > **Source Concept**: `design/gdd/game-concept.md`
-> **Active Roadmap Source**: `design/quick-specs/c11a-catalog-gap-closure-addition-2026-09-02.md`
+> **Current Status**: `production/session-state/active.md`
+> **Historical Roadmap Source**: `docs/archive/historical-drafts/c11a-catalog-gap-closure-addition-2026-09-02.md`
 > **Active Step 1 Design Source**: `design/gdd/four-move-battle-selection.md`
 
 ---
@@ -66,7 +67,7 @@ its own scope, design, and approval.
 | 4 | Fifty-Pokemon Switching Set | Content / Gameplay | Alpha | Complete — owner-accepted in PIE | — | Step 2 party and switching flow; Step 3 delivery gate |
 | 5 | Move Pools for Selected Pokemon | Content / Gameplay | Alpha | Complete — owner-accepted in PIE | — | Step 1 move selector and completed Step 4 Pokemon set |
 | 6 | Special-Effect Expansion | Gameplay / Presentation | Alpha | Complete — owner-accepted in PIE | — | Step 5 move pools and existing reusable effect and presentation boundaries |
-| 7 | Strategic Opponent AI | AI | Alpha | Not Started | — | Step 1 replaceable selector plus the legal actions and readable effects available after steps 5 and 6 |
+| 7 | Strategic Opponent AI | AI | Alpha | Paused by owner | — | Step 1 replaceable selector plus the legal actions and readable effects available after steps 5 and 6 |
 | 8 | Refinement | Cross-system refinement | Ongoing | Active | — | Any completed step; each concrete task is separately scoped and authorized |
 
 The completed one-move playable battle is the implemented baseline.
@@ -74,16 +75,16 @@ The completed one-move playable battle is the implemented baseline.
 Step 4 was owner-accepted as complete in PIE on 2026-09-11. Its implementation,
 focused validation, and Pokemon-menu presentation pass are closed. Step 5 was
 owner-accepted as complete in PIE on 2026-09-11 after the approved bounded
-write set, host validation, and focused automated evidence. The implementation
-handoff and manual checklist are recorded in
-`production/session-logs/2026-09-11-step5-implementation-and-pie-handoff.md`.
+write set, host validation, and focused automated evidence.
 
 Step 6A is complete and owner-accepted in PIE on 2026-09-12. Its approved
 playable slice covers canonical major-status application and denial, volatile
 Confusion, stat-stage changes and caps, ordered residual and faint feedback,
-and the related Bag, input, event, replay, and lifecycle corrections. The
-implementation, automated validation, and owner PIE evidence are recorded in
-`production/session-logs/2026-09-12-step6-implementation-and-acceptance.md`.
+and the related Bag, input, event, replay, and lifecycle corrections.
+
+The concise durable completion record is
+`production/acceptance/completed-milestones.md`. Session logs are transient and
+are deleted after completion.
 
 ---
 

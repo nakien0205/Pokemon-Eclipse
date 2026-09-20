@@ -112,7 +112,7 @@ phases:
         command: /create-architecture
         required: true
         artifact:
-          glob: "docs/registry/architecture/architecture.md"
+          glob: "docs/architecture/architecture.md"
         description: "Author the master architecture document covering all systems"
 
       - id: architecture-decision-production
@@ -121,7 +121,7 @@ phases:
         required: true
         repeatable: true
         artifact:
-          glob: "docs/registry/architecture/adr-*.md"
+          glob: "docs/architecture/adr/adr-*.md"
           min_count: 3
         description: "Document key technical decisions as ADRs. Minimum 3 Foundation-layer ADRs required."
 
@@ -130,7 +130,7 @@ phases:
         command: /architecture-review-production
         required: true
         artifact:
-          glob: "docs/registry/architecture/architecture-review-*.md"
+          glob: "docs/architecture/architecture-review-*.md"
         description: "Validate completeness, dependency ordering, engine compatibility"
 
       - id: control-manifest
@@ -138,7 +138,7 @@ phases:
         command: /create-control-manifest
         required: true
         artifact:
-          glob: "docs/registry/architecture/control-manifest.md"
+          glob: "docs/architecture/control-manifest.md"
         description: "Flat programmer rules sheet generated from all Accepted ADRs"
 
       - id: accessibility-doc

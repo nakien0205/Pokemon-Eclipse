@@ -15,7 +15,7 @@ Resolve the review mode (once, store for all gate spawns this run):
 See `.codex/docs/director-gates.md` for the full check pattern.
 
 **If the argument starts with `retrofit` followed by a file path**
-(e.g., `/architecture-decision-production retrofit docs/registry/architecture/adr-0001-event-system.md`):
+(e.g., `/architecture-decision-production retrofit docs/architecture/adr/adr-0001-event-system.md`):
 
 Enter **retrofit mode**:
 
@@ -73,7 +73,7 @@ Before doing anything else, establish the engine environment:
 
 1. Read `.codex/docs/technical-preferences.md` for the configured engine and
    project pin.
-2. Read `docs/engine-reference/[engine]/VERSION.md` to get:
+2. Read `docs/engineering/unreal/[engine]/VERSION.md` to get:
    - Engine name and version
    - Project pin
    - Model Knowledge Baseline, if known
@@ -86,10 +86,9 @@ Before doing anything else, establish the engine environment:
    domains include Physics, Rendering, UI, Audio, Navigation, Animation,
    Networking, Core, Input, and Scripting.
 5. Read only active references relevant to that domain:
-   - `docs/engine-reference/[engine]/modules/[domain].md`, if present
+   - `docs/engineering/unreal/[engine]/modules/[domain].md`, if present
    - `breaking-changes.md`
    - `deprecated-apis.md`
-   - `current-best-practices.md`
 6. Never read a directory marked `legacy`, `historical`, `archive`, or
    `superseded` as active guidance.
 
@@ -152,7 +151,7 @@ Run `/setup-engine` first, or tell me which engine you are using."
 
 ## 2. Determine the next ADR number
 
-Scan `docs/registry/architecture/` for existing ADRs to find the next number.
+Scan `docs/architecture/` for existing ADRs to find the next number.
 
 ---
 
@@ -162,7 +161,7 @@ Read related code, existing ADRs, and relevant GDDs from `design/gdd/`.
 
 ### 3a: Architecture Registry Check (BLOCKING gate)
 
-Read `docs/registry/architecture.yaml`. Extract entries relevant to this ADR's
+Read `docs/architecture/architecture.yaml`. Extract entries relevant to this ADR's
 domain and decision (grep by system name, domain keyword, or state being touched).
 
 Present any relevant stances to the user **before** the collaborative design
@@ -419,7 +418,7 @@ If GDD sync issues were found:
 
 If no GDD sync issues:
 - "ADR draft is complete. May I write it?"
-  - [A] Write ADR to `docs/registry/architecture/adr-[NNNN]-[slug].md`
+  - [A] Write ADR to `docs/architecture/adr/adr-[NNNN]-[slug].md`
   - [B] Not yet — I need to review further
 
 If yes to any write option, write the file, creating the directory if needed.
@@ -444,16 +443,16 @@ Registry candidates from this ADR:
   EXISTING (referenced_by update only): player_health → already registered ✅
 ```
 
-**Registry append logic**: When writing to `docs/registry/architecture.yaml`, do NOT assume sections are empty. The file may already have entries from previous ADRs written in this session. Before each Edit call:
-1. Read the current state of `docs/registry/architecture.yaml`
+**Registry append logic**: When writing to `docs/architecture/architecture.yaml`, do NOT assume sections are empty. The file may already have entries from previous ADRs written in this session. Before each Edit call:
+1. Read the current state of `docs/architecture/architecture.yaml`
 2. Find the correct section (state_ownership, interfaces, forbidden_patterns, api_decisions)
 3. Append the new entry AFTER the last existing entry in that section — do not try to replace a `[]` placeholder that may no longer exist
 4. If the section has entries already, use the closing content of the last entry as the `old_string` anchor, and append the new entry after it
 
-**BLOCKING — do not write to `docs/registry/architecture.yaml` without explicit user approval.**
+**BLOCKING — do not write to `docs/architecture/architecture.yaml` without explicit user approval.**
 
 Ask using `AskUserQuestion`:
-- "May I update `docs/registry/architecture.yaml` with these [N] new stances?"
+- "May I update `docs/architecture/architecture.yaml` with these [N] new stances?"
   - Options: "Yes — update the registry", "Not yet — I want to review the candidates", "Skip registry update"
 
 Only proceed if the user selects yes. If yes: append new entries. Never modify existing entries — if a stance is
@@ -466,7 +465,7 @@ changing, set the old entry to `status: superseded_by: ADR-[NNNN]` and add the n
 After the ADR is written (and registry optionally updated), close with `AskUserQuestion`.
 
 Before generating the widget:
-1. Read `docs/registry/architecture.yaml` — check if any priority ADRs are still unwritten (look for ADRs flagged in technical-preferences.md or systems-index.md as prerequisites)
+1. Read `docs/architecture/architecture.yaml` — check if any priority ADRs are still unwritten (look for ADRs flagged in technical-preferences.md or systems-index.md as prerequisites)
 2. Check if all prerequisite ADRs are now written. If yes, include a "Start writing GDDs" option.
 3. List ALL remaining priority ADRs as individual options — not just the next one or two.
 

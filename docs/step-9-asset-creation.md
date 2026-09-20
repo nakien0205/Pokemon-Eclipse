@@ -125,7 +125,7 @@ Each new task still needs its own scope and research.
 
 | Family | Location | Current known state |
 | --- | --- | --- |
-| Pokemon Center exterior | `PokemonCenter/` | Owner accepted the `SketchfabBackbone/` structure on 2026-09-20. Separate `GameplayRefinement/` pass adds screenshot-led facade details and brighter colors; awaiting owner review. 337 independent meshes, five previews, source/geometry/UV/FBX checks pass. Accepted backbone and rejected first design remain preserved. See `GameplayRefinement/PokemonCenter_GameplayEditing.md`. |
+| Pokemon Center exterior | `PokemonCenter/GameplayRefinement/` | Owner visually accepted the gameplay-refined exterior on 2026-09-20. Final editable source, FBX, five previews, review/validation helpers and validation report are retained; superseded first pass/backbone copies and snapshots were removed. 337 independent meshes; source/geometry/UV/FBX checks pass. See `PokemonCenter_GameplayEditing.md`. |
 | Trees | `Trees/` | Editable tropical-canopy and palm sources exist, but this guide does not yet record a current owner-review or source-validation result for them. Verify that status before reuse rather than recreating them. |
 
 Unless a record explicitly says otherwise, these are source-asset results only;

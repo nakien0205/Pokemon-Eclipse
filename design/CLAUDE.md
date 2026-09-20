@@ -12,6 +12,7 @@ Every GDD must include all **8 required sections** in this order:
 5. Edge Cases — unusual situations handled
 6. Dependencies — other systems listed
 7. Tuning Knobs — configurable values identified
+8. Acceptance Criteria — conditions for design approval
 
 **File naming:** `[system-slug].md` (e.g. `movement-system.md`, `combat-system.md`)
 
@@ -27,7 +28,6 @@ Run `/review-all-gdds` after completing a set of related GDDs.
 Lightweight specs for tuning changes, minor mechanics, or balance adjustments.
 Use `/quick-design` to author.
 
-## UX Specs (`design/ux/`)
 ## UX Specs (`design/ux/`)
 
 - Per-screen specs: `design/ux/[screen-name].md`

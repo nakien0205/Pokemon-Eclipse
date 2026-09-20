@@ -422,7 +422,7 @@ Add only the content needed by the active playable milestone.
 
 Do not create a complete content database because later systems will need one.
 
-For third-party assets, follow `docs/registry/external-assets.yaml`.
+For third-party assets, follow `docs/asset-pipeline/external-assets.yaml`.
 
 A later roadmap requirement may be recorded without implementing its data now.
 

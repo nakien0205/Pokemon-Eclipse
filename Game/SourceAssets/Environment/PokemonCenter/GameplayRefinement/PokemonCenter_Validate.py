@@ -7,8 +7,8 @@ import bmesh
 from mathutils import Vector
 
 ROOT=Path(__file__).resolve().parent
-SOURCE=ROOT/'PokemonCenter_Exterior_Core.blend'
-EXPORT=ROOT/'PokemonCenter_Exterior_Core.fbx'
+SOURCE=ROOT/'PokemonCenter_GameplayRefined.blend'
+EXPORT=ROOT/'PokemonCenter_GameplayRefined.fbx'
 
 
 def bounds(obj):
@@ -39,7 +39,7 @@ def inspect(obj):
 
 def validate():
     bpy.ops.wm.open_mainfile(filepath=str(SOURCE))
-    scene=bpy.data.scenes['PC_Exterior']
+    scene=bpy.data.scenes['PCSV_Exterior']
     bpy.context.window.scene=scene
     objects=[o for o in scene.objects if o.type=='MESH' and not o.name.startswith('PC_Review_')]
     records=[inspect(o) for o in objects]
@@ -50,7 +50,7 @@ def validate():
             'textures':'None required. Owner-editable material colors; nonoverlapping face UV islands.',
             'limitations':'No interior, collision, Unreal import or PIE. No automated self-intersection test. Rear is interpretation.'}
     if not report['geometry_passed']:
-        (ROOT/'PokemonCenter_Validation.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+        (ROOT/'PokemonCenter_GameplayValidation.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
         raise AssertionError('Source geometry checks failed: '+str([x['name'] for x in records if not x['passed']]))
     for obj in scene.objects:
         obj.select_set(False)
@@ -86,7 +86,7 @@ def validate():
     report['fbx']={'mesh_count':len(imported),'passed':len(imported)==len(objects) and all(x['passed'] for x in comparisons),
                    'checks':comparisons}
     report['passed']=report['geometry_passed'] and report['fbx']['passed']
-    (ROOT/'PokemonCenter_Validation.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+    (ROOT/'PokemonCenter_GameplayValidation.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     print(json.dumps({k:v for k,v in report.items() if k not in ('meshes','fbx')}))
     print('FBX round-trip:',report['fbx']['passed'])
     assert report['passed'], 'FBX round-trip checks failed'

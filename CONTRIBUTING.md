@@ -49,7 +49,7 @@ artwork, audio, code, or other content unless its provenance, license, and
 redistribution status are documented and approved by the Project Owner.
 Unknown rights are not approval.
 
-See `docs/registry/external-assets.yaml` and
+See `docs/asset-pipeline/external-assets.yaml` and
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Pull requests

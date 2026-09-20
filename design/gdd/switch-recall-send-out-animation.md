@@ -5,7 +5,7 @@
 **Scope:** Separately scoped Battle presentation feature  
 **Roadmap relationship:** This feature is not part of Step 8. Step 8 remains an indefinitely open refinement lane.  
 **Architecture decision:** ADR not required  
-**Related current documents:** [Active state](../../production/session-state/active.md), [Systems index](systems-index.md), [Battle HUD UX](../ux/battle-hud.md), and [Battle field sprite editing](../../docs/battle-field-sprite-editing.md)
+**Related current documents:** [Active state](../../production/session-state/active.md), [Systems index](systems-index.md), [Battle HUD UX](../ux/battle-hud.md), and [Battle field sprite editing](../../docs/editor-guides/battle/field-and-transition.md)
 
 The owner approved the following gameplay decisions on 2026-09-15:
 

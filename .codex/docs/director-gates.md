@@ -117,7 +117,7 @@ After a gate resolves, record the verdict in the relevant document's status head
 > **[Director] Review ([GATE-ID])**: APPROVED [date] / CONCERNS (accepted) [date] / REVISED [date]
 ```
 
-For phase gates, record in `docs/registry/architecture/architecture.md` or
+For phase gates, record in `docs/architecture/architecture.md` or
 `production/session-state/active.md` as appropriate.
 
 ---
@@ -329,7 +329,7 @@ sound before teams invest in writing GDDs against it
 Phase 7), and after any major architecture revision
 
 **Context to pass**:
-- Architecture document path (`docs/registry/architecture/architecture.md`)
+- Architecture document path (`docs/architecture/architecture.md`)
 - Technical requirements baseline (TR-IDs and count)
 - ADR list with statuses
 - Engine knowledge gap inventory
@@ -375,7 +375,7 @@ or before finalizing any engine-specific implementation approach
 
 **Context to pass**:
 - The specific API or feature being used
-- Engine version and LLM knowledge cutoff (from `docs/engine-reference/[engine]/VERSION.md`)
+- Engine version and LLM knowledge cutoff (from `docs/engineering/unreal/[engine]/VERSION.md`)
 - Relevant excerpt from breaking-changes or deprecated-apis docs
 
 **Prompt**:

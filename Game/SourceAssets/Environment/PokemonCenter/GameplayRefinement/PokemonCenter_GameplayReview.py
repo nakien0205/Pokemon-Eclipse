@@ -5,7 +5,7 @@ import bpy
 from mathutils import Vector
 
 ROOT=Path(__file__).resolve().parent
-sys.path.insert(0,str(ROOT.parent/'SketchfabBackbone'))
+sys.path.insert(0,str(ROOT))
 from PokemonCenter_BackboneReview import aim,frame_view
 
 

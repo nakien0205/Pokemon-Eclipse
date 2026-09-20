@@ -18,8 +18,8 @@ Pokémon Solarus is an Unreal Engine battle project. The authoritative project i
 - `Game/Source/PokemonSolarus/` — production C++ and native Automation tests.
 - `Game/SourceData/Battle/` — authored battle source data and import tooling.
 - `Game/Content/` — Unreal assets and user-owned visual content.
-- `plan/battle_mechanics/` — detailed Battle mechanics packages and completed implementation requirements; consult only when the current task depends on them.
-- `docs/registry/architecture/` — current architecture decisions.
+- `docs/archive/completed-roadmaps/battle-mechanics/` — detailed Battle mechanics packages and completed implementation requirements; consult only when the current task depends on them.
+- `docs/architecture/` — current architecture decisions.
 - `production/session-state/active.md` — current work and protected scope.
 
 Read `production/session-state/active.md` before continuing ongoing work.
@@ -28,7 +28,7 @@ worktree, and exported Unreal Automation reports override historical status note
 
 ## Engine and technical references
 
-@docs/engine-reference/unreal/VERSION.md
+@docs/engineering/unreal/VERSION.md
 
 @.codex/docs/technical-preferences.md
 
@@ -77,12 +77,12 @@ task depends on them.
 Before planning, creating, or modifying hand-authored code or automated tests,
 read and follow:
 
-@docs/code-file-organization.md
+@docs/engineering/code-file-organization.md
 
 ## External assets
 
 Before importing or using third-party assets, read
-`docs/registry/external-assets.yaml`. A `deferred` entry is provenance-only and
+`docs/asset-pipeline/external-assets.yaml`. A `deferred` entry is provenance-only and
 does not approve import, repository inclusion, use, or distribution.
 
 ## Context management

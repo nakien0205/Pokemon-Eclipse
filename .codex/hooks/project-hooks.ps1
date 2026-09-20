@@ -210,22 +210,11 @@ switch ($Mode) {
     }
 
     "session-end" {
-        $logDirectory = Ensure-LogDirectory $repositoryRoot
-        $statePath = Join-Path $repositoryRoot "production/session-state/active.md"
-        $sessionLog = Join-Path $logDirectory "session-log.md"
-        $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
-
-        Add-Content -LiteralPath $sessionLog -Value "## Session End: $timestamp"
-        if (Test-Path -LiteralPath $statePath) {
-            Add-Content -LiteralPath $sessionLog -Value "### Active State"
-            Get-Content -LiteralPath $statePath -Encoding UTF8 | Add-Content -LiteralPath $sessionLog
+        # Session logs are transient diagnostics. Durable completion facts belong
+        # in tracked project records, never in an accumulating local archive.
+        $logDirectory = Join-Path $repositoryRoot "production/session-logs"
+        if (Test-Path -LiteralPath $logDirectory) {
+            Remove-Item -LiteralPath $logDirectory -Recurse -Force
         }
-
-        $changed = @(& git status --short 2>$null)
-        if ($changed.Count -gt 0) {
-            Add-Content -LiteralPath $sessionLog -Value "### Working Tree"
-            $changed | Add-Content -LiteralPath $sessionLog
-        }
-        Add-Content -LiteralPath $sessionLog -Value "---`n"
     }
 }

@@ -1,7 +1,7 @@
 # Third-Party Notices
 
 This file is a human-readable companion to the authoritative registry:
-[`docs/registry/external-assets.yaml`](docs/registry/external-assets.yaml).
+[`docs/asset-pipeline/external-assets.yaml`](docs/asset-pipeline/external-assets.yaml).
 
 A source, credit, or package license does not necessarily grant rights in
 underlying Pokémon or third-party material.

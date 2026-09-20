@@ -30,7 +30,7 @@ package, or release material.
 
 ## Asset provenance and redistribution
 
-`docs/registry/external-assets.yaml` is the project's authoritative provenance
+`docs/asset-pipeline/external-assets.yaml` is the project's authoritative provenance
 registry. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) is its
 human-readable companion.
 

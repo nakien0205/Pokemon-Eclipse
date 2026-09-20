@@ -19,9 +19,9 @@ Current package status and the next approved boundary are recorded in
 
 - `Game/` — Unreal project, C++ source, tests, source data, configuration, and
   content assets.
-- `plan/battle_mechanics/` — detailed Battle mechanics packages and completed implementation requirements; consult only when the current task depends on them.
-- `docs/registry/architecture/` — current Architecture Decision Records.
-- `docs/engine-reference/unreal/` — project-scoped Unreal Engine 5.8.1 notes.
+- `docs/archive/completed-roadmaps/battle-mechanics/` — detailed Battle mechanics packages and completed implementation requirements; consult only when the current task depends on them.
+- `docs/architecture/` — current Architecture Decision Records.
+- `docs/engineering/unreal/` — project-scoped Unreal Engine 5.8.1 notes.
 - `design/` — game-design documents and approved quick specifications.
 - `production/` — current state, evidence gates, stories, and QA records.
 - `.codex/` — local project workflows, skills, rules, and supporting guidance.
@@ -39,10 +39,10 @@ Use the smallest relevant context set for the current task:
 Do not read the entire repository, all Battle plans, all ADRs, or historical
 evidence by default.
 
-Read [`docs/code-file-organization.md`](docs/code-file-organization.md) before
+Read [`docs/engineering/code-file-organization.md`](docs/engineering/code-file-organization.md) before
 planning or changing hand-authored code or automated tests.
 
-Read [`docs/registry/external-assets.yaml`](docs/registry/external-assets.yaml)
+Read [`docs/asset-pipeline/external-assets.yaml`](docs/asset-pipeline/external-assets.yaml)
 before importing or using third-party assets.
 
 Live source, the active milestone, the worktree, and fresh relevant evidence
@@ -87,7 +87,7 @@ redistributing material.
 
 Some local development assets are intentionally excluded from Git because their
 redistribution rights are not established. See
-[`docs/registry/restricted-assets.md`](docs/registry/restricted-assets.md).
+[`docs/asset-pipeline/restricted-assets.md`](docs/asset-pipeline/restricted-assets.md).
 
 - Solarus uses `SPIKE`, `PLAYABLE`, and `PRODUCTION` development modes.
 - `PLAYABLE` is the default unless the active project state says otherwise.
