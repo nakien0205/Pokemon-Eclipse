@@ -114,6 +114,11 @@ does not resolve effects.
 The private `BattleEndTurnFeedbackQueue.h` stores the already-validated ordered
 message and HP-animation steps while the existing feedback box waits for C/X.
 
+`BattleFightActionFeedbackQueue.h` provides the same message-owned HP-animation
+ordering for resolved Fight actions. Preliminary text such as Confusion checks
+does not animate HP; direct move damage begins with the move announcement, and
+Confusion self-hit damage begins with the self-hit announcement.
+
 ### Local input and HUD ownership
 
 Start with:

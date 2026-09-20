@@ -7,19 +7,19 @@
     (:NewEnumerator0
       (CallFunction|ApplyTrainerFlipbook
         :Flipbook (select (Variables|Default|GetIsMoving)
-          (select (Variables|Default|GetStepIsRunning)
+          (select (Variables|Default|GetIsRunning)
             (Variables|Default|GetRunDownFlipbook) (Variables|Default|GetWalkDownFlipbook))
           (Variables|Default|GetIdleDownFlipbook))))
     (:NewEnumerator1
       (CallFunction|ApplyTrainerFlipbook
         :Flipbook (select (Variables|Default|GetIsMoving)
-          (select (Variables|Default|GetStepIsRunning)
+          (select (Variables|Default|GetIsRunning)
             (Variables|Default|GetRunUpFlipbook) (Variables|Default|GetWalkUpFlipbook))
           (Variables|Default|GetIdleUpFlipbook))))
     (:NewEnumerator2
       (CallFunction|ApplyTrainerFlipbook
         :Flipbook (select (Variables|Default|GetIsMoving)
-          (select (Variables|Default|GetStepIsRunning)
+          (select (Variables|Default|GetIsRunning)
             (Variables|Default|GetRunSideFlipbook) (Variables|Default|GetWalkSideFlipbook))
           (Variables|Default|GetIdleSideFlipbook))))
     (:NewEnumerator3
@@ -27,6 +27,6 @@
         :NewScale3D (Math|Vector|MakeVector (- (.x scale)) (.y scale) (.z scale)))
       (CallFunction|ApplyTrainerFlipbook
         :Flipbook (select (Variables|Default|GetIsMoving)
-          (select (Variables|Default|GetStepIsRunning)
+          (select (Variables|Default|GetIsRunning)
             (Variables|Default|GetRunSideFlipbook) (Variables|Default|GetWalkSideFlipbook))
           (Variables|Default|GetIdleSideFlipbook))))))

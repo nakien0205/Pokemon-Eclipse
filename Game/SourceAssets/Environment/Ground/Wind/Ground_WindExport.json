@@ -1,0 +1,54 @@
+{
+  "variants": {
+    "Ground_TurfUpright": {
+      "surface": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Wind\\SM_Ground_TurfUpright_Surface.fbx",
+      "base_texture": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Ground_TurfUpright\\Ground_TurfUpright_BaseColor.png",
+      "Upright": {
+        "file": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Wind\\SM_Ground_TurfUpright_Upright.fbx",
+        "source_parts": 1137,
+        "vertices": 27288,
+        "triangles": 50028,
+        "root_corner_count": 13644,
+        "max_weight": 1.0
+      }
+    },
+    "Ground_TurfRaisedPixels": {
+      "surface": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Wind\\SM_Ground_TurfRaisedPixels_Surface.fbx",
+      "base_texture": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Ground_TurfRaisedPixels\\Ground_TurfRaisedPixels_BaseColor.png",
+      "RaisedPixels": {
+        "file": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Wind\\SM_Ground_TurfRaisedPixels_RaisedPixels.fbx",
+        "source_parts": 379,
+        "vertices": 20920,
+        "triangles": 31380,
+        "root_corner_count": 31380,
+        "max_weight": 1.0
+      }
+    },
+    "Ground_TurfMixed": {
+      "surface": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Wind\\SM_Ground_TurfMixed_Surface.fbx",
+      "base_texture": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Ground_TurfMixed\\Ground_TurfMixed_BaseColor.png",
+      "Upright": {
+        "file": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Wind\\SM_Ground_TurfMixed_Upright.fbx",
+        "source_parts": 570,
+        "vertices": 13680,
+        "triangles": 25080,
+        "root_corner_count": 6840,
+        "max_weight": 1.0
+      },
+      "RaisedPixels": {
+        "file": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Wind\\SM_Ground_TurfMixed_RaisedPixels.fbx",
+        "source_parts": 189,
+        "vertices": 10456,
+        "triangles": 15684,
+        "root_corner_count": 15684,
+        "max_weight": 1.0
+      }
+    }
+  },
+  "original_sha256": {
+    "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Ground_TurfUpright\\Ground_TurfUpright.blend": "1396c055459785f2af7bbf6949125363164dea096ca31a7cee9eeab8d4e696bb",
+    "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Ground_TurfRaisedPixels\\Ground_TurfRaisedPixels.blend": "b5e032ccdd80725e3f26f2310340a87428523c906ce2884b4d64fea25778aa87",
+    "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Ground_TurfMixed\\Ground_TurfMixed.blend": "bf75373b3a71e4ea8836fbd124f3c57f03ce7a1489a6082bb67894c3ce18523c"
+  },
+  "merge_exception": "Owner approved combining only Unreal grass copies per treatment on 2026-09-19."
+}

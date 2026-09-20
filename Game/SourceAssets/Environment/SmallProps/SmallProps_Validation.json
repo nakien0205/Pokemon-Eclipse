@@ -1,0 +1,24 @@
+{
+  "date": "2026-09-18",
+  "blender_version": "5.2.0 LTS",
+  "revision": "three pixel-shaded originals restored; three FlatColor alternates retained",
+  "variant_retention_checks": {"standalone_assets": 6, "sources_reopened": 6, "restored_files_sha256_matched": 9, "flat_files_sha256_matched_before_metadata_rename": 9, "flat_mesh_material_transform_signatures_unchanged_after_reopen": true, "independent_parts": 62, "backups_preserved": true},
+  "shade_removal_checks": {"applies_to": "FlatColor alternates", "parts": 31, "geometry_transform_uv_signatures_unchanged": true, "one_uniform_material_per_part": true, "sources_reopened": 3, "fbx_uniform_colors_preserved": true, "preview_lighting_unchanged": true},
+  "owner_visual_acceptance": "accepted",
+  "owner_acceptance_date": "2026-09-18",
+  "completion_status": "completed_source_asset_family",
+  "source_checks": ["reopened", "closed manifold edges", "positive signed volume", "non-degenerate faces", "UV presence", "unit scale", "no object parenting", "flat shading"],
+  "fbx_checks": ["separate mesh counts", "world bounds", "material colors", "face palette assignment counts", "UV presence", "preview exclusion"],
+  "assets": [
+    {"name": "Sign_TrainerTips", "source_meshes": 8, "fbx_meshes": 8, "faces": 9418, "bounds_error_m": 4.470348358154297e-8, "result": "pass"},
+    {"name": "Item_PokeBall", "source_meshes": 5, "fbx_meshes": 5, "faces": 6574, "bounds_error_m": 0.0, "result": "pass"},
+    {"name": "Stair_WoodStraight", "source_meshes": 18, "fbx_meshes": 18, "faces": 34134, "bounds_error_m": 7.310882210731506e-8, "result": "pass"},
+    {"name": "Sign_TrainerTips_FlatColor", "source_meshes": 8, "fbx_meshes": 8, "faces": 9418, "preserved_signature": "be9cd45e58b142b595f49c3d3eef562a480244cc13bb809fe740a7808c700c06", "result": "pass"},
+    {"name": "Item_PokeBall_FlatColor", "source_meshes": 5, "fbx_meshes": 5, "faces": 6574, "preserved_signature": "85394b028af75695c56134efa465a20dc0db327e8ead452a252acd08345c7c9a", "result": "pass"},
+    {"name": "Stair_WoodStraight_FlatColor", "source_meshes": 18, "fbx_meshes": 18, "faces": 34134, "preserved_signature": "0e0b62673cd6a27b797ad3d739c05353a3e4d4ddfeae689bd23c593ba559da91", "result": "pass"}
+  ],
+  "rendered_previews": ["Sign_TrainerTips/Sign_TrainerTips_Preview.png", "Item_PokeBall/Item_PokeBall_Preview.png", "Stair_WoodStraight/Stair_WoodStraight_Preview.png", "Sign_TrainerTips_FlatColor/Sign_TrainerTips_FlatColor_Preview.png", "Item_PokeBall_FlatColor/Item_PokeBall_FlatColor_Preview.png", "Stair_WoodStraight_FlatColor/Stair_WoodStraight_FlatColor_Preview.png", "SmallProps_VariantsReview.png"],
+  "reference_assets_modified": false,
+  "unreal_imported": false,
+  "pie_performed": false
+}

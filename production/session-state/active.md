@@ -665,3 +665,73 @@ in `Game/Tools/Overworld/blueprints/`. The Windows computer-use API can send
 short key chords but cannot hold a physical key, so a physical LeftShift hold
 was not verified by the agent. Owner PIE verification remains the final
 acceptance gate.
+
+## 2026-09-18 Step 9 Path family owner approval
+
+The owner approved the Path source-asset family and requested completion be
+logged. The accepted source kit is under
+`Game/SourceAssets/Environment/Paths/` and contains the six reusable variants
+`Path_Straight`, `Path_GentleCurve`, `Path_Corner`, `Path_Junction`,
+`Path_WidthTransition`, and `Path_Slope`, with editable Blender sources, FBX
+exports, packed earth texture, previews, and `Path_Editing.md`.
+
+The sources reopened successfully and passed mesh and FBX checks. This closes
+the Path source-asset task. Unreal import, map placement, gameplay use, and PIE
+acceptance remain separate tasks.
+
+## 2026-09-18 Step 9 Path surface-refinement owner acceptance
+
+The owner accepted the Path surface refinement as good enough, including the
+straight-road shading adjustment. The six saved Path sources retain their
+independently editable bumps, roughness accents and stones; the straight
+variant additionally uses the road texture on detail tops and
+`Path_Straight_ReliefEdgeShade` on shadow-facing edges.
+
+The six sources, FBX exports, previews and `Path_Review.blend` were refreshed
+and reopened. Existing geometry checks and FBX reimport checks passed, with
+the original road and shoulder meshes unchanged. This closes the current Path
+surface-refinement task. Unreal import, map placement, gameplay use, collision
+and traversal checks, PIE acceptance and Git publication remain separate.
+
+## 2026-09-18 Step 9 Grass rebuild and two-leaf sprout owner acceptance
+
+The owner accepted the rebuilt Grass source family and the additional
+two-leaf pixel sprout. Grass now uses broad stepped mesh blades and discrete
+palette shading, with the two tall variations, short grass, and patch preview
+retained as separate editable source scenes. The sprout has independently
+editable `Sprout_Stem`, `Sprout_Leaf_Left`, and `Sprout_Leaf_Right` parts based
+on the owner's supplied photograph.
+
+Sources are under `Game/SourceAssets/Environment/Grass/` and
+`Game/SourceAssets/Environment/Sprouts/Sprout_TwoLeaf/`. The prior grass set is
+recoverable in `Grass/Grass_BeforePixelRebuild_20260918_211112/`. Reopen,
+geometry, and FBX reimport checks passed; no Unreal import, map placement,
+gameplay, collision, animation, PIE, or Git publication was performed.
+
+## 2026-09-19 StartTown continuous ground movement — keyboard PIE pass reported
+
+The approved Paper Mario-inspired ground slice replaces grid stepping with
+Enhanced Input and CharacterMovement through Blueprint Graph. Default arrows
+support continuous diagonals with normalized speed; LeftShift selects running.
+Animation follows actual horizontal velocity with stable facing sectors. Speed,
+acceleration, braking, animation thresholds and stride distances remain editable.
+Existing camera behavior, sprite transforms, art and Battle systems are unchanged.
+
+The Blueprint compiles with warnings treated as errors, and eight non-PIE
+asset/graph check groups pass. BP_Trainer, IA_Move, IMC_Player and StartTown were
+saved and confirmed clean. The user later reported a PIE pass for the keyboard
+movement; the individual checks were not itemized. No agent PIE was performed.
+See the current gamepad extension checkpoint below.
+
+## 2026-09-19 StartTown gamepad movement — owner PIE pass reported
+
+The default `IMC_Player` now maps `Gamepad_Left2D` and all four D-pad directions
+to the existing `IA_Move`, and `Gamepad_FaceButton_Right` to `IA_Run`. This uses
+the already accepted continuous movement graph; no second movement system or
+old grid controls were restored. Only `IMC_Player` was changed and saved for
+this extension. The expanded non-PIE validator passed all eight check groups,
+including the eleven mappings and 184 Blueprint nodes. The user reported the
+gamepad PIE pass; individual controller checks were not itemized.
+The checklist and handoff details are in
+`docs/starttown-player-animation.md` and
+`production/session-logs/2026-09-19-starttown-ground-movement-handoff.md`.

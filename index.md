@@ -50,7 +50,7 @@ Prefer editable source data over generated/imported assets.
 For StartTown overworld work:
 
 - `docs/starttown-camera-editing.md` — independent placed camera and its editor settings.
-- `docs/starttown-player-animation.md` — grid walking/running, flipbook settings, and focused PIE evidence.
+- `docs/starttown-player-animation.md` — continuous ground movement, editable walk/run and flipbook settings, non-PIE checks, and owner PIE checklist.
 - `Game/Tools/Overworld/blueprints/` — bounded Blueprint graph source.
 
 Do not broadly scan `.uasset` or `.umap` files.

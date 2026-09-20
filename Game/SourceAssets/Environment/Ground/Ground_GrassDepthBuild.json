@@ -1,0 +1,16 @@
+{
+  "original_hashes": {
+    "Alola_ground.blend": "b259a51fbbf08dea290b480d2f54973b81a4f9e4214940dd43686d4f21d1de17",
+    "Alola_ground.py": "a5971c6864069806d57ad4d0a8892659203e8d5a965dec1430192b5e264f324a",
+    "Alola_ground_dirt_color.png": "30511c5e6dde9084a896589f6d364636b63ed6ec8555b701d0b6891a0aea6778",
+    "Alola_ground_path_color.png": "eb9f42359f396f7ecf52e43c885e9e08303afe1731eb1f8384bb15ec0ff7c6e5",
+    "Alola_ground_preview.png": "0c300734810cf84e7bbe21a7c0ba0c586a2ccaa7ed3c60aa520f61b4e288711f",
+    "Alola_ground_turf_color.png": "4eaef22473f7a457a59f95a93bb835b999ee56e52bd2b49ddd831f2da359d421"
+  },
+  "motifs": 380,
+  "raised_pixel_cells": 2615,
+  "variants": [
+    "Ground_TurfUpright",
+    "Ground_TurfRaisedPixels"
+  ]
+}

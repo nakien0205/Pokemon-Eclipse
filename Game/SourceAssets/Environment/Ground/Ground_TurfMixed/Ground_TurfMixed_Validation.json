@@ -1,0 +1,15 @@
+{
+  "reopen": "PASS",
+  "geometry_uv_scale_independence_bounds": "PASS",
+  "exclusive_scatter_coverage": "PASS",
+  "mesh_count": 760,
+  "upright_tufts": 190,
+  "upright_blades": 570,
+  "raised_tufts": 189,
+  "triangles": 40766,
+  "fbx_reimport": {
+    "mesh_names_counts_bounds_uvs_materials_textures": "PASS",
+    "meshes": 760
+  },
+  "prior_variant_files_unchanged": true
+}

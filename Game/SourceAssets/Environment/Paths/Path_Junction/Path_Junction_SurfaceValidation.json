@@ -1,0 +1,111 @@
+{
+  "asset": "Path_Junction",
+  "source_reopened": true,
+  "original_meshes_unchanged": [
+    "Path_Junction_Surface",
+    "Path_Junction_Shoulder1",
+    "Path_Junction_Shoulder2",
+    "Path_Junction_Shoulder3"
+  ],
+  "meshes": [
+    {
+      "name": "Path_Junction_Surface",
+      "vertices": 24,
+      "volume": 0.8876999961078167
+    },
+    {
+      "name": "Path_Junction_Shoulder1",
+      "vertices": 20,
+      "volume": 0.022255157231083518
+    },
+    {
+      "name": "Path_Junction_Shoulder2",
+      "vertices": 8,
+      "volume": 0.03630004386305785
+    },
+    {
+      "name": "Path_Junction_Shoulder3",
+      "vertices": 20,
+      "volume": 0.022255157231083525
+    },
+    {
+      "name": "Path_Junction_Bump_01",
+      "vertices": 418,
+      "volume": 0.006759998436570076
+    },
+    {
+      "name": "Path_Junction_Bump_02",
+      "vertices": 388,
+      "volume": 0.006302400876474319
+    },
+    {
+      "name": "Path_Junction_Bump_03",
+      "vertices": 398,
+      "volume": 0.006343999532878024
+    },
+    {
+      "name": "Path_Junction_RoughPatch_01",
+      "vertices": 102,
+      "volume": 0.0002047319678950137
+    },
+    {
+      "name": "Path_Junction_RoughPatch_02",
+      "vertices": 110,
+      "volume": 0.0002265119768121233
+    },
+    {
+      "name": "Path_Junction_RoughPatch_03",
+      "vertices": 124,
+      "volume": 0.0002700721067630588
+    },
+    {
+      "name": "Path_Junction_RoughPatch_04",
+      "vertices": 96,
+      "volume": 0.00019166411850761458
+    },
+    {
+      "name": "Path_Junction_RoughPatch_05",
+      "vertices": 76,
+      "volume": 0.0001481037759005208
+    },
+    {
+      "name": "Path_Junction_RoughPatch_06",
+      "vertices": 106,
+      "volume": 0.00021780001223608837
+    },
+    {
+      "name": "Path_Junction_RockAccent_01",
+      "vertices": 174,
+      "volume": 0.0012553171344712262
+    },
+    {
+      "name": "Path_Junction_RockAccent_02",
+      "vertices": 180,
+      "volume": 0.0013330802356434745
+    },
+    {
+      "name": "Path_Junction_RockAccent_03",
+      "vertices": 146,
+      "volume": 0.000977592082813739
+    },
+    {
+      "name": "Path_Junction_RockAccent_04",
+      "vertices": 146,
+      "volume": 0.000977592173100815
+    },
+    {
+      "name": "Path_Junction_RockAccent_05",
+      "vertices": 178,
+      "volume": 0.0013330802361361434
+    }
+  ],
+  "detail_count": 14,
+  "surface_offset_range": [
+    -0.0070004770532250404,
+    0.07700047641992569
+  ],
+  "fbx_mesh_count": 18,
+  "fbx_max_bounds_error": 6.705522537231445e-07,
+  "fbx_uv_materials_faces_verified": true,
+  "preview": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Paths\\Path_Junction\\Path_Junction_Preview.png"
+}

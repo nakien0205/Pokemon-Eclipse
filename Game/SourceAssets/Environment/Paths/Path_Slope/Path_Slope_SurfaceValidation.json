@@ -1,0 +1,105 @@
+{
+  "asset": "Path_Slope",
+  "source_reopened": true,
+  "original_meshes_unchanged": [
+    "Path_Slope_Surface",
+    "Path_Slope_ShoulderLeft",
+    "Path_Slope_ShoulderRight"
+  ],
+  "meshes": [
+    {
+      "name": "Path_Slope_Surface",
+      "vertices": 100,
+      "volume": 0.43999822761887025
+    },
+    {
+      "name": "Path_Slope_ShoulderLeft",
+      "vertices": 100,
+      "volume": 0.024200004740493383
+    },
+    {
+      "name": "Path_Slope_ShoulderRight",
+      "vertices": 100,
+      "volume": 0.024200001462238496
+    },
+    {
+      "name": "Path_Slope_Bump_01",
+      "vertices": 432,
+      "volume": 0.007113607292462216
+    },
+    {
+      "name": "Path_Slope_Bump_02",
+      "vertices": 366,
+      "volume": 0.005761599788594289
+    },
+    {
+      "name": "Path_Slope_Bump_03",
+      "vertices": 408,
+      "volume": 0.006843202111578781
+    },
+    {
+      "name": "Path_Slope_RoughPatch_01",
+      "vertices": 118,
+      "volume": 0.0002352240787882776
+    },
+    {
+      "name": "Path_Slope_RoughPatch_02",
+      "vertices": 112,
+      "volume": 0.00022651214056115636
+    },
+    {
+      "name": "Path_Slope_RoughPatch_03",
+      "vertices": 128,
+      "volume": 0.0002744281740400033
+    },
+    {
+      "name": "Path_Slope_RoughPatch_04",
+      "vertices": 102,
+      "volume": 0.00020037600387292847
+    },
+    {
+      "name": "Path_Slope_RoughPatch_05",
+      "vertices": 146,
+      "volume": 0.000348480025150718
+    },
+    {
+      "name": "Path_Slope_RoughPatch_06",
+      "vertices": 102,
+      "volume": 0.00020037617835822388
+    },
+    {
+      "name": "Path_Slope_RockAccent_01",
+      "vertices": 182,
+      "volume": 0.0013552977230110123
+    },
+    {
+      "name": "Path_Slope_RockAccent_02",
+      "vertices": 126,
+      "volume": 0.0007887391383695727
+    },
+    {
+      "name": "Path_Slope_RockAccent_03",
+      "vertices": 170,
+      "volume": 0.0012108809259627974
+    },
+    {
+      "name": "Path_Slope_RockAccent_04",
+      "vertices": 156,
+      "volume": 0.0010553550672018407
+    },
+    {
+      "name": "Path_Slope_RockAccent_05",
+      "vertices": 154,
+      "volume": 0.001022028749847726
+    }
+  ],
+  "detail_count": 14,
+  "surface_offset_range": [
+    -0.0070005059242248535,
+    0.07700046896934509
+  ],
+  "fbx_mesh_count": 17,
+  "fbx_max_bounds_error": 6.51925802230835e-07,
+  "fbx_uv_materials_faces_verified": true,
+  "preview": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Paths\\Path_Slope\\Path_Slope_Preview.png"
+}

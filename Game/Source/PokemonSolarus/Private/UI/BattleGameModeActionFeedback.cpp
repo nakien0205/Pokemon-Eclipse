@@ -8,6 +8,7 @@
 #include "Battle/BattleSnapshot.h"
 #include "Battle/BattleVolatile.h"
 #include "UI/BattleHUDWidget.h"
+#include "UI/BattleFightActionFeedbackQueue.h"
 #include "UI/BattlePlayerController.h"
 #include "UI/BattlePokemonFieldPresentation.h"
 
@@ -396,24 +397,80 @@ bool ABattleGameMode::TryPresentFightActionFeedback(
 {
 	using namespace BattleGameModeActionFeedbackPrivate;
 	OutError.Reset();
-	ABattlePlayerController* PlayerController = BattlePlayerController.Get();
-	UBattleHUDWidget* HUD = PlayerController
-		? PlayerController->GetBattleHUDWidget()
-		: nullptr;
-	TArray<FText> Messages;
-	if (!HUD || BoundBattleHUD.Get() != HUD
-		|| !TryBuildFightActionFeedback(
-			Action, BeforeSnapshot, AfterSnapshot, Events, Messages, OutError)
-		|| Messages.IsEmpty())
+	TArray<FBattleFightActionFeedbackStep> Steps;
+	if (bAwaitingFightActionFeedback || PendingFightActionFeedback
+		|| !TryBuildFightActionFeedbackSteps(
+			Action, BeforeSnapshot, AfterSnapshot, Events, Steps, OutError)
+		|| Steps.IsEmpty())
 	{
 		if (OutError.IsEmpty())
 		{
-			OutError = TEXT("The Battle HUD is unavailable for Fight feedback.");
+			OutError = TEXT("The Fight feedback queue is unavailable or already active.");
 		}
 		return false;
 	}
 
-	auto AnimateChangedBattler = [HUD, &BeforeSnapshot, &AfterSnapshot](
+	PendingFightActionFeedback =
+		MakeShared<FBattleFightActionFeedbackQueue>(MoveTemp(Steps));
+	if (!PendingFightActionFeedback->IsValid())
+	{
+		PendingFightActionFeedback.Reset();
+		OutError = TEXT("The resolved Fight feedback queue is invalid.");
+		return false;
+	}
+
+	bAwaitingFightActionFeedback = true;
+	if (!TryPresentNextFightActionFeedback(OutError))
+	{
+		bAwaitingFightActionFeedback = false;
+		PendingFightActionFeedback.Reset();
+		return false;
+	}
+	return true;
+}
+
+bool ABattleGameMode::TryBuildFightActionFeedbackSteps(
+	const FBattleLockedAction& Action,
+	const FBattleSnapshot& BeforeSnapshot,
+	const FBattleSnapshot& AfterSnapshot,
+	const TConstArrayView<FBattleEvent> Events,
+	TArray<FBattleFightActionFeedbackStep>& OutSteps,
+	FString& OutError) const
+{
+	using namespace BattleGameModeActionFeedbackPrivate;
+	OutSteps.Reset();
+	TArray<FText> Messages;
+	if (!TryBuildFightActionFeedback(
+			Action, BeforeSnapshot, AfterSnapshot, Events, Messages, OutError))
+	{
+		return false;
+	}
+	for (FText& Message : Messages)
+	{
+		FBattleFightActionFeedbackStep& Step = OutSteps.AddDefaulted_GetRef();
+		Step.Message = MoveTemp(Message);
+	}
+
+	EConfusionActionFeedback ConfusionFeedback = EConfusionActionFeedback::None;
+	bool bConfusionSelfHit = false;
+	if (!TryClassifyConfusionActionFeedback(
+			Action, Events, ConfusionFeedback, bConfusionSelfHit))
+	{
+		OutError = TEXT("The Confusion action facts are invalid or ambiguous.");
+		return false;
+	}
+	const bool bMoveUsed = HasActionEvent(
+		Events, Action.ActionId, EBattleEventType::MoveUsed);
+	const int32 HPFeedbackStepIndex = bMoveUsed
+		? (ConfusionFeedback == EConfusionActionFeedback::None ? 0 : 1)
+		: (bConfusionSelfHit ? 1 : INDEX_NONE);
+
+	auto AppendChangedBattler = [
+		&BeforeSnapshot,
+		&AfterSnapshot,
+		&OutSteps,
+		&OutError,
+		HPFeedbackStepIndex](
 		const FBattlerId BattlerId,
 		const bool bPlayer)
 	{
@@ -426,21 +483,88 @@ bool ABattleGameMode::TryPresentFightActionFeedback(
 		{
 			return true;
 		}
-		return bPlayer
-			? HUD->AnimatePlayerHPTo(After->CurrentHP, After->MaxHP, 0.25f)
-			: HUD->AnimateOpponentHPTo(After->CurrentHP, After->MaxHP, 0.25f);
+		if (!OutSteps.IsValidIndex(HPFeedbackStepIndex))
+		{
+			OutError = TEXT("An HP-changing Fight action has no matching damage feedback step.");
+			return false;
+		}
+		FBattleFightActionHPAnimation& Animation =
+			OutSteps[HPFeedbackStepIndex].HPAnimations.AddDefaulted_GetRef();
+		Animation.BattlerId = BattlerId;
+		Animation.TargetHP = After->CurrentHP;
+		Animation.MaxHP = After->MaxHP;
+		Animation.bPlayerTarget = bPlayer;
+		return Animation.IsValid();
 	};
-	if (!AnimateChangedBattler(DisplayedPlayerBattlerId, true)
-		|| !AnimateChangedBattler(DisplayedOpponentBattlerId, false)
-		|| !HUD->BeginBattleFeedback(Messages[0]))
+	if (!AppendChangedBattler(DisplayedPlayerBattlerId, true)
+		|| !AppendChangedBattler(DisplayedOpponentBattlerId, false))
+	{
+		if (OutError.IsEmpty())
+		{
+			OutError = TEXT("A Fight HP animation target is invalid.");
+		}
+		return false;
+	}
+	if (OutSteps.IsEmpty()
+		|| OutSteps.ContainsByPredicate(
+			[](const FBattleFightActionFeedbackStep& Step)
+			{
+				return !Step.IsValid();
+			}))
+	{
+		OutError = TEXT("The resolved Fight feedback steps are invalid.");
+		return false;
+	}
+	return true;
+}
+
+bool ABattleGameMode::TryPresentNextFightActionFeedback(FString& OutError)
+{
+	OutError.Reset();
+	if (!bAwaitingFightActionFeedback || !PendingFightActionFeedback
+		|| PendingFightActionFeedback->IsExhausted())
+	{
+		OutError = TEXT("No pending Fight feedback step is available.");
+		return false;
+	}
+	ABattlePlayerController* PlayerController = BattlePlayerController.Get();
+	UBattleHUDWidget* HUD = PlayerController
+		? PlayerController->GetBattleHUDWidget()
+		: nullptr;
+	if (!HUD || BoundBattleHUD.Get() != HUD)
+	{
+		OutError = TEXT("The Battle HUD is unavailable for Fight feedback.");
+		return false;
+	}
+
+	FBattleFightActionFeedbackStep Step;
+	if (!PendingFightActionFeedback->TryDequeue(Step))
+	{
+		OutError = TEXT("The next Fight feedback step is invalid.");
+		return false;
+	}
+	for (const FBattleFightActionHPAnimation& Animation : Step.HPAnimations)
+	{
+		const bool bExpectedPanel = Animation.bPlayerTarget
+			? Animation.BattlerId == DisplayedPlayerBattlerId
+			: Animation.BattlerId == DisplayedOpponentBattlerId;
+		const bool bAnimated = bExpectedPanel
+			&& (Animation.bPlayerTarget
+				? HUD->AnimatePlayerHPTo(
+					Animation.TargetHP, Animation.MaxHP, 0.25f)
+				: HUD->AnimateOpponentHPTo(
+					Animation.TargetHP, Animation.MaxHP, 0.25f));
+		if (!bAnimated)
+		{
+			OutError = TEXT("The Battle HUD rejected a Fight HP animation target.");
+			return false;
+		}
+	}
+	if (!HUD->BeginBattleFeedback(Step.Message))
 	{
 		OutError = TEXT("The Battle HUD rejected the resolved Fight feedback.");
 		return false;
 	}
-
-	Messages.RemoveAt(0);
-	PendingBattleFeedbackMessages = MoveTemp(Messages);
-	bAwaitingFightActionFeedback = true;
 	return true;
 }
 
@@ -492,20 +616,26 @@ void ABattleGameMode::HandleBattleFeedbackAcknowledged()
 		}
 		return;
 	}
-	if (bAwaitingFightActionFeedback && !PendingBattleFeedbackMessages.IsEmpty())
+	if (bAwaitingFightActionFeedback && PendingFightActionFeedback
+		&& !PendingFightActionFeedback->IsExhausted())
 	{
-		const FText NextMessage = PendingBattleFeedbackMessages[0];
-		PendingBattleFeedbackMessages.RemoveAt(0);
-		if (!HUD || BoundBattleHUD.Get() != HUD
-			|| !HUD->BeginBattleFeedback(NextMessage))
+		if (!TryPresentNextFightActionFeedback(Error))
 		{
-			FailBattleRuntime(TEXT("The Battle HUD could not advance Fight feedback."));
+			FailBattleRuntime(Error.IsEmpty()
+				? TEXT("The Battle HUD could not advance Fight feedback.")
+				: Error);
 		}
+		return;
+	}
+	if (bAwaitingFightActionFeedback && !PendingFightActionFeedback)
+	{
+		FailBattleRuntime(TEXT("The pending Fight feedback queue was lost."));
 		return;
 	}
 
 	bAwaitingBagUseFeedback = false;
 	bAwaitingFightActionFeedback = false;
+	PendingFightActionFeedback.Reset();
 	if (!TryContinueFightTurnAfterFeedback(Error))
 	{
 		FailBattleRuntime(Error.IsEmpty()

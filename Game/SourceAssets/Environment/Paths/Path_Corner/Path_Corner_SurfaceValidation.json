@@ -1,0 +1,105 @@
+{
+  "asset": "Path_Corner",
+  "source_reopened": true,
+  "original_meshes_unchanged": [
+    "Path_Corner_Surface",
+    "Path_Corner_ShoulderLeft",
+    "Path_Corner_ShoulderRight"
+  ],
+  "meshes": [
+    {
+      "name": "Path_Corner_Surface",
+      "vertices": 100,
+      "volume": 0.3453216809386212
+    },
+    {
+      "name": "Path_Corner_ShoulderLeft",
+      "vertices": 100,
+      "volume": 0.029011697669895052
+    },
+    {
+      "name": "Path_Corner_ShoulderRight",
+      "vertices": 100,
+      "volume": 0.00897407998981275
+    },
+    {
+      "name": "Path_Corner_Bump_01",
+      "vertices": 406,
+      "volume": 0.006551999828279056
+    },
+    {
+      "name": "Path_Corner_Bump_02",
+      "vertices": 340,
+      "volume": 0.005241600373017746
+    },
+    {
+      "name": "Path_Corner_Bump_03",
+      "vertices": 442,
+      "volume": 0.007238400526714311
+    },
+    {
+      "name": "Path_Corner_RoughPatch_01",
+      "vertices": 100,
+      "volume": 0.00020473180562139332
+    },
+    {
+      "name": "Path_Corner_RoughPatch_02",
+      "vertices": 108,
+      "volume": 0.0002265119945148267
+    },
+    {
+      "name": "Path_Corner_RoughPatch_03",
+      "vertices": 122,
+      "volume": 0.0002570040301926569
+    },
+    {
+      "name": "Path_Corner_RoughPatch_04",
+      "vertices": 100,
+      "volume": 0.0002003760122735046
+    },
+    {
+      "name": "Path_Corner_RoughPatch_05",
+      "vertices": 96,
+      "volume": 0.0001916640358955857
+    },
+    {
+      "name": "Path_Corner_RoughPatch_06",
+      "vertices": 118,
+      "volume": 0.0002613600962299179
+    },
+    {
+      "name": "Path_Corner_RockAccent_01",
+      "vertices": 160,
+      "volume": 0.0011664447734901734
+    },
+    {
+      "name": "Path_Corner_RockAccent_02",
+      "vertices": 166,
+      "volume": 0.0011886625187595575
+    },
+    {
+      "name": "Path_Corner_RockAccent_03",
+      "vertices": 134,
+      "volume": 0.0008887201536469604
+    },
+    {
+      "name": "Path_Corner_RockAccent_04",
+      "vertices": 198,
+      "volume": 0.0015330422680832423
+    },
+    {
+      "name": "Path_Corner_RockAccent_05",
+      "vertices": 170,
+      "volume": 0.0012775351100529722
+    }
+  ],
+  "detail_count": 14,
+  "surface_offset_range": [
+    -0.0070004770532250404,
+    0.07700035721063614
+  ],
+  "fbx_mesh_count": 17,
+  "fbx_max_bounds_error": 5.066394805908203e-07,
+  "fbx_uv_materials_faces_verified": true,
+  "preview": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Paths\\Path_Corner\\Path_Corner_Preview.png"
+}

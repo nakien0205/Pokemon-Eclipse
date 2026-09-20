@@ -1,0 +1,290 @@
+{
+  "variants": {
+    "Ground_TurfUpright": {
+      "blueprint_compile": "PASS",
+      "components": {
+        "Surface": {
+          "staticMesh": {
+            "refPath": "/Game/Environment/Ground/Wind/Ground_TurfUpright/SM_Ground_TurfUpright_Surface.SM_Ground_TurfUpright_Surface"
+          },
+          "bVisible": true,
+          "bHiddenInGame": false,
+          "bEvaluateWorldPositionOffset": false,
+          "triangles": 2,
+          "bounds": {
+            "min": {
+              "x": -200,
+              "y": -200,
+              "z": -3.2584135624347255e-05
+            },
+            "max": {
+              "x": 200,
+              "y": 200,
+              "z": 3.2584135624347255e-05
+            },
+            "isValid": true
+          }
+        },
+        "Upright": {
+          "staticMesh": {
+            "refPath": "/Game/Environment/Ground/Wind/Ground_TurfUpright/SM_Ground_TurfUpright_Upright.SM_Ground_TurfUpright_Upright"
+          },
+          "bVisible": true,
+          "bHiddenInGame": false,
+          "bEvaluateWorldPositionOffset": true,
+          "triangles": 50028,
+          "bounds": {
+            "min": {
+              "x": -201.65013122558594,
+              "y": -201.1903076171875,
+              "z": -3.000032255444239
+            },
+            "max": {
+              "x": 201.92990112304688,
+              "y": 200.98251342773438,
+              "z": 10.800032138824463
+            },
+            "isValid": true
+          },
+          "parameters": {
+            "WindStrength": 0.05999999865889549,
+            "WindSpeed": 0.6000000238418579,
+            "WindHeightCm": 7.800000190734863
+          }
+        }
+      }
+    },
+    "Ground_TurfRaisedPixels": {
+      "blueprint_compile": "PASS",
+      "components": {
+        "Surface": {
+          "staticMesh": {
+            "refPath": "/Game/Environment/Ground/Wind/Ground_TurfRaisedPixels/SM_Ground_TurfRaisedPixels_Surface.SM_Ground_TurfRaisedPixels_Surface"
+          },
+          "bVisible": true,
+          "bHiddenInGame": false,
+          "bEvaluateWorldPositionOffset": false,
+          "triangles": 2,
+          "bounds": {
+            "min": {
+              "x": -200,
+              "y": -200,
+              "z": -3.2584135624347255e-05
+            },
+            "max": {
+              "x": 200,
+              "y": 200,
+              "z": 3.2584135624347255e-05
+            },
+            "isValid": true
+          }
+        },
+        "RaisedPixels": {
+          "staticMesh": {
+            "refPath": "/Game/Environment/Ground/Wind/Ground_TurfRaisedPixels/SM_Ground_TurfRaisedPixels_RaisedPixels.SM_Ground_TurfRaisedPixels_RaisedPixels"
+          },
+          "bVisible": true,
+          "bHiddenInGame": false,
+          "bEvaluateWorldPositionOffset": true,
+          "triangles": 31380,
+          "bounds": {
+            "min": {
+              "x": -203,
+              "y": -203,
+              "z": -3.0000325841356243
+            },
+            "max": {
+              "x": 203,
+              "y": 203,
+              "z": 5.200032472610474
+            },
+            "isValid": true
+          },
+          "parameters": {
+            "WindStrength": 0.012000000104308128,
+            "WindSpeed": 0.6000000238418579,
+            "WindHeightCm": 2.200000047683716
+          }
+        }
+      }
+    },
+    "Ground_TurfMixed": {
+      "blueprint_compile": "PASS",
+      "components": {
+        "Surface": {
+          "staticMesh": {
+            "refPath": "/Game/Environment/Ground/Wind/Ground_TurfMixed/SM_Ground_TurfMixed_Surface.SM_Ground_TurfMixed_Surface"
+          },
+          "bVisible": true,
+          "bHiddenInGame": false,
+          "bEvaluateWorldPositionOffset": false,
+          "triangles": 2,
+          "bounds": {
+            "min": {
+              "x": -200,
+              "y": -200,
+              "z": -3.2584135624347255e-05
+            },
+            "max": {
+              "x": 200,
+              "y": 200,
+              "z": 3.2584135624347255e-05
+            },
+            "isValid": true
+          }
+        },
+        "Upright": {
+          "staticMesh": {
+            "refPath": "/Game/Environment/Ground/Wind/Ground_TurfMixed/SM_Ground_TurfMixed_Upright.SM_Ground_TurfMixed_Upright"
+          },
+          "bVisible": true,
+          "bHiddenInGame": false,
+          "bEvaluateWorldPositionOffset": true,
+          "triangles": 25080,
+          "bounds": {
+            "min": {
+              "x": -201.65013122558594,
+              "y": -201.1903076171875,
+              "z": -3.000032255444239
+            },
+            "max": {
+              "x": 201.92990112304688,
+              "y": 200.98251342773438,
+              "z": 10.800032138824463
+            },
+            "isValid": true
+          },
+          "parameters": {
+            "WindStrength": 0.05999999865889549,
+            "WindSpeed": 0.6000000238418579,
+            "WindHeightCm": 7.800000190734863
+          }
+        },
+        "RaisedPixels": {
+          "staticMesh": {
+            "refPath": "/Game/Environment/Ground/Wind/Ground_TurfMixed/SM_Ground_TurfMixed_RaisedPixels.SM_Ground_TurfMixed_RaisedPixels"
+          },
+          "bVisible": true,
+          "bHiddenInGame": false,
+          "bEvaluateWorldPositionOffset": true,
+          "triangles": 15684,
+          "bounds": {
+            "min": {
+              "x": -203,
+              "y": -203,
+              "z": -3.0000325841356243
+            },
+            "max": {
+              "x": 203,
+              "y": 203,
+              "z": 5.200032472610474
+            },
+            "isValid": true
+          },
+          "parameters": {
+            "WindStrength": 0.012000000104308128,
+            "WindSpeed": 0.6000000238418579,
+            "WindHeightCm": 2.200000047683716
+          }
+        }
+      }
+    }
+  },
+  "materials": {
+    "M_GroundGrassWind": {
+      "compile": "PASS",
+      "world_position_offset": {
+        "output_name": "Result",
+        "expression": {
+          "refPath": "/Game/Environment/Ground/Wind/Materials/M_GroundGrassWind.M_GroundGrassWind:MaterialExpressionMaterialFunctionCall_0"
+        },
+        "input_name": ""
+      }
+    },
+    "M_GroundSurface": {
+      "compile": "PASS",
+      "world_position_offset": {
+        "output_name": "",
+        "expression": "None",
+        "input_name": ""
+      }
+    }
+  },
+  "saved_assets": [
+    "/Game/Environment/Ground/Wind/Ground_TurfUpright/BP_Ground_TurfUpright_Wind",
+    "/Game/Environment/Ground/Wind/Ground_TurfUpright/SM_Ground_TurfUpright_Surface",
+    "/Game/Environment/Ground/Wind/Materials/MI_Ground_TurfUpright_Surface",
+    "/Game/Environment/Ground/Wind/Ground_TurfUpright/SM_Ground_TurfUpright_Upright",
+    "/Game/Environment/Ground/Wind/Materials/MI_Ground_TurfUpright_Upright",
+    "/Game/Environment/Ground/Wind/Ground_TurfRaisedPixels/BP_Ground_TurfRaisedPixels_Wind",
+    "/Game/Environment/Ground/Wind/Ground_TurfRaisedPixels/SM_Ground_TurfRaisedPixels_Surface",
+    "/Game/Environment/Ground/Wind/Materials/MI_Ground_TurfRaisedPixels_Surface",
+    "/Game/Environment/Ground/Wind/Ground_TurfRaisedPixels/SM_Ground_TurfRaisedPixels_RaisedPixels",
+    "/Game/Environment/Ground/Wind/Materials/MI_Ground_TurfRaisedPixels_RaisedPixels",
+    "/Game/Environment/Ground/Wind/Ground_TurfMixed/BP_Ground_TurfMixed_Wind",
+    "/Game/Environment/Ground/Wind/Ground_TurfMixed/SM_Ground_TurfMixed_Surface",
+    "/Game/Environment/Ground/Wind/Materials/MI_Ground_TurfMixed_Surface",
+    "/Game/Environment/Ground/Wind/Ground_TurfMixed/SM_Ground_TurfMixed_Upright",
+    "/Game/Environment/Ground/Wind/Materials/MI_Ground_TurfMixed_Upright",
+    "/Game/Environment/Ground/Wind/Ground_TurfMixed/SM_Ground_TurfMixed_RaisedPixels",
+    "/Game/Environment/Ground/Wind/Materials/MI_Ground_TurfMixed_RaisedPixels",
+    "/Game/Environment/Ground/Wind/Materials/M_GroundGrassWind",
+    "/Game/Environment/Ground/Wind/Materials/M_GroundSurface",
+    "/Game/Environment/Ground/Wind/Textures/T_GroundWindPalette",
+    "/Game/Environment/Ground/Wind/Textures/T_Ground_TurfUpright_BaseColor",
+    "/Game/Environment/Ground/Wind/Textures/T_Ground_TurfRaisedPixels_BaseColor",
+    "/Game/Environment/Ground/Wind/Textures/T_Ground_TurfMixed_BaseColor"
+  ],
+  "scope": "Non-PIE asset validation only",
+  "root_mask_inputs": [
+    {
+      "output_name": "",
+      "expression": {
+        "refPath": "/Game/Environment/Ground/Wind/Materials/M_GroundGrassWind.M_GroundGrassWind:MaterialExpressionScalarParameter_1"
+      },
+      "input_name": "WindIntensity"
+    },
+    {
+      "output_name": "",
+      "expression": {
+        "refPath": "/Game/Environment/Ground/Wind/Materials/M_GroundGrassWind.M_GroundGrassWind:MaterialExpressionPower_0"
+      },
+      "input_name": "WindWeight"
+    },
+    {
+      "output_name": "",
+      "expression": {
+        "refPath": "/Game/Environment/Ground/Wind/Materials/M_GroundGrassWind.M_GroundGrassWind:MaterialExpressionScalarParameter_2"
+      },
+      "input_name": "WindSpeed"
+    },
+    {
+      "output_name": "",
+      "expression": {
+        "refPath": "/Game/Environment/Ground/Wind/Materials/M_GroundGrassWind.M_GroundGrassWind:MaterialExpressionConstant_0"
+      },
+      "input_name": "AdditionalWPO"
+    }
+  ],
+  "maximum_displacement_cm": 3,
+  "status": "PASS",
+  "source_blends_unchanged": {
+    "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Ground_TurfUpright\\Ground_TurfUpright.blend": true,
+    "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Ground_TurfRaisedPixels\\Ground_TurfRaisedPixels.blend": true,
+    "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Ground\\Ground_TurfMixed\\Ground_TurfMixed.blend": true
+  },
+  "editor_visual_checks": {
+    "all_three_blueprints_rendered": true,
+    "upright_and_raised_motion_observed": true,
+    "raised_strength_zero_stops_motion": true,
+    "defaults_restored": true,
+    "PIE": "PASS; owner verified all three versions and wind behavior"
+  },
+  "owner_acceptance": {
+    "status": "ACCEPTED",
+    "scope": "Ground remake and adjustable Unreal wind for upright, raised-pixel, and mixed versions",
+    "accepted_by": "owner",
+    "date": "2026-09-19"
+  },
+  "date": "2026-09-19"
+}

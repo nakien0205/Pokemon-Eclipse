@@ -1,0 +1,105 @@
+{
+  "asset": "Path_GentleCurve",
+  "source_reopened": true,
+  "original_meshes_unchanged": [
+    "Path_GentleCurve_Surface",
+    "Path_GentleCurve_ShoulderLeft",
+    "Path_GentleCurve_ShoulderRight"
+  ],
+  "meshes": [
+    {
+      "name": "Path_GentleCurve_Surface",
+      "vertices": 100,
+      "volume": 0.3455093816800647
+    },
+    {
+      "name": "Path_GentleCurve_ShoulderLeft",
+      "vertices": 100,
+      "volume": 0.02401523969189996
+    },
+    {
+      "name": "Path_GentleCurve_ShoulderRight",
+      "vertices": 100,
+      "volume": 0.013991063821099728
+    },
+    {
+      "name": "Path_GentleCurve_Bump_01",
+      "vertices": 340,
+      "volume": 0.005283199865674968
+    },
+    {
+      "name": "Path_GentleCurve_Bump_02",
+      "vertices": 374,
+      "volume": 0.005927999757468688
+    },
+    {
+      "name": "Path_GentleCurve_Bump_03",
+      "vertices": 342,
+      "volume": 0.005387199549055066
+    },
+    {
+      "name": "Path_GentleCurve_RoughPatch_01",
+      "vertices": 94,
+      "volume": 0.00017859607711694412
+    },
+    {
+      "name": "Path_GentleCurve_RoughPatch_02",
+      "vertices": 124,
+      "volume": 0.00027007195924157434
+    },
+    {
+      "name": "Path_GentleCurve_RoughPatch_03",
+      "vertices": 132,
+      "volume": 0.000291851959307587
+    },
+    {
+      "name": "Path_GentleCurve_RoughPatch_04",
+      "vertices": 114,
+      "volume": 0.00023086796238879094
+    },
+    {
+      "name": "Path_GentleCurve_RoughPatch_05",
+      "vertices": 120,
+      "volume": 0.0002613600121426584
+    },
+    {
+      "name": "Path_GentleCurve_RoughPatch_06",
+      "vertices": 108,
+      "volume": 0.00021344386461121575
+    },
+    {
+      "name": "Path_GentleCurve_RockAccent_01",
+      "vertices": 188,
+      "volume": 0.0014219522477072824
+    },
+    {
+      "name": "Path_GentleCurve_RockAccent_02",
+      "vertices": 184,
+      "volume": 0.0013886252275919656
+    },
+    {
+      "name": "Path_GentleCurve_RockAccent_03",
+      "vertices": 188,
+      "volume": 0.0014441695775062478
+    },
+    {
+      "name": "Path_GentleCurve_RockAccent_04",
+      "vertices": 138,
+      "volume": 0.0009109381225241165
+    },
+    {
+      "name": "Path_GentleCurve_RockAccent_05",
+      "vertices": 178,
+      "volume": 0.0013330802336727942
+    }
+  ],
+  "detail_count": 14,
+  "surface_offset_range": [
+    -0.0070004770532250404,
+    0.07700023800134659
+  ],
+  "fbx_mesh_count": 17,
+  "fbx_max_bounds_error": 5.885958671569824e-07,
+  "fbx_uv_materials_faces_verified": true,
+  "preview": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Paths\\Path_GentleCurve\\Path_GentleCurve_Preview.png"
+}

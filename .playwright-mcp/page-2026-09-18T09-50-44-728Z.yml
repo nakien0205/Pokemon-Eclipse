@@ -1,0 +1,1747 @@
+- generic [active] [ref=e1]:
+  - list:
+    - listitem:
+      - link "View all by UndreamedPanic" [ref=e2] [cursor=pointer]:
+        - /url: https://undreamedpanic.itch.io
+    - listitem:
+      - link "Follow UndreamedPanic" [ref=e6] [cursor=pointer]:
+        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=follow_user
+    - listitem:
+      - link "Add To Collection" [ref=e11] [cursor=pointer]:
+        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=add_to_collection
+    - listitem:
+      - link "Related games" [ref=e14] [cursor=pointer]:
+        - /url: https://itch.io/games-like/4886478/gamma-emerald-ea
+  - generic [ref=e19]:
+    - img "Gamma Emerald - EA" [ref=e21]
+    - generic [ref=e23]:
+      - generic [ref=e24]:
+        - generic [ref=e25]:
+          - heading "GAMMA EMERALD - EARLY ACCESS" [level=1] [ref=e26]
+          - paragraph [ref=e27]: First third of Hoenn, built from scratch, available as Early Access. Built in Unreal Engine 5.Gamma Emerald (Early Access) is a free fan-game remake of Pokémon Emerald. It has the same story, characters and events, but spruced up a bit. This has Day/Night cycles, Berry system, egg breeding, move tutoring, real-time lighting, and more!
+          - paragraph [ref=e28]: What is available in the Early Access?
+          - paragraph [ref=e29]: This version of the game is the Early Access. That means its the content of the game that is finished but not the full game. To be specific, the length is from Littleroot to Mauville City. It has 3-6 Hours of gameplay and 3 gyms to get through!If you feel like you went through the Early Access too fast, there is the rematch feature in the second floor of the Pokémon center in every town! Simply ask the nice lady at the counter and you can rematch anyone. But there is a catch, you need the Stone Badge, Knuckle Badge and the Dynamo badge in order to unlock it.I also built peer-to-peer trading, so you and your friends can shiny hunt together and complete a shiny dex OR you can do it solo!Everything past Mauville City is in development, you will notice a roadblock. The roads and buildings are not yet ready for you quick trainers so you will have to bear with me on that!
+          - heading "What to expect" [level=3] [ref=e30]
+          - paragraph [ref=e31]: In the Overworld, there is
+          - list [ref=e32]:
+            - listitem [ref=e33]: The entire path from Littleroot to Mauville (including every interior) built tile by tile.
+            - listitem [ref=e34]: Your LEAD/Ace Pokémon can follow you around outside its ball.
+            - listitem [ref=e35]: Day/Night system, encounters may adjust with the time.
+            - listitem [ref=e36]: Berry System/Planting works with the IRL clock. It takes IRL 8 hours to grow new berries.
+            - listitem [ref=e37]: HMs are now automatic, you no longer need to teach them to your Pokémon, once obtained, simply interact with a tree, rock, boulder, etc etc and your party will take care of the rest. Ignore the contradictions with that at the time.
+            - listitem [ref=e38]: Hidden Items around the map, Hand drawn town map
+          - paragraph [ref=e39]: In the battles you can expect
+          - list [ref=e40]:
+            - listitem [ref=e41]: Turn based system built from scratch accurately representing battle logic
+            - listitem [ref=e42]: Battles are influenced with Abilities, Held Items and weather, with status and more.
+            - listitem [ref=e43]: TMs are taught from the Change Move screen, not the bag.
+            - listitem [ref=e44]: Trainers can be rematched (after beating the early access)
+            - listitem [ref=e45]: ONLY single battles, in the early access, I did not have time to make double battles.
+            - listitem [ref=e46]: Physical/Special SPLIT in battles, gen 6 formula and rules
+          - paragraph [ref=e47]: Systems in game
+          - list [ref=e48]:
+            - listitem [ref=e49]: PC and Box storage are right on you at all times, for convenience
+            - listitem [ref=e50]: Daycare system has full implementation
+            - listitem [ref=e51]: The Game Corner has been added (some Pokémon listed are out of stock)
+            - listitem [ref=e52]: P2P trading
+            - listitem [ref=e53]: Controller support, it is highly recommended you commit to a single peripheral. Switching between controller, keyboard and mouse and clog the UI system and you may experience unexpected bugs.
+          - heading "Controls" [level=3] [ref=e54]
+          - table [ref=e55]:
+            - rowgroup [ref=e56]:
+              - row [ref=e57]:
+                - columnheader "Action" [ref=e58]
+                - columnheader "Keyboard" [ref=e59]
+                - columnheader "Controller" [ref=e60]
+            - rowgroup [ref=e61]:
+              - row [ref=e62]:
+                - cell "Move" [ref=e63]
+                - cell "WASD" [ref=e64]
+                - cell "Left stick / D-pad" [ref=e65]
+              - row [ref=e66]:
+                - cell "Fish" [ref=e67]
+                - cell "F" [ref=e68]
+                - cell "X" [ref=e69]
+              - row [ref=e70]:
+                - cell "Interact / Confirm" [ref=e71]
+                - cell "Space / Enter" [ref=e72]
+                - cell "A" [ref=e73]
+              - row [ref=e74]:
+                - cell "Cancel / Back" [ref=e75]
+                - cell "Tab / Escape" [ref=e76]
+                - cell "B" [ref=e77]
+              - row [ref=e78]:
+                - cell "Menu" [ref=e79]
+                - cell [ref=e80]:
+                  - code [ref=e81]: Escape / Tab
+                - cell "Start" [ref=e82]
+              - row [ref=e83]:
+                - cell "Run" [ref=e84]
+                - cell [ref=e85]:
+                  - code [ref=e86]: Left Shift
+                - cell [ref=e87]:
+                  - code [ref=e88]: B Held Down
+              - row [ref=e89]:
+                - cell "Menu next/Previous" [ref=e90]
+                - cell "Q / E" [ref=e91]
+                - cell "Left/Right shoulder" [ref=e92]
+              - row [ref=e93]:
+                - cell "Register / Bike" [ref=e94]
+                - cell [ref=e95]:
+                  - code [ref=e96]: R
+                - cell [ref=e97]:
+                  - code [ref=e98]: Select
+          - paragraph
+          - heading "System requirements" [level=3] [ref=e99]
+          - list [ref=e100]:
+            - listitem [ref=e101]: "OS: Windows 10 / 11 (64-bit)"
+            - listitem [ref=e102]: "RAM: 16 GB recommended (8 minimum for best performance)"
+            - listitem [ref=e103]:
+              - text: "GPU:"
+              - code [ref=e104]: GTX 1060 / RX 580 or better
+            - listitem [ref=e105]:
+              - text: "Storage:"
+              - code [ref=e106]: "5"
+              - text: GB
+            - listitem [ref=e107]: First launch takes several minutes while shaders compile. This is normal as the game is storing memory to run efficiently.These requirements are based on solid performance, lower end specs can probably run this just as well.
+          - heading "Known issues" [level=3] [ref=e108]
+          - list [ref=e109]:
+            - listitem [ref=e110]:
+              - code [ref=e111]: Lower end systems experience very slow ASYNC (routes/towns/take a while to load in
+            - listitem [ref=e112]:
+              - code [ref=e113]: Some users with low storage or ram May experience hitching or pauses during integral battle events. Such as swapping pokemon, starting the battle, gaining exp or attacking.
+            - listitem [ref=e114]:
+              - code [ref=e115]: No mobile builds, the minimum memory already exceeds what an android or IOS device can handle.
+            - listitem [ref=e116]: Save often.
+          - heading "Found a bug?" [level=3] [ref=e117]
+          - list [ref=e118]:
+            - listitem [ref=e119]:
+              - text: "Join the discord:"
+              - link "https://discord.com/invite/JFtPDmy59u" [ref=e120] [cursor=pointer]:
+                - /url: https://discord.com/invite/JFtPDmy59u
+          - list [ref=e121]:
+            - listitem [ref=e122]: What you were doing when it happened
+            - listitem [ref=e123]:
+              - text: Your
+              - code [ref=e124]: Saved/Logs/
+              - text: file if the game crashed (in the game's install folder)
+          - heading "What's next" [level=3] [ref=e125]
+          - list [ref=e126]:
+            - listitem [ref=e127]:
+              - code [ref=e128]: Releasing the next chunk of the game past Mauville when I'm ready
+            - listitem [ref=e129]:
+              - code [ref=e130]: More mons and national dex
+            - listitem [ref=e131]:
+              - code [ref=e132]: Localization
+          - paragraph [ref=e133]: Follow the page to get a notification when the next build drops.
+          - heading "Credits" [level=3] [ref=e134]
+          - paragraph [ref=e135]:
+            - text: "UndreamedPanic: Programmer, Artist, Musician, Designer, 3D Modeler, UI Designer, everythingSpecial thanks for the help to"
+            - link "https://x.com/sewally3" [ref=e136] [cursor=pointer]:
+              - /url: https://x.com/sewally3
+            - text: for assisting on some trainer sprites and
+            - link "https://x.com/MrShyGuyBuddy" [ref=e137] [cursor=pointer]:
+              - /url: https://x.com/MrShyGuyBuddy
+            - text: for assisting with rustboro modelsEverything was built with Unreal Engine 5, Visual Studio, Blender and Aseprite.
+          - heading "Disclaimer" [level=3] [ref=e138]
+          - paragraph [ref=e139]: Gamma Emerald is a free, non-commercial fan project. It is not affiliated with, endorsed by, or associated with Nintendo, Game Freak, Creatures Inc., or The Pokémon Company. Pokémon and all related names and characters are trademarks of their respective owners. No money is accepted for this project in any form.
+          - paragraph [ref=e140]: If you enjoy this, please buy the official games.
+          - paragraph [ref=e141]
+        - generic [ref=e142]:
+          - link "More information" [ref=e144] [cursor=pointer]:
+            - /url: javascript:void(0)
+          - text:   
+        - generic [ref=e147]:
+          - heading "Download" [level=2] [ref=e148]
+          - generic [ref=e150]:
+            - link "Download" [ref=e151] [cursor=pointer]:
+              - /url: javascript:void(0);
+            - generic [ref=e152]:
+              - generic [ref=e153]:
+                - strong [ref=e154]: gamma-emerald-ea-windows.zip
+                - generic [ref=e155]: 1.3 GB
+                - generic [aria-hidden] [ref=e157]: 
+              - generic [ref=e158]:
+                - text: Version 1.13.1
+                - generic "21 August 2026 @ 00:53 UTC" [ref=e160]:
+                  - generic [aria-hidden] [ref=e161]: 
+                  - text: 28 days ago
+        - generic [ref=e162]:
+          - heading "Comments" [level=2] [ref=e163]
+          - paragraph [ref=e164]:
+            - link "Log in with itch.io" [ref=e165] [cursor=pointer]:
+              - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea
+            - text: to leave a comment.
+          - generic [ref=e166]:
+            - generic [ref=e167]:
+              - generic [ref=e168]:
+                - text: Viewing most recent comments
+                - generic [ref=e169]: 1 to 40 of 278
+              - text: ·
+              - link "Next page" [ref=e170] [cursor=pointer]:
+                - /url: https://undreamedpanic.itch.io/gamma-emerald-ea/comments?before=239
+              - text: ·
+              - link "Last page" [ref=e171] [cursor=pointer]:
+                - /url: https://undreamedpanic.itch.io/gamma-emerald-ea/comments?after=0
+            - generic [ref=e172]:
+              - generic [ref=e174]:
+                - generic [ref=e175]:
+                  - link "Vote up" [ref=e176] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e179] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e182] [cursor=pointer]:
+                  - /url: https://itch.io/profile/krtoria
+                - generic [ref=e184]:
+                  - link "Krtoria" [ref=e186] [cursor=pointer]:
+                    - /url: https://itch.io/profile/krtoria
+                  - generic "2026-09-16 14:33:47" [ref=e187]:
+                    - link "1 day ago" [ref=e188] [cursor=pointer]:
+                      - /url: https://itch.io/post/17360729
+                - generic [ref=e189]:
+                  - generic [ref=e190]:
+                    - paragraph
+                    - paragraph [ref=e191]: The soft sand given by the child on the beach won’t appear in the backpack.
+                    - paragraph [ref=e192]: The Soothe Bell cannot be held by a Pokémon.
+                    - paragraph [ref=e193]: Swampert cannot follow.
+                  - link "Reply" [ref=e195] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e197]:
+                - generic [ref=e198]:
+                  - link "Vote up" [ref=e199] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e202] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e205] [cursor=pointer]:
+                  - /url: https://itch.io/profile/tekniqe
+                - generic [ref=e207]:
+                  - link "tekniqe" [ref=e209] [cursor=pointer]:
+                    - /url: https://itch.io/profile/tekniqe
+                  - generic "2026-09-15 19:04:34" [ref=e210]:
+                    - link "2 days ago" [ref=e211] [cursor=pointer]:
+                      - /url: https://itch.io/post/17355711
+                - generic [ref=e212]:
+                  - paragraph [ref=e214]: do any of the promo codes still work?
+                  - link "Reply" [ref=e216] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e219]:
+                - generic [ref=e220]:
+                  - link "Vote up" [ref=e221] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e224] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e227] [cursor=pointer]:
+                  - /url: https://itch.io/profile/itzringo
+                - generic [ref=e229]:
+                  - link "ITzRingo" [ref=e231] [cursor=pointer]:
+                    - /url: https://itch.io/profile/itzringo
+                  - generic "2026-09-16 00:06:39" [ref=e232]:
+                    - link "2 days ago" [ref=e233] [cursor=pointer]:
+                      - /url: https://itch.io/post/17357319
+                - generic [ref=e234]:
+                  - paragraph [ref=e236]: The slugma code just got re rerelease and will be gone in 7 days code"SLUGMAD33Z"
+                  - link "Reply" [ref=e238] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e240]:
+                - generic [ref=e241]:
+                  - link "Vote up" [ref=e242] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e245] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e248] [cursor=pointer]:
+                  - /url: https://itch.io/profile/wevertpn96
+                - generic [ref=e250]:
+                  - link "Wevertpn96" [ref=e252] [cursor=pointer]:
+                    - /url: https://itch.io/profile/wevertpn96
+                  - generic "2026-09-14 02:08:57" [ref=e253]:
+                    - link "4 days ago" [ref=e254] [cursor=pointer]:
+                      - /url: https://itch.io/post/17343238
+                - generic [ref=e255]:
+                  - generic [ref=e256]:
+                    - paragraph [ref=e257]: eu tenho a verção em pt br se alguem quiser so me chamar
+                    - paragraph [ref=e258]: Versão 1.13.1
+                  - link "Reply" [ref=e260] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e262]:
+                - generic [ref=e263]:
+                  - link "Vote up" [ref=e264] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e267] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e270] [cursor=pointer]:
+                  - /url: https://itch.io/profile/wevertpn96
+                - generic [ref=e272]:
+                  - link "Wevertpn96" [ref=e274] [cursor=pointer]:
+                    - /url: https://itch.io/profile/wevertpn96
+                  - generic "2026-09-14 02:08:15" [ref=e275]:
+                    - link "4 days ago" [ref=e276] [cursor=pointer]:
+                      - /url: https://itch.io/post/17343233
+                - generic [ref=e277]:
+                  - paragraph [ref=e279]:
+                    - generic [ref=e280]: youtube.com/watch?v=_MMzSPFtnGU&feature=youtu.be
+                  - link "Reply" [ref=e282] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e284]:
+                - generic [ref=e285]:
+                  - link "Vote up" [ref=e286] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e289] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e292] [cursor=pointer]:
+                  - /url: https://itch.io/profile/piteriniooo
+                - generic [ref=e294]:
+                  - link "Piteriniooo" [ref=e296] [cursor=pointer]:
+                    - /url: https://itch.io/profile/piteriniooo
+                  - generic "2026-09-12 22:23:40" [ref=e297]:
+                    - link "5 days ago" [ref=e298] [cursor=pointer]:
+                      - /url: https://itch.io/post/17333110
+                - generic [ref=e299]:
+                  - paragraph [ref=e301]: Some UI elements are stretched when playing on 21:9 format, some moves are not working properly, like bulk up doing nothing, bide sometimes goes straight to pokemon storing energy in the same turn, game often forces to use mouse instead of the keyboard, because controls input locks itself, also the 2 trainers or 2 pokemon can appear at once, overlaping each other.There are many bugs, but I'm really rooting for you to finish this game, because despite many bugs, it's great.
+                  - link "Reply" [ref=e303] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e305]:
+                - generic [ref=e306]:
+                  - link "Vote up" [ref=e307] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e310] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e313] [cursor=pointer]:
+                  - /url: https://itch.io/profile/krtoria
+                - generic [ref=e315]:
+                  - link "Krtoria" [ref=e317] [cursor=pointer]:
+                    - /url: https://itch.io/profile/krtoria
+                  - generic "2026-09-12 05:50:10" [ref=e318]:
+                    - link "6 days ago" [ref=e319] [cursor=pointer]:
+                      - /url: https://itch.io/post/17326832
+                  - generic [ref=e320]: (1 edit)
+                - generic [ref=e321]:
+                  - generic [ref=e322]:
+                    - paragraph [ref=e323]: 橙华市出来左手的水潭，一钓鱼就卡死闪退呢
+                    - paragraph [ref=e324]: After leaving Petalburg City, if you fish in the pond on the left, the game freezes and crashes
+                  - link "Reply" [ref=e326] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e329]:
+                - generic [ref=e330]:
+                  - link "Vote up" [ref=e331] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e334] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e337] [cursor=pointer]:
+                  - /url: https://itch.io/profile/itzringo
+                - generic [ref=e339]:
+                  - link "ITzRingo" [ref=e341] [cursor=pointer]:
+                    - /url: https://itch.io/profile/itzringo
+                  - generic "2026-09-16 00:07:58" [ref=e342]:
+                    - link "2 days ago" [ref=e343] [cursor=pointer]:
+                      - /url: https://itch.io/post/17357329
+                - generic [ref=e344]:
+                  - paragraph [ref=e346]: It does do that. the creator knows and in the next patch it should be fixed
+                  - link "Reply" [ref=e348] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e350]:
+                - generic [ref=e351]:
+                  - link "Vote up" [ref=e352] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e355] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e358] [cursor=pointer]:
+                  - /url: https://itch.io/profile/rayquackza
+                - generic [ref=e360]:
+                  - link "Rayquackza" [ref=e362] [cursor=pointer]:
+                    - /url: https://itch.io/profile/rayquackza
+                  - generic "2026-09-11 23:44:42" [ref=e363]:
+                    - link "6 days ago" [ref=e364] [cursor=pointer]:
+                      - /url: https://itch.io/post/17324959
+                - generic [ref=e365]:
+                  - paragraph [ref=e367]: Does anyone know if we are able to shiny hunt starter
+                  - link "Reply" [ref=e369] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e370]:
+                - generic [ref=e372]:
+                  - generic [ref=e373]:
+                    - link "Vote up" [ref=e374] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e377] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e380] [cursor=pointer]:
+                    - /url: https://itch.io/profile/aweldin
+                  - generic [ref=e382]:
+                    - link "Aweldin" [ref=e384] [cursor=pointer]:
+                      - /url: https://itch.io/profile/aweldin
+                    - generic "2026-09-12 14:37:00" [ref=e385]:
+                      - link "5 days ago" [ref=e386] [cursor=pointer]:
+                        - /url: https://itch.io/post/17329537
+                  - generic [ref=e387]:
+                    - paragraph [ref=e389]: you can
+                    - link "Reply" [ref=e391] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e393]:
+                  - generic [ref=e394]:
+                    - link "Vote up" [ref=e395] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e398] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e401] [cursor=pointer]:
+                    - /url: https://itch.io/profile/wevertpn96
+                  - generic [ref=e403]:
+                    - link "Wevertpn96" [ref=e405] [cursor=pointer]:
+                      - /url: https://itch.io/profile/wevertpn96
+                    - generic "2026-09-14 02:10:38" [ref=e406]:
+                      - link "4 days ago" [ref=e407] [cursor=pointer]:
+                        - /url: https://itch.io/post/17343248
+                  - generic [ref=e408]:
+                    - paragraph [ref=e410]: se voçe quiser eu posso ajudar
+                    - link "Reply" [ref=e412] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e414]:
+                - generic [ref=e415]:
+                  - link "Vote up" [ref=e416] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e419] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e422] [cursor=pointer]:
+                  - /url: https://itch.io/profile/krtoria
+                - generic [ref=e424]:
+                  - link "Krtoria" [ref=e426] [cursor=pointer]:
+                    - /url: https://itch.io/profile/krtoria
+                  - generic "2026-09-11 17:58:46" [ref=e427]:
+                    - link "6 days ago" [ref=e428] [cursor=pointer]:
+                      - /url: https://itch.io/post/17322604
+                - generic [ref=e429]:
+                  - generic [ref=e430]:
+                    - paragraph [ref=e431]: 你好呀，我的土居忍士20级进化之后 没有出现脱壳忍者，背包留空位了，也有精灵球。是没有实装脱壳忍者吗
+                    - paragraph [ref=e432]: Hi there, after my Nincada evolved at level 20, Shedinja didn't appear. I left an empty slot in my party and also had a Poké Ball. Is Shedinja not implemented?"
+                  - link "Reply" [ref=e434] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e436]:
+                - generic [ref=e437]:
+                  - link "Vote up" [ref=e438] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e441] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e444] [cursor=pointer]:
+                  - /url: https://itch.io/profile/cautioncrazy
+                - generic [ref=e446]:
+                  - link "cautioncrazy" [ref=e448] [cursor=pointer]:
+                    - /url: https://itch.io/profile/cautioncrazy
+                  - generic "2026-09-10 20:28:50" [ref=e449]:
+                    - link "7 days ago" [ref=e450] [cursor=pointer]:
+                      - /url: https://itch.io/post/17315214
+                - generic [ref=e451]:
+                  - paragraph [ref=e453]: Autorun would be a nice QoL feature!
+                  - link "Reply" [ref=e455] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e457]:
+                - generic [ref=e458]:
+                  - link "Vote up" [ref=e459] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e462] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e467]:
+                  - strong [ref=e469]: Deleted post
+                  - generic "2026-09-09 18:25:33" [ref=e470]:
+                    - link "8 days ago" [ref=e471] [cursor=pointer]:
+                      - /url: https://itch.io/post/17306365
+                - generic [ref=e472]:
+                  - emphasis [ref=e474]: Deleted 7 days ago
+                  - link "Reply" [ref=e476] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e477]:
+                - generic [ref=e479]:
+                  - generic [ref=e480]:
+                    - link "Vote up" [ref=e481] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e484] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e487] [cursor=pointer]:
+                    - /url: https://itch.io/profile/theludeguy
+                  - generic [ref=e489]:
+                    - link "theludeguy" [ref=e491] [cursor=pointer]:
+                      - /url: https://itch.io/profile/theludeguy
+                    - generic "2026-09-09 20:50:07" [ref=e492]:
+                      - link "8 days ago" [ref=e493] [cursor=pointer]:
+                        - /url: https://itch.io/post/17307391
+                  - generic [ref=e494]:
+                    - paragraph [ref=e496]: Report this guy
+                    - link "Reply" [ref=e498] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e499]:
+                  - generic [ref=e501]:
+                    - generic [ref=e502]:
+                      - link "Vote up" [ref=e503] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                      - link "Vote down" [ref=e506] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - generic [ref=e511]:
+                      - strong [ref=e513]: Deleted post
+                      - generic "2026-09-10 01:11:12" [ref=e514]:
+                        - link "8 days ago" [ref=e515] [cursor=pointer]:
+                          - /url: https://itch.io/post/17308920
+                    - generic [ref=e516]:
+                      - emphasis [ref=e518]: Deleted 7 days ago
+                      - link "Reply" [ref=e520] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - generic [ref=e522]:
+                    - generic [ref=e523]:
+                      - link "Vote up" [ref=e524] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                      - link "Vote down" [ref=e527] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - generic [ref=e532]:
+                      - strong [ref=e534]: Deleted post
+                      - generic "2026-09-10 01:12:37" [ref=e535]:
+                        - link "8 days ago" [ref=e536] [cursor=pointer]:
+                          - /url: https://itch.io/post/17308926
+                    - generic [ref=e537]:
+                      - emphasis [ref=e539]: Deleted 7 days ago
+                      - link "Reply" [ref=e541] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e543]:
+                - generic [ref=e544]:
+                  - link "Vote up" [ref=e545] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e548] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e551] [cursor=pointer]:
+                  - /url: https://itch.io/profile/nathanielr
+                - generic [ref=e553]:
+                  - link "NathanielR" [ref=e555] [cursor=pointer]:
+                    - /url: https://itch.io/profile/nathanielr
+                  - generic "2026-09-08 23:43:24" [ref=e556]:
+                    - link "9 days ago" [ref=e557] [cursor=pointer]:
+                      - /url: https://itch.io/post/17300204
+                  - generic [ref=e558]: (1 edit)
+                - generic [ref=e559]:
+                  - paragraph [ref=e561]: Awesome early access! I can't wait for more areas! I have not played pokemon in a long time but this brought me back with some friends. I have been having a blast hunting for shinnies! Keep up the good work!
+                  - link "Reply" [ref=e563] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e565]:
+                - generic [ref=e566]:
+                  - link "Vote up" [ref=e567] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e570] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e573] [cursor=pointer]:
+                  - /url: https://itch.io/profile/aitia-300
+                - generic [ref=e575]:
+                  - link "Aitia_300" [ref=e577] [cursor=pointer]:
+                    - /url: https://itch.io/profile/aitia-300
+                  - generic "2026-09-08 10:57:33" [ref=e578]:
+                    - link "9 days ago" [ref=e579] [cursor=pointer]:
+                      - /url: https://itch.io/post/17294581
+                - generic [ref=e580]:
+                  - paragraph [ref=e582]: I can't play because when I enter in my house right after exiting the van I fall in a lightful void without the possibility to go on
+                  - link "Reply" [ref=e584] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e586]:
+                - generic [ref=e587]:
+                  - link "Vote up" [ref=e588] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e591] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e594] [cursor=pointer]:
+                  - /url: https://itch.io/profile/sayshi
+                - generic [ref=e596]:
+                  - link "Sayshi" [ref=e598] [cursor=pointer]:
+                    - /url: https://itch.io/profile/sayshi
+                  - generic "2026-09-08 05:09:37" [ref=e599]:
+                    - link "10 days ago" [ref=e600] [cursor=pointer]:
+                      - /url: https://itch.io/post/17292806
+                  - generic [ref=e601]: (1 edit)
+                - generic [ref=e602]:
+                  - paragraph [ref=e604]: Anyone have an issue in littleroot on boot? I went home after the truck cutscene and was never loaded in the house
+                  - link "Reply" [ref=e606] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e608]:
+                - generic [ref=e609]:
+                  - link "Vote up" [ref=e610] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e613] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e616] [cursor=pointer]:
+                  - /url: https://itch.io/profile/superfish55
+                - generic [ref=e618]:
+                  - link "Superfish55" [ref=e620] [cursor=pointer]:
+                    - /url: https://itch.io/profile/superfish55
+                  - generic "2026-09-06 06:54:03" [ref=e621]:
+                    - link "12 days ago" [ref=e622] [cursor=pointer]:
+                      - /url: https://itch.io/post/17272996
+                  - generic [ref=e623]: (+1)
+                - generic [ref=e624]:
+                  - paragraph [ref=e626]: Did anyone elses game glitch and they didn't receive cut?
+                  - link "Reply" [ref=e628] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e631]:
+                - generic [ref=e632]:
+                  - link "Vote up" [ref=e633] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e636] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e639] [cursor=pointer]:
+                  - /url: https://itch.io/profile/basicallee
+                - generic [ref=e641]:
+                  - link "Basicallee" [ref=e643] [cursor=pointer]:
+                    - /url: https://itch.io/profile/basicallee
+                  - generic "2026-09-06 07:21:59" [ref=e644]:
+                    - link "12 days ago" [ref=e645] [cursor=pointer]:
+                      - /url: https://itch.io/post/17273144
+                  - generic [ref=e646]: (+1)
+                - generic [ref=e647]:
+                  - paragraph [ref=e649]: HM's dont appear in the bag, once you've beaten the nessecary gym and gotten the badge which allows you to use it, you just can, don't need to teach it to anyone.
+                  - link "Reply" [ref=e651] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e653]:
+                - generic [ref=e654]:
+                  - link "Vote up" [ref=e655] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e658] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e661] [cursor=pointer]:
+                  - /url: https://itch.io/profile/twindad98
+                - generic [ref=e663]:
+                  - link "TwinDad98" [ref=e665] [cursor=pointer]:
+                    - /url: https://itch.io/profile/twindad98
+                  - generic "2026-09-03 17:52:10" [ref=e666]:
+                    - link "14 days ago" [ref=e667] [cursor=pointer]:
+                      - /url: https://itch.io/post/17247915
+                - generic [ref=e668]:
+                  - paragraph [ref=e670]: I'm new to all of this, Can I download the game on my MacBook perchance?
+                  - link "Reply" [ref=e672] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e673]:
+                - generic [ref=e675]:
+                  - generic [ref=e676]:
+                    - link "Vote up" [ref=e677] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e680] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e683] [cursor=pointer]:
+                    - /url: https://itch.io/profile/theludeguy
+                  - generic [ref=e685]:
+                    - link "theludeguy" [ref=e687] [cursor=pointer]:
+                      - /url: https://itch.io/profile/theludeguy
+                    - generic "2026-09-06 02:00:40" [ref=e688]:
+                      - link "12 days ago" [ref=e689] [cursor=pointer]:
+                        - /url: https://itch.io/post/17271462
+                  - generic [ref=e690]:
+                    - paragraph [ref=e692]: no, windows only, and linux through a translation layer
+                    - link "Reply" [ref=e694] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e697]:
+                  - generic [ref=e698]:
+                    - link "Vote up" [ref=e699] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e702] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e705] [cursor=pointer]:
+                    - /url: https://itch.io/profile/seksei
+                  - generic [ref=e707]:
+                    - link "Seksei" [ref=e709] [cursor=pointer]:
+                      - /url: https://itch.io/profile/seksei
+                    - generic "2026-09-10 08:00:06" [ref=e710]:
+                      - link "8 days ago" [ref=e711] [cursor=pointer]:
+                        - /url: https://itch.io/post/17310621
+                  - generic [ref=e712]:
+                    - paragraph [ref=e714]: You can play windows games on mac bro. It's 2026
+                    - link "Reply" [ref=e716] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e718]:
+                  - generic [ref=e719]:
+                    - link "Vote up" [ref=e720] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e723] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e726] [cursor=pointer]:
+                    - /url: https://itch.io/profile/seksei
+                  - generic [ref=e728]:
+                    - link "Seksei" [ref=e730] [cursor=pointer]:
+                      - /url: https://itch.io/profile/seksei
+                    - generic "2026-09-10 08:00:21" [ref=e731]:
+                      - link "8 days ago" [ref=e732] [cursor=pointer]:
+                        - /url: https://itch.io/post/17310623
+                  - generic [ref=e733]:
+                    - paragraph [ref=e735]: You'll need crossover
+                    - link "Reply" [ref=e737] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e739]:
+                - generic [ref=e740]:
+                  - link "Vote up" [ref=e741] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e744] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e747] [cursor=pointer]:
+                  - /url: https://itch.io/profile/kualiee
+                - generic [ref=e749]:
+                  - link "Kualiee" [ref=e751] [cursor=pointer]:
+                    - /url: https://itch.io/profile/kualiee
+                  - generic "2026-09-03 07:48:15" [ref=e752]:
+                    - link "15 days ago" [ref=e753] [cursor=pointer]:
+                      - /url: https://itch.io/post/17243156
+                  - generic [ref=e754]: (-8)
+                - generic [ref=e755]:
+                  - paragraph [ref=e757]: Banned from discord? (Kualiee) can someone please explain to me why, i don't mind as long as i get a reason, did i do something wrong? my thought's to this is, I was sharing screen, and i have like 800k cash, but im open about it and why I did this, I don't do anything to mess the game up for others. i did this to not get bored and to help me look for shinny's (Potions, balls) soooo why am i banned? i just helped someone out by giving him my spare mons?
+                  - link "Reply" [ref=e759] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e760]:
+                - generic [ref=e762]:
+                  - generic [ref=e763]:
+                    - link "Vote up" [ref=e764] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e767] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e770] [cursor=pointer]:
+                    - /url: https://itch.io/profile/monosyncs
+                  - generic [ref=e772]:
+                    - link "Monosyncs" [ref=e774] [cursor=pointer]:
+                      - /url: https://itch.io/profile/monosyncs
+                    - generic "2026-09-04 05:31:24" [ref=e775]:
+                      - link "14 days ago" [ref=e776] [cursor=pointer]:
+                        - /url: https://itch.io/post/17253138
+                    - generic [ref=e777]: (1 edit)
+                    - generic [ref=e778]: (+4)
+                  - generic [ref=e779]:
+                    - paragraph [ref=e781]: u were giving out cheated in shinies dude and showed ur cheat engine lmfao
+                    - link "Reply" [ref=e783] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e784]:
+                  - generic [ref=e786]:
+                    - generic [ref=e787]:
+                      - link "Vote up" [ref=e788] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                      - link "Vote down" [ref=e791] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link [ref=e794] [cursor=pointer]:
+                      - /url: https://itch.io/profile/kualiee
+                    - generic [ref=e796]:
+                      - link "Kualiee" [ref=e798] [cursor=pointer]:
+                        - /url: https://itch.io/profile/kualiee
+                      - generic "2026-09-04 19:56:31" [ref=e799]:
+                        - link "13 days ago" [ref=e800] [cursor=pointer]:
+                          - /url: https://itch.io/post/17259046
+                      - generic [ref=e801]: (-6)
+                    - generic [ref=e802]:
+                      - paragraph [ref=e804]: That was for cash silly.
+                      - link "Reply" [ref=e806] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - generic [ref=e807]:
+                    - generic [ref=e809]:
+                      - generic [ref=e810]:
+                        - link "Vote up" [ref=e811] [cursor=pointer]:
+                          - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                        - link "Vote down" [ref=e814] [cursor=pointer]:
+                          - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                      - link [ref=e817] [cursor=pointer]:
+                        - /url: https://itch.io/profile/kualiee
+                      - generic [ref=e819]:
+                        - link "Kualiee" [ref=e821] [cursor=pointer]:
+                          - /url: https://itch.io/profile/kualiee
+                        - generic "2026-09-04 19:57:15" [ref=e822]:
+                          - link "13 days ago" [ref=e823] [cursor=pointer]:
+                            - /url: https://itch.io/post/17259054
+                        - generic [ref=e824]: (-6)
+                      - generic [ref=e825]:
+                        - paragraph [ref=e827]: You could of just asked.
+                        - link "Reply" [ref=e829] [cursor=pointer]:
+                          - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - generic [ref=e830]:
+                      - generic [ref=e832]:
+                        - generic [ref=e833]:
+                          - link "Vote up" [ref=e834] [cursor=pointer]:
+                            - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                          - link "Vote down" [ref=e837] [cursor=pointer]:
+                            - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                        - link [ref=e840] [cursor=pointer]:
+                          - /url: https://itch.io/profile/themasterbaka
+                        - generic [ref=e842]:
+                          - link "TheMasterBaka" [ref=e844] [cursor=pointer]:
+                            - /url: https://itch.io/profile/themasterbaka
+                          - generic "2026-09-06 22:50:37" [ref=e845]:
+                            - link "11 days ago" [ref=e846] [cursor=pointer]:
+                              - /url: https://itch.io/post/17280357
+                          - generic [ref=e847]: (+3)
+                        - generic [ref=e848]:
+                          - paragraph [ref=e850]: you really are an idiot arent you?
+                          - link "Reply" [ref=e852] [cursor=pointer]:
+                            - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                      - generic [ref=e853]:
+                        - generic [ref=e855]:
+                          - generic [ref=e856]:
+                            - link "Vote up" [ref=e857] [cursor=pointer]:
+                              - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                            - link "Vote down" [ref=e860] [cursor=pointer]:
+                              - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                          - link [ref=e863] [cursor=pointer]:
+                            - /url: https://itch.io/profile/kualiee
+                          - generic [ref=e865]:
+                            - link "Kualiee" [ref=e867] [cursor=pointer]:
+                              - /url: https://itch.io/profile/kualiee
+                            - generic "2026-09-07 19:22:49" [ref=e868]:
+                              - link "10 days ago" [ref=e869] [cursor=pointer]:
+                                - /url: https://itch.io/post/17289190
+                            - generic [ref=e870]: (-4)
+                          - generic [ref=e871]:
+                            - paragraph [ref=e873]: That was allowed, Idiot.
+                            - link "Reply" [ref=e875] [cursor=pointer]:
+                              - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                        - link "View more in thread →" [ref=e877] [cursor=pointer]:
+                          - /url: https://itch.io/post/17289190
+              - generic [ref=e879]:
+                - generic [ref=e880]:
+                  - link "Vote up" [ref=e881] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e884] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e887] [cursor=pointer]:
+                  - /url: https://itch.io/profile/bugermans
+                - generic [ref=e889]:
+                  - link "bugermans" [ref=e891] [cursor=pointer]:
+                    - /url: https://itch.io/profile/bugermans
+                  - generic "2026-09-03 03:11:46" [ref=e892]:
+                    - link "15 days ago" [ref=e893] [cursor=pointer]:
+                      - /url: https://itch.io/post/17241467
+                  - generic [ref=e894]: (1 edit)
+                - generic [ref=e895]:
+                  - generic [ref=e896]:
+                    - paragraph [ref=e897]: uhh i got unlucky and managed to stack a trainer battle and a wild encounter and it broke my game and i had to restart the application
+                    - paragraph [ref=e898]: still peak though
+                  - link "Reply" [ref=e900] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e902]:
+                - generic [ref=e903]:
+                  - link "Vote up" [ref=e904] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e907] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e910] [cursor=pointer]:
+                  - /url: https://itch.io/profile/cerberus814
+                - generic [ref=e912]:
+                  - link "Cerberus814" [ref=e914] [cursor=pointer]:
+                    - /url: https://itch.io/profile/cerberus814
+                  - generic "2026-09-03 02:38:54" [ref=e915]:
+                    - link "15 days ago" [ref=e916] [cursor=pointer]:
+                      - /url: https://itch.io/post/17241256
+                  - generic [ref=e917]: (+1)
+                - generic [ref=e918]:
+                  - paragraph [ref=e920]: More optimization for linux users, maybe Vulkan would help a lot it's not normal, that the game runs so bad for me e.ePlease I really want to play xD
+                  - link "Reply" [ref=e922] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e924]:
+                - generic [ref=e925]:
+                  - link "Vote up" [ref=e926] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e929] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e932] [cursor=pointer]:
+                  - /url: https://itch.io/profile/deniabletech6
+                - generic [ref=e934]:
+                  - link "Deniabletech6" [ref=e936] [cursor=pointer]:
+                    - /url: https://itch.io/profile/deniabletech6
+                  - generic "2026-09-02 20:17:14" [ref=e937]:
+                    - link "15 days ago" [ref=e938] [cursor=pointer]:
+                      - /url: https://itch.io/post/17238024
+                - generic [ref=e939]:
+                  - paragraph [ref=e941]: When I try to launch the game, it crashes after the epilepsy warning. I'm guessing it's it because I am on an older laptop and it's struggling with the shaders and graphics. Is there a way I can turn them down outside of the game?
+                  - link "Reply" [ref=e943] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e946]:
+                - generic [ref=e947]:
+                  - link "Vote up" [ref=e948] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e951] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e954] [cursor=pointer]:
+                  - /url: https://itch.io/profile/elsa-jaune
+                - generic [ref=e956]:
+                  - link "Elsa_jaune" [ref=e958] [cursor=pointer]:
+                    - /url: https://itch.io/profile/elsa-jaune
+                  - generic "2026-09-03 15:30:44" [ref=e959]:
+                    - link "14 days ago" [ref=e960] [cursor=pointer]:
+                      - /url: https://itch.io/post/17246533
+                  - generic [ref=e961]: (1 edit)
+                - generic [ref=e962]:
+                  - paragraph [ref=e964]: idk if it's going to work but I played another game where I had this issue and what worked for me was to install 'Intel Graphics Software' and to install the update it advices you to. (you have to create an intel account to make the analysis work). You can also go to graphics in the options menu of your laptop and change the GPU options for the game (Système > Ecran > Graphiques*) and put it to High performance.
+                  - link "Reply" [ref=e966] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e968]:
+                - generic [ref=e969]:
+                  - link "Vote up" [ref=e970] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e973] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e976] [cursor=pointer]:
+                  - /url: https://itch.io/profile/braz1906
+                - generic [ref=e978]:
+                  - link "BRAZ1906" [ref=e980] [cursor=pointer]:
+                    - /url: https://itch.io/profile/braz1906
+                  - generic "2026-09-01 00:26:24" [ref=e981]:
+                    - link "17 days ago" [ref=e982] [cursor=pointer]:
+                      - /url: https://itch.io/post/17211141
+                  - generic [ref=e983]: (+1)
+                - generic [ref=e984]:
+                  - paragraph [ref=e986]: Great game, i hope this get more & more content...hopefully we get more games like this one. great job guys. KEEP THE SPIRIT MY GUYS!!!
+                  - link "Reply" [ref=e988] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e990]:
+                - generic [ref=e991]:
+                  - link "Vote up" [ref=e992] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e995] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e998] [cursor=pointer]:
+                  - /url: https://itch.io/profile/raptor-reece
+                - generic [ref=e1000]:
+                  - link "Raptor_Reece" [ref=e1002] [cursor=pointer]:
+                    - /url: https://itch.io/profile/raptor-reece
+                  - generic "2026-08-31 11:36:53" [ref=e1003]:
+                    - link "17 days ago" [ref=e1004] [cursor=pointer]:
+                      - /url: https://itch.io/post/17197361
+                  - generic [ref=e1005]: (+1)
+                - generic [ref=e1006]:
+                  - paragraph [ref=e1008]: WOW. This game is absolutely beautiful. It gives me vibes from the gamecube pokemon series. I cant praise this project enough. KEEP IT UP! this is seriously special.
+                  - link "Reply" [ref=e1010] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1012]:
+                - generic [ref=e1013]:
+                  - link "Vote up" [ref=e1014] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1017] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1020] [cursor=pointer]:
+                  - /url: https://itch.io/profile/mhartian
+                - generic [ref=e1022]:
+                  - link "mhar" [ref=e1024] [cursor=pointer]:
+                    - /url: https://itch.io/profile/mhartian
+                  - generic "2026-08-30 04:32:35" [ref=e1025]:
+                    - link "19 days ago" [ref=e1026] [cursor=pointer]:
+                      - /url: https://itch.io/post/17170608
+                  - generic [ref=e1027]: (+3)
+                - generic [ref=e1028]:
+                  - generic [ref=e1029]:
+                    - paragraph [ref=e1030]: You're quite literally putting Game Freak to shame... Keep it up bruh!
+                    - paragraph
+                    - button "Click to activate YouTube embed" [ref=e1032] [cursor=pointer]: Click to activate YouTube video
+                  - link "Reply" [ref=e1034] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1036]:
+                - generic [ref=e1037]:
+                  - link "Vote up" [ref=e1038] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1041] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1044] [cursor=pointer]:
+                  - /url: https://itch.io/profile/genesisge
+                - generic [ref=e1046]:
+                  - link "GenesisGE" [ref=e1048] [cursor=pointer]:
+                    - /url: https://itch.io/profile/genesisge
+                  - generic "2026-08-29 20:56:31" [ref=e1049]:
+                    - link "19 days ago" [ref=e1050] [cursor=pointer]:
+                      - /url: https://itch.io/post/17167775
+                - generic [ref=e1051]:
+                  - paragraph [ref=e1053]: Hi guys, I have two shiny mudkips to trade for a shiny torchic or a shiny treecko, anyone interested?
+                  - link "Reply" [ref=e1055] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1056]:
+                - generic [ref=e1058]:
+                  - generic [ref=e1059]:
+                    - link "Vote up" [ref=e1060] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e1063] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e1066] [cursor=pointer]:
+                    - /url: https://itch.io/profile/isaelsky21
+                  - generic [ref=e1068]:
+                    - link "isaelsky21" [ref=e1070] [cursor=pointer]:
+                      - /url: https://itch.io/profile/isaelsky21
+                    - generic "2026-08-30 05:20:37" [ref=e1071]:
+                      - link "19 days ago" [ref=e1072] [cursor=pointer]:
+                        - /url: https://itch.io/post/17170872
+                  - generic [ref=e1073]:
+                    - paragraph [ref=e1075]: Go to the discord. They have a trading channel.
+                    - link "Reply" [ref=e1077] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e1079]:
+                  - generic [ref=e1080]:
+                    - link "Vote up" [ref=e1081] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e1084] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e1087] [cursor=pointer]:
+                    - /url: https://itch.io/profile/rayquackza
+                  - generic [ref=e1089]:
+                    - link "Rayquackza" [ref=e1091] [cursor=pointer]:
+                      - /url: https://itch.io/profile/rayquackza
+                    - generic "2026-09-12 05:21:46" [ref=e1092]:
+                      - link "6 days ago" [ref=e1093] [cursor=pointer]:
+                        - /url: https://itch.io/post/17326669
+                  - generic [ref=e1094]:
+                    - paragraph [ref=e1096]: Can you shiny hunt starters?
+                    - link "Reply" [ref=e1098] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1100]:
+                - generic [ref=e1101]:
+                  - link "Vote up" [ref=e1102] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1105] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1108] [cursor=pointer]:
+                  - /url: https://itch.io/profile/jrmc24
+                - generic [ref=e1110]:
+                  - link "JRMC24" [ref=e1112] [cursor=pointer]:
+                    - /url: https://itch.io/profile/jrmc24
+                  - generic "2026-08-29 19:03:10" [ref=e1113]:
+                    - link "19 days ago" [ref=e1114] [cursor=pointer]:
+                      - /url: https://itch.io/post/17166818
+                - generic [ref=e1115]:
+                  - paragraph [ref=e1117]: My mudkip is already level 17 and its not evolving. Can someone please help me with this?
+                  - link "Reply" [ref=e1119] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1122]:
+                - generic [ref=e1123]:
+                  - link "Vote up" [ref=e1124] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1127] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1130] [cursor=pointer]:
+                  - /url: https://itch.io/profile/b-i-z
+                - generic [ref=e1132]:
+                  - link "B-I-Z" [ref=e1134] [cursor=pointer]:
+                    - /url: https://itch.io/profile/b-i-z
+                  - generic "2026-08-29 19:14:06" [ref=e1135]:
+                    - link "19 days ago" [ref=e1136] [cursor=pointer]:
+                      - /url: https://itch.io/post/17166907
+                  - generic [ref=e1137]: (+1)
+                - generic [ref=e1138]:
+                  - generic [ref=e1139]:
+                    - paragraph
+                    - generic [ref=e1140]: You have to go into Pokémon and evolve it yourself.
+                  - link "Reply" [ref=e1142] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1144]:
+                - generic [ref=e1145]:
+                  - link "Vote up" [ref=e1146] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1149] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1152] [cursor=pointer]:
+                  - /url: https://itch.io/profile/itsjustjohno
+                - generic [ref=e1154]:
+                  - link "ItsJustJohno" [ref=e1156] [cursor=pointer]:
+                    - /url: https://itch.io/profile/itsjustjohno
+                  - generic "2026-08-28 23:04:41" [ref=e1157]:
+                    - link "20 days ago" [ref=e1158] [cursor=pointer]:
+                      - /url: https://itch.io/post/17159653
+                - generic [ref=e1159]:
+                  - paragraph [ref=e1161]: found a weee bug, in the caves wherer you give steven the letter, if you fish, ggame crashes however absolutly love this remake!!!
+                  - link "Reply" [ref=e1163] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1165]:
+                - generic [ref=e1166]:
+                  - link "Vote up" [ref=e1167] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1170] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1173] [cursor=pointer]:
+                  - /url: https://itch.io/profile/rx580
+                - generic [ref=e1175]:
+                  - link "rye3" [ref=e1177] [cursor=pointer]:
+                    - /url: https://itch.io/profile/rx580
+                  - generic "2026-08-28 01:53:33" [ref=e1178]:
+                    - link "21 days ago" [ref=e1179] [cursor=pointer]:
+                      - /url: https://itch.io/post/17151730
+                  - generic [ref=e1180]: (+1)(-1)
+                - generic [ref=e1181]:
+                  - paragraph [ref=e1183]: linux version when:)
+                  - link "Reply" [ref=e1185] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1186]:
+                - generic [ref=e1188]:
+                  - generic [ref=e1189]:
+                    - link "Vote up" [ref=e1190] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e1193] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e1196] [cursor=pointer]:
+                    - /url: https://itch.io/profile/frogrider
+                  - generic [ref=e1198]:
+                    - link "FrogRider" [ref=e1200] [cursor=pointer]:
+                      - /url: https://itch.io/profile/frogrider
+                    - generic "2026-08-28 13:33:55" [ref=e1201]:
+                      - link "20 days ago" [ref=e1202] [cursor=pointer]:
+                        - /url: https://itch.io/post/17155414
+                    - generic [ref=e1203]: (+2)
+                  - generic [ref=e1204]:
+                    - paragraph [ref=e1206]: Use Proton with steam.
+                    - link "Reply" [ref=e1208] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e1210]:
+                  - generic [ref=e1211]:
+                    - link "Vote up" [ref=e1212] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e1215] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e1218] [cursor=pointer]:
+                    - /url: https://itch.io/profile/dispiel-hub
+                  - generic [ref=e1220]:
+                    - link "Dispiel-hub" [ref=e1222] [cursor=pointer]:
+                      - /url: https://itch.io/profile/dispiel-hub
+                    - generic "2026-08-28 18:27:37" [ref=e1223]:
+                      - link "20 days ago" [ref=e1224] [cursor=pointer]:
+                        - /url: https://itch.io/post/17157598
+                  - generic [ref=e1225]:
+                    - paragraph [ref=e1227]: Use faugus, it's better
+                    - link "Reply" [ref=e1229] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e1231]:
+                  - generic [ref=e1232]:
+                    - link "Vote up" [ref=e1233] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e1236] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e1239] [cursor=pointer]:
+                    - /url: https://itch.io/profile/seksei
+                  - generic [ref=e1241]:
+                    - link "Seksei" [ref=e1243] [cursor=pointer]:
+                      - /url: https://itch.io/profile/seksei
+                    - generic "2026-08-29 01:34:16" [ref=e1244]:
+                      - link "20 days ago" [ref=e1245] [cursor=pointer]:
+                        - /url: https://itch.io/post/17160458
+                    - generic [ref=e1246]: (+1)
+                  - generic [ref=e1247]:
+                    - paragraph [ref=e1249]: Just launch with proton experimental
+                    - link "Reply" [ref=e1251] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1253]:
+                - generic [ref=e1254]:
+                  - link "Vote up" [ref=e1255] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1258] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1261] [cursor=pointer]:
+                  - /url: https://itch.io/profile/iftol
+                - generic [ref=e1263]:
+                  - link "iftol" [ref=e1265] [cursor=pointer]:
+                    - /url: https://itch.io/profile/iftol
+                  - generic "2026-08-27 20:07:27" [ref=e1266]:
+                    - link "21 days ago" [ref=e1267] [cursor=pointer]:
+                      - /url: https://itch.io/post/17149509
+                  - generic [ref=e1268]: (+1)
+                - generic [ref=e1269]:
+                  - generic [ref=e1270]:
+                    - paragraph [ref=e1271]: Works perfectly on MacBook Pro M1 with Crossover 25.1.1(DXVK/MSync).
+                    - paragraph [ref=e1272]: "Launch the .exe with: -ResX=1280 -ResY=720 -ForceRes -ExecCmds=\"t.MaxFPS 30\" -NoSplash -NoStartupMovies"
+                  - link "Reply" [ref=e1274] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1276]:
+                - generic [ref=e1277]:
+                  - link "Vote up" [ref=e1278] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1281] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1284] [cursor=pointer]:
+                  - /url: https://itch.io/profile/jl1on
+                - generic [ref=e1286]:
+                  - link "JL1on" [ref=e1288] [cursor=pointer]:
+                    - /url: https://itch.io/profile/jl1on
+                  - generic "2026-08-27 16:41:16" [ref=e1289]:
+                    - link "21 days ago" [ref=e1290] [cursor=pointer]:
+                      - /url: https://itch.io/post/17147820
+                  - generic [ref=e1291]: (-2)
+                - generic [ref=e1292]:
+                  - paragraph [ref=e1294]: please, mac version 🖤🖤🖤
+                  - link "Reply" [ref=e1296] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1298]:
+                - generic [ref=e1299]:
+                  - link "Vote up" [ref=e1300] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1303] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1306] [cursor=pointer]:
+                  - /url: https://itch.io/profile/dankoose
+                - generic [ref=e1308]:
+                  - link "Dankoose" [ref=e1310] [cursor=pointer]:
+                    - /url: https://itch.io/profile/dankoose
+                  - generic "2026-08-27 05:43:02" [ref=e1311]:
+                    - link "22 days ago" [ref=e1312] [cursor=pointer]:
+                      - /url: https://itch.io/post/17143258
+                  - generic [ref=e1313]: (+1)(-1)
+                - generic [ref=e1314]:
+                  - paragraph [ref=e1316]: Please let us use shared EXP on Hard mode
+                  - link "Reply" [ref=e1318] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1319]:
+                - generic [ref=e1321]:
+                  - generic [ref=e1322]:
+                    - link "Vote up" [ref=e1323] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e1326] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e1329] [cursor=pointer]:
+                    - /url: https://itch.io/profile/theludeguy
+                  - generic [ref=e1331]:
+                    - link "theludeguy" [ref=e1333] [cursor=pointer]:
+                      - /url: https://itch.io/profile/theludeguy
+                    - generic "2026-08-27 14:14:24" [ref=e1334]:
+                      - link "21 days ago" [ref=e1335] [cursor=pointer]:
+                        - /url: https://itch.io/post/17146573
+                    - generic [ref=e1336]: (+1)
+                  - generic [ref=e1337]:
+                    - paragraph [ref=e1339]: so you want an easier hard mode?
+                    - link "Reply" [ref=e1341] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e1344]:
+                  - generic [ref=e1345]:
+                    - link "Vote up" [ref=e1346] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e1349] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e1352] [cursor=pointer]:
+                    - /url: https://itch.io/profile/dankoose
+                  - generic [ref=e1354]:
+                    - link "Dankoose" [ref=e1356] [cursor=pointer]:
+                      - /url: https://itch.io/profile/dankoose
+                    - generic "2026-08-29 06:58:48" [ref=e1357]:
+                      - link "20 days ago" [ref=e1358] [cursor=pointer]:
+                        - /url: https://itch.io/post/17161818
+                    - generic [ref=e1359]: (+1)
+                  - generic [ref=e1360]:
+                    - paragraph [ref=e1362]: Grinding individual party member EXP is not objectively more difficult. Fight AI and enemy predictiveness is where difficulty stems from. Player options are good, difficulty shouldn't just equate to less convenience.
+                    - link "Reply" [ref=e1364] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1366]:
+                - generic [ref=e1367]:
+                  - link "Vote up" [ref=e1368] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1371] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1374] [cursor=pointer]:
+                  - /url: https://itch.io/profile/verminousfilth
+                - generic [ref=e1376]:
+                  - link "verminousfilth" [ref=e1378] [cursor=pointer]:
+                    - /url: https://itch.io/profile/verminousfilth
+                  - generic "2026-08-27 03:35:29" [ref=e1379]:
+                    - link "22 days ago" [ref=e1380] [cursor=pointer]:
+                      - /url: https://itch.io/post/17142552
+                - generic [ref=e1381]:
+                  - paragraph [ref=e1383]: after beating wattson the gyms puzzle closed me off from leaving the gym at all and im stuck with wattson in this gym i cant do nothing on top of that i saved it there so nothing i can do now :(
+                  - link "Reply" [ref=e1385] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1388]:
+                - generic [ref=e1389]:
+                  - link "Vote up" [ref=e1390] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1393] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1396] [cursor=pointer]:
+                  - /url: https://itch.io/profile/seksei
+                - generic [ref=e1398]:
+                  - link "Seksei" [ref=e1400] [cursor=pointer]:
+                    - /url: https://itch.io/profile/seksei
+                  - generic "2026-08-27 23:45:27" [ref=e1401]:
+                    - link "21 days ago" [ref=e1402] [cursor=pointer]:
+                      - /url: https://itch.io/post/17151063
+                - generic [ref=e1403]:
+                  - paragraph [ref=e1405]: cooked
+                  - link "Reply" [ref=e1407] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1409]:
+                - generic [ref=e1410]:
+                  - link "Vote up" [ref=e1411] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1414] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1417] [cursor=pointer]:
+                  - /url: https://itch.io/profile/zallien
+                - generic [ref=e1419]:
+                  - link "zallien" [ref=e1421] [cursor=pointer]:
+                    - /url: https://itch.io/profile/zallien
+                  - generic "2026-08-26 14:32:12" [ref=e1422]:
+                    - link "22 days ago" [ref=e1423] [cursor=pointer]:
+                      - /url: https://itch.io/post/17136367
+                - generic [ref=e1424]:
+                  - paragraph [ref=e1426]: i just beated the game, was going for the rematches when a bug killed my save. saved on the pokecenter 2nd floor, went for a battle, and crashed middle battle. when i boot the game again, its stuck on a black screen with the three starters on the bottom like its loading, and the pokecenter music. but cant move or pause or do anything. already tried a bunch of problem solving, nothing helped so far. any ideas how i can have my save file again?
+                  - link "Reply" [ref=e1428] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1431]:
+                - generic [ref=e1432]:
+                  - link "Vote up" [ref=e1433] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1436] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1439] [cursor=pointer]:
+                  - /url: https://itch.io/profile/kualiee
+                - generic [ref=e1441]:
+                  - link "Kualiee" [ref=e1443] [cursor=pointer]:
+                    - /url: https://itch.io/profile/kualiee
+                  - generic "2026-08-31 04:02:17" [ref=e1444]:
+                    - link "18 days ago" [ref=e1445] [cursor=pointer]:
+                      - /url: https://itch.io/post/17192371
+                - generic [ref=e1446]:
+                  - paragraph [ref=e1448]: want my save file?
+                  - link "Reply" [ref=e1450] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1452]:
+                - generic [ref=e1453]:
+                  - link "Vote up" [ref=e1454] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1457] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1460] [cursor=pointer]:
+                  - /url: https://itch.io/profile/luodu123
+                - generic [ref=e1462]:
+                  - link "luodu123" [ref=e1464] [cursor=pointer]:
+                    - /url: https://itch.io/profile/luodu123
+                  - generic "2026-08-26 11:20:17" [ref=e1465]:
+                    - link "22 days ago" [ref=e1466] [cursor=pointer]:
+                      - /url: https://itch.io/post/17134725
+                - generic [ref=e1467]:
+                  - paragraph [ref=e1469]: 如何使用通信切换
+                  - link "Reply" [ref=e1471] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1473]:
+                - generic [ref=e1474]:
+                  - link "Vote up" [ref=e1475] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1478] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e1483]:
+                  - strong [ref=e1485]: Deleted post
+                  - generic "2026-08-25 23:36:10" [ref=e1486]:
+                    - link "23 days ago" [ref=e1487] [cursor=pointer]:
+                      - /url: https://itch.io/post/17130197
+                - generic [ref=e1488]:
+                  - emphasis [ref=e1490]: Deleted 23 days ago
+                  - link "Reply" [ref=e1492] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1493]:
+                - generic [ref=e1495]:
+                  - generic [ref=e1496]:
+                    - link "Vote up" [ref=e1497] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e1500] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e1503] [cursor=pointer]:
+                    - /url: https://itch.io/profile/sylv3onyt
+                  - generic [ref=e1505]:
+                    - link "Sylv3onYT" [ref=e1507] [cursor=pointer]:
+                      - /url: https://itch.io/profile/sylv3onyt
+                    - generic "2026-08-26 03:36:46" [ref=e1508]:
+                      - link "23 days ago" [ref=e1509] [cursor=pointer]:
+                        - /url: https://itch.io/post/17131628
+                    - generic [ref=e1510]: (1 edit)
+                    - generic [ref=e1511]: (+4)
+                  - generic [ref=e1512]:
+                    - paragraph [ref=e1514]: I would not trust this link. It definitely contains some kind of malware or a virus. Wait for an official update here on the itch.io page or in the discord. This account spams this same exact message on many other games and the account was created around 21 days ago as well.
+                    - link "Reply" [ref=e1516] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e1518]:
+                  - generic [ref=e1519]:
+                    - link "Vote up" [ref=e1520] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e1523] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e1526] [cursor=pointer]:
+                    - /url: https://itch.io/profile/theludeguy
+                  - generic [ref=e1528]:
+                    - link "theludeguy" [ref=e1530] [cursor=pointer]:
+                      - /url: https://itch.io/profile/theludeguy
+                    - generic "2026-08-26 06:49:19" [ref=e1531]:
+                      - link "23 days ago" [ref=e1532] [cursor=pointer]:
+                        - /url: https://itch.io/post/17132721
+                    - generic [ref=e1533]: (+2)
+                  - generic [ref=e1534]:
+                    - paragraph [ref=e1536]: DO NOT download whatever this is, there is no update there. Report the account so they stop spamming their malware
+                    - link "Reply" [ref=e1538] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1540]:
+                - generic [ref=e1541]:
+                  - link "Vote up" [ref=e1542] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1545] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1548] [cursor=pointer]:
+                  - /url: https://itch.io/profile/kaishidow
+                - generic [ref=e1550]:
+                  - link "Kaishidow" [ref=e1552] [cursor=pointer]:
+                    - /url: https://itch.io/profile/kaishidow
+                  - generic "2026-08-25 16:09:39" [ref=e1553]:
+                    - link "23 days ago" [ref=e1554] [cursor=pointer]:
+                      - /url: https://itch.io/post/17125334
+                  - generic [ref=e1555]: (+9)(-1)
+                - generic [ref=e1556]:
+                  - paragraph [ref=e1558]:
+                    - text: Guys they're
+                    - emphasis [ref=e1559]: ALONE
+                    - text: making this game,
+                    - strong [ref=e1560]: GIVE
+                    - strong [ref=e1561]: THEM TIME
+                  - link "Reply" [ref=e1563] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1564]:
+                - generic [ref=e1566]:
+                  - generic [ref=e1567]:
+                    - link "Vote up" [ref=e1568] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e1571] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e1574] [cursor=pointer]:
+                    - /url: https://itch.io/profile/user772
+                  - generic [ref=e1576]:
+                    - link "user772" [ref=e1578] [cursor=pointer]:
+                      - /url: https://itch.io/profile/user772
+                    - generic "2026-08-26 14:57:16" [ref=e1579]:
+                      - link "22 days ago" [ref=e1580] [cursor=pointer]:
+                        - /url: https://itch.io/post/17136632
+                    - generic [ref=e1581]: (1 edit)
+                    - generic [ref=e1582]: (+1)(-3)
+                  - generic [ref=e1583]:
+                    - paragraph [ref=e1585]: "and thats the problem, take gen1recomp for example: its open source, many devs are helping and the pace of advancement is mind blowing. according to gamma-emerald dev messages on discord he believes hes already done a lot on performance, \"as if\" it cant be optimized further. if this is his limit he should let other devs in dont you think? i think many would be glad to help"
+                    - link "Reply" [ref=e1587] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e1588]:
+                  - generic [ref=e1590]:
+                    - generic [ref=e1591]:
+                      - link "Vote up" [ref=e1592] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                      - link "Vote down" [ref=e1595] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link [ref=e1598] [cursor=pointer]:
+                      - /url: https://itch.io/profile/jaidynemma
+                    - generic [ref=e1600]:
+                      - link "jaidynemma" [ref=e1602] [cursor=pointer]:
+                        - /url: https://itch.io/profile/jaidynemma
+                      - generic "2026-08-27 04:07:40" [ref=e1603]:
+                        - link "22 days ago" [ref=e1604] [cursor=pointer]:
+                          - /url: https://itch.io/post/17142721
+                      - generic [ref=e1605]: (1 edit)
+                      - generic [ref=e1606]: (+2)
+                    - generic [ref=e1607]:
+                      - paragraph [ref=e1609]:
+                        - text: LOL that makes me laugh. So, I found this project when it was brand new... I thought it looked really promising, but definitely still rough around the edges. But I figured it was early in development and it'll come together eventually, so I then I thought about it more, and I felt like I had a personal responsibility to myself to do
+                        - strong [ref=e1610]: whatever
+                        - text: I can to assist the development of this fan remake.Pokemon Emerald was my first really
+                        - emphasis [ref=e1611]: big
+                        - text: video game, and it's very special to me for that, and a lot of other reasons too. That specific game means
+                        - strong [ref=e1612]: a lot
+                        - text: to me, so I
+                        - emphasis [ref=e1613]: immediately
+                        - text: joined the Discord to say I wanted to offer my help with literally
+                        - strong [ref=e1614]:
+                          - emphasis [ref=e1615]: anything
+                        - text: I could realistically help out with...
+                        - emphasis [ref=e1616]: whenever
+                        - text: and
+                        - emphasis [ref=e1617]: however
+                        - text: I
+                        - emphasis [ref=e1618]: possibly
+                        - text: could. I was
+                        - emphasis [ref=e1619]: there
+                        - text: and I was
+                        - emphasis [ref=e1620]: willing
+                        - text: and
+                        - emphasis [ref=e1621]: able
+                        - text: "!But because I didn't have any resume to show that says"
+                        - strong [ref=e1622]:
+                          - emphasis [ref=e1623]: "\"yes, this person is skilled at art and music\""
+                        - text: even though I've
+                        - strong [ref=e1624]
+                        - text: done art and music actively for more than a decade I was told by the lead that he was
+                        - strong [ref=e1625]: not
+                        - text: interested. And that he would only work with people who had a proper resume and were willing to dedicate "basically all of their free time" to
+                        - emphasis [ref=e1626]: his
+                        - text: project!
+                      - link "Reply" [ref=e1628] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - generic [ref=e1631]:
+                    - generic [ref=e1632]:
+                      - link "Vote up" [ref=e1633] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                      - link "Vote down" [ref=e1636] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link [ref=e1639] [cursor=pointer]:
+                      - /url: https://itch.io/profile/isaelsky21
+                    - generic [ref=e1641]:
+                      - link "isaelsky21" [ref=e1643] [cursor=pointer]:
+                        - /url: https://itch.io/profile/isaelsky21
+                      - generic "2026-08-29 08:28:33" [ref=e1644]:
+                        - link "20 days ago" [ref=e1645] [cursor=pointer]:
+                          - /url: https://itch.io/post/17162236
+                    - generic [ref=e1646]:
+                      - generic [ref=e1647]:
+                        - paragraph [ref=e1648]: I see it from both points of view. I know you probably could've helped a lot if you would've joined the team, but I can also understand him not wanting to take someone without the "official" proof of said work.I will say this though, if he intends on keeping the project closed source, and work on it every few months, if not years, people will lose interest, bugs will take longer to get resolved, if at all, and the project will not reach its potential. However, having said all that, it IS his project, so he can do with it what he pleases. So, if he wants to limit its potential, so be it.
+                        - paragraph [ref=e1649]: I know from your comment, that interaction still bothers you, but that just means you can focus on something else. Heck, you could even dabble in game development if you haven't and do what he didn't. Just throwing it out there.
+                        - paragraph [ref=e1650]: Best wishes to you and yours!
+                      - link "Reply" [ref=e1652] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1654]:
+                - generic [ref=e1655]:
+                  - link "Vote up" [ref=e1656] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1659] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1662] [cursor=pointer]:
+                  - /url: https://itch.io/profile/user772
+                - generic [ref=e1664]:
+                  - link "user772" [ref=e1666] [cursor=pointer]:
+                    - /url: https://itch.io/profile/user772
+                  - generic "2026-08-25 14:53:56" [ref=e1667]:
+                    - link "23 days ago" [ref=e1668] [cursor=pointer]:
+                      - /url: https://itch.io/post/17124336
+                  - generic [ref=e1669]: (-9)
+                - generic [ref=e1670]:
+                  - paragraph [ref=e1672]:
+                    - text: "the game looks beautiful, it still has glitches that need to be fixed, but most importantly: the performance is bad on lower end gpus.i think a"
+                    - strong [ref=e1673]: modern pixelated game
+                    - text: should have similar requirements and performance to
+                    - strong [ref=e1674]: Hytale
+                    - text: ", this one doesnt, not even close. theres plenty of room for improvement, maybe let more devs help you in this? good luck"
+                  - link "Reply" [ref=e1676] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1677]:
+                - generic [ref=e1679]:
+                  - generic [ref=e1680]:
+                    - link "Vote up" [ref=e1681] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e1684] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e1687] [cursor=pointer]:
+                    - /url: https://itch.io/profile/sanemero
+                  - generic [ref=e1689]:
+                    - link "Sanemero" [ref=e1691] [cursor=pointer]:
+                      - /url: https://itch.io/profile/sanemero
+                    - generic "2026-08-26 10:30:53" [ref=e1692]:
+                      - link "22 days ago" [ref=e1693] [cursor=pointer]:
+                        - /url: https://itch.io/post/17134314
+                  - generic [ref=e1694]:
+                    - paragraph [ref=e1696]: I do agree that it does have poor performance on lower-end GPUs, but I do not believe that the best solution would be to increase the requirements, as there are likely parts of the code and such that can be better optimized.
+                    - link "Reply" [ref=e1698] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e1699]:
+                  - generic [ref=e1701]:
+                    - generic [ref=e1702]:
+                      - link "Vote up" [ref=e1703] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                      - link "Vote down" [ref=e1706] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link [ref=e1709] [cursor=pointer]:
+                      - /url: https://itch.io/profile/user772
+                    - generic [ref=e1711]:
+                      - link "user772" [ref=e1713] [cursor=pointer]:
+                        - /url: https://itch.io/profile/user772
+                      - generic "2026-08-26 14:45:44" [ref=e1714]:
+                        - link "22 days ago" [ref=e1715] [cursor=pointer]:
+                          - /url: https://itch.io/post/17136508
+                      - generic [ref=e1716]: (1 edit)
+                      - generic [ref=e1717]: (-1)
+                    - generic [ref=e1718]:
+                      - paragraph [ref=e1720]:
+                        - text: you misunderstood what i said,
+                        - strong [ref=e1721]: Hytale
+                        - text: has much lower requirements and runs much better.
+                      - link "Reply" [ref=e1723] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - generic [ref=e1726]:
+                    - generic [ref=e1727]:
+                      - link "Vote up" [ref=e1728] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                      - link "Vote down" [ref=e1731] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link [ref=e1734] [cursor=pointer]:
+                      - /url: https://itch.io/profile/sanemero
+                    - generic [ref=e1736]:
+                      - link "Sanemero" [ref=e1738] [cursor=pointer]:
+                        - /url: https://itch.io/profile/sanemero
+                      - generic "2026-08-27 22:39:44" [ref=e1739]:
+                        - link "21 days ago" [ref=e1740] [cursor=pointer]:
+                          - /url: https://itch.io/post/17150619
+                    - generic [ref=e1741]:
+                      - paragraph [ref=e1743]: oh I didn't know that. Never played but it seems like a bigger game so I thought it's requirements would be way higher.
+                      - link "Reply" [ref=e1745] [cursor=pointer]:
+                        - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1747]:
+                - generic [ref=e1748]:
+                  - link "Vote up" [ref=e1749] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1752] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1755] [cursor=pointer]:
+                  - /url: https://itch.io/profile/der-echte-giese
+                - generic [ref=e1757]:
+                  - link "Der_Echte_Giese" [ref=e1759] [cursor=pointer]:
+                    - /url: https://itch.io/profile/der-echte-giese
+                  - generic "2026-08-25 13:58:55" [ref=e1760]:
+                    - link "23 days ago" [ref=e1761] [cursor=pointer]:
+                      - /url: https://itch.io/post/17123525
+                  - generic [ref=e1762]: (+1)
+                - generic [ref=e1763]:
+                  - paragraph [ref=e1765]: I don't understand how to teach Pokémon moves using TMs.
+                  - link "Reply" [ref=e1767] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1768]:
+                - generic [ref=e1770]:
+                  - generic [ref=e1771]:
+                    - link "Vote up" [ref=e1772] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e1775] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e1778] [cursor=pointer]:
+                    - /url: https://itch.io/profile/principino9569-pixel
+                  - generic [ref=e1780]:
+                    - link "principino9569-pixel" [ref=e1782] [cursor=pointer]:
+                      - /url: https://itch.io/profile/principino9569-pixel
+                    - generic "2026-08-25 15:34:34" [ref=e1783]:
+                      - link "23 days ago" [ref=e1784] [cursor=pointer]:
+                        - /url: https://itch.io/post/17124867
+                    - generic [ref=e1785]: (+1)
+                  - generic [ref=e1786]:
+                    - paragraph [ref=e1788]: it does not work 🥺
+                    - link "Reply" [ref=e1790] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e1793]:
+                  - generic [ref=e1794]:
+                    - link "Vote up" [ref=e1795] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e1798] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e1801] [cursor=pointer]:
+                    - /url: https://itch.io/profile/kualiee
+                  - generic [ref=e1803]:
+                    - link "Kualiee" [ref=e1805] [cursor=pointer]:
+                      - /url: https://itch.io/profile/kualiee
+                    - generic "2026-08-25 18:02:45" [ref=e1806]:
+                      - link "23 days ago" [ref=e1807] [cursor=pointer]:
+                        - /url: https://itch.io/post/17126812
+                  - generic [ref=e1808]:
+                    - paragraph [ref=e1810]: It does!!! go to change moves and use 'e' to go to available TM's
+                    - link "Reply" [ref=e1812] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - generic [ref=e1814]:
+                  - generic [ref=e1815]:
+                    - link "Vote up" [ref=e1816] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                    - link "Vote down" [ref=e1819] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link [ref=e1822] [cursor=pointer]:
+                    - /url: https://itch.io/profile/kualiee
+                  - generic [ref=e1824]:
+                    - link "Kualiee" [ref=e1826] [cursor=pointer]:
+                      - /url: https://itch.io/profile/kualiee
+                    - generic "2026-08-25 18:02:49" [ref=e1827]:
+                      - link "23 days ago" [ref=e1828] [cursor=pointer]:
+                        - /url: https://itch.io/post/17126815
+                  - generic [ref=e1829]:
+                    - paragraph [ref=e1831]: It does!!! go to change moves and use 'e' to go to available TM's
+                    - link "Reply" [ref=e1833] [cursor=pointer]:
+                      - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1835]:
+                - generic [ref=e1836]:
+                  - link "Vote up" [ref=e1837] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1840] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1843] [cursor=pointer]:
+                  - /url: https://itch.io/profile/prodbybaenji
+                - generic [ref=e1845]:
+                  - link "trailerparkaudio" [ref=e1847] [cursor=pointer]:
+                    - /url: https://itch.io/profile/prodbybaenji
+                  - generic "2026-08-25 11:49:41" [ref=e1848]:
+                    - link "23 days ago" [ref=e1849] [cursor=pointer]:
+                      - /url: https://itch.io/post/17121723
+                  - generic [ref=e1850]: (+1)
+                - generic [ref=e1851]:
+                  - paragraph [ref=e1853]: Thank you for your hard work this is brilliant. Excelsior!
+                  - link "Reply" [ref=e1855] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1857]:
+                - generic [ref=e1858]:
+                  - link "Vote up" [ref=e1859] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1862] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1865] [cursor=pointer]:
+                  - /url: https://itch.io/profile/sanemero
+                - generic [ref=e1867]:
+                  - link "Sanemero" [ref=e1869] [cursor=pointer]:
+                    - /url: https://itch.io/profile/sanemero
+                  - generic "2026-08-25 05:39:59" [ref=e1870]:
+                    - link "24 days ago" [ref=e1871] [cursor=pointer]:
+                      - /url: https://itch.io/post/17118705
+                  - generic [ref=e1872]: (+1)(-2)
+                - generic [ref=e1873]:
+                  - paragraph [ref=e1875]: PLEASE dude optimize this I BEG of you my laptop is in PAIN whenever I try to run this.
+                  - link "Reply" [ref=e1877] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+              - generic [ref=e1880]:
+                - generic [ref=e1881]:
+                  - link "Vote up" [ref=e1882] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                  - link "Vote down" [ref=e1885] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+                - link [ref=e1888] [cursor=pointer]:
+                  - /url: https://itch.io/profile/sanemero
+                - generic [ref=e1890]:
+                  - link "Sanemero" [ref=e1892] [cursor=pointer]:
+                    - /url: https://itch.io/profile/sanemero
+                  - generic "2026-08-25 05:42:37" [ref=e1893]:
+                    - link "24 days ago" [ref=e1894] [cursor=pointer]:
+                      - /url: https://itch.io/post/17118722
+                  - generic [ref=e1895]: (-2)
+                - generic [ref=e1896]:
+                  - paragraph [ref=e1898]: like I can barely run it and the game doesnt load the first battle, it just stops at the background of it
+                  - link "Reply" [ref=e1900] [cursor=pointer]:
+                    - /url: https://itch.io/login?return_to=https%3A%2F%2Fundreamedpanic.itch.io%2Fgamma-emerald-ea&intent=community
+            - generic [ref=e1901]:
+              - generic [ref=e1902]:
+                - text: Viewing most recent comments
+                - generic [ref=e1903]: 1 to 40 of 278
+              - text: ·
+              - link "Next page" [ref=e1904] [cursor=pointer]:
+                - /url: https://undreamedpanic.itch.io/gamma-emerald-ea/comments?before=239
+              - text: ·
+              - link "Last page" [ref=e1905] [cursor=pointer]:
+                - /url: https://undreamedpanic.itch.io/gamma-emerald-ea/comments?after=0
+      - generic [ref=e1907]:
+        - link [ref=e1908] [cursor=pointer]:
+          - /url: https://img.itch.zone/aW1hZ2UvNDg4NjQ3OC8yOTI3NjMxMC5naWY=/original/BhNvgN.gif
+        - link [ref=e1910] [cursor=pointer]:
+          - /url: https://img.itch.zone/aW1hZ2UvNDg4NjQ3OC8yOTI3NjMxMy5wbmc=/original/5ztyIx.png
+        - link [ref=e1912] [cursor=pointer]:
+          - /url: https://img.itch.zone/aW1hZ2UvNDg4NjQ3OC8yOTI3NjMxNS5wbmc=/original/qbBFX0.png
+        - link [ref=e1914] [cursor=pointer]:
+          - /url: https://img.itch.zone/aW1hZ2UvNDg4NjQ3OC8yOTI3NjMxNy5wbmc=/original/OpO0L5.png
+        - link [ref=e1916] [cursor=pointer]:
+          - /url: https://img.itch.zone/aW1hZ2UvNDg4NjQ3OC8yOTI3NjM4Ny5wbmc=/original/BnMtja.png
+        - link [ref=e1918] [cursor=pointer]:
+          - /url: https://img.itch.zone/aW1hZ2UvNDg4NjQ3OC8yOTI3NjM5MC5wbmc=/original/lbDmiO.png
+        - link [ref=e1920] [cursor=pointer]:
+          - /url: https://img.itch.zone/aW1hZ2UvNDg4NjQ3OC8yOTI3NjM5OS5wbmc=/original/E5JWte.png
+        - link [ref=e1922] [cursor=pointer]:
+          - /url: https://img.itch.zone/aW1hZ2UvNDg4NjQ3OC8yOTI3NjQwNS5wbmc=/original/ly0Gjg.png
+        - link [ref=e1924] [cursor=pointer]:
+          - /url: https://img.itch.zone/aW1hZ2UvNDg4NjQ3OC8yOTI3NjQyMi5wbmc=/original/wpC9qn.png
+        - link [ref=e1926] [cursor=pointer]:
+          - /url: https://img.itch.zone/aW1hZ2UvNDg4NjQ3OC8yOTI3NjQzMS5wbmc=/original/iRCqWz.png
+    - generic [ref=e1928]:
+      - link [ref=e1929] [cursor=pointer]:
+        - /url: https://itch.io/
+      - link "itch.io" [ref=e1932] [cursor=pointer]:
+        - /url: https://itch.io/
+      - generic [ref=e1933]: ·
+      - link "View all by UndreamedPanic" [ref=e1934] [cursor=pointer]:
+        - /url: https://undreamedpanic.itch.io
+      - generic [ref=e1935]: ·
+      - link "Report" [ref=e1936] [cursor=pointer]:
+        - /url: javascript:void(0);
+      - generic [ref=e1937]: ·
+      - link "Embed" [ref=e1938] [cursor=pointer]:
+        - /url: javascript:void(0);
+      - generic [ref=e1939]: ·
+      - generic [ref=e1940]: Updated 2 days ago
+      - generic [ref=e1941]:
+        - link "Games" [ref=e1942] [cursor=pointer]:
+          - /url: https://itch.io/games
+        - text: ›
+        - link "Role Playing" [ref=e1943] [cursor=pointer]:
+          - /url: https://itch.io/games/genre-rpg
+        - text: ›
+        - link "Free" [ref=e1944] [cursor=pointer]:
+          - /url: https://itch.io/games/free

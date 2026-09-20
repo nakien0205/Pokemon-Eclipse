@@ -1,0 +1,105 @@
+{
+  "asset": "Path_WidthTransition",
+  "source_reopened": true,
+  "original_meshes_unchanged": [
+    "Path_WidthTransition_Surface",
+    "Path_WidthTransition_ShoulderLeft",
+    "Path_WidthTransition_ShoulderRight"
+  ],
+  "meshes": [
+    {
+      "name": "Path_WidthTransition_Surface",
+      "vertices": 100,
+      "volume": 0.5279981870936645
+    },
+    {
+      "name": "Path_WidthTransition_ShoulderLeft",
+      "vertices": 100,
+      "volume": 0.024199998644987036
+    },
+    {
+      "name": "Path_WidthTransition_ShoulderRight",
+      "vertices": 100,
+      "volume": 0.024199998644987335
+    },
+    {
+      "name": "Path_WidthTransition_Bump_01",
+      "vertices": 338,
+      "volume": 0.005220800519847714
+    },
+    {
+      "name": "Path_WidthTransition_Bump_02",
+      "vertices": 370,
+      "volume": 0.0058447997493387294
+    },
+    {
+      "name": "Path_WidthTransition_Bump_03",
+      "vertices": 372,
+      "volume": 0.005928000318497418
+    },
+    {
+      "name": "Path_WidthTransition_RoughPatch_01",
+      "vertices": 138,
+      "volume": 0.0003005639713159726
+    },
+    {
+      "name": "Path_WidthTransition_RoughPatch_02",
+      "vertices": 126,
+      "volume": 0.0002787842304370482
+    },
+    {
+      "name": "Path_WidthTransition_RoughPatch_03",
+      "vertices": 142,
+      "volume": 0.00030927612670710936
+    },
+    {
+      "name": "Path_WidthTransition_RoughPatch_04",
+      "vertices": 146,
+      "volume": 0.0003397679767946909
+    },
+    {
+      "name": "Path_WidthTransition_RoughPatch_05",
+      "vertices": 122,
+      "volume": 0.0002570041273314674
+    },
+    {
+      "name": "Path_WidthTransition_RoughPatch_06",
+      "vertices": 114,
+      "volume": 0.00024393595294590573
+    },
+    {
+      "name": "Path_WidthTransition_RockAccent_01",
+      "vertices": 170,
+      "volume": 0.0012442082191456375
+    },
+    {
+      "name": "Path_WidthTransition_RockAccent_02",
+      "vertices": 144,
+      "volume": 0.0009331561648518968
+    },
+    {
+      "name": "Path_WidthTransition_RockAccent_03",
+      "vertices": 150,
+      "volume": 0.0009553739662213552
+    },
+    {
+      "name": "Path_WidthTransition_RockAccent_04",
+      "vertices": 174,
+      "volume": 0.001288644082463985
+    },
+    {
+      "name": "Path_WidthTransition_RockAccent_05",
+      "vertices": 172,
+      "volume": 0.0012553166187317495
+    }
+  ],
+  "detail_count": 14,
+  "surface_offset_range": [
+    -0.0070004770532250404,
+    0.07700047641992569
+  ],
+  "fbx_mesh_count": 17,
+  "fbx_max_bounds_error": 6.51925802230835e-07,
+  "fbx_uv_materials_faces_verified": true,
+  "preview": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Paths\\Path_WidthTransition\\Path_WidthTransition_Preview.png"
+}

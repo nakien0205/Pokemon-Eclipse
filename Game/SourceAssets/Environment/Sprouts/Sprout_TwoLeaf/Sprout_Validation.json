@@ -1,0 +1,55 @@
+{
+  "date": "2026-09-18",
+  "geometry": [
+    {
+      "name": "Sprout_Stem",
+      "vertices": 78,
+      "faces": 76,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "volume": 0.00010819200199989971,
+      "uv_layers": 1,
+      "unit_scale": true,
+      "independent": true
+    },
+    {
+      "name": "Sprout_Leaf_Left",
+      "vertices": 200,
+      "faces": 198,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "volume": 0.00012284999952032706,
+      "uv_layers": 1,
+      "unit_scale": true,
+      "independent": true
+    },
+    {
+      "name": "Sprout_Leaf_Right",
+      "vertices": 200,
+      "faces": 198,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "volume": 0.0001397760010670416,
+      "uv_layers": 1,
+      "unit_scale": true,
+      "independent": true
+    }
+  ],
+  "fbx_roundtrip": {
+    "passed": true,
+    "mesh_count": 3,
+    "vertices": 478,
+    "faces": 472,
+    "bounds_error_m": 1.4901161193847656e-08,
+    "uv_meshes": 3,
+    "palette_match": true,
+    "face_colors_match": true
+  },
+  "owner_visual_acceptance": "pending",
+  "source_reopened": true,
+  "reopened_mesh_names": [
+    "Sprout_Leaf_Left",
+    "Sprout_Leaf_Right",
+    "Sprout_Stem"
+  ]
+}

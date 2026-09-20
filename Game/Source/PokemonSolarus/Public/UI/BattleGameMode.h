@@ -20,6 +20,7 @@ class FBattleSpecialEffectFeedbackTestFixture;
 #endif
 class ABattlePlayerController;
 class FBattleEndTurnFeedbackQueue;
+class FBattleFightActionFeedbackQueue;
 class FBattlePokemonFieldPresentation;
 class FBattlePokemonTransitionCoordinator;
 struct FBattlePokemonTransitionCoordinatorDeleter
@@ -31,6 +32,7 @@ class FBattleDecisionRequest;
 class FBattleSnapshot;
 class FBattleEvent;
 struct FBattleLockedAction;
+struct FBattleFightActionFeedbackStep;
 class IBattleItemDisplayResolver;
 class UDataTable;
 class UBattleHUDWidget;
@@ -169,6 +171,14 @@ private:
 		TConstArrayView<FBattleEvent> Events,
 		TArray<FText>& OutMessages,
 		FString& OutError) const;
+	[[nodiscard]] bool TryBuildFightActionFeedbackSteps(
+		const FBattleLockedAction& Action,
+		const FBattleSnapshot& BeforeSnapshot,
+		const FBattleSnapshot& AfterSnapshot,
+		TConstArrayView<FBattleEvent> Events,
+		TArray<FBattleFightActionFeedbackStep>& OutSteps,
+		FString& OutError) const;
+	[[nodiscard]] bool TryPresentNextFightActionFeedback(FString& OutError);
 	[[nodiscard]] bool TryAppendAppliedSpecialEffectFeedback(
 		const FBattleLockedAction& Action,
 		const FBattleSnapshot& BeforeSnapshot,
@@ -279,7 +289,7 @@ private:
 	bool bInitialPokemonDeploymentComplete = false;
 	bool bAwaitingEndTurnSpecialEffectFeedback = false;
 	bool bAwaitingMandatoryReplacementSelection = false;
-	TArray<FText> PendingBattleFeedbackMessages;
+	TSharedPtr<FBattleFightActionFeedbackQueue> PendingFightActionFeedback;
 	TSharedPtr<FBattleEndTurnFeedbackQueue> PendingEndTurnSpecialEffectFeedback;
 	TArray<FBattlerId> PlayerBattleDisplayOrder;
 	bool bBattleRuntimeFailed = false;

@@ -217,7 +217,7 @@ void ABattleGameMode::ResetBattleRuntime()
 	bInitialPokemonDeploymentComplete = false;
 	bAwaitingEndTurnSpecialEffectFeedback = false;
 	bAwaitingMandatoryReplacementSelection = false;
-	PendingBattleFeedbackMessages.Reset();
+	PendingFightActionFeedback.Reset();
 	PendingEndTurnSpecialEffectFeedback.Reset();
 	if (PokemonFieldPresentation)
 	{

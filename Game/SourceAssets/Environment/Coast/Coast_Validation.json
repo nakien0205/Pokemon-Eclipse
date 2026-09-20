@@ -1,0 +1,698 @@
+{
+  "blender_version": "5.2.0 LTS",
+  "assets": [
+    {
+      "name": "Shoreline_Straight_Clean",
+      "source_reopened": true,
+      "meshes": [
+        {
+          "name": "Shoreline_Straight_Clean_SandBody",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.715199902023374,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        }
+      ],
+      "fbx_reimport": [
+        {
+          "name": "Shoreline_Straight_Clean_SandBody",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.715199902023373,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        }
+      ]
+    },
+    {
+      "name": "Shoreline_Straight_WetFoam",
+      "source_reopened": true,
+      "meshes": [
+        {
+          "name": "Shoreline_Straight_WetFoam_SandBody",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.715199902023374,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        },
+        {
+          "name": "Shoreline_Straight_WetFoam_WetSandBand",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.028799998712539684,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        },
+        {
+          "name": "Shoreline_Straight_WetFoam_FoamBand",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.005671465460181766,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        }
+      ],
+      "fbx_reimport": [
+        {
+          "name": "Shoreline_Straight_WetFoam_FoamBand",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.005663723506978343,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        },
+        {
+          "name": "Shoreline_Straight_WetFoam_SandBody",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.715199902023373,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        },
+        {
+          "name": "Shoreline_Straight_WetFoam_WetSandBand",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.028799998712539854,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        }
+      ]
+    },
+    {
+      "name": "Shoreline_ConvexCurve_Clean",
+      "source_reopened": true,
+      "meshes": [
+        {
+          "name": "Shoreline_ConvexCurve_Clean_SandBody",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.8537625158423947,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        }
+      ],
+      "fbx_reimport": [
+        {
+          "name": "Shoreline_ConvexCurve_Clean_SandBody",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.8537625158347364,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        }
+      ]
+    },
+    {
+      "name": "Shoreline_ConvexCurve_WetFoam",
+      "source_reopened": true,
+      "meshes": [
+        {
+          "name": "Shoreline_ConvexCurve_WetFoam_SandBody",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.8537625158423947,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        },
+        {
+          "name": "Shoreline_ConvexCurve_WetFoam_WetSandBand",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.029874127256534242,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        },
+        {
+          "name": "Shoreline_ConvexCurve_WetFoam_FoamBand",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.00588341177967766,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        }
+      ],
+      "fbx_reimport": [
+        {
+          "name": "Shoreline_ConvexCurve_WetFoam_FoamBand",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.005875394408130434,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        },
+        {
+          "name": "Shoreline_ConvexCurve_WetFoam_SandBody",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.8537625158347364,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        },
+        {
+          "name": "Shoreline_ConvexCurve_WetFoam_WetSandBand",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.029874127255960736,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        }
+      ]
+    },
+    {
+      "name": "Shoreline_ConcaveCurve_Clean",
+      "source_reopened": true,
+      "meshes": [
+        {
+          "name": "Shoreline_ConcaveCurve_Clean_SandBody",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.853762483973188,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        }
+      ],
+      "fbx_reimport": [
+        {
+          "name": "Shoreline_ConcaveCurve_Clean_SandBody",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.8537624839869857,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        }
+      ]
+    },
+    {
+      "name": "Shoreline_ConcaveCurve_WetFoam",
+      "source_reopened": true,
+      "meshes": [
+        {
+          "name": "Shoreline_ConcaveCurve_WetFoam_SandBody",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.853762483973188,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        },
+        {
+          "name": "Shoreline_ConcaveCurve_WetFoam_WetSandBand",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.029874127156497638,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        },
+        {
+          "name": "Shoreline_ConcaveCurve_WetFoam_FoamBand",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.0058825302056932025,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        }
+      ],
+      "fbx_reimport": [
+        {
+          "name": "Shoreline_ConcaveCurve_WetFoam_FoamBand",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.005874470444125541,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        },
+        {
+          "name": "Shoreline_ConcaveCurve_WetFoam_SandBody",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.8537624839869857,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        },
+        {
+          "name": "Shoreline_ConcaveCurve_WetFoam_WetSandBand",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.029874127182616415,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        }
+      ]
+    },
+    {
+      "name": "Shoreline_Corner_Clean",
+      "source_reopened": true,
+      "meshes": [
+        {
+          "name": "Shoreline_Corner_Clean_SandBody",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.8401000217174337,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        }
+      ],
+      "fbx_reimport": [
+        {
+          "name": "Shoreline_Corner_Clean_SandBody",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.840100021534106,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        }
+      ]
+    },
+    {
+      "name": "Shoreline_Corner_WetFoam",
+      "source_reopened": true,
+      "meshes": [
+        {
+          "name": "Shoreline_Corner_WetFoam_SandBody",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.8401000217174337,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        },
+        {
+          "name": "Shoreline_Corner_WetFoam_WetSandBand",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.02408961964079935,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        },
+        {
+          "name": "Shoreline_Corner_WetFoam_FoamBand",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.004379869810941607,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        }
+      ],
+      "fbx_reimport": [
+        {
+          "name": "Shoreline_Corner_WetFoam_FoamBand",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.004373759982571595,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        },
+        {
+          "name": "Shoreline_Corner_WetFoam_SandBody",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 3.840100021534106,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        },
+        {
+          "name": "Shoreline_Corner_WetFoam_WetSandBand",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.02408961970224731,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        }
+      ]
+    },
+    {
+      "name": "Shoreline_PierEdge_Clean",
+      "source_reopened": true,
+      "meshes": [
+        {
+          "name": "Shoreline_PierEdge_Clean_SandBody",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 1.8575999510116867,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        }
+      ],
+      "fbx_reimport": [
+        {
+          "name": "Shoreline_PierEdge_Clean_SandBody",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 1.8575999510116867,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        }
+      ]
+    },
+    {
+      "name": "Shoreline_PierEdge_WetFoam",
+      "source_reopened": true,
+      "meshes": [
+        {
+          "name": "Shoreline_PierEdge_WetFoam_SandBody",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 1.8575999510116867,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        },
+        {
+          "name": "Shoreline_PierEdge_WetFoam_WetSandBand",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.014399999356269842,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        },
+        {
+          "name": "Shoreline_PierEdge_WetFoam_FoamBand",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.0028357327300908832,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        }
+      ],
+      "fbx_reimport": [
+        {
+          "name": "Shoreline_PierEdge_WetFoam_FoamBand",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.0028318617534891723,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        },
+        {
+          "name": "Shoreline_PierEdge_WetFoam_SandBody",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 1.8575999510116867,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        },
+        {
+          "name": "Shoreline_PierEdge_WetFoam_WetSandBand",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 0.014399999356269927,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        }
+      ]
+    },
+    {
+      "name": "Beach_Sand_Open",
+      "source_reopened": true,
+      "meshes": [
+        {
+          "name": "Beach_Sand_Open_SandBody",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 9.599999964237213,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        }
+      ],
+      "fbx_reimport": [
+        {
+          "name": "Beach_Sand_Open_SandBody",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 9.599999964237213,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        }
+      ]
+    },
+    {
+      "name": "Beach_Sand_GrassEdge",
+      "source_reopened": true,
+      "meshes": [
+        {
+          "name": "Beach_Sand_GrassEdge_SandBody",
+          "vertices": 196,
+          "faces": 194,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 9.599999952316283,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        }
+      ],
+      "fbx_reimport": [
+        {
+          "name": "Beach_Sand_GrassEdge_SandBody",
+          "vertices": 196,
+          "faces": 388,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 9.599999952316281,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        }
+      ]
+    },
+    {
+      "name": "Water_Nearshore",
+      "source_reopened": true,
+      "meshes": [
+        {
+          "name": "Water_Nearshore_Surface",
+          "vertices": 100,
+          "faces": 98,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 1.4399999678134918,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        }
+      ],
+      "fbx_reimport": [
+        {
+          "name": "Water_Nearshore_Surface",
+          "vertices": 100,
+          "faces": 196,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 1.4399999678134918,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        }
+      ]
+    },
+    {
+      "name": "Water_Open",
+      "source_reopened": true,
+      "meshes": [
+        {
+          "name": "Water_Open_Surface",
+          "vertices": 100,
+          "faces": 98,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 1.4399999678134918,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true
+        }
+      ],
+      "fbx_reimport": [
+        {
+          "name": "Water_Open_Surface",
+          "vertices": 100,
+          "faces": 196,
+          "non_manifold_edges": 0,
+          "degenerate_faces": 0,
+          "volume": 1.4399999678134918,
+          "uv_layers": 1,
+          "unit_scale": true,
+          "unparented": true,
+          "dimensions_match": true,
+          "textures_loaded": true
+        }
+      ]
+    }
+  ],
+  "passed": true,
+  "identical_clean_wet_sand_pairs": 5,
+  "review_reopened": true,
+  "asset_count": 14,
+  "asset_mesh_count": 24
+}

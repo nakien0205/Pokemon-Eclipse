@@ -1,0 +1,105 @@
+{
+  "asset": "Path_Straight",
+  "source_reopened": true,
+  "original_meshes_unchanged": [
+    "Path_Straight_Surface",
+    "Path_Straight_ShoulderLeft",
+    "Path_Straight_ShoulderRight"
+  ],
+  "meshes": [
+    {
+      "name": "Path_Straight_Surface",
+      "vertices": 100,
+      "volume": 0.4399981863458985
+    },
+    {
+      "name": "Path_Straight_ShoulderLeft",
+      "vertices": 100,
+      "volume": 0.024200002469618277
+    },
+    {
+      "name": "Path_Straight_ShoulderRight",
+      "vertices": 100,
+      "volume": 0.024199999191363838
+    },
+    {
+      "name": "Path_Straight_Bump_01",
+      "vertices": 332,
+      "volume": 0.005054400958371178
+    },
+    {
+      "name": "Path_Straight_Bump_02",
+      "vertices": 304,
+      "volume": 0.0045760001896619695
+    },
+    {
+      "name": "Path_Straight_Bump_03",
+      "vertices": 430,
+      "volume": 0.007009600385892472
+    },
+    {
+      "name": "Path_Straight_RoughPatch_01",
+      "vertices": 148,
+      "volume": 0.0003267000361694029
+    },
+    {
+      "name": "Path_Straight_RoughPatch_02",
+      "vertices": 94,
+      "volume": 0.00018730790302289198
+    },
+    {
+      "name": "Path_Straight_RoughPatch_03",
+      "vertices": 102,
+      "volume": 0.00020037579984259854
+    },
+    {
+      "name": "Path_Straight_RoughPatch_04",
+      "vertices": 108,
+      "volume": 0.0002178000594430975
+    },
+    {
+      "name": "Path_Straight_RoughPatch_05",
+      "vertices": 132,
+      "volume": 0.0002787840037047583
+    },
+    {
+      "name": "Path_Straight_RoughPatch_06",
+      "vertices": 92,
+      "volume": 0.0001742399179157861
+    },
+    {
+      "name": "Path_Straight_RockAccent_01",
+      "vertices": 186,
+      "volume": 0.0013664071687490389
+    },
+    {
+      "name": "Path_Straight_RockAccent_02",
+      "vertices": 172,
+      "volume": 0.0012664260051352396
+    },
+    {
+      "name": "Path_Straight_RockAccent_03",
+      "vertices": 166,
+      "volume": 0.001144227154665542
+    },
+    {
+      "name": "Path_Straight_RockAccent_04",
+      "vertices": 168,
+      "volume": 0.0011997715487486605
+    },
+    {
+      "name": "Path_Straight_RockAccent_05",
+      "vertices": 154,
+      "volume": 0.0011108996171399564
+    }
+  ],
+  "detail_count": 14,
+  "surface_offset_range": [
+    -0.0070004770532250404,
+    0.07700047641992569
+  ],
+  "fbx_mesh_count": 17,
+  "fbx_max_bounds_error": 6.51925802230835e-07,
+  "fbx_uv_materials_faces_verified": true,
+  "preview": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\Paths\\Path_Straight\\Path_Straight_Preview.png"
+}

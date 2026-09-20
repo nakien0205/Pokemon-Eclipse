@@ -1,0 +1,28 @@
+{
+  "Ground_TurfUpright": {
+    "reopen": "PASS",
+    "geometry_uv_scale_independence": "PASS",
+    "mesh_count": 1138,
+    "triangles": 50030,
+    "height_m": 0.07800000160932541,
+    "flat_surface_intentionally_open": true,
+    "fbx_reimport": {
+      "mesh_names_counts_bounds_uvs_materials_textures": "PASS",
+      "meshes": 1138
+    }
+  },
+  "Ground_TurfRaisedPixels": {
+    "reopen": "PASS",
+    "geometry_uv_scale_independence": "PASS",
+    "mesh_count": 380,
+    "triangles": 31382,
+    "height_m": 0.02199999988079071,
+    "flat_surface_intentionally_open": true,
+    "fbx_reimport": {
+      "mesh_names_counts_bounds_uvs_materials_textures": "PASS",
+      "meshes": 380
+    }
+  },
+  "original_files_unchanged": true,
+  "review_reopen_mesh_count": 1518
+}

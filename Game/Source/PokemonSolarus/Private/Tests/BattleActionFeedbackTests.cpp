@@ -10,6 +10,7 @@
 #include "Engine/World.h"
 #include "Misc/AutomationTest.h"
 #include "Tests/AutomationCommon.h"
+#include "UI/BattleFightActionFeedbackQueue.h"
 #include "UI/BattleGameMode.h"
 
 class FBattleActionFeedbackTestFixture
@@ -35,6 +36,28 @@ public:
 	{
 		return GameMode.TryBuildFightActionFeedback(
 			Action, BeforeSnapshot, AfterSnapshot, Events, OutMessages, OutError);
+	}
+
+	static bool TryBuildFeedbackSteps(
+		const ABattleGameMode& GameMode,
+		const FBattleLockedAction& Action,
+		const FBattleSnapshot& BeforeSnapshot,
+		const FBattleSnapshot& AfterSnapshot,
+		const TConstArrayView<FBattleEvent> Events,
+		TArray<FBattleFightActionFeedbackStep>& OutSteps,
+		FString& OutError)
+	{
+		return GameMode.TryBuildFightActionFeedbackSteps(
+			Action, BeforeSnapshot, AfterSnapshot, Events, OutSteps, OutError);
+	}
+
+	static void SetDisplayedBattlers(
+		ABattleGameMode& GameMode,
+		const FBattlerId PlayerBattlerId,
+		const FBattlerId OpponentBattlerId)
+	{
+		GameMode.DisplayedPlayerBattlerId = PlayerBattlerId;
+		GameMode.DisplayedOpponentBattlerId = OpponentBattlerId;
 	}
 
 	static void SetEngine(ABattleGameMode& GameMode, TUniquePtr<FBattleEngine> Engine)
@@ -547,6 +570,10 @@ bool FBattleActionFeedbackRealRuntimeTurnTest::RunTest(const FString& Parameters
 		return false;
 	}
 	FBattleActionFeedbackTestFixture::SetPresentationDependencies(*GameMode, Bundle);
+	FBattleActionFeedbackTestFixture::SetDisplayedBattlers(
+		*GameMode,
+		PlayerBattlerId,
+		OpponentAction.Decision.GetActingBattlerId());
 	TArray<FText> Messages;
 	FString FeedbackError;
 	if (!TestTrue(TEXT("Feedback is derived from the real resolved action events"),
@@ -617,6 +644,29 @@ bool FBattleActionFeedbackRealRuntimeTurnTest::RunTest(const FString& Parameters
 	TestEqual(TEXT("The selected move remains normal after passing Confusion"),
 		Messages.IsValidIndex(1) ? Messages[1].ToString() : FString(),
 		FString(TEXT("Venusaur used Vine Whip!")));
+	TArray<FBattleFightActionFeedbackStep> FeedbackSteps;
+	if (!TestTrue(TEXT("The Confused damaging action builds ordered feedback steps"),
+		FBattleActionFeedbackTestFixture::TryBuildFeedbackSteps(
+			*GameMode,
+			OpponentAction,
+			BeforeOpponent,
+			AfterOpponent,
+			ConfusedMoveEvents,
+			FeedbackSteps,
+			FeedbackError)))
+	{
+		AddError(FeedbackError);
+		return false;
+	}
+	TestTrue(TEXT("The Confusion announcement does not animate HP"),
+		FeedbackSteps.IsValidIndex(0)
+			&& FeedbackSteps[0].HPAnimations.IsEmpty());
+	TestTrue(TEXT("Damage animates with the move announcement"),
+		FeedbackSteps.IsValidIndex(1)
+			&& FeedbackSteps[1].HPAnimations.Num() == 1
+			&& FeedbackSteps[1].HPAnimations[0].BattlerId == PlayerBattlerId
+			&& FeedbackSteps[1].HPAnimations[0].TargetHP == AfterPlayer->CurrentHP
+			&& FeedbackSteps[1].HPAnimations[0].bPlayerTarget);
 
 	FBattleEvent CanceledEvent;
 	if (!TestTrue(TEXT("A public canceled Fight event is valid"),
@@ -671,6 +721,26 @@ bool FBattleActionFeedbackRealRuntimeTurnTest::RunTest(const FString& Parameters
 	TestEqual(TEXT("The generic cancellation is replaced by the self-hit text"),
 		Messages.IsValidIndex(1) ? Messages[1].ToString() : FString(),
 		FString(TEXT("It hurt itself in its confusion!")));
+	FeedbackSteps.Reset();
+	if (!TestTrue(TEXT("The Confusion self-hit builds ordered feedback steps"),
+		FBattleActionFeedbackTestFixture::TryBuildFeedbackSteps(
+			*GameMode,
+			OpponentAction,
+			BeforeOpponent,
+			AfterOpponent,
+			ConfusionSelfHitEvents,
+			FeedbackSteps,
+			FeedbackError)))
+	{
+		AddError(FeedbackError);
+		return false;
+	}
+	TestTrue(TEXT("The self-hit Confusion announcement does not animate HP"),
+		FeedbackSteps.IsValidIndex(0)
+			&& FeedbackSteps[0].HPAnimations.IsEmpty());
+	TestTrue(TEXT("Self-hit damage animates with the self-hit announcement"),
+		FeedbackSteps.IsValidIndex(1)
+			&& FeedbackSteps[1].HPAnimations.Num() == 1);
 
 	FBattleEvent ConfusionEndedEvent;
 	if (!TestTrue(TEXT("A public Confusion end event is valid"),
