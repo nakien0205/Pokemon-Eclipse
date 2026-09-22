@@ -212,7 +212,7 @@ bool ABattleGameMode::TryResolvePokemonSwitchIntent(
 			return false;
 		}
 		const FBattleOpponentPolicyResult OpponentResult =
-			BattleEngine->RunSingleOpponentUniformPolicy();
+			BattleEngine->RunSingleOpponentStrategicPolicy();
 		if (OpponentResult.GetStatus() != EBattleOpponentPolicyStatus::Accepted
 			|| !OpponentResult.GetAcceptedResolution().IsSet()
 			|| !OpponentResult.GetAcceptedResolution()->WasAccepted()

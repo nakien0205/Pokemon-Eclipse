@@ -17,7 +17,7 @@ namespace BattleDecisionSelectionRandomTests
 			check(FActionId::TryCreate(ActionValue, Context.ActionId));
 		}
 		check(FDefinitionId::TryCreate(
-			FName(TEXT("Rule.Step1.OpponentUniformSelection")),
+			FName(TEXT("Rule.Step7.OpponentStrategicTieSelection")),
 			Context.RulePurpose));
 		return Context;
 	}

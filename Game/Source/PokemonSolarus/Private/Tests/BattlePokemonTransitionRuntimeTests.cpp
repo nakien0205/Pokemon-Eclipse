@@ -111,7 +111,7 @@ namespace BattlePokemonTransitionRuntimeTests
 				Decision)
 			|| !Requests[0].Allows(Decision, Rejection)
 			|| !OutEvidence.Bundle.Engine->SubmitDecision(Decision).WasAccepted()
-			|| !OutEvidence.Bundle.Engine->RunSingleOpponentUniformPolicy().WasAccepted()
+			|| !OutEvidence.Bundle.Engine->RunSingleOpponentStrategicPolicy().WasAccepted()
 			|| !OutEvidence.Bundle.Engine->BeginNextLockedAction().WasAccepted())
 		{
 			OutError = TEXT("The production Battle could not lock the player voluntary switch.");

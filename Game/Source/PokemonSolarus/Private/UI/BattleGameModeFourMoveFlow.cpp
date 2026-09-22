@@ -113,7 +113,7 @@ void ABattleGameMode::HandleBattleCommandRequested(
 			return;
 		}
 		const FBattleOpponentPolicyResult OpponentResult =
-			BattleEngine->RunSingleOpponentUniformPolicy();
+			BattleEngine->RunSingleOpponentStrategicPolicy();
 		if (OpponentResult.GetStatus() != EBattleOpponentPolicyStatus::Accepted
 			|| !OpponentResult.GetAcceptedResolution().IsSet()
 			|| !OpponentResult.GetAcceptedResolution()->WasAccepted()
@@ -322,7 +322,7 @@ bool ABattleGameMode::TrySubmitPlayerAndOpponentDecisions(
 		*Intent.MoveId.GetDefinitionId().GetName().ToString());
 
 	const FBattleOpponentPolicyResult OpponentResult =
-		BattleEngine->RunSingleOpponentUniformPolicy();
+		BattleEngine->RunSingleOpponentStrategicPolicy();
 	if (OpponentResult.GetStatus() == EBattleOpponentPolicyStatus::Failed)
 	{
 		OutSelectionError = OpponentResult.GetError().IsSet()

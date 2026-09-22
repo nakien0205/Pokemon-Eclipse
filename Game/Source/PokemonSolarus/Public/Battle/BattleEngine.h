@@ -77,8 +77,8 @@ public:
 	[[nodiscard]] FBattleResolution SubmitDecision(const FBattleDecision& Decision);
 	/** Submits one or two ordered choices atomically for the current decision owner. */
 	[[nodiscard]] FBattleResolution SubmitDecisionBatch(const FBattleDecisionBatch& Batch);
-	/** Selects and atomically accepts the one current Singles Enemy-AI Fight decision. */
-	[[nodiscard]] FBattleOpponentPolicyResult RunSingleOpponentUniformPolicy();
+	/** Strategically selects and atomically accepts the current Singles Enemy-AI Fight decision. */
+	[[nodiscard]] FBattleOpponentPolicyResult RunSingleOpponentStrategicPolicy();
 
 	/** Returns the complete core-authority locked queue by deep copy. */
 	[[nodiscard]] TArray<FBattleLockedAction> GetLockedActions() const;

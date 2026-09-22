@@ -18,8 +18,10 @@ transient diagnostics and are deleted when the session ends.
   in PIE.
 - **2026-09-12 — Step 6A:** Major status, Confusion, stat-stage, residual, and
   feedback slice was owner-accepted in PIE.
-- **2026-09-12 — Step 7:** Strategic Opponent AI was paused by owner and must
-  not resume without explicit reactivation.
+- **2026-09-22 — Step 7:** Bounded strategic Singles opponent Fight choice was
+  reactivated, implemented, and owner-reported as passing PIE. The linked
+  Editor build and 50 focused and affected Automation tests passed after the
+  active-opponent knowledge correction. The earlier 2026-09-12 pause is closed.
 
 ## Step 8 refinement acceptances
 

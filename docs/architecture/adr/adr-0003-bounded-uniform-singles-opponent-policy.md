@@ -4,6 +4,10 @@
 
 Accepted
 
+ADR-0005 superseded this ADR's public operation name and uniform-selection
+semantics on 2026-09-22. Its remaining candidate, ownership, transaction,
+publication, replay, failure, and stale-retry decisions remain in force.
+
 ## Date
 
 2026-09-07

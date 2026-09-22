@@ -37,6 +37,10 @@ Important focused engine files include:
 
 * `BattleEngineMoveTargets.cpp` — engine-side target-resolution checkpoint.
 * `BattleEngineMoveEffects.cpp` — move-effect resolution orchestration.
+* `BattleEngineOpponentPolicy.cpp` — Singles opponent-policy validation,
+  transaction staging, queue preparation, and atomic publication.
+* `BattleOpponentStrategicSelector.cpp` — immutable observer-filtered Step 7
+  candidate scoring and exact-top-tie selection.
 * `BattleEngineVoluntarySwitch.cpp` — voluntary-switch execution/checkpoint.
 * `BattleEngineBagActions.cpp` — Bag-item and Capture action execution.
 * `BattleEngineReplay.cpp` — BattleEngine replay export.
@@ -44,6 +48,13 @@ Important focused engine files include:
 * `BattleResolutionCommit.cpp` — atomic resolution commit support.
 
 Search `BattleEngine*` for the operation being changed instead of opening the whole family.
+
+The strategic selector intentionally keeps target interpretation, checked
+rational score construction, lexicographic comparison, and exact-top-tie
+resolution in one private workflow. Those helpers share one bounded score and
+have no second consumer; splitting them would expose intermediate policy state
+without creating an independent owner. Revisit this organization if another
+accepted policy or subsystem needs to consume the score separately.
 
 ### Event-driven action feedback boundary
 

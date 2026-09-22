@@ -481,4 +481,28 @@ public:
 		Engine.State->PendingDecision = Replacement;
 		return true;
 	}
+
+	static bool CorruptFirstOpponentMovePower(FBattleEngine& Engine)
+	{
+		if (!Engine.State.IsValid()
+			|| Engine.State->PendingDecisionRequests.Num() != 1)
+		{
+			return false;
+		}
+		const FBattlerId ActingBattlerId =
+			Engine.State->PendingDecisionRequests[0].GetActingBattlerId();
+		const FBattleBattlerState* Battler = Engine.State->FindBattler(ActingBattlerId);
+		if (Battler == nullptr || Battler->Moves.IsEmpty())
+		{
+			return false;
+		}
+		const FBattleMoveDefinition* StoredMove =
+			Engine.State->Catalog.FindMove(Battler->Moves[0].MoveId);
+		if (StoredMove == nullptr || StoredMove->Power <= 0)
+		{
+			return false;
+		}
+		const_cast<FBattleMoveDefinition*>(StoredMove)->Power = 0;
+		return true;
+	}
 };

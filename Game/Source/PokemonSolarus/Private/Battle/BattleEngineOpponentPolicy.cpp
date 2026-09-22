@@ -3,6 +3,7 @@
 #include "Battle/BattleState.h"
 #include "BattleEngineCommon.h"
 #include "BattleEngineEvents.h"
+#include "BattleOpponentStrategicSelector.h"
 #include "BattleEngineQueueBoundary.h"
 #include "Containers/StaticArray.h"
 #include "Math/NumericLimits.h"
@@ -12,20 +13,6 @@ namespace BattleEngineOpponentPolicyPrivate
 	using namespace BattleEngineCommonPrivate;
 	using namespace BattleEngineEventsPrivate;
 	using namespace BattleEngineQueueBoundaryPrivate;
-
-	static FDefinitionId GetSelectionRulePurpose()
-	{
-		static const FDefinitionId Purpose = []
-		{
-			FDefinitionId Value;
-			const bool bCreated = FDefinitionId::TryCreate(
-				FName(TEXT("Rule.Step1.OpponentUniformSelection")),
-				Value);
-			check(bCreated);
-			return Value;
-		}();
-		return Purpose;
-	}
 
 	bool AreDecisionsExactlyEqual(const FBattleDecision& Left, const FBattleDecision& Right)
 	{
@@ -576,7 +563,7 @@ namespace BattleEngineOpponentPolicyPrivate
 	}
 }
 
-FBattleOpponentPolicyResult FBattleEngine::RunSingleOpponentUniformPolicy()
+FBattleOpponentPolicyResult FBattleEngine::RunSingleOpponentStrategicPolicy()
 {
 	using namespace BattleEngineOpponentPolicyPrivate;
 	check(State.IsValid());
@@ -702,26 +689,25 @@ FBattleOpponentPolicyResult FBattleEngine::RunSingleOpponentUniformPolicy()
 		}
 
 		FLazyDecisionSelectionRandom StagingRandom(*State->Random, ResolutionId);
-		int32 SelectedIndex = 0;
-		if (Candidates.Count > 1)
+		FBattleRandomContext SelectionContext;
+		SelectionContext.BattleId = State->Setup.GetBattleId();
+		SelectionContext.TurnId = State->TurnId;
+		SelectionContext.ResolutionId = ResolutionId;
+		int32 SelectedIndex = INDEX_NONE;
+		const TConstArrayView<FBattleDecision> CandidateView(
+			Candidates.Values.GetData(),
+			Candidates.Count);
+		if (!BattleOpponentStrategicSelectorPrivate::TrySelectStrategicCandidate(
+				Request,
+				CandidateView,
+				OpponentSnapshot,
+				State->Catalog,
+				SelectionContext,
+				StagingRandom,
+				SelectedIndex,
+				Error))
 		{
-			FBattleRandomContext Context;
-			Context.BattleId = State->Setup.GetBattleId();
-			Context.TurnId = State->TurnId;
-			Context.ResolutionId = ResolutionId;
-			Context.RulePurpose = GetSelectionRulePurpose();
-			FBattleRandomDraw Draw;
-			if (!StagingRandom.TryDrawUniform(
-					0,
-					static_cast<uint32>(Candidates.Count - 1),
-					Context,
-					Draw))
-			{
-				return Fail(
-					EBattleSelectionErrorCode::OpponentPolicyRandomFailure,
-					TEXT("The bounded opponent selection draw failed."));
-			}
-			SelectedIndex = static_cast<int32>(Draw.Result);
+			return FBattleOpponentPolicyResult::MakeFailed(Error);
 		}
 		const FBattleDecision SelectedDecision = Candidates.Values[SelectedIndex];
 

@@ -81,6 +81,9 @@ Read only the design document relevant to the task.
 ## Battle roadmap and completed mechanics
 
 - `design/gdd/systems-index.md` — current approved playable Battle roadmap.
+- `design/gdd/strategic-opponent-ai.md` — implemented Step 7 Fight-choice
+  behavior authority; owner-reported PIE pass is recorded in
+  `production/acceptance/completed-milestones.md`.
 - `docs/archive/completed-roadmaps/battle-mechanics/` — completed Battle mechanics implementation packages for the existing foundation. Consult only when the current task depends on them. See `docs/archive/completed-roadmaps/battle-mechanics/README.md`.
 - `docs/archive/completed-roadmaps/battle-mechanics/reference/modern-rules-snapshot.md` — frozen modern-Pokémon rules reference.
 

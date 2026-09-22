@@ -2,11 +2,12 @@
 
 > **Status**: Approved
 > **Created**: 2026-09-02
-> **Last Updated**: 2026-09-11
+> **Last Updated**: 2026-09-22
 > **Source Concept**: `design/gdd/game-concept.md`
 > **Current Status**: `production/session-state/active.md`
 > **Historical Roadmap Source**: `docs/archive/historical-drafts/c11a-catalog-gap-closure-addition-2026-09-02.md`
 > **Active Step 1 Design Source**: `design/gdd/four-move-battle-selection.md`
+> **Current Step 7 Design Source**: `design/gdd/strategic-opponent-ai.md`
 
 ---
 
@@ -42,13 +43,9 @@ its own scope, design, and approval.
   supersedes the earlier prototype-roadmap shorthand that said each Pokemon
   would receive four moves in this step.
 - A general learnset or TM database is deferred to step 5.
-- Until strategic AI exists, the opponent selects uniformly from the current
-  complete legal decisions through BattleEngine's replayable policy operation.
-  One legal decision is selected without an RNG draw. Two to four legal
-  decisions use exactly one semantic draw across indices `0` through
-  `legal decision count - 1`. It does not retry invalid slots.
-- Strategic AI later replaces the temporary choice policy, not BattleEngine's
-  deterministic RNG or legal-decision contract.
+- Step 1's uniform opponent selection was temporary. Step 7 replaced only its
+  Fight-choice rule with ADR-0005's strategic selector; BattleEngine still owns
+  legal decisions and replayable RNG.
 - The prototype move selector uses four well-spaced rectangular move boxes in
   one vertical list. Up and Down move focus without wrapping. Exact dimensions,
   spacing values, styling, assets, and circular hold-cue appearance remain
@@ -67,8 +64,8 @@ its own scope, design, and approval.
 | 4 | Fifty-Pokemon Switching Set | Content / Gameplay | Alpha | Complete — owner-accepted in PIE | — | Step 2 party and switching flow; Step 3 delivery gate |
 | 5 | Move Pools for Selected Pokemon | Content / Gameplay | Alpha | Complete — owner-accepted in PIE | — | Step 1 move selector and completed Step 4 Pokemon set |
 | 6 | Special-Effect Expansion | Gameplay / Presentation | Alpha | Complete — owner-accepted in PIE | — | Step 5 move pools and existing reusable effect and presentation boundaries |
-| 7 | Strategic Opponent AI | AI | Alpha | Paused by owner | — | Step 1 replaceable selector plus the legal actions and readable effects available after steps 5 and 6 |
-| 8 | Refinement | Cross-system refinement | Ongoing | Active | — | Any completed step; each concrete task is separately scoped and authorized |
+| 7 | Strategic Opponent AI | AI | Alpha | Complete — owner-reported PIE pass | `design/gdd/strategic-opponent-ai.md` | Step 1 replaceable selector plus the legal actions and readable effects available after steps 5 and 6 |
+| 8 | Refinement | Cross-system refinement | Ongoing | Available | — | Any completed step; each concrete task is separately scoped and authorized |
 
 The completed one-move playable battle is the implemented baseline.
 
@@ -81,6 +78,12 @@ Step 6A is complete and owner-accepted in PIE on 2026-09-12. Its approved
 playable slice covers canonical major-status application and denial, volatile
 Confusion, stat-stage changes and caps, ordered residual and faint feedback,
 and the related Bag, input, event, replay, and lifecycle corrections.
+
+Step 7 was explicitly reactivated, owner-approved, and separately authorized
+for implementation on 2026-09-22. ADR-0005 and the bounded strategic policy
+passed the linked Editor build and 50 focused and affected Automation tests
+after the observer-knowledge correction. The owner reported PIE pass on
+2026-09-22, completing Step 7.
 
 The concise durable completion record is
 `production/acceptance/completed-milestones.md`. Session logs are transient and
@@ -226,12 +229,12 @@ scheduled by this index.
 | Metric | Count |
 |---|---:|
 | Total roadmap systems | 8 |
-| Design docs started | 3 |
-| Design docs reviewed | 1 |
-| Design docs approved | 2 |
+| Design docs started | 4 |
+| Design docs reviewed | 2 |
+| Design docs approved | 3 |
 | New MVP systems | 0 |
 | Battle Vertical Slice systems designed | 3 / 3 |
-| Alpha systems designed | 0 / 4 |
+| Alpha systems designed | 1 / 4 |
 
 ---
 
@@ -252,3 +255,10 @@ scheduled by this index.
   asset authority.
 - [x] Advance to the next numbered system only after the current one is playable
   and separately accepted.
+- [x] Review and accept or revise
+  `design/gdd/strategic-opponent-ai.md`.
+- [x] After design acceptance, supersede only ADR-0003's temporary uniform
+  selection semantics with a compact playable successor ADR.
+- [x] Authorize and implement Step 7 separately; the accepted design grants no code
+  or asset authority.
+- [x] Obtain owner PIE acceptance for the implemented Step 7 behavior.

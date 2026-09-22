@@ -2,8 +2,12 @@
 
 > **Status**: Accepted
 > **Author**: User and Codex
-> **Last Updated**: 2026-09-03
+> **Last Updated**: 2026-09-22
 > **Implements Pillar**: One Good Battle First; Familiar Strategy, Explicit Solarus Rules; Readability Before Spectacle; Small Now, Reusable Later
+
+The temporary uniform opponent-choice rule in this Step 1 design was replaced
+by the completed Step 7 strategic policy. The four-move selection and legal
+decision contracts remain in force.
 
 ## Overview
 
@@ -168,9 +172,9 @@ while documenting every intentional Solarus exception.”
       observer-filtered opponent snapshot.
     - It exposes no core snapshot, private engine state, mutation API, RNG API,
       or accepted player decision.
-    - The current uniform policy ignores the observation and uses only the
-      ordered legal decisions. A later strategic policy may use only public and
-      revealed facts in the same filtered observation.
+    - The Step 1 uniform policy ignored the observation and used only the
+      ordered legal decisions. The completed Step 7 strategic policy uses only
+      public and revealed facts in the same filtered observation.
 
     - The operation owns selection RNG, validation, final request-identity
       revalidation, opponent decision acceptance, action-queue locking, trace,
@@ -654,10 +658,10 @@ This system introduces two input tuning values and no new balance values.
   `0.2` seconds.
 - `T_hold` is the positive Confirm-hold threshold. The user-approved value is
   `1.5` seconds.
-- The temporary opponent policy is always uniform; it has no weights or
+- The Step 1 temporary opponent policy was uniform; it had no weights or
   difficulty setting.
-- Strategic AI later replaces the temporary policy, while the engine-owned
-  atomic policy boundary remains.
+- Step 7 replaced that choice rule with strategic scoring while retaining the
+  engine-owned atomic policy boundary.
 
 This keeps the selector reusable and prevents duplicate balance settings.
 

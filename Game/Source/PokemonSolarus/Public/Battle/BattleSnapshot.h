@@ -8,6 +8,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 class FBattlePresentationAdapterTestFixture;
+class FBattleOpponentStrategicPolicyTestFixture;
 #endif
 
 /** Typed effectiveness knowledge consumed by UI and selectors without display strings. */
@@ -260,6 +261,7 @@ private:
 	friend class FBattleEngine;
 #if WITH_DEV_AUTOMATION_TESTS
 	friend class FBattlePresentationAdapterTestFixture;
+	friend class FBattleOpponentStrategicPolicyTestFixture;
 #endif
 
 	bool bValid = false;

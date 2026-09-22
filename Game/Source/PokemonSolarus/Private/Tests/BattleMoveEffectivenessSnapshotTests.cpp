@@ -292,6 +292,61 @@ bool FBattleMoveEffectivenessPrivacyTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Privacy projection consumes no RNG"), Engine->ExportRandomTrace().Num(), 0);
 	return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleEnemyAIActiveSpeciesEffectivenessTest,
+	"PokemonSolarus.Battle.Step7.Snapshot.EnemyAIActiveSpeciesEffectiveness",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleEnemyAIActiveSpeciesEffectivenessTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	TUniquePtr<FBattleEngine> Engine = MakeSelectingEngine(false);
+	const TArray<FBattleDecisionRequest> Requests = Engine->GetPendingDecisionRequests();
+	if (!TestEqual(TEXT("The player receives the first action request"), Requests.Num(), 1))
+	{
+		return false;
+	}
+	const FBattleMoveTargetOption* Target = Requests[0].GetLegalMoveTargets().FindByPredicate(
+		[](const FBattleMoveTargetOption& Option)
+		{
+			return Option.MoveId == ExplicitMoveId;
+		});
+	if (!TestNotNull(TEXT("The player's explicit move has a legal target"), Target))
+	{
+		return false;
+	}
+	FBattleDecision PlayerDecision;
+	if (!TestTrue(TEXT("The player can choose the explicit move"),
+		FBattleDecision::TryCreateFight(
+			Requests[0].GetStateVersion(),
+			Requests[0].GetDecisionOwnerTrainerId(),
+			Requests[0].GetActingBattlerId(),
+			ExplicitMoveId,
+			Target->ActiveSlotId,
+			PlayerDecision))
+		|| !TestTrue(TEXT("The engine accepts the player's move"),
+			Engine->SubmitDecision(PlayerDecision).WasAccepted()))
+	{
+		return false;
+	}
+
+	const FBattleSnapshot Observation = Engine->GetSnapshotForObserver(
+		MakeNumericId<FTrainerId>(2));
+	TestTrue(TEXT("The Enemy AI receives an observer-filtered snapshot"),
+		Observation.IsValid() && Observation.IsObserverFiltered());
+	const FBattleMoveEffectivenessKnowledge* Knowledge =
+		FindMoveKnowledge(Observation, ExplicitMoveId);
+	if (!TestNotNull(TEXT("The Enemy AI receives its move's effectiveness"), Knowledge))
+	{
+		return false;
+	}
+	TestEqual(TEXT("The public active player's species is sufficient for effectiveness"),
+		Knowledge->Value, EBattleEffectivenessKnowledge::Neutral);
+	TestTrue(TEXT("The submitted player move remains hidden"),
+		Observation.GetVisibleSelections().IsEmpty());
+	return true;
+}
 }
 
 #endif // WITH_DEV_AUTOMATION_TESTS

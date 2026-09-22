@@ -304,7 +304,7 @@ namespace BattleActionFeedbackTests
 			return false;
 		}
 		if (OpponentMoveName.IsNone()
-			? !Engine.RunSingleOpponentUniformPolicy().WasAccepted()
+			? !Engine.RunSingleOpponentStrategicPolicy().WasAccepted()
 			: !SubmitOpponentMove(Engine, OpponentMoveName))
 		{
 			if (OutError) *OutError = TEXT("The opponent decision could not be accepted.");

@@ -3,20 +3,20 @@
 Mode: PLAYABLE
 Epic: Battle System
 Roadmap: Fast reusable Battle roadmap through strategic opponent AI
-Milestone: Step 8 — Refinement
-State: Battle Info, dynamic Pokemon formation, release burst, and independent trainer, ball, and explosion actors are owner-accepted in PIE. Opponent exact HP remains hidden; ally exact HP remains visible. Bag level text and local bounds remain pending their separate owner checks. Step 7 remains paused.
+Milestone: Step 7 complete — Strategic Opponent AI; Step 8 Refinement available
+State: Step 7 passed the linked Editor build, focused and affected Automation, and owner-reported PIE on 2026-09-22. No further Step 7 work is active; each Step 8 task requires its own scope and authorization.
 
 <!-- /STATUS -->
 
 # Active Project State
 
-**Updated:** 2026-09-20
+**Updated:** 2026-09-22
 
-## Current Goal
+## Current Scope
 
-Step 8 — Refinement is the active lane for concrete, separately authorized
-fixes and small improvements to completed work. Build only the bounded result
-requested for the current task; do not turn this lane into a new system plan.
+Step 7 is complete. The ongoing Step 8 refinement lane is available, but no
+new implementation task is implied by Step 7 completion. Do not expand Step 7
+into future AI systems.
 
 The user owns visual design, UI/UX, art, materials, VFX appearance, SFX
 treatment, and related assets. Codex may handle mechanics, code-behind,
@@ -32,8 +32,24 @@ bindings, data, validation, and tests when authorized.
 - Normal Fight and item flows present event-derived feedback before returning
   command input.
 - Step 4, Step 5, and Step 6A are complete and owner-accepted in PIE.
-- Step 7 — Strategic Opponent AI is paused. Do not resume it without explicit
-  owner reactivation.
+- Step 7 — Strategic Opponent AI has one authoritative Fight-choice path. The
+  correction for the owner-reported Venusaur follow-up treats the Enemy AI's
+  active opponent species as public for effectiveness knowledge, without
+  exposing the player's submitted choice or inactive party. The linked Editor
+  build and 50 focused and affected Automation tests passed; the owner reported
+  PIE pass on 2026-09-22.
+- One unrelated Step 4 switch-widget test still fails because it expects the
+  Fainted texture at `/Game/UI/Battle/assets/fainted.fainted`, while the live
+  asset resolves to `/Game/UI/Battle/assets/Others/fainted.fainted`. The
+  affected Step 4 opponent, projection, feedback, and runtime tests all pass.
+- Exported validation lives under `Game/Saved/Automation`: `Step7Fix-20260922-140336`
+  (10/10), `Step7FixAffected-20260922-140615` (23/23),
+  `Step7FixCallers-20260922-140712` (Step 2 and 3: 8/8),
+  `Step7FixFollowup-20260922-140837` (replay and transition: 4/4), and
+  `Step7FixSwitch-20260922-140955` (affected Step 4 paths: 5/5). The
+  unrelated widget failure is recorded separately in the Step 4 report under
+  `Step7FixCallers-20260922-140712` and its narrow rerun under
+  `Step7FixFollowup-20260922-140837`.
 
 Completed acceptance facts are recorded concisely in
 `production/acceptance/completed-milestones.md`. Local session logs are transient
@@ -41,9 +57,14 @@ and are never an authority.
 
 ## Current Authorities
 
-- `design/gdd/first-battle-item.md` — primary active Battle design.
-- `design/gdd/command-child-flows.md` and
-  `docs/archive/handoffs/command-child-flows.md` — accepted child-flow boundary.
+- `design/gdd/strategic-opponent-ai.md` — approved Step 7 behavior authority.
+- `design/gdd/four-move-battle-selection.md` — accepted legal-candidate and
+  opponent-policy foundation.
+- `docs/architecture/adr/adr-0005-bounded-strategic-singles-opponent-policy.md`
+  — accepted and implemented strategic selection architecture.
+- `docs/architecture/adr/adr-0003-bounded-uniform-singles-opponent-policy.md`
+  — retained foundation except for the operation name and uniform-selection
+  semantics superseded by ADR-0005.
 - `design/gdd/systems-index.md` — current Battle roadmap.
 - `design/ux/battle-hud.md` and
   `docs/engineering/unreal/modules/input.md` — functional presentation
@@ -53,7 +74,7 @@ and are never an authority.
 Read only the authority needed for the current task. Historical Battle plans,
 reports, gates, and evidence are not default context.
 
-## Step 8 Follow-ups
+## Deferred Step 8 Follow-ups
 
 - Bag level text and local coordinate bounds require their separate owner
   checks.
@@ -76,5 +97,7 @@ reports, gates, and evidence are not default context.
 
 ## Next
 
-1. Address a specifically authorized Step 8 refinement, if one is identified.
-2. Keep Step 7 paused until the owner explicitly reactivates it.
+1. Await a separately scoped Step 8 refinement task or another explicit owner
+   request. Step 7 completion does not start future AI work.
+2. Keep the unrelated Fainted-texture test failure outside the completed Step
+   7 result; address it only under its own scope.

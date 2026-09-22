@@ -215,7 +215,7 @@ bool FBattleOpponentPolicyBagDecisionTest::RunTest(const FString& Parameters)
 		2,
 		MakeUnique<FSeededBattleRandom>(803ULL));
 	const FBattleOpponentPolicyResult Result =
-		Engine->RunSingleOpponentUniformPolicy();
+		Engine->RunSingleOpponentStrategicPolicy();
 	TestTrue(TEXT("A legal player Bag decision accepts one opponent Fight choice"),
 		Result.WasAccepted());
 	TestTrue(TEXT("The Bag turn locks exactly two actions with Bag first"),
@@ -241,7 +241,7 @@ bool FBattleOpponentPolicySwitchDecisionTest::RunTest(const FString& Parameters)
 		2,
 		MakeUnique<FSeededBattleRandom>(804ULL));
 	const FBattleOpponentPolicyResult Result =
-		Engine->RunSingleOpponentUniformPolicy();
+		Engine->RunSingleOpponentStrategicPolicy();
 	TestTrue(TEXT("A legal player Switch decision accepts one opponent Fight choice"),
 		Result.WasAccepted());
 	TestTrue(TEXT("The Switch turn locks exactly two actions with Switch first"),
@@ -272,7 +272,7 @@ bool FBattleOpponentPolicyRandomFailureRollbackTest::RunTest(const FString& Para
 	TArray<uint8> BeforeBytes;
 	TestTrue(TEXT("The pre-failure replay record serializes"), TrySerialize(*Engine, BeforeBytes));
 
-	const FBattleOpponentPolicyResult Result = Engine->RunSingleOpponentUniformPolicy();
+	const FBattleOpponentPolicyResult Result = Engine->RunSingleOpponentStrategicPolicy();
 	TestEqual(TEXT("The unavailable transaction fails the operation"), Result.GetStatus(),
 		EBattleOpponentPolicyStatus::Failed);
 	TestTrue(TEXT("Failure exposes one typed error"), Result.GetError().IsSet());
@@ -305,6 +305,61 @@ bool FBattleOpponentPolicyRandomFailureRollbackTest::RunTest(const FString& Para
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleOpponentStrategicPolicyScoringFailureRollbackTest,
+	"PokemonSolarus.Battle.Step7.OpponentPolicy.Atomic.ScoringFailureRollback",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleOpponentStrategicPolicyScoringFailureRollbackTest::RunTest(
+	const FString& Parameters)
+{
+	(void)Parameters;
+	TUniquePtr<FBattleEngine> Engine = MakeEngineAwaitingOpponent(
+		2,
+		MakeUnique<FSeededBattleRandom>(806ULL));
+	const FBattleSnapshot Before = Engine->GetSnapshot();
+	const FBattleReplayInputs BeforeInputs = Engine->ExportReplayInputs();
+	const int32 BeforeResolutionCount = Engine->ExportReplayRecord().GetResolutions().Num();
+	TArray<uint8> BeforeBytes;
+	TestTrue(TEXT("The pre-failure replay record serializes"), TrySerialize(*Engine, BeforeBytes));
+	if (!TestTrue(TEXT("The impossible malformed scoring fixture is installed"),
+		FBattleOpponentPolicyTestFixture::CorruptFirstOpponentMovePower(*Engine)))
+	{
+		return false;
+	}
+
+	const FBattleOpponentPolicyResult Result = Engine->RunSingleOpponentStrategicPolicy();
+	TestEqual(TEXT("Malformed scoring input fails the operation"), Result.GetStatus(),
+		EBattleOpponentPolicyStatus::Failed);
+	TestTrue(TEXT("Failure exposes one typed error"), Result.GetError().IsSet());
+	if (Result.GetError().IsSet())
+	{
+		TestEqual(TEXT("Malformed scoring input is an internal policy failure"),
+			Result.GetError().GetValue().Code,
+			EBattleSelectionErrorCode::OpponentPolicyInternalFailure);
+	}
+	TestFalse(TEXT("Failure exposes no accepted resolution"),
+		Result.GetAcceptedResolution().IsSet());
+
+	const FBattleSnapshot After = Engine->GetSnapshot();
+	TestEqual(TEXT("State version is unchanged"), After.GetStateVersion(), Before.GetStateVersion());
+	TestEqual(TEXT("Phase is unchanged"), After.GetPhase(), Before.GetPhase());
+	TestEqual(TEXT("The opponent request remains pending"),
+		After.GetPendingDecisionRequests().Num(), Before.GetPendingDecisionRequests().Num());
+	TestEqual(TEXT("No decision is appended"),
+		Engine->ExportReplayInputs().Decisions.Num(), BeforeInputs.Decisions.Num());
+	TestEqual(TEXT("No resolution is appended"),
+		Engine->ExportReplayRecord().GetResolutions().Num(), BeforeResolutionCount);
+	TestEqual(TEXT("No action is locked"), Engine->GetLockedActions().Num(), 0);
+	TestEqual(TEXT("No random draw is published"), Engine->ExportRandomTrace().Num(), 0);
+
+	TArray<uint8> AfterBytes;
+	TestTrue(TEXT("The post-failure replay record serializes"), TrySerialize(*Engine, AfterBytes));
+	TestTrue(TEXT("The replay-visible state is byte-identical after scorer failure"),
+		BeforeBytes == AfterBytes);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FBattleOpponentPolicyStaleRetryTest,
 	"PokemonSolarus.Battle.Step1.OpponentPolicy.Atomic.StaleRetryAndTerminalRollback",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
@@ -324,7 +379,7 @@ bool FBattleOpponentPolicyStaleRetryTest::RunTest(const FString& Parameters)
 			Engine->ExportReplayRecord().GetResolutions().Num();
 
 		const FBattleOpponentPolicyResult Result =
-			Engine->RunSingleOpponentUniformPolicy();
+			Engine->RunSingleOpponentStrategicPolicy();
 		TestTrue(TEXT("One stale commit retries and accepts"), Result.WasAccepted());
 		TestEqual(TEXT("Exactly two commit attempts occur"),
 			RandomObserver->GetCommitAttemptCount(), 2);
@@ -357,7 +412,7 @@ bool FBattleOpponentPolicyStaleRetryTest::RunTest(const FString& Parameters)
 			TrySerialize(*Engine, BeforeBytes));
 
 		const FBattleOpponentPolicyResult Result =
-			Engine->RunSingleOpponentUniformPolicy();
+			Engine->RunSingleOpponentStrategicPolicy();
 		TestEqual(TEXT("A second stale commit ends the operation"),
 			Result.GetStatus(),
 			EBattleOpponentPolicyStatus::Failed);
@@ -413,7 +468,7 @@ bool FBattleOpponentPolicyCandidateBoundsRollbackTest::RunTest(const FString& Pa
 		}
 		const uint64 BeforeVersion = Engine->GetSnapshot().GetStateVersion();
 		const int32 BeforeDecisionCount = Engine->ExportReplayInputs().Decisions.Num();
-		const FBattleOpponentPolicyResult Result = Engine->RunSingleOpponentUniformPolicy();
+		const FBattleOpponentPolicyResult Result = Engine->RunSingleOpponentStrategicPolicy();
 		TestTrue(TEXT("Zero candidates fail"), Result.GetError().IsSet());
 		if (Result.GetError().IsSet())
 		{
@@ -442,7 +497,7 @@ bool FBattleOpponentPolicyCandidateBoundsRollbackTest::RunTest(const FString& Pa
 		}
 		const uint64 BeforeVersion = Engine->GetSnapshot().GetStateVersion();
 		const int32 BeforeDecisionCount = Engine->ExportReplayInputs().Decisions.Num();
-		const FBattleOpponentPolicyResult Result = Engine->RunSingleOpponentUniformPolicy();
+		const FBattleOpponentPolicyResult Result = Engine->RunSingleOpponentStrategicPolicy();
 		TestTrue(TEXT("A fifth candidate fails"), Result.GetError().IsSet());
 		if (Result.GetError().IsSet())
 		{

@@ -141,7 +141,7 @@ bool FBattlePokemonSwitchRuntimeFlowTest::RunTest(const FString& Parameters)
 			BlastoiseSlot, Requests[0].GetActingSlotId(), SwitchDecision)
 		&& Requests[0].Allows(SwitchDecision, Rejection)
 		&& Bundle.Engine->SubmitDecision(SwitchDecision).WasAccepted()
-		&& Bundle.Engine->RunSingleOpponentUniformPolicy().WasAccepted()))
+		&& Bundle.Engine->RunSingleOpponentStrategicPolicy().WasAccepted()))
 	{
 		return false;
 	}
@@ -212,7 +212,7 @@ bool FBattlePokemonSwitchRuntimeFlowTest::RunTest(const FString& Parameters)
 				ReturnRequests[0].GetActingBattlerId(), CharizardSlot,
 				ReturnRequests[0].GetActingSlotId(), ReturnSwitch)
 			&& Bundle.Engine->SubmitDecision(ReturnSwitch).WasAccepted()
-			&& Bundle.Engine->RunSingleOpponentUniformPolicy().WasAccepted()
+			&& Bundle.Engine->RunSingleOpponentStrategicPolicy().WasAccepted()
 			&& Bundle.Engine->BeginNextLockedAction().WasAccepted()
 			&& Bundle.Engine->ExecuteCurrentSwitch().WasAccepted()
 			&& ResolveCurrentFight(*Bundle.Engine)))
@@ -240,7 +240,7 @@ bool FBattlePokemonSwitchRuntimeFlowTest::RunTest(const FString& Parameters)
 		if (TurnRequests.Num() != 1
 			|| !TryFindMoveDecision(TurnRequests[0], FName(TEXT("Move.Flamethrower")), Attack)
 			|| !Bundle.Engine->SubmitDecision(Attack).WasAccepted()
-			|| !Bundle.Engine->RunSingleOpponentUniformPolicy().WasAccepted()
+			|| !Bundle.Engine->RunSingleOpponentStrategicPolicy().WasAccepted()
 			|| !ResolveFightTurn(*Bundle.Engine))
 		{
 			AddError(TEXT("The deterministic damage loop failed before replacement."));

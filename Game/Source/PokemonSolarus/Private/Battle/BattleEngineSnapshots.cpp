@@ -138,6 +138,25 @@ namespace BattleEngineSnapshotsPrivate
 			: EBattleEffectivenessKnowledge::SuperEffective;
 	}
 
+	bool IsActiveSpeciesKnownForEffectiveness(
+		const FBattleEngineState& State,
+		const FTrainerId ObserverTrainerId,
+		const FBattleBattlerState& ActiveTarget)
+	{
+		const FBattleTrainerState* Observer = State.FindTrainer(ObserverTrainerId);
+		// The current Enemy AI can identify the species already on the field. This
+		// grants no knowledge of a submitted Switch or an inactive party member.
+		return (Observer != nullptr
+				&& Observer->Role == EBattleTrainerRole::Opponent
+				&& Observer->Controller == EBattleDecisionController::EnemyAI)
+			|| IsDefinitionKnown(
+				State,
+				ObserverTrainerId,
+				ActiveTarget.BattlerId,
+				EBattleKnowledgeKind::SpeciesFormKnown,
+				ActiveTarget.SpeciesFormId.GetDefinitionId());
+	}
+
 	EBattleEffectivenessKnowledge CalculateEffectivenessKnowledge(
 		const FBattleEngineState& State,
 		const FTrainerId ObserverTrainerId,
@@ -151,12 +170,10 @@ namespace BattleEngineSnapshotsPrivate
 				? State.FindBattler(Position->BattlerId)
 				: nullptr;
 			return Target != nullptr
-				&& IsDefinitionKnown(
+				&& IsActiveSpeciesKnownForEffectiveness(
 					State,
 					ObserverTrainerId,
-					Target->BattlerId,
-					EBattleKnowledgeKind::SpeciesFormKnown,
-					Target->SpeciesFormId.GetDefinitionId())
+					*Target)
 				? EBattleEffectivenessKnowledge::Neutral
 				: EBattleEffectivenessKnowledge::Unknown;
 		}
@@ -174,12 +191,10 @@ namespace BattleEngineSnapshotsPrivate
 		const FBattleActivePositionState* Position = State.FindActivePosition(TargetSlotId);
 		const FBattleBattlerState* Target = Position != nullptr ? State.FindBattler(Position->BattlerId) : nullptr;
 		if (Target == nullptr
-			|| !IsDefinitionKnown(
+			|| !IsActiveSpeciesKnownForEffectiveness(
 				State,
 				ObserverTrainerId,
-				Target->BattlerId,
-				EBattleKnowledgeKind::SpeciesFormKnown,
-				Target->SpeciesFormId.GetDefinitionId()))
+				*Target))
 		{
 			return EBattleEffectivenessKnowledge::Unknown;
 		}

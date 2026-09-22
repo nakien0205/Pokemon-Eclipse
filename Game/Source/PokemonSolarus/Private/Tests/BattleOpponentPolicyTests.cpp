@@ -10,11 +10,11 @@ namespace BattleOpponentPolicyTests
 	using namespace BattleOpponentPolicyTestSupport;
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
-	FBattleOpponentPolicyBoundedUniformTest,
-	"PokemonSolarus.Battle.Step1.OpponentPolicy.BoundedUniformSelection",
+	FBattleOpponentPolicyExactStrategicTieTest,
+	"PokemonSolarus.Battle.Step7.OpponentPolicy.ExactStrategicTieSelection",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
-bool FBattleOpponentPolicyBoundedUniformTest::RunTest(const FString& Parameters)
+bool FBattleOpponentPolicyExactStrategicTieTest::RunTest(const FString& Parameters)
 {
 	(void)Parameters;
 	for (int32 CandidateCount = 1; CandidateCount <= 4; ++CandidateCount)
@@ -31,7 +31,7 @@ bool FBattleOpponentPolicyBoundedUniformTest::RunTest(const FString& Parameters)
 				MoveTemp(Random));
 
 			const FBattleOpponentPolicyResult Result =
-				Engine->RunSingleOpponentUniformPolicy();
+				Engine->RunSingleOpponentStrategicPolicy();
 			if (!TestTrue(
 				FString::Printf(TEXT("N=%d index=%d is accepted"), CandidateCount, SelectedIndex),
 				Result.WasAccepted()))
@@ -63,9 +63,9 @@ bool FBattleOpponentPolicyBoundedUniformTest::RunTest(const FString& Parameters)
 					static_cast<uint32>(SelectedIndex));
 				TestEqual(TEXT("Decision selection is not action-owned"),
 					Trace[0].ActionId.IsValid(), false);
-				TestEqual(TEXT("The draw uses the fixed Step 1 rule purpose"),
+				TestEqual(TEXT("The draw uses the fixed Step 7 tie purpose"),
 					Trace[0].RulePurpose.GetName(),
-					FName(TEXT("Rule.Step1.OpponentUniformSelection")));
+					FName(TEXT("Rule.Step7.OpponentStrategicTieSelection")));
 			}
 		}
 	}
@@ -83,7 +83,7 @@ bool FBattleOpponentPolicyPublicationOrderTest::RunTest(const FString& Parameter
 	TUniquePtr<FBattleEngine> Engine = MakeEngineAwaitingOpponent(
 		2,
 		MakeUnique<BattleTest::FSequenceBattleRandom>(TArray<uint32>{1}));
-	const FBattleOpponentPolicyResult Result = Engine->RunSingleOpponentUniformPolicy();
+	const FBattleOpponentPolicyResult Result = Engine->RunSingleOpponentStrategicPolicy();
 	if (!TestTrue(TEXT("The opponent operation succeeds"), Result.WasAccepted())
 		|| !Result.GetAcceptedResolution().IsSet())
 	{
@@ -112,8 +112,9 @@ bool FBattleOpponentPolicyPublicationOrderTest::RunTest(const FString& Parameter
 	TestEqual(TEXT("Exactly two actions are locked"), Engine->GetLockedActions().Num(), 2);
 	TestEqual(TEXT("Exactly two external decisions are retained"),
 		Engine->ExportReplayInputs().Decisions.Num(), 2);
-	TestEqual(TEXT("Replay schema remains six"),
-		Engine->ExportReplayRecord().GetSchemaVersion(), 6U);
+	TestEqual(TEXT("Replay schema remains at the canonical current version"),
+		Engine->ExportReplayRecord().GetSchemaVersion(),
+		FBattleReplayRecord::CurrentSchemaVersion);
 	return true;
 }
 
@@ -157,7 +158,7 @@ bool FBattleOpponentPolicyRunSelectionTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	const FBattleOpponentPolicyResult Result = Engine->RunSingleOpponentUniformPolicy();
+	const FBattleOpponentPolicyResult Result = Engine->RunSingleOpponentStrategicPolicy();
 	if (!TestTrue(TEXT("The opponent policy accepts a legal player Run"), Result.WasAccepted()))
 	{
 		return false;
@@ -188,7 +189,7 @@ bool FBattleOpponentPolicyStruggleAndNoDecisionTest::RunTest(const FString& Para
 		1,
 		MakeUnique<FSeededBattleRandom>(702ULL));
 	const FBattleOpponentPolicyResult NoDecision =
-		Unstarted->RunSingleOpponentUniformPolicy();
+		Unstarted->RunSingleOpponentStrategicPolicy();
 	TestTrue(TEXT("A battle with no pending opponent request reports no decision required"),
 		NoDecision.IsNoDecisionRequired());
 	TestFalse(TEXT("NoDecisionRequired exposes no resolution"),
@@ -208,7 +209,7 @@ bool FBattleOpponentPolicyStruggleAndNoDecisionTest::RunTest(const FString& Para
 			== FBattleBuiltInMoveDefinitions::GetStruggleMoveId());
 
 	const FBattleOpponentPolicyResult StruggleResult =
-		StruggleEngine->RunSingleOpponentUniformPolicy();
+		StruggleEngine->RunSingleOpponentStrategicPolicy();
 	TestTrue(TEXT("Sole Struggle is accepted"), StruggleResult.WasAccepted());
 	const FBattleReplayInputs Inputs = StruggleEngine->ExportReplayInputs();
 	if (Inputs.Decisions.Num() == 2)
