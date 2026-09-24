@@ -44,11 +44,12 @@ assets:
   - id: pokeapi_generation_v_animated_sprites
     name: "PokeAPI Generation V animated Pokemon sprites"
     status: review_required
-    use_scope: "Existing local development assets plus default front/back field animations for Charizard, Venusaur, Blastoise, Gyarados, and Ninetales."
+    use_scope: "Existing local development assets plus default front/back field animations for the retained showcase species and National Dex 51-150 Part 1. New cooked assets remain local development assets."
     authorization: "On 2026-09-15 the Project Owner authorized local implementation using the supplied sprites tree, including missing default field animations. Source-control inclusion, packaging, release, and public redistribution remain unauthorized pending a separate rights decision."
     decision_refs:
       - "docs/archive/historical-drafts/dynamic-field-pokemon-sprites-addition-2026-09-15.md"
     local_asset_paths:
+      - "Game/Content/Art/GIF/generation-v/default/"
       - "Game/SourceAssets/Pokemon/"
       - "Game/Content/Art/Pokemon/"
     local_inventory:
