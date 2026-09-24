@@ -307,6 +307,10 @@ void ABattleGameMode::HandlePokemonTransitionCompleted(
 		{
 			FailBattleRuntime(TEXT("The first command could not be exposed after initial deployment."));
 		}
+		else
+		{
+			TryConsumeReadyDebugSelection();
+		}
 		return;
 	}
 

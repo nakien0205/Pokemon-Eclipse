@@ -266,7 +266,7 @@ namespace BattleRuntimeDataSourceTests
 			TEXT("Ability.MagicGuard"), TEXT("Ability.MoldBreaker"),
 			TEXT("Ability.Torrent"), TEXT("Ability.FlashFire")
 		};
-		Test.TestEqual(TEXT("The approved catalog has thirty Abilities"), Catalog.GetAbilities().Num(), 30);
+		Test.TestEqual(TEXT("The approved catalog has 79 Abilities"), Catalog.GetAbilities().Num(), 79);
 		for (const TCHAR* AbilityName : Expected)
 		{
 			Test.TestNotNull(
@@ -685,7 +685,7 @@ bool FBattleRuntimeProductionCatalogEquivalenceTest::RunTest(const FString& Para
 	}
 
 	TestTrue(TEXT("The imported catalog is valid"), Catalog.IsValid());
-	TestEqual(TEXT("The approved catalog has fifty-four species"), Catalog.GetSpeciesForms().Num(), 54);
+	TestEqual(TEXT("The approved catalog has 153 species"), Catalog.GetSpeciesForms().Num(), 153);
 	TestEqual(TEXT("The approved catalog has seventy-two moves"), Catalog.GetMoves().Num(), 72);
 	TestEqual(TEXT("The approved catalog has twenty-five natures"), Catalog.GetNatures().Num(), 25);
 	TestEqual(TEXT("The approved catalog has fourteen items"), Catalog.GetItems().Num(), 14);

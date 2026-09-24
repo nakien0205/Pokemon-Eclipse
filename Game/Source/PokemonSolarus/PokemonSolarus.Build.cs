@@ -14,6 +14,7 @@ public class PokemonSolarus : ModuleRules
 			"CoreUObject",
 			"DeveloperSettings",
 			"Engine",
+			"InputCore",
 			"UMG"
 		});
 
@@ -26,7 +27,7 @@ public class PokemonSolarus : ModuleRules
 		});
 		if (Target.bBuildEditor)
 		{
-			PrivateDependencyModuleNames.AddRange(new string[] { "RenderCore", "ImageCore" });
+			PrivateDependencyModuleNames.AddRange(new string[] { "RenderCore", "ImageCore", "UMGEditor", "UnrealEd" });
 		}
 	}
 }

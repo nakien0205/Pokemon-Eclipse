@@ -36,6 +36,7 @@ struct FBattleFightActionFeedbackStep;
 class IBattleItemDisplayResolver;
 class UDataTable;
 class UBattleHUDWidget;
+class UBattleNextBattleDebugSubsystem;
 class UBattlePokemonFieldSpriteCatalog;
 class UBattlePokemonTransitionPresenter;
 struct FBattleHUDDisplayState;
@@ -63,7 +64,9 @@ protected:
 	virtual void Logout(AController* Exiting) override;
 
 private:
+	friend class ABattlePlayerController;
 #if WITH_DEV_AUTOMATION_TESTS
+	friend class FBattleDebugNextBattleGameModeTestFixture;
 	friend class FBattleFourMoveRuntimeFlowTestFixture;
 	friend class FBattleRuntimePresentationTestFixture;
 	friend class FBattleFirstItemRuntimeFlowTestFixture;
@@ -76,6 +79,8 @@ private:
 	[[nodiscard]] bool InitializeBattleRuntime();
 	void ResetBattleRuntime();
 	void EnsureBattleRuntimeSource();
+	void TryConsumeReadyDebugSelection();
+	void ReportPendingDebugStartupFailure(const FString& Error);
 	[[nodiscard]] bool TryCreateStartedRuntimeBundle(
 		FBattleRuntimeBundle& OutBundle,
 		FString& OutError) const;
@@ -211,6 +216,7 @@ private:
 	[[nodiscard]] bool TryPresentTerminalState(
 		const FBattleSnapshot& Snapshot,
 		FString& OutError);
+	[[nodiscard]] bool TryReturnToStartTownAfterDebugBattle();
 	void FailBattleRuntime(const FString& Error);
 	void FailBattleRuntime(const FBattleSelectionError& Error);
 	bool RefreshBattleHUDPresentation();
@@ -264,6 +270,8 @@ private:
 	TSoftObjectPtr<UBattlePokemonFieldSpriteCatalog> BattleFieldSpriteCatalog;
 
 	TUniquePtr<IBattleRuntimeSource> BattleRuntimeSource;
+	TWeakObjectPtr<UBattleNextBattleDebugSubsystem> PendingDebugSelectionOwner;
+	TOptional<uint64> PendingDebugSelectionRevision;
 	TUniquePtr<FBattleEngine> BattleEngine;
 	FTrainerId LocalTrainerId;
 	TSharedPtr<const IBattleDisplayNameResolver> BattleDisplayNames;
@@ -293,6 +301,7 @@ private:
 	TSharedPtr<FBattleEndTurnFeedbackQueue> PendingEndTurnSpecialEffectFeedback;
 	TArray<FBattlerId> PlayerBattleDisplayOrder;
 	bool bBattleRuntimeFailed = false;
+	bool bDebugBattleReturnReady = false;
 	bool bHasPresentedRequest = false;
 	uint64 PresentedHUDGeneration = 0;
 	uint64 PresentedStateVersion = 0;

@@ -1314,8 +1314,10 @@ namespace
 }
 
 FBattleDataTableRuntimeSource::FBattleDataTableRuntimeSource(
-	TSoftObjectPtr<UDataTable> InRuntimeTable)
+	TSoftObjectPtr<UDataTable> InRuntimeTable,
+	TOptional<FBattleDebugNextBattleSelection> InDebugSelection)
 	: RuntimeTable(MoveTemp(InRuntimeTable))
+	, DebugSelection(MoveTemp(InDebugSelection))
 {
 }
 
@@ -1336,6 +1338,8 @@ bool FBattleDataTableRuntimeSource::TryCreateInitialBattle(
 	uint64 Seed = 0;
 	FString Diagnostic;
 	if (!TryLoadScenario(RuntimeTable, Scenario, Diagnostic)
+		|| (DebugSelection.IsSet() && !BattleDebugNextBattleSelection::TryApplyToScenario(
+			DebugSelection.GetValue(), Scenario, Diagnostic))
 		|| !TryBuildCatalog(Scenario, Catalog, Diagnostic)
 		|| !TryBuildDisplayNameResolver(Scenario, Catalog, DisplayNames, Diagnostic)
 		|| !TryBuildItemDisplayResolver(Scenario, Catalog, ItemDisplays, Diagnostic)

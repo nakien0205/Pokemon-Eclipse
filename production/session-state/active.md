@@ -1,26 +1,58 @@
 <!-- STATUS -->
 
 Mode: PLAYABLE
-Epic: Battle System
-Roadmap: Fast reusable Battle roadmap through strategic opponent AI
-Milestone: Step 7 complete — Strategic Opponent AI; Step 8 Refinement available
-State: Step 7 passed the linked Editor build, focused and affected Automation, and owner-reported PIE on 2026-09-22. No further Step 7 work is active; each Step 8 task requires its own scope and authorization.
+Epic: Battle System and First Playable Area
+Roadmap: Fast reusable Battle roadmap through strategic opponent AI; StartTown first playable area
+Milestone: Step 10 planning and visual blockout — First Playable Area (StartTown)
+State: Step 7 remains complete. The StartTown planning draft and owner sketch exist. The owner authorized a placeholder blockout in the existing StartTown map; that blockout is saved. Gameplay implementation and PIE acceptance have not begun.
 
 <!-- /STATUS -->
 
 # Active Project State
 
-**Updated:** 2026-09-22
+**Updated:** 2026-09-23
 
 ## Current Scope
 
-Step 7 is complete. The ongoing Step 8 refinement lane is available, but no
-new implementation task is implied by Step 7 completion. Do not expand Step 7
-into future AI systems.
+Step 10 planning is active. The goal is to define the first playable StartTown
+area and its opening sequence. The owner separately authorized an editor-only
+visual placeholder blockout on 2026-09-23; this does not authorize the
+remaining gameplay implementation. Step 7 is complete and must not be expanded
+into future AI work.
+
+The Step 10 planning brief is
+`design/gdd/step-10-first-playable-area-starttown.md`.
 
 The user owns visual design, UI/UX, art, materials, VFX appearance, SFX
 treatment, and related assets. Codex may handle mechanics, code-behind,
 bindings, data, validation, and tests when authorized.
+
+## Step 10 Progress and Handoff
+
+- The planning draft records the agreed opening sequence, automatic
+  Rockruff/Buizel battle, Rowlet/Litten/Popplio starter choice, required rival
+  meeting after leaving the Professor's house, and two future route openings.
+  The owner's sketch is at
+  `design/gdd/reference/step-10-starttown-owner-sketch.png`.
+- The owner authorized a visual blockout using existing Unreal assets and cubes
+  for missing assets. `Game/Content/Maps/Overworld/StartTown.umap` now has a
+  compact house for the rival, beach sand, sea, a central stair, and named
+  `Step10_` placeholder actors for the Professor's beach observatory/telescope,
+  underground lab, basket boat, characters, starters, and route markers. The
+  existing house and ground grid were preserved. The map was saved through
+  Unreal MCP and its dirty state returned false.
+- Unreal MCP was reachable through the local editor endpoint
+  `http://127.0.0.1:8000/mcp` on 2026-09-23. The saved top-down viewport
+  capture is at
+  `C:/Users/phong/.codex/visualizations/2026/09/23/01a0cceb-4de6-73b1-9a53-e90942dfadee/starttown-blockout-top.png`.
+- The blockout is visual only. Village and beach remain on the same flat ground;
+  the route cubes do not block travel, the underground lab is a buried cube,
+  and no story triggers, battle wiring, starter selection, or rival timing were
+  implemented. No PIE was run. The owner has not accepted this in PIE.
+- `StartTown.umap` was already modified before the blockout. A pre-blockout
+  recovery copy is at
+  `C:/Users/phong/AppData/Local/Temp/StartTown-pre-step10-visual-blockout-20260923.umap`.
+  Preserve unrelated dirty and untracked work; nothing was staged or committed.
 
 ## Current Playable Baseline
 
@@ -97,7 +129,10 @@ reports, gates, and evidence are not default context.
 
 ## Next
 
-1. Await a separately scoped Step 8 refinement task or another explicit owner
-   request. Step 7 completion does not start future AI work.
-2. Keep the unrelated Fainted-texture test failure outside the completed Step
+1. Have the owner review the visual blockout and settle the remaining layout,
+   rival dialogue, and route-blocking decisions in the StartTown brief.
+2. Scope and authorize the gameplay implementation separately. Keep the
+   placeholder actors editable and replace them only with owner-approved art.
+3. The owner performs any PIE verification and reports its result.
+4. Keep the unrelated Fainted-texture test failure outside the completed Step
    7 result; address it only under its own scope.

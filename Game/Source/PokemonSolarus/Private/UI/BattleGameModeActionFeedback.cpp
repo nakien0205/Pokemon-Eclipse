@@ -324,6 +324,54 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 			Messages.Add(NSLOCTEXT(
 				"BattleGameModeActionFeedback", "MoveMissed", "The attack missed!"));
 		}
+		else
+		{
+			TOptional<bool> bSuperEffective;
+			for (const FBattleEvent& Event : Events)
+			{
+				if (Event.GetActionId() != Action.ActionId
+					|| Event.GetType() != EBattleEventType::Effectiveness)
+				{
+					continue;
+				}
+				if (Event.GetVisibility().Level != EBattleVisibilityLevel::Public
+					|| Event.GetSource().BattlerId != Action.Decision.GetActingBattlerId()
+					|| Event.GetSource().DefinitionId
+						!= Action.Decision.GetMoveId().GetDefinitionId()
+					|| Event.GetTargets().Num() != 1
+					|| !Event.GetTargets()[0].BattlerId.IsValid()
+					|| !Event.GetNumericBefore().IsSet()
+					|| !Event.GetNumericAfter().IsSet()
+					|| Event.GetNumericBefore().GetValue() <= 0
+					|| Event.GetNumericAfter().GetValue() <= 0)
+				{
+					OutError = TEXT("The Fight effectiveness event lacks valid public move and target facts.");
+					return false;
+				}
+				const int64 Numerator = Event.GetNumericBefore().GetValue();
+				const int64 Denominator = Event.GetNumericAfter().GetValue();
+				if (Numerator == Denominator)
+				{
+					continue;
+				}
+				const bool bCurrentSuperEffective = Numerator > Denominator;
+				if (bSuperEffective.IsSet()
+					&& bSuperEffective.GetValue() != bCurrentSuperEffective)
+				{
+					OutError = TEXT("The Single Battle Fight has conflicting effectiveness results.");
+					return false;
+				}
+				bSuperEffective = bCurrentSuperEffective;
+			}
+			if (bSuperEffective.IsSet())
+			{
+				Messages.Add(bSuperEffective.GetValue()
+					? NSLOCTEXT("BattleGameModeActionFeedback", "MoveSuperEffective",
+						"It's super effective!")
+					: NSLOCTEXT("BattleGameModeActionFeedback", "MoveNotVeryEffective",
+						"It's not very effective..."));
+			}
+		}
 		if (Events.ContainsByPredicate(
 			[&Action, &BeforeSnapshot](const FBattleEvent& Event)
 			{

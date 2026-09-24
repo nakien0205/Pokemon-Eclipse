@@ -7,9 +7,11 @@
 #include "Battle/BattleSnapshot.h"
 #include "Engine/DataTable.h"
 #include "Engine/World.h"
+#include "Engine/GameInstance.h"
 #include "UI/BattleEndTurnFeedbackQueue.h"
 #include "UI/BattleHUDDisplayState.h"
 #include "UI/BattleHUDWidget.h"
+#include "UI/BattleNextBattleDebugSubsystem.h"
 #include "UI/BattlePlayerController.h"
 #include "UI/BattlePokemonFieldPresentation.h"
 #include "UI/BattlePokemonFieldSpriteCatalog.h"
@@ -68,6 +70,8 @@ void ABattleGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	DetachFromBattlePlayerController();
 	ResetBattleRuntime();
 	BattleRuntimeSource.Reset();
+	PendingDebugSelectionOwner.Reset();
+	PendingDebugSelectionRevision.Reset();
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -113,8 +117,59 @@ void ABattleGameMode::EnsureBattleRuntimeSource()
 {
 	if (!BattleRuntimeSource)
 	{
+		TOptional<FBattleDebugNextBattleSelection> DebugSelection;
+		if (UGameInstance* Instance = GetGameInstance())
+		{
+			if (UBattleNextBattleDebugSubsystem* Debug =
+				Instance->GetSubsystem<UBattleNextBattleDebugSubsystem>())
+			{
+				FBattleDebugNextBattleSelection Snapshot;
+				uint64 Revision = 0;
+				if (Debug->Peek(Snapshot, Revision))
+				{
+					DebugSelection = MoveTemp(Snapshot);
+					PendingDebugSelectionOwner = Debug;
+					PendingDebugSelectionRevision = Revision;
+				}
+			}
+		}
 		BattleRuntimeSource = MakeUnique<FBattleDataTableRuntimeSource>(
-			BattleRuntimeScenarioTable);
+			BattleRuntimeScenarioTable, MoveTemp(DebugSelection));
+	}
+}
+
+void ABattleGameMode::TryConsumeReadyDebugSelection()
+{
+	if (!PendingDebugSelectionRevision.IsSet() || bBattleRuntimeFailed
+		|| !BattleEngine || !bInitialPokemonDeploymentComplete
+		|| !bHasPresentedRequest)
+	{
+		return;
+	}
+	ABattlePlayerController* Controller = BattlePlayerController.Get();
+	if (!IsValid(Controller) || !IsValid(BoundBattleHUD.Get())
+		|| BoundBattleHUD.Get() != Controller->GetBattleHUDWidget()
+		|| !Controller->IsBattleCommandInputReady())
+	{
+		return;
+	}
+	if (UBattleNextBattleDebugSubsystem* Debug = PendingDebugSelectionOwner.Get())
+	{
+		Debug->ConsumeIfRevision(PendingDebugSelectionRevision.GetValue());
+	}
+	PendingDebugSelectionOwner.Reset();
+	PendingDebugSelectionRevision.Reset();
+}
+
+void ABattleGameMode::ReportPendingDebugStartupFailure(const FString& Error)
+{
+	if (PendingDebugSelectionRevision.IsSet())
+	{
+		if (UBattleNextBattleDebugSubsystem* Debug = PendingDebugSelectionOwner.Get())
+		{
+			Debug->ReportFailedStartupIfRevision(
+				PendingDebugSelectionRevision.GetValue(), Error);
+		}
 	}
 }
 
@@ -134,6 +189,7 @@ bool ABattleGameMode::InitializeBattleRuntime()
 	FString SetupError;
 	if (!TryCreateStartedRuntimeBundle(Bundle, SetupError))
 	{
+		ReportPendingDebugStartupFailure(SetupError);
 		UE_LOG(LogBattleGameMode, Error,
 			TEXT("The Battle runtime could not initialize: %s"), *SetupError);
 		return false;
@@ -146,6 +202,7 @@ bool ABattleGameMode::InitializeBattleRuntime()
 	BattleMoveDisplays = MoveTemp(Bundle.MoveDisplays);
 	if (!TryInitializePlayerBattleDisplayOrder(SetupError))
 	{
+		ReportPendingDebugStartupFailure(SetupError);
 		UE_LOG(LogBattleGameMode, Error,
 			TEXT("The Battle display order could not initialize: %s"), *SetupError);
 		ResetBattleRuntime();
@@ -157,7 +214,10 @@ bool ABattleGameMode::InitializeBattleRuntime()
 		if (PlayerController->IsBattleHUDAvailable())
 		{
 			BindBattleHUDCommandRequest(*PlayerController);
-			RefreshBattleHUDPresentation();
+			if (RefreshBattleHUDPresentation())
+			{
+				TryConsumeReadyDebugSelection();
+			}
 		}
 	}
 	return true;
@@ -225,6 +285,7 @@ void ABattleGameMode::ResetBattleRuntime()
 	}
 	PlayerBattleDisplayOrder.Reset();
 	bBattleRuntimeFailed = false;
+	bDebugBattleReturnReady = false;
 	ResetPresentedRequest();
 }
 
@@ -233,6 +294,8 @@ void ABattleGameMode::SetBattleRuntimeSourceForTesting(
 {
 	ResetBattleRuntime();
 	BattleRuntimeSource = MoveTemp(RuntimeSource);
+	PendingDebugSelectionOwner.Reset();
+	PendingDebugSelectionRevision.Reset();
 }
 
 void ABattleGameMode::AttachToBattlePlayerController(
@@ -252,7 +315,10 @@ void ABattleGameMode::AttachToBattlePlayerController(
 		&& PlayerController.IsBattleHUDAvailable())
 	{
 		BindBattleHUDCommandRequest(PlayerController);
-		RefreshBattleHUDPresentation();
+		if (RefreshBattleHUDPresentation())
+		{
+			TryConsumeReadyDebugSelection();
+		}
 	}
 }
 
@@ -303,7 +369,10 @@ void ABattleGameMode::HandleBattleHUDAvailable(
 		return;
 	}
 	ResetPresentedRequest();
-	RefreshBattleHUDPresentation();
+	if (RefreshBattleHUDPresentation())
+	{
+		TryConsumeReadyDebugSelection();
+	}
 }
 
 void ABattleGameMode::BindBattleHUDCommandRequest(

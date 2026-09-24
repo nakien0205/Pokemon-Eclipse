@@ -130,6 +130,7 @@ private:
 	void HandleBattleConfirmCompleted();
 	void HandleBattleConfirmCanceled();
 	void HandleBattleCancel();
+	[[nodiscard]] bool TryReturnFromCompletedDebugBattle();
 	void HandleBattleInfo();
 	void HandleApplicationActivationStateChanged(bool bIsActive);
 	[[nodiscard]] bool EnsureCommandPresentationReady();

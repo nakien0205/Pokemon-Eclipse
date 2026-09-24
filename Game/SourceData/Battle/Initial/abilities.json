@@ -88,5 +88,152 @@
   },
   {
     "Name": "Ability.ArenaTrap"
+  },
+  {
+    "Name": "Ability.Adaptability"
+  },
+  {
+    "Name": "Ability.AngerPoint"
+  },
+  {
+    "Name": "Ability.BattleArmor"
+  },
+  {
+    "Name": "Ability.ClearBody"
+  },
+  {
+    "Name": "Ability.CloudNine"
+  },
+  {
+    "Name": "Ability.CursedBody"
+  },
+  {
+    "Name": "Ability.Damp"
+  },
+  {
+    "Name": "Ability.Download"
+  },
+  {
+    "Name": "Ability.EarlyBird"
+  },
+  {
+    "Name": "Ability.Filter"
+  },
+  {
+    "Name": "Ability.FlameBody"
+  },
+  {
+    "Name": "Ability.Forewarn"
+  },
+  {
+    "Name": "Ability.Hydration"
+  },
+  {
+    "Name": "Ability.HyperCutter"
+  },
+  {
+    "Name": "Ability.Illuminate"
+  },
+  {
+    "Name": "Ability.Immunity"
+  },
+  {
+    "Name": "Ability.Insomnia"
+  },
+  {
+    "Name": "Ability.IronFist"
+  },
+  {
+    "Name": "Ability.LeafGuard"
+  },
+  {
+    "Name": "Ability.LightningRod"
+  },
+  {
+    "Name": "Ability.Limber"
+  },
+  {
+    "Name": "Ability.LiquidOoze"
+  },
+  {
+    "Name": "Ability.MagnetPull"
+  },
+  {
+    "Name": "Ability.NaturalCure"
+  },
+  {
+    "Name": "Ability.NoGuard"
+  },
+  {
+    "Name": "Ability.Oblivious"
+  },
+  {
+    "Name": "Ability.OwnTempo"
+  },
+  {
+    "Name": "Ability.Pickup"
+  },
+  {
+    "Name": "Ability.Pressure"
+  },
+  {
+    "Name": "Ability.Reckless"
+  },
+  {
+    "Name": "Ability.RockHead"
+  },
+  {
+    "Name": "Ability.Scrappy"
+  },
+  {
+    "Name": "Ability.SereneGrace"
+  },
+  {
+    "Name": "Ability.ShellArmor"
+  },
+  {
+    "Name": "Ability.SkillLink"
+  },
+  {
+    "Name": "Ability.Sniper"
+  },
+  {
+    "Name": "Ability.Soundproof"
+  },
+  {
+    "Name": "Ability.Stench"
+  },
+  {
+    "Name": "Ability.StickyHold"
+  },
+  {
+    "Name": "Ability.Sturdy"
+  },
+  {
+    "Name": "Ability.SwiftSwim"
+  },
+  {
+    "Name": "Ability.Synchronize"
+  },
+  {
+    "Name": "Ability.Technician"
+  },
+  {
+    "Name": "Ability.ThickFat"
+  },
+  {
+    "Name": "Ability.Trace"
+  },
+  {
+    "Name": "Ability.VitalSpirit"
+  },
+  {
+    "Name": "Ability.VoltAbsorb"
+  },
+  {
+    "Name": "Ability.WaterAbsorb"
+  },
+  {
+    "Name": "Ability.WaterVeil"
   }
 ]

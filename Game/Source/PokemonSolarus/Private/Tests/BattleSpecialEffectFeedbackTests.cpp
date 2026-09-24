@@ -1539,4 +1539,93 @@ bool FBattleSpecialEffectResidualOrderingTest::RunTest(const FString& Parameters
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleFightEffectivenessFeedbackTest,
+	"PokemonSolarus.Battle.Step6.SpecialEffectFeedback.FightEffectiveness",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleFightEffectivenessFeedbackTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	using namespace BattleSpecialEffectFeedbackTestsPrivate;
+	Canonical::FCatalogFixture Production;
+	FString Error;
+	if (!Canonical::TryLoadProductionFixture(*this, Production, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	FTestWorldWrapper World;
+	ABattleGameMode* GameMode = SpawnGameMode(*this, World);
+	if (!TestNotNull(TEXT("The effectiveness feedback GameMode exists"), GameMode))
+	{
+		return false;
+	}
+	TUniquePtr<FBattleEngine> Engine;
+	if (!TryCreateEngine(Production.Catalog,
+			MakeStep6Setup(11650, TEXT("Move.Flamethrower"), TEXT("Move.WaterPulse")),
+			Engine, Error)
+		|| !TryLockFightTurn(*Engine, TEXT("Move.Flamethrower"),
+			TEXT("Move.WaterPulse"), Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	const TCHAR* ExpectedLines[] = {
+		TEXT("It's not very effective..."), TEXT("It's super effective!")};
+	for (int32 ActionIndex = 0; ActionIndex < 2; ++ActionIndex)
+	{
+		FActionEvidence Evidence;
+		if (!TryResolveNextFightAction(*Engine, Evidence, Error))
+		{
+			AddError(Error);
+			return false;
+		}
+		TArray<FText> Messages;
+		if (!TestTrue(TEXT("Resolved Fight feedback builds"),
+				FBattleSpecialEffectFeedbackTestFixture::TryBuildFight(
+					*GameMode, Evidence.Action, Evidence.Before, Evidence.After,
+					Evidence.Events, Messages, Error)))
+		{
+			AddError(Error);
+			return false;
+		}
+		TestTrue(TEXT("The move announcement precedes effectiveness"),
+			Messages.Num() >= 2
+				&& Messages[0].ToString().Contains(TEXT(" used ")));
+		TestEqual(TEXT("The hit reports its resolved effectiveness"),
+			Messages.IsValidIndex(1) ? Messages[1].ToString() : FString(),
+			FString(ExpectedLines[ActionIndex]));
+	}
+
+	TUniquePtr<FBattleEngine> NeutralEngine;
+	if (!TryCreateEngine(Production.Catalog,
+			MakeStep6Setup(11651, TEXT("Move.Tackle"), TEXT("Move.SwordsDance")),
+			NeutralEngine, Error)
+		|| !TryLockFightTurn(*NeutralEngine, TEXT("Move.Tackle"),
+			TEXT("Move.SwordsDance"), Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	FActionEvidence Neutral;
+	if (!TryResolveNextFightAction(*NeutralEngine, Neutral, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	TArray<FText> NeutralMessages;
+	if (!TestTrue(TEXT("Neutral Fight feedback builds"),
+			FBattleSpecialEffectFeedbackTestFixture::TryBuildFight(
+				*GameMode, Neutral.Action, Neutral.Before, Neutral.After,
+				Neutral.Events, NeutralMessages, Error)))
+	{
+		AddError(Error);
+		return false;
+	}
+	TestEqual(TEXT("A neutral hit has no effectiveness line"),
+		NeutralMessages.Num(), 1);
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

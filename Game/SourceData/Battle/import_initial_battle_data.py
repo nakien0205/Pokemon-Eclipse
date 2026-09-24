@@ -66,6 +66,7 @@ TABLE_SPECS = {
         TableSpec("move_presentations", "move_presentations.json", "DT_InitialBattleMovePresentations", "/Script/PokemonSolarus.BattleMovePresentationTableRow"),
         TableSpec("item_presentations", "item_presentations.json", "DT_InitialBattleItemPresentations", "/Script/PokemonSolarus.BattleItemPresentationTableRow"),
         TableSpec("runtime_scenario", "runtime_scenario.json", "DT_BattleRuntimeScenario", "/Script/PokemonSolarus.BattleRuntimeScenarioTableRow"),
+        TableSpec("move_learnsets", "move_learnsets.json", "DT_BattleMoveLearnsets", "/Script/PokemonSolarus.BattleMoveLearnsetTableRow"),
     )
 }
 APPROVED_IMPORT_FAMILIES = validation.MUTABLE_FAMILIES
@@ -73,6 +74,8 @@ STEP1_IMPORT_FAMILIES = validation.STEP1_IMPORT_FAMILIES
 STEP3_IMPORT_FAMILIES = validation.STEP3_IMPORT_FAMILIES
 STEP4_IMPORT_FAMILIES = validation.STEP4_IMPORT_FAMILIES
 STEP5_IMPORT_FAMILIES = validation.STEP5_IMPORT_FAMILIES
+DEX_PART1_IMPORT_FAMILIES = validation.DEX_PART1_IMPORT_FAMILIES
+DEBUG_LEARNSETS_IMPORT_FAMILIES = validation.DEBUG_LEARNSETS_IMPORT_FAMILIES
 IMPORTABLE_FAMILIES = validation.IMPORTABLE_FAMILIES
 VALIDATE_ONLY_FAMILIES = validation.VALIDATE_ONLY_FAMILIES
 IMPORT_SETTINGS = {
@@ -403,6 +406,7 @@ def capture_binary_backups(
     source_directory: Path,
     prepared_tables: Sequence[PreparedTable],
     expected_source_sha256: Mapping[str, str],
+    created_assets: Sequence[str] = (),
 ) -> dict[str, Any]:
     root = _assert_evidence_root(evidence_root)
     backup_directory = root / "asset-backups"
@@ -413,11 +417,19 @@ def capture_binary_backups(
         "mutableFamilies": [
             item.spec.family for item in prepared_tables
         ],
+        "createdAssets": list(created_assets),
         "validateOnlyFamilies": list(VALIDATE_ONLY_FAMILIES),
     }
     for family, spec in TABLE_SPECS.items():
         source_path = source_directory / spec.file_name
         asset_path = spec.asset_file
+        if (
+            family == "move_learnsets"
+            and family not in manifest["mutableFamilies"]
+            and not asset_path.is_file()
+        ):
+            # A clean checkout may not have generated the optional debug table.
+            continue
         if not source_path.is_file() or not asset_path.is_file():
             raise RuntimeError(f"Missing source or asset for {family}")
         source_sha256 = _sha256(source_path)
@@ -484,12 +496,15 @@ def _restore_verified_binary_files(
     expected: Mapping[str, Mapping[str, Any]],
     target_files: Mapping[str, Path],
     families: Sequence[str],
+    created_families: Sequence[str] = (),
 ) -> None:
     """Validate every backup before restoring the exact requested targets."""
     if set(expected) != set(families) or set(target_files) != set(families):
         raise RuntimeError(
             "Backup inputs do not cover the exact requested families"
         )
+    if set(created_families) - {"move_learnsets"} or set(created_families) - set(families):
+        raise RuntimeError("Only a newly created debug learnset table can be removed")
     for family in families:
         backup = backup_directory / target_files[family].name
         if (
@@ -499,6 +514,9 @@ def _restore_verified_binary_files(
             raise RuntimeError(f"Invalid backup for {family}")
     for family in families:
         target = target_files[family]
+        if family in created_families:
+            target.unlink(missing_ok=True)
+            continue
         shutil.copy2(backup_directory / target.name, target)
         if _sha256(target) != expected[family]["sha256"]:
             raise RuntimeError(f"Restored hash mismatch for {family}")
@@ -513,6 +531,7 @@ def restore_binary_backups(evidence_root: Path) -> None:
         )
     )
     families = tuple(manifest.get("mutableFamilies", ()))
+    created_families = tuple(manifest.get("createdAssets", ()))
     diagnostics = validation.validate_import_allowlist(families)
     if diagnostics:
         raise RuntimeError(
@@ -532,6 +551,7 @@ def restore_binary_backups(evidence_root: Path) -> None:
         expected,
         targets,
         families,
+        created_families,
     )
 
 
@@ -547,8 +567,12 @@ def selected_import_families() -> tuple[str, ...]:
         return STEP4_IMPORT_FAMILIES
     if profile == "step5":
         return STEP5_IMPORT_FAMILIES
+    if profile == "dex_part1":
+        return DEX_PART1_IMPORT_FAMILIES
+    if profile == "debug_learnsets":
+        return DEBUG_LEARNSETS_IMPORT_FAMILIES
     raise RuntimeError(
-        "C10B_IMPORT_PROFILE must be 'canonical', 'step1', 'step3', 'step4', or 'step5'"
+        "C10B_IMPORT_PROFILE must be 'canonical', 'step1', 'step3', 'step4', 'step5', 'dex_part1', or 'debug_learnsets'"
     )
 
 
@@ -583,6 +607,30 @@ class UnrealTableService:
                 f"Approved asset is not a Data Table: {asset_path}"
             )
         return table
+
+    def ensure_debug_learnset_table(self, row_struct: Any) -> None:
+        spec = TABLE_SPECS["move_learnsets"]
+        if self.unreal.EditorAssetLibrary.does_asset_exist(spec.asset_path):
+            existing = self.load_production_table(spec.asset_path)
+            if existing.get_row_struct() != row_struct:
+                raise RuntimeError("Existing debug learnset DataTable has the wrong row struct")
+            return
+        factory = self.unreal.DataTableFactory()
+        factory.set_editor_property("struct", row_struct)
+        table = self.unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+            spec.asset_name,
+            ASSET_DIRECTORY,
+            self.unreal.DataTable,
+            factory,
+        )
+        if not isinstance(table, self.unreal.DataTable):
+            raise RuntimeError("Could not create debug learnset DataTable")
+        if table.get_row_struct() != row_struct:
+            raise RuntimeError("Created debug learnset DataTable has the wrong row struct")
+        if not self.unreal.EditorAssetLibrary.save_loaded_asset(
+            table, only_if_is_dirty=False
+        ):
+            raise RuntimeError("Could not save blank debug learnset DataTable")
 
     def fill_from_json(self, table: Any, text: str, row_struct: Any) -> bool:
         return bool(table.fill_from_json_string(text, row_struct))
@@ -628,15 +676,31 @@ def main() -> None:
             )
         restore_binary_backups(Path(evidence_value))
         return
-    if mode not in {"probe", "import"}:
+    if mode not in {"probe", "import", "verify"}:
         raise RuntimeError(
-            "C10B_IMPORT_MODE must be 'probe', 'import', or 'restore'"
+            "C10B_IMPORT_MODE must be 'probe', 'import', 'verify', or 'restore'"
         )
 
     import unreal
 
     service = UnrealTableService(unreal)
     import_families = selected_import_families()
+    if mode == "verify":
+        _, documents, _ = _load_validated_bundle(
+            SOURCE_DIRECTORY, import_families
+        )
+        for family in import_families:
+            spec = TABLE_SPECS[family]
+            row_struct = service.resolve_row_struct(spec.struct_path)
+            table = service.load_production_table(spec.asset_path)
+            if service.get_row_struct(table) != row_struct:
+                raise RuntimeError(f"Saved {family} table has the wrong row struct")
+            expected = {row["Name"]: row for row in documents[family]}
+            actual = {row["Name"]: row for row in json.loads(service.export_to_json(table))}
+            if actual != expected:
+                raise RuntimeError(f"Saved {family} rows differ from editable source JSON")
+            unreal.log(f"Verified saved {family}: {len(actual)} exact source rows")
+        return
     if mode == "probe":
         _, documents, raws = _load_validated_bundle(
             SOURCE_DIRECTORY, import_families
@@ -654,20 +718,41 @@ def main() -> None:
             "C10B_EVIDENCE_ROOT is required for import mode"
         )
     evidence_root = Path(evidence_value)
-    outcome = import_approved_tables(
-        service,
-        SOURCE_DIRECTORY,
-        import_families,
-        before_live_load=lambda tables, result: capture_binary_backups(
-            evidence_root,
+    created_debug_table = False
+    def prepare_live_import(
+        tables: Sequence[PreparedTable], result: validation.ValidationResult
+    ) -> None:
+        nonlocal created_debug_table
+        if import_families == DEBUG_LEARNSETS_IMPORT_FAMILIES:
+            created_debug_table = not service.unreal.EditorAssetLibrary.does_asset_exist(
+                TABLE_SPECS["move_learnsets"].asset_path
+            )
+            service.ensure_debug_learnset_table(tables[0].row_struct)
+        capture_binary_backups(
+            evidence_root, SOURCE_DIRECTORY, tables, result.source_sha256,
+            created_assets=("move_learnsets",) if created_debug_table else (),
+        )
+
+    try:
+        outcome = import_approved_tables(
+            service,
             SOURCE_DIRECTORY,
-            tables,
-            result.source_sha256,
-        ),
-        after_live_snapshot=lambda snapshots: write_live_snapshots(
-            evidence_root, snapshots
-        ),
-    )
+            import_families,
+            before_live_load=prepare_live_import,
+            after_live_snapshot=lambda snapshots: write_live_snapshots(
+                evidence_root, snapshots
+            ),
+        )
+    except Exception as error:
+        if created_debug_table:
+            asset_path = TABLE_SPECS["move_learnsets"].asset_path
+            if service.unreal.EditorAssetLibrary.does_asset_exist(asset_path):
+                if not service.unreal.EditorAssetLibrary.delete_asset(asset_path):
+                    raise RuntimeError(
+                        "Import failed and the newly created debug learnset "
+                        "table could not be removed"
+                    ) from error
+        raise
     (evidence_root / "import-result.json").write_text(
         json.dumps(
             {

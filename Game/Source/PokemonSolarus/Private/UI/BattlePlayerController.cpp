@@ -10,6 +10,7 @@
 #include "TimerManager.h"
 #include "UI/BattleHUDDisplayState.h"
 #include "UI/BattleHUDWidget.h"
+#include "UI/BattleGameMode.h"
 #include "UI/BattlePresentationAdapter.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBattlePlayerController, Log, All);
@@ -659,6 +660,10 @@ void ABattlePlayerController::HandleBattleConfirmStarted()
 		BattleHUDWidget->AcknowledgeBattleFeedback();
 		return;
 	}
+	if (TryReturnFromCompletedDebugBattle())
+	{
+		return;
+	}
 	if (IsBattleHUDVisible() && BattleHUDWidget->IsCommandChildFlowOpen())
 	{
 		BattleHUDWidget->ConfirmCommandChildFlow();
@@ -720,6 +725,11 @@ void ABattlePlayerController::HandleBattleCancel()
 		LastBattleNavigateDirection = FVector2D::ZeroVector;
 		return;
 	}
+	if (TryReturnFromCompletedDebugBattle())
+	{
+		LastBattleNavigateDirection = FVector2D::ZeroVector;
+		return;
+	}
 	if (IsBattleHUDVisible() && BattleHUDWidget->IsCommandChildFlowOpen())
 	{
 		BattleHUDWidget->CloseCommandChildFlow();
@@ -744,6 +754,13 @@ void ABattlePlayerController::HandleBattleCancel()
 	{
 		BattleHUDWidget->CancelCommandMenu();
 	}
+}
+
+bool ABattlePlayerController::TryReturnFromCompletedDebugBattle()
+{
+	UWorld* World = GetWorld();
+	ABattleGameMode* Mode = World ? World->GetAuthGameMode<ABattleGameMode>() : nullptr;
+	return Mode && Mode->TryReturnToStartTownAfterDebugBattle();
 }
 
 void ABattlePlayerController::HandleBattleInfo()

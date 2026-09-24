@@ -829,5 +829,1565 @@
       "Ability.SandVeil",
       "Ability.ArenaTrap"
     ]
+  },
+  {
+    "Name": "Species.Dugtrio",
+    "PrimaryType": "Ground",
+    "SecondaryType": "None",
+    "BaseHP": 35,
+    "BaseAttack": 100,
+    "BaseDefense": 50,
+    "BaseSpecialAttack": 50,
+    "BaseSpecialDefense": 70,
+    "BaseSpeed": 120,
+    "CatchRate": 50,
+    "AbilityIds": [
+      "Ability.SandVeil",
+      "Ability.ArenaTrap"
+    ]
+  },
+  {
+    "Name": "Species.Meowth",
+    "PrimaryType": "Normal",
+    "SecondaryType": "None",
+    "BaseHP": 40,
+    "BaseAttack": 45,
+    "BaseDefense": 35,
+    "BaseSpecialAttack": 40,
+    "BaseSpecialDefense": 40,
+    "BaseSpeed": 90,
+    "CatchRate": 255,
+    "AbilityIds": [
+      "Ability.Pickup",
+      "Ability.Technician"
+    ]
+  },
+  {
+    "Name": "Species.Persian",
+    "PrimaryType": "Normal",
+    "SecondaryType": "None",
+    "BaseHP": 65,
+    "BaseAttack": 70,
+    "BaseDefense": 60,
+    "BaseSpecialAttack": 65,
+    "BaseSpecialDefense": 65,
+    "BaseSpeed": 115,
+    "CatchRate": 90,
+    "AbilityIds": [
+      "Ability.Limber",
+      "Ability.Technician"
+    ]
+  },
+  {
+    "Name": "Species.Psyduck",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 50,
+    "BaseAttack": 52,
+    "BaseDefense": 48,
+    "BaseSpecialAttack": 65,
+    "BaseSpecialDefense": 50,
+    "BaseSpeed": 55,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.Damp",
+      "Ability.CloudNine"
+    ]
+  },
+  {
+    "Name": "Species.Golduck",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 80,
+    "BaseAttack": 82,
+    "BaseDefense": 78,
+    "BaseSpecialAttack": 95,
+    "BaseSpecialDefense": 80,
+    "BaseSpeed": 85,
+    "CatchRate": 75,
+    "AbilityIds": [
+      "Ability.Damp",
+      "Ability.CloudNine"
+    ]
+  },
+  {
+    "Name": "Species.Mankey",
+    "PrimaryType": "Fighting",
+    "SecondaryType": "None",
+    "BaseHP": 40,
+    "BaseAttack": 80,
+    "BaseDefense": 35,
+    "BaseSpecialAttack": 35,
+    "BaseSpecialDefense": 45,
+    "BaseSpeed": 70,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.VitalSpirit",
+      "Ability.AngerPoint"
+    ]
+  },
+  {
+    "Name": "Species.Primeape",
+    "PrimaryType": "Fighting",
+    "SecondaryType": "None",
+    "BaseHP": 65,
+    "BaseAttack": 105,
+    "BaseDefense": 60,
+    "BaseSpecialAttack": 60,
+    "BaseSpecialDefense": 70,
+    "BaseSpeed": 95,
+    "CatchRate": 75,
+    "AbilityIds": [
+      "Ability.VitalSpirit",
+      "Ability.AngerPoint"
+    ]
+  },
+  {
+    "Name": "Species.Growlithe",
+    "PrimaryType": "Fire",
+    "SecondaryType": "None",
+    "BaseHP": 55,
+    "BaseAttack": 70,
+    "BaseDefense": 45,
+    "BaseSpecialAttack": 70,
+    "BaseSpecialDefense": 50,
+    "BaseSpeed": 60,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.Intimidate",
+      "Ability.FlashFire"
+    ]
+  },
+  {
+    "Name": "Species.Arcanine",
+    "PrimaryType": "Fire",
+    "SecondaryType": "None",
+    "BaseHP": 90,
+    "BaseAttack": 110,
+    "BaseDefense": 80,
+    "BaseSpecialAttack": 100,
+    "BaseSpecialDefense": 80,
+    "BaseSpeed": 95,
+    "CatchRate": 75,
+    "AbilityIds": [
+      "Ability.Intimidate",
+      "Ability.FlashFire"
+    ]
+  },
+  {
+    "Name": "Species.Poliwag",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 40,
+    "BaseAttack": 50,
+    "BaseDefense": 40,
+    "BaseSpecialAttack": 40,
+    "BaseSpecialDefense": 40,
+    "BaseSpeed": 90,
+    "CatchRate": 255,
+    "AbilityIds": [
+      "Ability.WaterAbsorb",
+      "Ability.Damp"
+    ]
+  },
+  {
+    "Name": "Species.Poliwhirl",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 65,
+    "BaseAttack": 65,
+    "BaseDefense": 65,
+    "BaseSpecialAttack": 50,
+    "BaseSpecialDefense": 50,
+    "BaseSpeed": 90,
+    "CatchRate": 120,
+    "AbilityIds": [
+      "Ability.WaterAbsorb",
+      "Ability.Damp"
+    ]
+  },
+  {
+    "Name": "Species.Poliwrath",
+    "PrimaryType": "Water",
+    "SecondaryType": "Fighting",
+    "BaseHP": 90,
+    "BaseAttack": 95,
+    "BaseDefense": 95,
+    "BaseSpecialAttack": 70,
+    "BaseSpecialDefense": 90,
+    "BaseSpeed": 70,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.WaterAbsorb",
+      "Ability.Damp"
+    ]
+  },
+  {
+    "Name": "Species.Abra",
+    "PrimaryType": "Psychic",
+    "SecondaryType": "None",
+    "BaseHP": 25,
+    "BaseAttack": 20,
+    "BaseDefense": 15,
+    "BaseSpecialAttack": 105,
+    "BaseSpecialDefense": 55,
+    "BaseSpeed": 90,
+    "CatchRate": 200,
+    "AbilityIds": [
+      "Ability.Synchronize",
+      "Ability.InnerFocus"
+    ]
+  },
+  {
+    "Name": "Species.Kadabra",
+    "PrimaryType": "Psychic",
+    "SecondaryType": "None",
+    "BaseHP": 40,
+    "BaseAttack": 35,
+    "BaseDefense": 30,
+    "BaseSpecialAttack": 120,
+    "BaseSpecialDefense": 70,
+    "BaseSpeed": 105,
+    "CatchRate": 100,
+    "AbilityIds": [
+      "Ability.Synchronize",
+      "Ability.InnerFocus"
+    ]
+  },
+  {
+    "Name": "Species.Alakazam",
+    "PrimaryType": "Psychic",
+    "SecondaryType": "None",
+    "BaseHP": 55,
+    "BaseAttack": 50,
+    "BaseDefense": 45,
+    "BaseSpecialAttack": 135,
+    "BaseSpecialDefense": 95,
+    "BaseSpeed": 120,
+    "CatchRate": 50,
+    "AbilityIds": [
+      "Ability.Synchronize",
+      "Ability.InnerFocus"
+    ]
+  },
+  {
+    "Name": "Species.Machop",
+    "PrimaryType": "Fighting",
+    "SecondaryType": "None",
+    "BaseHP": 70,
+    "BaseAttack": 80,
+    "BaseDefense": 50,
+    "BaseSpecialAttack": 35,
+    "BaseSpecialDefense": 35,
+    "BaseSpeed": 35,
+    "CatchRate": 180,
+    "AbilityIds": [
+      "Ability.Guts",
+      "Ability.NoGuard"
+    ]
+  },
+  {
+    "Name": "Species.Machoke",
+    "PrimaryType": "Fighting",
+    "SecondaryType": "None",
+    "BaseHP": 80,
+    "BaseAttack": 100,
+    "BaseDefense": 70,
+    "BaseSpecialAttack": 50,
+    "BaseSpecialDefense": 60,
+    "BaseSpeed": 45,
+    "CatchRate": 90,
+    "AbilityIds": [
+      "Ability.Guts",
+      "Ability.NoGuard"
+    ]
+  },
+  {
+    "Name": "Species.Machamp",
+    "PrimaryType": "Fighting",
+    "SecondaryType": "None",
+    "BaseHP": 90,
+    "BaseAttack": 130,
+    "BaseDefense": 80,
+    "BaseSpecialAttack": 65,
+    "BaseSpecialDefense": 85,
+    "BaseSpeed": 55,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Guts",
+      "Ability.NoGuard"
+    ]
+  },
+  {
+    "Name": "Species.Bellsprout",
+    "PrimaryType": "Grass",
+    "SecondaryType": "Poison",
+    "BaseHP": 50,
+    "BaseAttack": 75,
+    "BaseDefense": 35,
+    "BaseSpecialAttack": 70,
+    "BaseSpecialDefense": 30,
+    "BaseSpeed": 40,
+    "CatchRate": 255,
+    "AbilityIds": [
+      "Ability.Chlorophyll"
+    ]
+  },
+  {
+    "Name": "Species.Weepinbell",
+    "PrimaryType": "Grass",
+    "SecondaryType": "Poison",
+    "BaseHP": 65,
+    "BaseAttack": 90,
+    "BaseDefense": 50,
+    "BaseSpecialAttack": 85,
+    "BaseSpecialDefense": 45,
+    "BaseSpeed": 55,
+    "CatchRate": 120,
+    "AbilityIds": [
+      "Ability.Chlorophyll"
+    ]
+  },
+  {
+    "Name": "Species.Victreebel",
+    "PrimaryType": "Grass",
+    "SecondaryType": "Poison",
+    "BaseHP": 80,
+    "BaseAttack": 105,
+    "BaseDefense": 65,
+    "BaseSpecialAttack": 100,
+    "BaseSpecialDefense": 70,
+    "BaseSpeed": 70,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Chlorophyll"
+    ]
+  },
+  {
+    "Name": "Species.Tentacool",
+    "PrimaryType": "Water",
+    "SecondaryType": "Poison",
+    "BaseHP": 40,
+    "BaseAttack": 40,
+    "BaseDefense": 35,
+    "BaseSpecialAttack": 50,
+    "BaseSpecialDefense": 100,
+    "BaseSpeed": 70,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.ClearBody",
+      "Ability.LiquidOoze"
+    ]
+  },
+  {
+    "Name": "Species.Tentacruel",
+    "PrimaryType": "Water",
+    "SecondaryType": "Poison",
+    "BaseHP": 80,
+    "BaseAttack": 70,
+    "BaseDefense": 65,
+    "BaseSpecialAttack": 80,
+    "BaseSpecialDefense": 120,
+    "BaseSpeed": 100,
+    "CatchRate": 60,
+    "AbilityIds": [
+      "Ability.ClearBody",
+      "Ability.LiquidOoze"
+    ]
+  },
+  {
+    "Name": "Species.Geodude",
+    "PrimaryType": "Rock",
+    "SecondaryType": "Ground",
+    "BaseHP": 40,
+    "BaseAttack": 80,
+    "BaseDefense": 100,
+    "BaseSpecialAttack": 30,
+    "BaseSpecialDefense": 30,
+    "BaseSpeed": 20,
+    "CatchRate": 255,
+    "AbilityIds": [
+      "Ability.RockHead",
+      "Ability.Sturdy"
+    ]
+  },
+  {
+    "Name": "Species.Graveler",
+    "PrimaryType": "Rock",
+    "SecondaryType": "Ground",
+    "BaseHP": 55,
+    "BaseAttack": 95,
+    "BaseDefense": 115,
+    "BaseSpecialAttack": 45,
+    "BaseSpecialDefense": 45,
+    "BaseSpeed": 35,
+    "CatchRate": 120,
+    "AbilityIds": [
+      "Ability.RockHead",
+      "Ability.Sturdy"
+    ]
+  },
+  {
+    "Name": "Species.Golem",
+    "PrimaryType": "Rock",
+    "SecondaryType": "Ground",
+    "BaseHP": 80,
+    "BaseAttack": 120,
+    "BaseDefense": 130,
+    "BaseSpecialAttack": 55,
+    "BaseSpecialDefense": 65,
+    "BaseSpeed": 45,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.RockHead",
+      "Ability.Sturdy"
+    ]
+  },
+  {
+    "Name": "Species.Ponyta",
+    "PrimaryType": "Fire",
+    "SecondaryType": "None",
+    "BaseHP": 50,
+    "BaseAttack": 85,
+    "BaseDefense": 55,
+    "BaseSpecialAttack": 65,
+    "BaseSpecialDefense": 65,
+    "BaseSpeed": 90,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.RunAway",
+      "Ability.FlashFire"
+    ]
+  },
+  {
+    "Name": "Species.Rapidash",
+    "PrimaryType": "Fire",
+    "SecondaryType": "None",
+    "BaseHP": 65,
+    "BaseAttack": 100,
+    "BaseDefense": 70,
+    "BaseSpecialAttack": 80,
+    "BaseSpecialDefense": 80,
+    "BaseSpeed": 105,
+    "CatchRate": 60,
+    "AbilityIds": [
+      "Ability.RunAway",
+      "Ability.FlashFire"
+    ]
+  },
+  {
+    "Name": "Species.Slowpoke",
+    "PrimaryType": "Water",
+    "SecondaryType": "Psychic",
+    "BaseHP": 90,
+    "BaseAttack": 65,
+    "BaseDefense": 65,
+    "BaseSpecialAttack": 40,
+    "BaseSpecialDefense": 40,
+    "BaseSpeed": 15,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.Oblivious",
+      "Ability.OwnTempo"
+    ]
+  },
+  {
+    "Name": "Species.Slowbro",
+    "PrimaryType": "Water",
+    "SecondaryType": "Psychic",
+    "BaseHP": 95,
+    "BaseAttack": 75,
+    "BaseDefense": 110,
+    "BaseSpecialAttack": 100,
+    "BaseSpecialDefense": 80,
+    "BaseSpeed": 30,
+    "CatchRate": 75,
+    "AbilityIds": [
+      "Ability.Oblivious",
+      "Ability.OwnTempo"
+    ]
+  },
+  {
+    "Name": "Species.Magnemite",
+    "PrimaryType": "Electric",
+    "SecondaryType": "Steel",
+    "BaseHP": 25,
+    "BaseAttack": 35,
+    "BaseDefense": 70,
+    "BaseSpecialAttack": 95,
+    "BaseSpecialDefense": 55,
+    "BaseSpeed": 45,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.MagnetPull",
+      "Ability.Sturdy"
+    ]
+  },
+  {
+    "Name": "Species.Magneton",
+    "PrimaryType": "Electric",
+    "SecondaryType": "Steel",
+    "BaseHP": 50,
+    "BaseAttack": 60,
+    "BaseDefense": 95,
+    "BaseSpecialAttack": 120,
+    "BaseSpecialDefense": 70,
+    "BaseSpeed": 70,
+    "CatchRate": 60,
+    "AbilityIds": [
+      "Ability.MagnetPull",
+      "Ability.Sturdy"
+    ]
+  },
+  {
+    "Name": "Species.Farfetchd",
+    "PrimaryType": "Normal",
+    "SecondaryType": "Flying",
+    "BaseHP": 52,
+    "BaseAttack": 90,
+    "BaseDefense": 55,
+    "BaseSpecialAttack": 58,
+    "BaseSpecialDefense": 62,
+    "BaseSpeed": 60,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.KeenEye",
+      "Ability.InnerFocus"
+    ]
+  },
+  {
+    "Name": "Species.Doduo",
+    "PrimaryType": "Normal",
+    "SecondaryType": "Flying",
+    "BaseHP": 35,
+    "BaseAttack": 85,
+    "BaseDefense": 45,
+    "BaseSpecialAttack": 35,
+    "BaseSpecialDefense": 35,
+    "BaseSpeed": 75,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.RunAway",
+      "Ability.EarlyBird"
+    ]
+  },
+  {
+    "Name": "Species.Dodrio",
+    "PrimaryType": "Normal",
+    "SecondaryType": "Flying",
+    "BaseHP": 60,
+    "BaseAttack": 110,
+    "BaseDefense": 70,
+    "BaseSpecialAttack": 60,
+    "BaseSpecialDefense": 60,
+    "BaseSpeed": 110,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.RunAway",
+      "Ability.EarlyBird"
+    ]
+  },
+  {
+    "Name": "Species.Seel",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 65,
+    "BaseAttack": 45,
+    "BaseDefense": 55,
+    "BaseSpecialAttack": 45,
+    "BaseSpecialDefense": 70,
+    "BaseSpeed": 45,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.ThickFat",
+      "Ability.Hydration"
+    ]
+  },
+  {
+    "Name": "Species.Dewgong",
+    "PrimaryType": "Water",
+    "SecondaryType": "Ice",
+    "BaseHP": 90,
+    "BaseAttack": 70,
+    "BaseDefense": 80,
+    "BaseSpecialAttack": 70,
+    "BaseSpecialDefense": 95,
+    "BaseSpeed": 70,
+    "CatchRate": 75,
+    "AbilityIds": [
+      "Ability.ThickFat",
+      "Ability.Hydration"
+    ]
+  },
+  {
+    "Name": "Species.Grimer",
+    "PrimaryType": "Poison",
+    "SecondaryType": "None",
+    "BaseHP": 80,
+    "BaseAttack": 80,
+    "BaseDefense": 50,
+    "BaseSpecialAttack": 40,
+    "BaseSpecialDefense": 50,
+    "BaseSpeed": 25,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.Stench",
+      "Ability.StickyHold"
+    ]
+  },
+  {
+    "Name": "Species.Muk",
+    "PrimaryType": "Poison",
+    "SecondaryType": "None",
+    "BaseHP": 105,
+    "BaseAttack": 105,
+    "BaseDefense": 75,
+    "BaseSpecialAttack": 65,
+    "BaseSpecialDefense": 100,
+    "BaseSpeed": 50,
+    "CatchRate": 75,
+    "AbilityIds": [
+      "Ability.Stench",
+      "Ability.StickyHold"
+    ]
+  },
+  {
+    "Name": "Species.Shellder",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 30,
+    "BaseAttack": 65,
+    "BaseDefense": 100,
+    "BaseSpecialAttack": 45,
+    "BaseSpecialDefense": 25,
+    "BaseSpeed": 40,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.ShellArmor",
+      "Ability.SkillLink"
+    ]
+  },
+  {
+    "Name": "Species.Cloyster",
+    "PrimaryType": "Water",
+    "SecondaryType": "Ice",
+    "BaseHP": 50,
+    "BaseAttack": 95,
+    "BaseDefense": 180,
+    "BaseSpecialAttack": 85,
+    "BaseSpecialDefense": 45,
+    "BaseSpeed": 70,
+    "CatchRate": 60,
+    "AbilityIds": [
+      "Ability.ShellArmor",
+      "Ability.SkillLink"
+    ]
+  },
+  {
+    "Name": "Species.Gastly",
+    "PrimaryType": "Ghost",
+    "SecondaryType": "Poison",
+    "BaseHP": 30,
+    "BaseAttack": 35,
+    "BaseDefense": 30,
+    "BaseSpecialAttack": 100,
+    "BaseSpecialDefense": 35,
+    "BaseSpeed": 80,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.Levitate"
+    ]
+  },
+  {
+    "Name": "Species.Haunter",
+    "PrimaryType": "Ghost",
+    "SecondaryType": "Poison",
+    "BaseHP": 45,
+    "BaseAttack": 50,
+    "BaseDefense": 45,
+    "BaseSpecialAttack": 115,
+    "BaseSpecialDefense": 55,
+    "BaseSpeed": 95,
+    "CatchRate": 90,
+    "AbilityIds": [
+      "Ability.Levitate"
+    ]
+  },
+  {
+    "Name": "Species.Gengar",
+    "PrimaryType": "Ghost",
+    "SecondaryType": "Poison",
+    "BaseHP": 60,
+    "BaseAttack": 65,
+    "BaseDefense": 60,
+    "BaseSpecialAttack": 130,
+    "BaseSpecialDefense": 75,
+    "BaseSpeed": 110,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.CursedBody"
+    ]
+  },
+  {
+    "Name": "Species.Onix",
+    "PrimaryType": "Rock",
+    "SecondaryType": "Ground",
+    "BaseHP": 35,
+    "BaseAttack": 45,
+    "BaseDefense": 160,
+    "BaseSpecialAttack": 30,
+    "BaseSpecialDefense": 45,
+    "BaseSpeed": 70,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.RockHead",
+      "Ability.Sturdy"
+    ]
+  },
+  {
+    "Name": "Species.Drowzee",
+    "PrimaryType": "Psychic",
+    "SecondaryType": "None",
+    "BaseHP": 60,
+    "BaseAttack": 48,
+    "BaseDefense": 45,
+    "BaseSpecialAttack": 43,
+    "BaseSpecialDefense": 90,
+    "BaseSpeed": 42,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.Insomnia",
+      "Ability.Forewarn"
+    ]
+  },
+  {
+    "Name": "Species.Hypno",
+    "PrimaryType": "Psychic",
+    "SecondaryType": "None",
+    "BaseHP": 85,
+    "BaseAttack": 73,
+    "BaseDefense": 70,
+    "BaseSpecialAttack": 73,
+    "BaseSpecialDefense": 115,
+    "BaseSpeed": 67,
+    "CatchRate": 75,
+    "AbilityIds": [
+      "Ability.Insomnia",
+      "Ability.Forewarn"
+    ]
+  },
+  {
+    "Name": "Species.Krabby",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 30,
+    "BaseAttack": 105,
+    "BaseDefense": 90,
+    "BaseSpecialAttack": 25,
+    "BaseSpecialDefense": 25,
+    "BaseSpeed": 50,
+    "CatchRate": 225,
+    "AbilityIds": [
+      "Ability.HyperCutter",
+      "Ability.ShellArmor"
+    ]
+  },
+  {
+    "Name": "Species.Kingler",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 55,
+    "BaseAttack": 130,
+    "BaseDefense": 115,
+    "BaseSpecialAttack": 50,
+    "BaseSpecialDefense": 50,
+    "BaseSpeed": 75,
+    "CatchRate": 60,
+    "AbilityIds": [
+      "Ability.HyperCutter",
+      "Ability.ShellArmor"
+    ]
+  },
+  {
+    "Name": "Species.Voltorb",
+    "PrimaryType": "Electric",
+    "SecondaryType": "None",
+    "BaseHP": 40,
+    "BaseAttack": 30,
+    "BaseDefense": 50,
+    "BaseSpecialAttack": 55,
+    "BaseSpecialDefense": 55,
+    "BaseSpeed": 100,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.Soundproof",
+      "Ability.Static"
+    ]
+  },
+  {
+    "Name": "Species.Electrode",
+    "PrimaryType": "Electric",
+    "SecondaryType": "None",
+    "BaseHP": 60,
+    "BaseAttack": 50,
+    "BaseDefense": 70,
+    "BaseSpecialAttack": 80,
+    "BaseSpecialDefense": 80,
+    "BaseSpeed": 150,
+    "CatchRate": 60,
+    "AbilityIds": [
+      "Ability.Soundproof",
+      "Ability.Static"
+    ]
+  },
+  {
+    "Name": "Species.Exeggcute",
+    "PrimaryType": "Grass",
+    "SecondaryType": "Psychic",
+    "BaseHP": 60,
+    "BaseAttack": 40,
+    "BaseDefense": 80,
+    "BaseSpecialAttack": 60,
+    "BaseSpecialDefense": 45,
+    "BaseSpeed": 40,
+    "CatchRate": 90,
+    "AbilityIds": [
+      "Ability.Chlorophyll"
+    ]
+  },
+  {
+    "Name": "Species.Exeggutor",
+    "PrimaryType": "Grass",
+    "SecondaryType": "Psychic",
+    "BaseHP": 95,
+    "BaseAttack": 95,
+    "BaseDefense": 85,
+    "BaseSpecialAttack": 125,
+    "BaseSpecialDefense": 75,
+    "BaseSpeed": 55,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Chlorophyll"
+    ]
+  },
+  {
+    "Name": "Species.Cubone",
+    "PrimaryType": "Ground",
+    "SecondaryType": "None",
+    "BaseHP": 50,
+    "BaseAttack": 50,
+    "BaseDefense": 95,
+    "BaseSpecialAttack": 40,
+    "BaseSpecialDefense": 50,
+    "BaseSpeed": 35,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.RockHead",
+      "Ability.LightningRod"
+    ]
+  },
+  {
+    "Name": "Species.Marowak",
+    "PrimaryType": "Ground",
+    "SecondaryType": "None",
+    "BaseHP": 60,
+    "BaseAttack": 80,
+    "BaseDefense": 110,
+    "BaseSpecialAttack": 50,
+    "BaseSpecialDefense": 80,
+    "BaseSpeed": 45,
+    "CatchRate": 75,
+    "AbilityIds": [
+      "Ability.RockHead",
+      "Ability.LightningRod"
+    ]
+  },
+  {
+    "Name": "Species.Hitmonlee",
+    "PrimaryType": "Fighting",
+    "SecondaryType": "None",
+    "BaseHP": 50,
+    "BaseAttack": 120,
+    "BaseDefense": 53,
+    "BaseSpecialAttack": 35,
+    "BaseSpecialDefense": 110,
+    "BaseSpeed": 87,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Limber",
+      "Ability.Reckless"
+    ]
+  },
+  {
+    "Name": "Species.Hitmonchan",
+    "PrimaryType": "Fighting",
+    "SecondaryType": "None",
+    "BaseHP": 50,
+    "BaseAttack": 105,
+    "BaseDefense": 79,
+    "BaseSpecialAttack": 35,
+    "BaseSpecialDefense": 110,
+    "BaseSpeed": 76,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.KeenEye",
+      "Ability.IronFist"
+    ]
+  },
+  {
+    "Name": "Species.Lickitung",
+    "PrimaryType": "Normal",
+    "SecondaryType": "None",
+    "BaseHP": 90,
+    "BaseAttack": 55,
+    "BaseDefense": 75,
+    "BaseSpecialAttack": 60,
+    "BaseSpecialDefense": 75,
+    "BaseSpeed": 30,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.OwnTempo",
+      "Ability.Oblivious"
+    ]
+  },
+  {
+    "Name": "Species.Koffing",
+    "PrimaryType": "Poison",
+    "SecondaryType": "None",
+    "BaseHP": 40,
+    "BaseAttack": 65,
+    "BaseDefense": 95,
+    "BaseSpecialAttack": 60,
+    "BaseSpecialDefense": 45,
+    "BaseSpeed": 35,
+    "CatchRate": 190,
+    "AbilityIds": [
+      "Ability.Levitate"
+    ]
+  },
+  {
+    "Name": "Species.Weezing",
+    "PrimaryType": "Poison",
+    "SecondaryType": "None",
+    "BaseHP": 65,
+    "BaseAttack": 90,
+    "BaseDefense": 120,
+    "BaseSpecialAttack": 85,
+    "BaseSpecialDefense": 70,
+    "BaseSpeed": 60,
+    "CatchRate": 60,
+    "AbilityIds": [
+      "Ability.Levitate"
+    ]
+  },
+  {
+    "Name": "Species.Rhyhorn",
+    "PrimaryType": "Ground",
+    "SecondaryType": "Rock",
+    "BaseHP": 80,
+    "BaseAttack": 85,
+    "BaseDefense": 95,
+    "BaseSpecialAttack": 30,
+    "BaseSpecialDefense": 30,
+    "BaseSpeed": 25,
+    "CatchRate": 120,
+    "AbilityIds": [
+      "Ability.LightningRod",
+      "Ability.RockHead"
+    ]
+  },
+  {
+    "Name": "Species.Rhydon",
+    "PrimaryType": "Ground",
+    "SecondaryType": "Rock",
+    "BaseHP": 105,
+    "BaseAttack": 130,
+    "BaseDefense": 120,
+    "BaseSpecialAttack": 45,
+    "BaseSpecialDefense": 45,
+    "BaseSpeed": 40,
+    "CatchRate": 60,
+    "AbilityIds": [
+      "Ability.LightningRod",
+      "Ability.RockHead"
+    ]
+  },
+  {
+    "Name": "Species.Chansey",
+    "PrimaryType": "Normal",
+    "SecondaryType": "None",
+    "BaseHP": 250,
+    "BaseAttack": 5,
+    "BaseDefense": 5,
+    "BaseSpecialAttack": 35,
+    "BaseSpecialDefense": 105,
+    "BaseSpeed": 50,
+    "CatchRate": 30,
+    "AbilityIds": [
+      "Ability.NaturalCure",
+      "Ability.SereneGrace"
+    ]
+  },
+  {
+    "Name": "Species.Tangela",
+    "PrimaryType": "Grass",
+    "SecondaryType": "None",
+    "BaseHP": 65,
+    "BaseAttack": 55,
+    "BaseDefense": 115,
+    "BaseSpecialAttack": 100,
+    "BaseSpecialDefense": 40,
+    "BaseSpeed": 60,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Chlorophyll",
+      "Ability.LeafGuard"
+    ]
+  },
+  {
+    "Name": "Species.Kangaskhan",
+    "PrimaryType": "Normal",
+    "SecondaryType": "None",
+    "BaseHP": 105,
+    "BaseAttack": 95,
+    "BaseDefense": 80,
+    "BaseSpecialAttack": 40,
+    "BaseSpecialDefense": 80,
+    "BaseSpeed": 90,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.EarlyBird",
+      "Ability.Scrappy"
+    ]
+  },
+  {
+    "Name": "Species.Horsea",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 30,
+    "BaseAttack": 40,
+    "BaseDefense": 70,
+    "BaseSpecialAttack": 70,
+    "BaseSpecialDefense": 25,
+    "BaseSpeed": 60,
+    "CatchRate": 225,
+    "AbilityIds": [
+      "Ability.SwiftSwim",
+      "Ability.Sniper"
+    ]
+  },
+  {
+    "Name": "Species.Seadra",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 55,
+    "BaseAttack": 65,
+    "BaseDefense": 95,
+    "BaseSpecialAttack": 95,
+    "BaseSpecialDefense": 45,
+    "BaseSpeed": 85,
+    "CatchRate": 75,
+    "AbilityIds": [
+      "Ability.PoisonPoint",
+      "Ability.Sniper"
+    ]
+  },
+  {
+    "Name": "Species.Goldeen",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 45,
+    "BaseAttack": 67,
+    "BaseDefense": 60,
+    "BaseSpecialAttack": 35,
+    "BaseSpecialDefense": 50,
+    "BaseSpeed": 63,
+    "CatchRate": 225,
+    "AbilityIds": [
+      "Ability.SwiftSwim",
+      "Ability.WaterVeil"
+    ]
+  },
+  {
+    "Name": "Species.Seaking",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 80,
+    "BaseAttack": 92,
+    "BaseDefense": 65,
+    "BaseSpecialAttack": 65,
+    "BaseSpecialDefense": 80,
+    "BaseSpeed": 68,
+    "CatchRate": 60,
+    "AbilityIds": [
+      "Ability.SwiftSwim",
+      "Ability.WaterVeil"
+    ]
+  },
+  {
+    "Name": "Species.Staryu",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 30,
+    "BaseAttack": 45,
+    "BaseDefense": 55,
+    "BaseSpecialAttack": 70,
+    "BaseSpecialDefense": 55,
+    "BaseSpeed": 85,
+    "CatchRate": 225,
+    "AbilityIds": [
+      "Ability.Illuminate",
+      "Ability.NaturalCure"
+    ]
+  },
+  {
+    "Name": "Species.Starmie",
+    "PrimaryType": "Water",
+    "SecondaryType": "Psychic",
+    "BaseHP": 60,
+    "BaseAttack": 75,
+    "BaseDefense": 85,
+    "BaseSpecialAttack": 100,
+    "BaseSpecialDefense": 85,
+    "BaseSpeed": 115,
+    "CatchRate": 60,
+    "AbilityIds": [
+      "Ability.Illuminate",
+      "Ability.NaturalCure"
+    ]
+  },
+  {
+    "Name": "Species.MrMime",
+    "PrimaryType": "Psychic",
+    "SecondaryType": "Fairy",
+    "BaseHP": 40,
+    "BaseAttack": 45,
+    "BaseDefense": 65,
+    "BaseSpecialAttack": 100,
+    "BaseSpecialDefense": 120,
+    "BaseSpeed": 90,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Soundproof",
+      "Ability.Filter"
+    ]
+  },
+  {
+    "Name": "Species.Scyther",
+    "PrimaryType": "Bug",
+    "SecondaryType": "Flying",
+    "BaseHP": 70,
+    "BaseAttack": 110,
+    "BaseDefense": 80,
+    "BaseSpecialAttack": 55,
+    "BaseSpecialDefense": 80,
+    "BaseSpeed": 105,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Swarm",
+      "Ability.Technician"
+    ]
+  },
+  {
+    "Name": "Species.Jynx",
+    "PrimaryType": "Ice",
+    "SecondaryType": "Psychic",
+    "BaseHP": 65,
+    "BaseAttack": 50,
+    "BaseDefense": 35,
+    "BaseSpecialAttack": 115,
+    "BaseSpecialDefense": 95,
+    "BaseSpeed": 95,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Oblivious",
+      "Ability.Forewarn"
+    ]
+  },
+  {
+    "Name": "Species.Electabuzz",
+    "PrimaryType": "Electric",
+    "SecondaryType": "None",
+    "BaseHP": 65,
+    "BaseAttack": 83,
+    "BaseDefense": 57,
+    "BaseSpecialAttack": 95,
+    "BaseSpecialDefense": 85,
+    "BaseSpeed": 105,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Static"
+    ]
+  },
+  {
+    "Name": "Species.Magmar",
+    "PrimaryType": "Fire",
+    "SecondaryType": "None",
+    "BaseHP": 65,
+    "BaseAttack": 95,
+    "BaseDefense": 57,
+    "BaseSpecialAttack": 100,
+    "BaseSpecialDefense": 85,
+    "BaseSpeed": 93,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.FlameBody"
+    ]
+  },
+  {
+    "Name": "Species.Pinsir",
+    "PrimaryType": "Bug",
+    "SecondaryType": "None",
+    "BaseHP": 65,
+    "BaseAttack": 125,
+    "BaseDefense": 100,
+    "BaseSpecialAttack": 55,
+    "BaseSpecialDefense": 70,
+    "BaseSpeed": 85,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.HyperCutter",
+      "Ability.MoldBreaker"
+    ]
+  },
+  {
+    "Name": "Species.Tauros",
+    "PrimaryType": "Normal",
+    "SecondaryType": "None",
+    "BaseHP": 75,
+    "BaseAttack": 100,
+    "BaseDefense": 95,
+    "BaseSpecialAttack": 40,
+    "BaseSpecialDefense": 70,
+    "BaseSpeed": 110,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Intimidate",
+      "Ability.AngerPoint"
+    ]
+  },
+  {
+    "Name": "Species.Magikarp",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 20,
+    "BaseAttack": 10,
+    "BaseDefense": 55,
+    "BaseSpecialAttack": 15,
+    "BaseSpecialDefense": 20,
+    "BaseSpeed": 80,
+    "CatchRate": 255,
+    "AbilityIds": [
+      "Ability.SwiftSwim"
+    ]
+  },
+  {
+    "Name": "Species.Lapras",
+    "PrimaryType": "Water",
+    "SecondaryType": "Ice",
+    "BaseHP": 130,
+    "BaseAttack": 85,
+    "BaseDefense": 80,
+    "BaseSpecialAttack": 85,
+    "BaseSpecialDefense": 95,
+    "BaseSpeed": 60,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.WaterAbsorb",
+      "Ability.ShellArmor"
+    ]
+  },
+  {
+    "Name": "Species.Ditto",
+    "PrimaryType": "Normal",
+    "SecondaryType": "None",
+    "BaseHP": 48,
+    "BaseAttack": 48,
+    "BaseDefense": 48,
+    "BaseSpecialAttack": 48,
+    "BaseSpecialDefense": 48,
+    "BaseSpeed": 48,
+    "CatchRate": 35,
+    "AbilityIds": [
+      "Ability.Limber"
+    ]
+  },
+  {
+    "Name": "Species.Eevee",
+    "PrimaryType": "Normal",
+    "SecondaryType": "None",
+    "BaseHP": 55,
+    "BaseAttack": 55,
+    "BaseDefense": 50,
+    "BaseSpecialAttack": 45,
+    "BaseSpecialDefense": 65,
+    "BaseSpeed": 55,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.RunAway",
+      "Ability.Adaptability"
+    ]
+  },
+  {
+    "Name": "Species.Vaporeon",
+    "PrimaryType": "Water",
+    "SecondaryType": "None",
+    "BaseHP": 130,
+    "BaseAttack": 65,
+    "BaseDefense": 60,
+    "BaseSpecialAttack": 110,
+    "BaseSpecialDefense": 95,
+    "BaseSpeed": 65,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.WaterAbsorb"
+    ]
+  },
+  {
+    "Name": "Species.Jolteon",
+    "PrimaryType": "Electric",
+    "SecondaryType": "None",
+    "BaseHP": 65,
+    "BaseAttack": 65,
+    "BaseDefense": 60,
+    "BaseSpecialAttack": 110,
+    "BaseSpecialDefense": 95,
+    "BaseSpeed": 130,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.VoltAbsorb"
+    ]
+  },
+  {
+    "Name": "Species.Flareon",
+    "PrimaryType": "Fire",
+    "SecondaryType": "None",
+    "BaseHP": 65,
+    "BaseAttack": 130,
+    "BaseDefense": 60,
+    "BaseSpecialAttack": 95,
+    "BaseSpecialDefense": 110,
+    "BaseSpeed": 65,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.FlashFire"
+    ]
+  },
+  {
+    "Name": "Species.Porygon",
+    "PrimaryType": "Normal",
+    "SecondaryType": "None",
+    "BaseHP": 65,
+    "BaseAttack": 60,
+    "BaseDefense": 70,
+    "BaseSpecialAttack": 85,
+    "BaseSpecialDefense": 75,
+    "BaseSpeed": 40,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.Trace",
+      "Ability.Download"
+    ]
+  },
+  {
+    "Name": "Species.Omanyte",
+    "PrimaryType": "Rock",
+    "SecondaryType": "Water",
+    "BaseHP": 35,
+    "BaseAttack": 40,
+    "BaseDefense": 100,
+    "BaseSpecialAttack": 90,
+    "BaseSpecialDefense": 55,
+    "BaseSpeed": 35,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.SwiftSwim",
+      "Ability.ShellArmor"
+    ]
+  },
+  {
+    "Name": "Species.Omastar",
+    "PrimaryType": "Rock",
+    "SecondaryType": "Water",
+    "BaseHP": 70,
+    "BaseAttack": 60,
+    "BaseDefense": 125,
+    "BaseSpecialAttack": 115,
+    "BaseSpecialDefense": 70,
+    "BaseSpeed": 55,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.SwiftSwim",
+      "Ability.ShellArmor"
+    ]
+  },
+  {
+    "Name": "Species.Kabuto",
+    "PrimaryType": "Rock",
+    "SecondaryType": "Water",
+    "BaseHP": 30,
+    "BaseAttack": 80,
+    "BaseDefense": 90,
+    "BaseSpecialAttack": 55,
+    "BaseSpecialDefense": 45,
+    "BaseSpeed": 55,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.SwiftSwim",
+      "Ability.BattleArmor"
+    ]
+  },
+  {
+    "Name": "Species.Kabutops",
+    "PrimaryType": "Rock",
+    "SecondaryType": "Water",
+    "BaseHP": 60,
+    "BaseAttack": 115,
+    "BaseDefense": 105,
+    "BaseSpecialAttack": 65,
+    "BaseSpecialDefense": 70,
+    "BaseSpeed": 80,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.SwiftSwim",
+      "Ability.BattleArmor"
+    ]
+  },
+  {
+    "Name": "Species.Aerodactyl",
+    "PrimaryType": "Rock",
+    "SecondaryType": "Flying",
+    "BaseHP": 80,
+    "BaseAttack": 105,
+    "BaseDefense": 65,
+    "BaseSpecialAttack": 60,
+    "BaseSpecialDefense": 75,
+    "BaseSpeed": 130,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.RockHead",
+      "Ability.Pressure"
+    ]
+  },
+  {
+    "Name": "Species.Snorlax",
+    "PrimaryType": "Normal",
+    "SecondaryType": "None",
+    "BaseHP": 160,
+    "BaseAttack": 110,
+    "BaseDefense": 65,
+    "BaseSpecialAttack": 65,
+    "BaseSpecialDefense": 110,
+    "BaseSpeed": 30,
+    "CatchRate": 25,
+    "AbilityIds": [
+      "Ability.Immunity",
+      "Ability.ThickFat"
+    ]
+  },
+  {
+    "Name": "Species.Articuno",
+    "PrimaryType": "Ice",
+    "SecondaryType": "Flying",
+    "BaseHP": 90,
+    "BaseAttack": 85,
+    "BaseDefense": 100,
+    "BaseSpecialAttack": 95,
+    "BaseSpecialDefense": 125,
+    "BaseSpeed": 85,
+    "CatchRate": 3,
+    "AbilityIds": [
+      "Ability.Pressure"
+    ]
+  },
+  {
+    "Name": "Species.Zapdos",
+    "PrimaryType": "Electric",
+    "SecondaryType": "Flying",
+    "BaseHP": 90,
+    "BaseAttack": 90,
+    "BaseDefense": 85,
+    "BaseSpecialAttack": 125,
+    "BaseSpecialDefense": 90,
+    "BaseSpeed": 100,
+    "CatchRate": 3,
+    "AbilityIds": [
+      "Ability.Pressure"
+    ]
+  },
+  {
+    "Name": "Species.Moltres",
+    "PrimaryType": "Fire",
+    "SecondaryType": "Flying",
+    "BaseHP": 90,
+    "BaseAttack": 100,
+    "BaseDefense": 90,
+    "BaseSpecialAttack": 125,
+    "BaseSpecialDefense": 85,
+    "BaseSpeed": 90,
+    "CatchRate": 3,
+    "AbilityIds": [
+      "Ability.Pressure"
+    ]
+  },
+  {
+    "Name": "Species.Dratini",
+    "PrimaryType": "Dragon",
+    "SecondaryType": "None",
+    "BaseHP": 41,
+    "BaseAttack": 64,
+    "BaseDefense": 45,
+    "BaseSpecialAttack": 50,
+    "BaseSpecialDefense": 50,
+    "BaseSpeed": 50,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.ShedSkin"
+    ]
+  },
+  {
+    "Name": "Species.Dragonair",
+    "PrimaryType": "Dragon",
+    "SecondaryType": "None",
+    "BaseHP": 61,
+    "BaseAttack": 84,
+    "BaseDefense": 65,
+    "BaseSpecialAttack": 70,
+    "BaseSpecialDefense": 70,
+    "BaseSpeed": 70,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.ShedSkin"
+    ]
+  },
+  {
+    "Name": "Species.Dragonite",
+    "PrimaryType": "Dragon",
+    "SecondaryType": "Flying",
+    "BaseHP": 91,
+    "BaseAttack": 134,
+    "BaseDefense": 95,
+    "BaseSpecialAttack": 100,
+    "BaseSpecialDefense": 100,
+    "BaseSpeed": 80,
+    "CatchRate": 45,
+    "AbilityIds": [
+      "Ability.InnerFocus"
+    ]
+  },
+  {
+    "Name": "Species.Mewtwo",
+    "PrimaryType": "Psychic",
+    "SecondaryType": "None",
+    "BaseHP": 106,
+    "BaseAttack": 110,
+    "BaseDefense": 90,
+    "BaseSpecialAttack": 154,
+    "BaseSpecialDefense": 90,
+    "BaseSpeed": 130,
+    "CatchRate": 3,
+    "AbilityIds": [
+      "Ability.Pressure"
+    ]
   }
 ]

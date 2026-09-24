@@ -214,5 +214,401 @@
   {
     "Name": "Species.Diglett",
     "DisplayName": "Diglett"
+  },
+  {
+    "Name": "Species.Dugtrio",
+    "DisplayName": "Dugtrio"
+  },
+  {
+    "Name": "Species.Meowth",
+    "DisplayName": "Meowth"
+  },
+  {
+    "Name": "Species.Persian",
+    "DisplayName": "Persian"
+  },
+  {
+    "Name": "Species.Psyduck",
+    "DisplayName": "Psyduck"
+  },
+  {
+    "Name": "Species.Golduck",
+    "DisplayName": "Golduck"
+  },
+  {
+    "Name": "Species.Mankey",
+    "DisplayName": "Mankey"
+  },
+  {
+    "Name": "Species.Primeape",
+    "DisplayName": "Primeape"
+  },
+  {
+    "Name": "Species.Growlithe",
+    "DisplayName": "Growlithe"
+  },
+  {
+    "Name": "Species.Arcanine",
+    "DisplayName": "Arcanine"
+  },
+  {
+    "Name": "Species.Poliwag",
+    "DisplayName": "Poliwag"
+  },
+  {
+    "Name": "Species.Poliwhirl",
+    "DisplayName": "Poliwhirl"
+  },
+  {
+    "Name": "Species.Poliwrath",
+    "DisplayName": "Poliwrath"
+  },
+  {
+    "Name": "Species.Abra",
+    "DisplayName": "Abra"
+  },
+  {
+    "Name": "Species.Kadabra",
+    "DisplayName": "Kadabra"
+  },
+  {
+    "Name": "Species.Alakazam",
+    "DisplayName": "Alakazam"
+  },
+  {
+    "Name": "Species.Machop",
+    "DisplayName": "Machop"
+  },
+  {
+    "Name": "Species.Machoke",
+    "DisplayName": "Machoke"
+  },
+  {
+    "Name": "Species.Machamp",
+    "DisplayName": "Machamp"
+  },
+  {
+    "Name": "Species.Bellsprout",
+    "DisplayName": "Bellsprout"
+  },
+  {
+    "Name": "Species.Weepinbell",
+    "DisplayName": "Weepinbell"
+  },
+  {
+    "Name": "Species.Victreebel",
+    "DisplayName": "Victreebel"
+  },
+  {
+    "Name": "Species.Tentacool",
+    "DisplayName": "Tentacool"
+  },
+  {
+    "Name": "Species.Tentacruel",
+    "DisplayName": "Tentacruel"
+  },
+  {
+    "Name": "Species.Geodude",
+    "DisplayName": "Geodude"
+  },
+  {
+    "Name": "Species.Graveler",
+    "DisplayName": "Graveler"
+  },
+  {
+    "Name": "Species.Golem",
+    "DisplayName": "Golem"
+  },
+  {
+    "Name": "Species.Ponyta",
+    "DisplayName": "Ponyta"
+  },
+  {
+    "Name": "Species.Rapidash",
+    "DisplayName": "Rapidash"
+  },
+  {
+    "Name": "Species.Slowpoke",
+    "DisplayName": "Slowpoke"
+  },
+  {
+    "Name": "Species.Slowbro",
+    "DisplayName": "Slowbro"
+  },
+  {
+    "Name": "Species.Magnemite",
+    "DisplayName": "Magnemite"
+  },
+  {
+    "Name": "Species.Magneton",
+    "DisplayName": "Magneton"
+  },
+  {
+    "Name": "Species.Farfetchd",
+    "DisplayName": "Farfetch’d"
+  },
+  {
+    "Name": "Species.Doduo",
+    "DisplayName": "Doduo"
+  },
+  {
+    "Name": "Species.Dodrio",
+    "DisplayName": "Dodrio"
+  },
+  {
+    "Name": "Species.Seel",
+    "DisplayName": "Seel"
+  },
+  {
+    "Name": "Species.Dewgong",
+    "DisplayName": "Dewgong"
+  },
+  {
+    "Name": "Species.Grimer",
+    "DisplayName": "Grimer"
+  },
+  {
+    "Name": "Species.Muk",
+    "DisplayName": "Muk"
+  },
+  {
+    "Name": "Species.Shellder",
+    "DisplayName": "Shellder"
+  },
+  {
+    "Name": "Species.Cloyster",
+    "DisplayName": "Cloyster"
+  },
+  {
+    "Name": "Species.Gastly",
+    "DisplayName": "Gastly"
+  },
+  {
+    "Name": "Species.Haunter",
+    "DisplayName": "Haunter"
+  },
+  {
+    "Name": "Species.Gengar",
+    "DisplayName": "Gengar"
+  },
+  {
+    "Name": "Species.Onix",
+    "DisplayName": "Onix"
+  },
+  {
+    "Name": "Species.Drowzee",
+    "DisplayName": "Drowzee"
+  },
+  {
+    "Name": "Species.Hypno",
+    "DisplayName": "Hypno"
+  },
+  {
+    "Name": "Species.Krabby",
+    "DisplayName": "Krabby"
+  },
+  {
+    "Name": "Species.Kingler",
+    "DisplayName": "Kingler"
+  },
+  {
+    "Name": "Species.Voltorb",
+    "DisplayName": "Voltorb"
+  },
+  {
+    "Name": "Species.Electrode",
+    "DisplayName": "Electrode"
+  },
+  {
+    "Name": "Species.Exeggcute",
+    "DisplayName": "Exeggcute"
+  },
+  {
+    "Name": "Species.Exeggutor",
+    "DisplayName": "Exeggutor"
+  },
+  {
+    "Name": "Species.Cubone",
+    "DisplayName": "Cubone"
+  },
+  {
+    "Name": "Species.Marowak",
+    "DisplayName": "Marowak"
+  },
+  {
+    "Name": "Species.Hitmonlee",
+    "DisplayName": "Hitmonlee"
+  },
+  {
+    "Name": "Species.Hitmonchan",
+    "DisplayName": "Hitmonchan"
+  },
+  {
+    "Name": "Species.Lickitung",
+    "DisplayName": "Lickitung"
+  },
+  {
+    "Name": "Species.Koffing",
+    "DisplayName": "Koffing"
+  },
+  {
+    "Name": "Species.Weezing",
+    "DisplayName": "Weezing"
+  },
+  {
+    "Name": "Species.Rhyhorn",
+    "DisplayName": "Rhyhorn"
+  },
+  {
+    "Name": "Species.Rhydon",
+    "DisplayName": "Rhydon"
+  },
+  {
+    "Name": "Species.Chansey",
+    "DisplayName": "Chansey"
+  },
+  {
+    "Name": "Species.Tangela",
+    "DisplayName": "Tangela"
+  },
+  {
+    "Name": "Species.Kangaskhan",
+    "DisplayName": "Kangaskhan"
+  },
+  {
+    "Name": "Species.Horsea",
+    "DisplayName": "Horsea"
+  },
+  {
+    "Name": "Species.Seadra",
+    "DisplayName": "Seadra"
+  },
+  {
+    "Name": "Species.Goldeen",
+    "DisplayName": "Goldeen"
+  },
+  {
+    "Name": "Species.Seaking",
+    "DisplayName": "Seaking"
+  },
+  {
+    "Name": "Species.Staryu",
+    "DisplayName": "Staryu"
+  },
+  {
+    "Name": "Species.Starmie",
+    "DisplayName": "Starmie"
+  },
+  {
+    "Name": "Species.MrMime",
+    "DisplayName": "Mr. Mime"
+  },
+  {
+    "Name": "Species.Scyther",
+    "DisplayName": "Scyther"
+  },
+  {
+    "Name": "Species.Jynx",
+    "DisplayName": "Jynx"
+  },
+  {
+    "Name": "Species.Electabuzz",
+    "DisplayName": "Electabuzz"
+  },
+  {
+    "Name": "Species.Magmar",
+    "DisplayName": "Magmar"
+  },
+  {
+    "Name": "Species.Pinsir",
+    "DisplayName": "Pinsir"
+  },
+  {
+    "Name": "Species.Tauros",
+    "DisplayName": "Tauros"
+  },
+  {
+    "Name": "Species.Magikarp",
+    "DisplayName": "Magikarp"
+  },
+  {
+    "Name": "Species.Lapras",
+    "DisplayName": "Lapras"
+  },
+  {
+    "Name": "Species.Ditto",
+    "DisplayName": "Ditto"
+  },
+  {
+    "Name": "Species.Eevee",
+    "DisplayName": "Eevee"
+  },
+  {
+    "Name": "Species.Vaporeon",
+    "DisplayName": "Vaporeon"
+  },
+  {
+    "Name": "Species.Jolteon",
+    "DisplayName": "Jolteon"
+  },
+  {
+    "Name": "Species.Flareon",
+    "DisplayName": "Flareon"
+  },
+  {
+    "Name": "Species.Porygon",
+    "DisplayName": "Porygon"
+  },
+  {
+    "Name": "Species.Omanyte",
+    "DisplayName": "Omanyte"
+  },
+  {
+    "Name": "Species.Omastar",
+    "DisplayName": "Omastar"
+  },
+  {
+    "Name": "Species.Kabuto",
+    "DisplayName": "Kabuto"
+  },
+  {
+    "Name": "Species.Kabutops",
+    "DisplayName": "Kabutops"
+  },
+  {
+    "Name": "Species.Aerodactyl",
+    "DisplayName": "Aerodactyl"
+  },
+  {
+    "Name": "Species.Snorlax",
+    "DisplayName": "Snorlax"
+  },
+  {
+    "Name": "Species.Articuno",
+    "DisplayName": "Articuno"
+  },
+  {
+    "Name": "Species.Zapdos",
+    "DisplayName": "Zapdos"
+  },
+  {
+    "Name": "Species.Moltres",
+    "DisplayName": "Moltres"
+  },
+  {
+    "Name": "Species.Dratini",
+    "DisplayName": "Dratini"
+  },
+  {
+    "Name": "Species.Dragonair",
+    "DisplayName": "Dragonair"
+  },
+  {
+    "Name": "Species.Dragonite",
+    "DisplayName": "Dragonite"
+  },
+  {
+    "Name": "Species.Mewtwo",
+    "DisplayName": "Mewtwo"
   }
 ]

@@ -271,7 +271,7 @@ bool CheckDisplay(FAutomationTestBase& Test, const UDataTable* Table)
 		{TEXT("Species.Pelipper"), TEXT("Pelipper")},
 		{TEXT("Species.Clefable"), TEXT("Clefable")}, {TEXT("Species.Excadrill"), TEXT("Excadrill")}};
 	bool bValid = Test.TestNotNull(TEXT("Display-name table exists"), Table)
-		&& Test.TestEqual(TEXT("Fifty-four display-name rows"), Table->GetRowNames().Num(), 54);
+		&& Test.TestEqual(TEXT("153 display-name rows"), Table->GetRowNames().Num(), 153);
 	for (const auto& Pair : Expected)
 	{
 		const FBattleDisplayNameTableRow* Row = Table != nullptr
@@ -381,10 +381,10 @@ bool FC10BCatalogEquivalence::RunTest(const FString& Parameters)
 	const FTables ProductionB = ProductionTables(*this);
 	FBattleDefinitionCatalog SourceCatalog, CatalogA, CatalogB;
 	if (!Build(*this, Source, SourceCatalog) || !Build(*this, ProductionA, CatalogA) || !Build(*this, ProductionB, CatalogB)) return false;
-	TestEqual(TEXT("Species inventory"), CatalogA.GetSpeciesForms().Num(), 54);
+	TestEqual(TEXT("Species inventory"), CatalogA.GetSpeciesForms().Num(), 153);
 	TestEqual(TEXT("Nature inventory"), CatalogA.GetNatures().Num(), 25);
 	TestEqual(TEXT("Move inventory"), CatalogA.GetMoves().Num(), 72);
-	TestEqual(TEXT("Ability inventory"), CatalogA.GetAbilities().Num(), 30);
+	TestEqual(TEXT("Ability inventory"), CatalogA.GetAbilities().Num(), 79);
 	TestEqual(TEXT("Item inventory"), CatalogA.GetItems().Num(), 14);
 	TestEqual(TEXT("Condition inventory"), CatalogA.GetConditions().Num(), 40);
 	CheckDisplay(*this, Source.Display);

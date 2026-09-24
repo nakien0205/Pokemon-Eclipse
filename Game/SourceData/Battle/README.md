@@ -108,9 +108,16 @@ display_names
 move_presentations
 runtime_scenario
 
+National Dex 51-150 Part 1 import profile (`dex_part1`):
+species_forms
+abilities
+display_names
+
+Next-Battle debug foundation import profile (`debug_learnsets`):
+move_learnsets
+
 Validate-only in this importer:
 type_chart
-move_learnsets
 ```
 
 Select the Step 1 profile with `C10B_IMPORT_PROFILE=step1`. The default
@@ -127,8 +134,19 @@ Espathra), 72 executable moves, 20 move presentations, and six exact four-move
 loadouts. All five tables use the existing transient preparation, verified
 backups, single save, post-save equality, and rollback boundary.
 
-`move_learnsets.json` is validated but never imported into a DataTable. Its
-54 USUM rows retain 762 level-up and 13 evolution acquisition facts. Move IDs
+`move_learnsets.json` is validated by every profile but imported only by
+`C10B_IMPORT_PROFILE=debug_learnsets` into `DT_BattleMoveLearnsets`. Its
+first import creates the table; a failed run removes that newly created asset,
+and explicit binary restore removes it when the recorded baseline had none.
+Existing tables restore from their verified backups. Its
+153 USUM rows contain 2,380 level-up and 40 evolution acquisition facts. The
+National Dex 51-150 expansion adds 99 rows and retains the existing Gyarados
+row, giving exactly 100 species in that range. The same expansion brings the
+species and display-name catalogs to 153 rows and ability identities to 79.
+The pinned extraction commit and CSV/source hashes are recorded in
+`dex_051_150_provenance.json`; rerun `generate_dex_051_150.py` to verify or
+regenerate the range. `C10B_IMPORT_PROFILE=dex_part1` refreshes only the three
+named catalog DataTables. Move IDs
 need not be executable yet; assigned scenario moves must be both executable
 and present in that species' acquisition facts. Level-up entries keep their
 nondecreasing level and contiguous authored order; evolution entries have a
@@ -136,6 +154,10 @@ separate contiguous order. Repeated moves at different levels remain valid.
 This prototype adds no leveling, evolution, reminder, TM/HM, or learnset runtime
 service. A later level-gain consumer uses `oldLevel < Level <= newLevel`, while
 a successful evolution uses the new species' evolution entries in order.
+The separate next-Battle debug menu reads the cooked learnset table to filter
+four editable move slots. It offers any USUM level-up/evolution acquisition
+with a current executable definition and authored move presentation, regardless
+of the selected debug level. It does not grant or execute new move effects.
 
 Select `C10B_IMPORT_PROFILE=step3` for the item-presentation and runtime-scenario
 tables. The current Step 8 playable inventory uses this profile for Hyper

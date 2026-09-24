@@ -50,32 +50,36 @@ STEP4_IMPORT_FAMILIES = (
     "display_names",
     "runtime_scenario",
 )
-IMPORTABLE_FAMILIES = MUTABLE_FAMILIES + ("move_presentations", "item_presentations", "runtime_scenario")
+IMPORTABLE_FAMILIES = MUTABLE_FAMILIES + ("move_presentations", "item_presentations", "runtime_scenario", "move_learnsets")
 STEP5_IMPORT_FAMILIES = (
     "species_forms", "moves", "display_names", "move_presentations", "runtime_scenario",
 )
-VALIDATE_ONLY_FAMILIES = ("type_chart", "move_learnsets")
+DEX_PART1_IMPORT_FAMILIES = ("species_forms", "abilities", "display_names")
+DEBUG_LEARNSETS_IMPORT_FAMILIES = ("move_learnsets",)
+VALIDATE_ONLY_FAMILIES = ("type_chart",)
 APPROVED_IMPORT_PROFILES = (
     MUTABLE_FAMILIES,
     STEP1_IMPORT_FAMILIES,
     STEP3_IMPORT_FAMILIES,
     STEP4_IMPORT_FAMILIES,
     STEP5_IMPORT_FAMILIES,
+    DEX_PART1_IMPORT_FAMILIES,
+    DEBUG_LEARNSETS_IMPORT_FAMILIES,
 )
 EXPECTED_COUNTS = MappingProxyType(
     {
-        "species_forms": 54,
+        "species_forms": 153,
         "natures": 25,
         "moves": 72,
-        "abilities": 30,
+        "abilities": 79,
         "items": 14,
         "conditions": 40,
         "type_chart": 18,
-        "display_names": 54,
+        "display_names": 153,
         "move_presentations": 20,
         "item_presentations": 3,
         "runtime_scenario": 1,
-        "move_learnsets": 54,
+        "move_learnsets": 153,
     }
 )
 ACCEPTED_C10A_HASHES = MappingProxyType(
@@ -122,6 +126,14 @@ ACCEPTED_STEP8_HASHES = MappingProxyType(
         "runtime_scenario": "94365EFB81591448B3690E072857D0E52BEA037FE9E53279B075138A1E7D3A70",
     }
 )
+ACCEPTED_DEX_PART1_HASHES = MappingProxyType(
+    {
+        "species_forms": "FB6ED3EBE694A187F9E9891900651972DC56A9E7A17135325610B01BFC30884F",
+        "abilities": "4FA501009ACF964260F5AEC119080187A6C6CF49F1C6F519A811D29B6F80E66A",
+        "display_names": "193E9CCC406683911534B05DF79F2F28949E3BFCBC35F1A509C34F567131BFF1",
+        "move_learnsets": "42780CD36A035A909739C3E304C31F1B4C5CB369EC2CF9B6C5FB13F1362DFE56",
+    }
+)
 ACCEPTED_SOURCE_HASHES = MappingProxyType(
     {
         **ACCEPTED_C10A_HASHES,
@@ -130,6 +142,7 @@ ACCEPTED_SOURCE_HASHES = MappingProxyType(
         **ACCEPTED_STEP4_HASHES,
         **ACCEPTED_STEP5_HASHES,
         **ACCEPTED_STEP8_HASHES,
+        **ACCEPTED_DEX_PART1_HASHES,
     }
 )
 ACCEPTED_PINNED_MANIFEST_SHA256 = (
@@ -1028,8 +1041,8 @@ def _validate_learnsets(
                             _diag(items, "move_learnsets", name, f"{field}.Level", "order.invalid", "Level-up entries must have nondecreasing levels.")
                         previous_level = level
     if seen != species_ids:
-        _diag(items, "move_learnsets", "document", "SpeciesFormId", "reference.mismatch", "Learnsets must cover exactly the 54 retained species.")
-    for family, expected in (("LevelUpMoves", 762), ("EvolutionMoves", 13)):
+        _diag(items, "move_learnsets", "document", "SpeciesFormId", "reference.mismatch", "Learnsets must cover exactly the 153 retained species.")
+    for family, expected in (("LevelUpMoves", 2380), ("EvolutionMoves", 40)):
         if counts[family] != expected:
             _diag(items, "move_learnsets", "document", family, "count.mismatch", f"Expected exactly {expected} acquisition facts.")
 

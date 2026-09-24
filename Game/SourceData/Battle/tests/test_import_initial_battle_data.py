@@ -202,7 +202,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
             importer.STEP1_IMPORT_FAMILIES,
         )
         self.assertEqual(
-            ("type_chart", "move_learnsets"),
+            ("type_chart",),
             importer.VALIDATE_ONLY_FAMILIES,
         )
         self.assertTrue(
@@ -292,6 +292,29 @@ class ImportInitialBattleDataTests(unittest.TestCase):
                 )
             self.assertEqual(b"unchanged", validate_only.read_bytes())
 
+    def test_binary_restore_removes_only_a_new_debug_learnset_table(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            backups = root / "asset-backups"
+            backups.mkdir()
+            created = root / "DT_BattleMoveLearnsets.uasset"
+            retained = root / "DT_InitialBattleSpeciesForms.uasset"
+            created.write_bytes(b"partial import")
+            retained.write_bytes(b"modified existing table")
+            (backups / created.name).write_bytes(b"blank new table")
+            (backups / retained.name).write_bytes(b"original existing table")
+            families = ("move_learnsets", "species_forms")
+            targets = {"move_learnsets": created, "species_forms": retained}
+            expected = {
+                family: {"sha256": importer._sha256(backups / target.name)}
+                for family, target in targets.items()
+            }
+            importer._restore_verified_binary_files(
+                backups, expected, targets, families, ("move_learnsets",)
+            )
+            self.assertFalse(created.exists())
+            self.assertEqual(b"original existing table", retained.read_bytes())
+
     def test_success_saves_exactly_the_seven_approved_tables(self):
         service = FakeTableService()
         outcome = self.run_import(service)
@@ -362,7 +385,8 @@ class ImportInitialBattleDataTests(unittest.TestCase):
     def test_step5_profile_saves_exactly_five_tables_and_excludes_learnsets(self):
         expected = ("species_forms", "moves", "display_names", "move_presentations", "runtime_scenario")
         self.assertEqual(expected, importer.STEP5_IMPORT_FAMILIES)
-        self.assertNotIn("move_learnsets", importer.TABLE_SPECS)
+        self.assertIn("move_learnsets", importer.TABLE_SPECS)
+        self.assertNotIn("move_learnsets", expected)
         with mock.patch.dict(importer.os.environ, {"C10B_IMPORT_PROFILE": "step5"}):
             self.assertEqual(expected, importer.selected_import_families())
         service = FakeTableService()
@@ -373,8 +397,45 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(list(expected), [table.family for table in service.save_calls[0]])
         for family in ("species_forms", "display_names"):
             names = service.get_row_names(service.tables[importer.TABLE_SPECS[family].asset_path])
-            self.assertEqual(54, len(names))
+            self.assertEqual(153, len(names))
             self.assertNotIn("species.espathra", names)
+
+    def test_dex_part1_profile_saves_only_three_catalog_tables(self):
+        expected = ("species_forms", "abilities", "display_names")
+        self.assertEqual(expected, importer.DEX_PART1_IMPORT_FAMILIES)
+        with mock.patch.dict(importer.os.environ, {"C10B_IMPORT_PROFILE": "dex_part1"}):
+            self.assertEqual(expected, importer.selected_import_families())
+        service = FakeTableService()
+        outcome = self.run_import(service, expected)
+        self.assertTrue(outcome.validation_result.is_valid)
+        self.assertEqual(list(expected), service.live_fills)
+        self.assertEqual(1, len(service.save_calls))
+        self.assertEqual(list(expected), [table.family for table in service.save_calls[0]])
+        for family, count in (("species_forms", 153), ("abilities", 79), ("display_names", 153)):
+            path = importer.TABLE_SPECS[family].asset_path
+            self.assertEqual(count, len(service.get_row_names(service.tables[path])))
+
+    def test_debug_learnsets_profile_imports_only_cooked_learnsets(self):
+        expected = ("move_learnsets",)
+        self.assertEqual(expected, importer.DEBUG_LEARNSETS_IMPORT_FAMILIES)
+        with mock.patch.dict(importer.os.environ, {"C10B_IMPORT_PROFILE": "debug_learnsets"}):
+            self.assertEqual(expected, importer.selected_import_families())
+        service = FakeTableService()
+        outcome = self.run_import(service, expected)
+        self.assertTrue(outcome.validation_result.is_valid)
+        self.assertEqual(["move_learnsets"], service.live_fills)
+        self.assertEqual(1, len(service.save_calls))
+        self.assertEqual(153, len(service.get_row_names(
+            service.tables[importer.TABLE_SPECS["move_learnsets"].asset_path])))
+
+    def test_debug_learnsets_failed_live_fill_restores_the_table(self):
+        service = FakeTableService(live_failure="move_learnsets")
+        with self.assertRaises(importer.ImportFailure):
+            self.run_import(service, importer.DEBUG_LEARNSETS_IMPORT_FAMILIES)
+        self.assertEqual([], service.save_calls)
+        self.assertEqual(["move_learnsets"], service.restore_fills)
+        path = importer.TABLE_SPECS["move_learnsets"].asset_path
+        self.assertEqual(service.original_rows[path], service.tables[path].rows)
 
     def test_step5_preparation_and_live_fill_failures_are_atomic(self):
         families = importer.STEP5_IMPORT_FAMILIES

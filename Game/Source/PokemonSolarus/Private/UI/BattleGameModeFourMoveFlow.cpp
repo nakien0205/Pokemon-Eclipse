@@ -4,6 +4,7 @@
 #include "Battle/BattleEngine.h"
 #include "Battle/BattleEvent.h"
 #include "Battle/BattleSnapshot.h"
+#include "UI/BattleDebugReturnTravelOption.h"
 #include "UI/BattleHUDDisplayState.h"
 #include "UI/BattleHUDWidget.h"
 #include "UI/BattleMoveSelectorState.h"
@@ -681,12 +682,16 @@ bool ABattleGameMode::TryPresentTerminalState(
 			static_cast<int32>(Snapshot.GetOutcome()));
 		return false;
 	}
+	const bool bOfferDebugReturn =
+		BattleDebugReturnTravelOption::ShouldOfferReturn(
+			Snapshot.GetOutcome(), OptionsString);
 	if (!HUD->PresentBattleStatusText(ResultText))
 	{
 		OutError = TEXT("The Battle HUD rejected the terminal result text.");
 		return false;
 	}
 
+	bDebugBattleReturnReady = bOfferDebugReturn;
 	ResetPresentedRequest();
 	UE_LOG(LogBattleGameModeFourMoveFlow, Log,
 		TEXT("Completed the playable Battle with outcome %d."),
@@ -699,6 +704,7 @@ void ABattleGameMode::FailBattleRuntime(const FString& Error)
 	CancelPokemonTransition();
 	bBattleRuntimeFailed = true;
 	ResetPresentedRequest();
+	ReportPendingDebugStartupFailure(Error);
 	UE_LOG(LogBattleGameModeFourMoveFlow, Error,
 		TEXT("Battle runtime advancement stopped: %s"), *Error);
 
@@ -724,6 +730,7 @@ void ABattleGameMode::FailBattleRuntime(
 	CancelPokemonTransition();
 	bBattleRuntimeFailed = true;
 	ResetPresentedRequest();
+	ReportPendingDebugStartupFailure(Error.Diagnostic);
 	UE_LOG(LogBattleGameModeFourMoveFlow, Error,
 		TEXT("Battle Step 1 advancement stopped: %s"),
 		*Error.Diagnostic);

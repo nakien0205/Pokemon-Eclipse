@@ -213,18 +213,40 @@ class BattleSourceValidationTests(unittest.TestCase):
         self.assertTrue(result.is_valid, result.diagnostics)
         self.assertEqual(("species_forms", "moves", "display_names", "move_presentations", "runtime_scenario"), result.import_families)
         docs = self.valid_documents
-        self.assertEqual((54, 72, 20, 54), tuple(len(docs[f]) for f in ("species_forms", "moves", "move_presentations", "move_learnsets")))
+        self.assertEqual((153, 72, 20, 153), tuple(len(docs[f]) for f in ("species_forms", "moves", "move_presentations", "move_learnsets")))
         learnsets = docs["move_learnsets"]
-        self.assertEqual(762, sum(len(r["LevelUpMoves"]) for r in learnsets))
-        self.assertEqual(13, sum(len(r["EvolutionMoves"]) for r in learnsets))
+        self.assertEqual(2380, sum(len(r["LevelUpMoves"]) for r in learnsets))
+        self.assertEqual(40, sum(len(r["EvolutionMoves"]) for r in learnsets))
         facts = {e["MoveId"] for r in learnsets for f in ("LevelUpMoves", "EvolutionMoves") for e in r[f]}
-        self.assertEqual(228, len(facts))
+        self.assertEqual(453, len(facts))
         original_moves = {r["Name"] for r in docs["moves"][:62]}
-        self.assertEqual(190, len(facts - original_moves))
-        self.assertEqual(180, len(facts - {r["Name"] for r in docs["moves"]}))
-        for family in validation.ACCEPTED_STEP5_HASHES:
+        self.assertEqual(401, len(facts - original_moves))
+        self.assertEqual(391, len(facts - {r["Name"] for r in docs["moves"]}))
+        for family in validation.ACCEPTED_SOURCE_HASHES:
             digest = validation.ACCEPTED_SOURCE_HASHES[family]
             self.assertEqual(digest, hashlib.sha256(self.valid_raw_documents[family]).hexdigest().upper())
+
+    def test_dex_part1_range_regular_abilities_and_evolution_facts(self):
+        result = self.validate(families=validation.DEX_PART1_IMPORT_FAMILIES)
+        self.assertTrue(result.is_valid, result.diagnostics)
+        self.assertEqual(validation.DEX_PART1_IMPORT_FAMILIES, result.import_families)
+        docs = self.valid_documents
+        provenance_path = BATTLE_SOURCE / "dex_051_150_provenance.json"
+        provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
+        range_ids = provenance["national_dex_species_ids"]
+        self.assertEqual(100, len(range_ids))
+        self.assertEqual(100, len(set(range_ids)))
+        self.assertEqual("Species.Dugtrio", range_ids[0])
+        self.assertEqual("Species.Mewtwo", range_ids[-1])
+        species = {row["Name"]: row for row in docs["species_forms"]}
+        learnsets = {row["SpeciesFormId"]: row for row in docs["move_learnsets"]}
+        self.assertTrue(set(range_ids).issubset(species))
+        self.assertTrue(set(range_ids).issubset(learnsets))
+        self.assertEqual(99, len(set(range_ids) - {row["Name"] for row in docs["species_forms"][:54]}))
+        for name in ("Species.Koffing", "Species.Weezing"):
+            self.assertEqual(["Ability.Levitate"], species[name]["AbilityIds"])
+        self.assertEqual([{"Order": 0, "MoveId": "Move.SandTomb"}], learnsets["Species.Dugtrio"]["EvolutionMoves"])
+        self.assertEqual([], learnsets["Species.Ditto"]["EvolutionMoves"])
 
     def test_learnset_schema_and_identity_fail_with_precise_diagnostics(self):
         cases = [
@@ -295,12 +317,19 @@ class BattleSourceValidationTests(unittest.TestCase):
                     result = self.validate(lambda d: d["move_presentations"][index].__setitem__(field, "Wrong"))
                     self.assertIn("text.mismatch", self.codes(result))
 
-    def test_learnsets_are_validate_only_and_step5_order_is_fixed(self):
+    def test_learnsets_require_their_own_import_profile_and_step5_order_is_fixed(self):
         result = self.validate(families=validation.STEP5_IMPORT_FAMILIES + ("move_learnsets",))
-        self.assertIn("allowlist.validate_only", self.codes(result))
+        self.assertIn("allowlist.incomplete", self.codes(result))
         self.assertIn("allowlist.incomplete", self.codes(self.validate(families=tuple(reversed(validation.STEP5_IMPORT_FAMILIES)))))
         result = self.validate(raw_mutate=lambda raw: raw.__setitem__("move_learnsets", raw["move_learnsets"] + b" "))
         self.assertIn("hash.mismatch", self.codes(result))
+
+    def test_debug_learnsets_profile_is_the_only_learnset_import(self):
+        profile = validation.DEBUG_LEARNSETS_IMPORT_FAMILIES
+        self.assertEqual(("move_learnsets",), profile)
+        self.assertTrue(self.validate(families=profile).is_valid)
+        self.assertNotIn("move_learnsets", validation.STEP5_IMPORT_FAMILIES)
+        self.assertNotIn("move_learnsets", validation.DEX_PART1_IMPORT_FAMILIES)
 
     def test_case_folded_duplicate_is_rejected(self):
         result = self.validate(

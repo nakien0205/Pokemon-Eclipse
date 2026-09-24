@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Battle/BattleRuntimeSource.h"
+#include "Battle/BattleDebugNextBattleSelection.h"
 
 class UDataTable;
 
@@ -10,7 +11,9 @@ class FBattleDataTableRuntimeSource final : public IBattleRuntimeSource
 {
 public:
 	/** Stores the soft reference used to load the runtime scenario on demand. */
-	explicit FBattleDataTableRuntimeSource(TSoftObjectPtr<UDataTable> InRuntimeTable);
+	explicit FBattleDataTableRuntimeSource(
+		TSoftObjectPtr<UDataTable> InRuntimeTable,
+		TOptional<FBattleDebugNextBattleSelection> InDebugSelection = {});
 
 	virtual bool TryCreateInitialBattle(
 		FBattleRuntimeBundle& OutBundle,
@@ -23,4 +26,5 @@ public:
 
 private:
 	TSoftObjectPtr<UDataTable> RuntimeTable;
+	TOptional<FBattleDebugNextBattleSelection> DebugSelection;
 };
