@@ -142,6 +142,7 @@ Codex never starts or inspects PIE. The owner should:
 
 Report the observed result for each step and the relevant log error on failure.
 
-**Prior owner acceptance:** The owner reported **PIE Pass** on 2026-09-24 for
-the debug Battle win/loss return flow before this menu redesign. The redesigned
-sheet has not yet received owner PIE acceptance.
+**Owner acceptance:** The owner reported **PIE Pass** on 2026-09-25 for the
+redesigned debug menu and SvS flow, including the Team selector label fix. The
+owner also reported **PIE Pass** on 2026-09-24 for the debug Battle win/loss
+return flow.
