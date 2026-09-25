@@ -42,7 +42,9 @@ bool ABattleGameMode::TryOpenBattleBag(FString& OutError)
 	FBattleBagProjection Projection;
 	if (!FBattlePresentationAdapter::TryBuildBagProjection(
 		Snapshot, Request, *BattleDisplayNames, *BattleItemDisplays,
-		PlayerBattleDisplayOrder,
+		Request.GetDecisionOwnerTrainerId() == LocalTrainerId
+			? TConstArrayView<FBattlerId>(PlayerBattleDisplayOrder)
+			: TConstArrayView<FBattlerId>(),
 		Projection, OutError))
 	{
 		return false;
@@ -103,7 +105,8 @@ bool ABattleGameMode::TryResolveBagUse(
 	}
 	const FBattleObservedBattler* SelectedTarget =
 		Snapshot.FindObservedBattler(Intent.TargetBattlerId);
-	if (!SelectedTarget || SelectedTarget->TrainerId != LocalTrainerId
+	if (!SelectedTarget
+		|| SelectedTarget->TrainerId != Request.GetDecisionOwnerTrainerId()
 		|| !SelectedTarget->bPartySlotVisible
 		|| SelectedTarget->PartySlotId != Intent.PartySlotId)
 	{
@@ -137,66 +140,91 @@ bool ABattleGameMode::TryResolveBagUse(
 		OutError = TEXT("BattleEngine rejected the current allowed Bag decision.");
 		return false;
 	}
-	const FBattleOpponentPolicyResult OpponentResult =
-		BattleEngine->RunSingleOpponentStrategicPolicy();
-	if (OpponentResult.GetStatus() != EBattleOpponentPolicyStatus::Accepted
-		|| !OpponentResult.GetAcceptedResolution().IsSet()
-		|| !OpponentResult.GetAcceptedResolution()->WasAccepted()
-		|| !BattleEngine->GetPendingDecisionRequests().IsEmpty()
+	if (bSelfVsSelfDebugBattle)
+	{
+		if (!TryPresentNextSelfVsSelfDecision(OutError)) return false;
+		if (BattleEngine->GetSnapshot().GetPhase() == EBattlePhase::Selecting)
+		{
+			return true;
+		}
+	}
+	else
+	{
+		const FBattleOpponentPolicyResult OpponentResult =
+			BattleEngine->RunSingleOpponentStrategicPolicy();
+		if (OpponentResult.GetStatus() != EBattleOpponentPolicyStatus::Accepted
+			|| !OpponentResult.GetAcceptedResolution().IsSet()
+			|| !OpponentResult.GetAcceptedResolution()->WasAccepted())
+		{
+			OutError = TEXT("The opponent policy did not lock the Battle Bag turn.");
+			return false;
+		}
+	}
+	if (!BattleEngine->GetPendingDecisionRequests().IsEmpty()
 		|| BattleEngine->GetSnapshot().GetPhase() != EBattlePhase::Locked)
 	{
-		OutError = TEXT("The opponent policy did not lock the Battle Bag turn.");
+		OutError = TEXT("The Battle Bag decisions did not lock the turn.");
 		return false;
 	}
 
 	ResetPresentedRequest();
-	const FBattleResolution ActionStart = BattleEngine->BeginNextLockedAction();
-	const TOptional<FBattleLockedAction> CurrentAction =
-		BattleEngine->GetCurrentLockedAction();
-	if (!ActionStart.WasAccepted() || !CurrentAction.IsSet()
-		|| CurrentAction->Decision.GetActionKind() != EBattleActionKind::Bag)
+	return TryContinueFightTurnAfterFeedback(OutError);
+}
+
+bool ABattleGameMode::TryPresentCurrentBagAction(FString& OutError)
+{
+	OutError.Reset();
+	UBattleHUDWidget* HUD = BoundBattleHUD.Get();
+	const TOptional<FBattleLockedAction> CurrentAction = BattleEngine
+		? BattleEngine->GetCurrentLockedAction() : TOptional<FBattleLockedAction>();
+	if (!HUD || !CurrentAction.IsSet()
+		|| CurrentAction->Decision.GetActionKind() != EBattleActionKind::Bag
+		|| !BattleDisplayNames.IsValid() || !BattleItemDisplays.IsValid())
 	{
-		OutError = TEXT("The player's locked Battle Bag action could not begin first.");
+		OutError = TEXT("The current locked Bag action cannot be presented.");
 		return false;
 	}
-
+	const FBattleDecision& Decision = CurrentAction->Decision;
 	const FBattleResolution ItemResolution = BattleEngine->ExecuteCurrentBagItem();
 	if (!ItemResolution.WasAccepted())
 	{
 		OutError = TEXT("The current Battle Bag transaction was rejected.");
 		return false;
 	}
-	const FBattleSnapshot AfterSnapshot =
-		BattleEngine->GetSnapshotForObserver(LocalTrainerId);
-	const FBattleObservedBattler* Target =
-		AfterSnapshot.FindObservedBattler(Intent.TargetBattlerId);
+	const FBattleSnapshot AfterSnapshot = BattleEngine->GetSnapshotForObserver(
+		Decision.GetDecisionOwnerTrainerId());
+	const FBattleObservedBattler* Target = AfterSnapshot.GetObservedBattlers().FindByPredicate(
+		[&Decision](const FBattleObservedBattler& Candidate)
+		{
+			return Candidate.TrainerId == Decision.GetDecisionOwnerTrainerId()
+				&& Candidate.PartySlotId == Decision.GetItemPartyTargetId();
+		});
 	FText TargetName;
-	if (!AfterSnapshot.IsValid() || !Target
+	if (!AfterSnapshot.IsValid() || !Target || !Target->BattlerId.IsValid()
 		|| !BattleDisplayNames->TryResolveSpeciesName(Target->SpeciesFormId, TargetName))
 	{
 		OutError = TEXT("The post-item HP projection could not be presented.");
 		return false;
 	}
-	if (CurrentAction->Decision.GetItemId() != Intent.ItemId)
-	{
-		OutError = TEXT("The resolved Bag action does not match the selected item.");
-		return false;
-	}
 	FBattleBagUseFeedbackPresentation Feedback;
 	if (!BattleBagUseFeedback::TryBuild(
-			CurrentAction->Decision.GetItemId(), Intent.TargetBattlerId, TargetName,
+			Decision.GetItemId(), Target->BattlerId, TargetName,
 			*BattleItemDisplays, ItemResolution.GetEvents(), Feedback, OutError))
 	{
 		return false;
 	}
-	if (Feedback.bAnimateHP
-		&& Intent.TargetBattlerId == DisplayedPlayerBattlerId
+	if (Feedback.bAnimateHP && Target->BattlerId == DisplayedPlayerBattlerId
 		&& !HUD->AnimatePlayerHPTo(Target->CurrentHP, Target->MaxHP, 0.25f))
 	{
 		OutError = TEXT("The healed active Pokemon's HP could not be presented.");
 		return false;
 	}
-
+	if (Feedback.bAnimateHP && Target->BattlerId == DisplayedOpponentBattlerId
+		&& !HUD->AnimateOpponentHPTo(Target->CurrentHP, Target->MaxHP, 0.25f))
+	{
+		OutError = TEXT("The healed opponent Pokemon's HP could not be presented.");
+		return false;
+	}
 	if (!HUD->BeginBagUseFeedback(Feedback.Message))
 	{
 		OutError = TEXT("The Battle HUD could not enter item-use feedback.");
@@ -204,7 +232,6 @@ bool ABattleGameMode::TryResolveBagUse(
 	}
 	bAwaitingBagUseFeedback = true;
 	UE_LOG(LogBattleGameModeBagFlow, Log,
-		TEXT("Presented resolved Bag feedback: %s"),
-		*Feedback.Message.ToString());
+		TEXT("Presented resolved Bag feedback: %s"), *Feedback.Message.ToString());
 	return true;
 }

@@ -1,6 +1,7 @@
 #include "BattlePokemonIconResolver.h"
 
 #include "Engine/Texture2D.h"
+#include "Misc/PackageName.h"
 
 namespace BattlePokemonIconResolver
 {
@@ -37,6 +38,11 @@ namespace BattlePokemonIconResolver
 		const FString AssetName = MakeIconAssetName(SpeciesFormId);
 		const FString AssetPath = FString::Printf(
 			TEXT("/Game/Art/PokemonIcon/%s.%s"), *AssetName, *AssetName);
+		if (!FPackageName::DoesPackageExist(FString::Printf(
+			TEXT("/Game/Art/PokemonIcon/%s"), *AssetName)))
+		{
+			return nullptr;
+		}
 		return LoadObject<UTexture2D>(nullptr, *AssetPath);
 	}
 }

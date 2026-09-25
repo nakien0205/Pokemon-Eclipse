@@ -1,0 +1,6 @@
+[
+  {
+    "Name": "Move.AllySwitch",
+    "Reason": "Ally Switch is unavailable in Single Battle: it needs another active ally to switch places with."
+  }
+]

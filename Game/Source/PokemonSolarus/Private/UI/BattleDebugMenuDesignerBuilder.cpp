@@ -5,7 +5,9 @@
 #include "Components/Button.h"
 #include "Components/Border.h"
 #include "Components/ComboBoxString.h"
+#include "Components/EditableTextBox.h"
 #include "Components/HorizontalBox.h"
+#include "Components/Image.h"
 #include "Components/ScrollBox.h"
 #include "Components/SizeBox.h"
 #include "Components/SpinBox.h"
@@ -15,6 +17,7 @@
 #include "Kismet2/BlueprintEditorUtils.h"
 #include "Brushes/SlateColorBrush.h"
 #include "WidgetBlueprint.h"
+#include "UI/BattleDebugPokemonSlotWidget.h"
 
 namespace BattleDebugMenuDesignerBuilderPrivate
 {

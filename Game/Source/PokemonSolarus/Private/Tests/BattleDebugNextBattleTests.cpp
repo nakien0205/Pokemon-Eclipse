@@ -10,6 +10,14 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Components/ComboBoxString.h"
+#include "Components/Button.h"
+#include "Components/EditableTextBox.h"
+#include "Components/Image.h"
+#include "Components/ScrollBox.h"
+#include "Components/SizeBox.h"
+#include "Components/TextBlock.h"
+#include "Framework/Application/SlateApplication.h"
+#include "InputCoreTypes.h"
 #include "HAL/FileManager.h"
 #include "ImageUtils.h"
 #include "Kismet/GameplayStatics.h"
@@ -20,10 +28,13 @@
 #include "Slate/WidgetRenderer.h"
 #include "Tests/AutomationCommon.h"
 #include "UI/BattleDebugMenuWidget.h"
+#include "UI/BattleDebugPokemonSlotWidget.h"
+#include "UI/BattleDebugSearchOptionWidget.h"
 #include "UI/BattleDebugMenuSettings.h"
 #include "UI/BattleDebugReturnTravelOption.h"
 #include "UI/BattleGameMode.h"
 #include "UI/BattleNextBattleDebugSubsystem.h"
+#include "Widgets/SWindow.h"
 
 class FBattleDebugNextBattleGameModeTestFixture
 {
@@ -205,6 +216,24 @@ bool FBattleDebugNextBattleCatalogAndRevisionTest::RunTest(const FString&)
 		Debug->TryGetEligibleMoves(FName(TEXT("Species.Dugtrio")), Moves, Error));
 	TestTrue(TEXT("Earthquake is available independent of selected level"),
 		Moves.Contains(FName(TEXT("Move.Earthquake"))));
+	TestTrue(TEXT("Psyduck has the newly executable USUM Hydro Pump"),
+		Debug->TryGetEligibleMoves(FName(TEXT("Species.Psyduck")), Moves, Error));
+	TestTrue(TEXT("Hydro Pump is available with authored presentation"),
+		Moves.Contains(FName(TEXT("Move.HydroPump")))
+		&& Debug->GetMoveLabel(FName(TEXT("Move.HydroPump"))) == TEXT("Hydro Pump"));
+	const FString AllySwitchReason = TEXT(
+		"Ally Switch is unavailable in Single Battle: it needs another active ally to switch places with.");
+	for (const FName SpeciesId : {FName(TEXT("Species.Kadabra")), FName(TEXT("Species.Alakazam"))})
+	{
+		TestFalse(TEXT("Kadabra and Alakazam have no executable learned move"),
+			Debug->TryGetEligibleMoves(SpeciesId, Moves, Error));
+		TestFalse(TEXT("Ally Switch is never offered"),
+			Moves.Contains(FName(TEXT("Move.AllySwitch"))));
+		FString Summary;
+		TestTrue(TEXT("Explicit Single Battle reason is available"),
+			Debug->TryGetSpeciesExclusionSummary(SpeciesId, Summary, Error));
+		TestEqual(TEXT("Explicit reason is exact"), Summary, AllySwitchReason);
+	}
 	TestFalse(TEXT("A zero-supported-move species is unavailable"),
 		Debug->TryGetEligibleMoves(FName(TEXT("Species.Clefable")), Moves, Error));
 	TestTrue(TEXT("Unavailable reason is visible to the widget"), !Error.IsEmpty());
@@ -226,6 +255,22 @@ bool FBattleDebugNextBattleCatalogAndRevisionTest::RunTest(const FString&)
 	TestEqual(TEXT("Failed Arm leaves revision unchanged"), PreservedRevision, Revision);
 	TestEqual(TEXT("Failed Arm leaves the supported move"),
 		Snapshot.Player.Members[0].MoveSlot3, FName(TEXT("Move.Earthquake")));
+	Selection = OneEach();
+	Selection.Player.Members[0].MoveSlot3 = FName(TEXT("Move.AllySwitch"));
+	TestFalse(TEXT("Ally Switch cannot be armed directly"), Debug->TryArm(Selection, Error));
+	TestEqual(TEXT("Direct rejection shows the explicit reason"), Error, AllySwitchReason);
+	TestTrue(TEXT("Rejected exclusion preserves armed choice"), Debug->Peek(Snapshot, PreservedRevision));
+	TestEqual(TEXT("Rejected exclusion preserves revision"), PreservedRevision, Revision);
+	TestEqual(TEXT("Rejected exclusion preserves equipped move"),
+		Snapshot.Player.Members[0].MoveSlot3, FName(TEXT("Move.Earthquake")));
+	UDataTable* SavedExclusions = Debug->SingleBattleMoveExclusionsTable;
+	Debug->SingleBattleMoveExclusionsTable = nullptr;
+	TestFalse(TEXT("Missing exclusion table fails closed"),
+		Debug->TryGetEligibleMoves(FName(TEXT("Species.Dugtrio")), Moves, Error));
+	Debug->SingleBattleMoveExclusionsTable = Debug->MovesTable;
+	TestFalse(TEXT("Wrong exclusion row type fails closed"),
+		Debug->TryGetEligibleMoves(FName(TEXT("Species.Dugtrio")), Moves, Error));
+	Debug->SingleBattleMoveExclusionsTable = SavedExclusions;
 	Debug->ReportFailedStartupIfRevision(Revision, TEXT("test startup failure"));
 	TestTrue(TEXT("A failed startup explains that the same setup remains armed"),
 		Debug->GetLastStartupError().Contains(TEXT("test startup failure")));
@@ -427,15 +472,364 @@ bool FBattleDebugNextBattleDesignerAssetTest::RunTest(const FString&)
 	{
 		return false;
 	}
-	for (const TCHAR* Name : {TEXT("SideBox"), TEXT("MemberBox"), TEXT("SpeciesBox"),
-		TEXT("LevelBox"), TEXT("AbilityBox"), TEXT("Move1Box"), TEXT("Move2Box"),
-		TEXT("Move3Box"), TEXT("Move4Box"), TEXT("AddButton"),
-		TEXT("RemoveButton"), TEXT("ArmButton"), TEXT("StartBattleButton"), TEXT("ClearButton"),
-		TEXT("CloseButton"), TEXT("StatusText")})
+	for (const TCHAR* Name : {TEXT("SideBox"), TEXT("StartBattleButton"),
+		TEXT("SelfVsSelfButton"),
+		TEXT("ClearButton"), TEXT("CloseButton"), TEXT("StatusText")})
 	{
 		TestNotNull(FString::Printf(TEXT("Designer control %s is bound"), Name),
 			Preview->GetWidgetFromName(FName(Name)));
 	}
+	const UButton* PvE = Cast<UButton>(Preview->GetWidgetFromName(TEXT("StartBattleButton")));
+	const UButton* SvS = Cast<UButton>(Preview->GetWidgetFromName(TEXT("SelfVsSelfButton")));
+	const UTextBlock* PvELabel = PvE ? Cast<UTextBlock>(PvE->GetContent()) : nullptr;
+	const UTextBlock* SvSLabel = SvS ? Cast<UTextBlock>(SvS->GetContent()) : nullptr;
+	TestTrue(TEXT("The PvE launch label is authored in Designer"),
+		PvELabel && PvELabel->GetText().ToString() == TEXT("PvE"));
+	TestTrue(TEXT("The SvS launch label is authored in Designer"),
+		SvSLabel && SvSLabel->GetText().ToString() == TEXT("SvS"));
+	for (int32 Index = 1; Index <= 6; ++Index)
+	{
+		const FString Name = FString::Printf(TEXT("Slot%d"), Index);
+		UBattleDebugPokemonSlotWidget* Panel = Cast<UBattleDebugPokemonSlotWidget>(
+			Preview->GetWidgetFromName(FName(*Name)));
+		if (!TestNotNull(FString::Printf(TEXT("%s is an editable slot panel"), *Name), Panel))
+		{
+			continue;
+		}
+		for (const TCHAR* Control : {TEXT("SlotTitle"), TEXT("SpeciesSprite"),
+			TEXT("EmptySpriteText"), TEXT("SpritePreviewOverlay"),
+			TEXT("LevelInput"), TEXT("SpeciesSearch"), TEXT("SpeciesArrow"),
+			TEXT("AbilitySearch"), TEXT("AbilityArrow"), TEXT("Move1Search"),
+			TEXT("Move1Arrow"), TEXT("Move2Search"), TEXT("Move2Arrow"),
+			TEXT("Move3Search"), TEXT("Move3Arrow"), TEXT("Move4Search"),
+			TEXT("Move4Arrow"), TEXT("SlotOverlay"), TEXT("SearchPopupSize"),
+			TEXT("SearchResults"), TEXT("DeleteButton")})
+		{
+			TestNotNull(FString::Printf(TEXT("%s has %s"), *Name, Control),
+				Panel->GetWidgetFromName(FName(Control)));
+		}
+		TestTrue(FString::Printf(TEXT("%s level is typed, without a slider"), *Name),
+			Cast<UEditableTextBox>(Panel->GetWidgetFromName(TEXT("LevelInput"))) != nullptr);
+		TestTrue(FString::Printf(TEXT("%s sprite is an image"), *Name),
+			Cast<UImage>(Panel->GetWidgetFromName(TEXT("SpeciesSprite"))) != nullptr);
+		for (int32 Field = 1; Field <= 6; ++Field)
+		{
+			TestNotNull(FString::Printf(TEXT("%s combined search field %d"), *Name, Field),
+				Panel->GetWidgetFromName(FName(*FString::Printf(TEXT("CombinedSearch%d"), Field))));
+		}
+	}
+	TSharedRef<SWidget> PreviewSlate = Preview->TakeWidget();
+	UComboBoxString* TeamBox = Cast<UComboBoxString>(
+		Preview->GetWidgetFromName(TEXT("SideBox")));
+	if (TestNotNull(TEXT("The Team dropdown is available"), TeamBox))
+	{
+		TestEqual(TEXT("The Team dropdown has all three sheets"),
+			TeamBox->GetOptionCount(), 3);
+		TestEqual(TEXT("The Team dropdown selects Player on open"),
+			TeamBox->GetSelectedOption(), FString(TEXT("Player")));
+		TestEqual(TEXT("The Team dropdown text has contrast"),
+			TeamBox->GetForegroundColor().GetSpecifiedColor(), FLinearColor::Black);
+	}
+	const UTextBlock* CurrentTeam = Cast<UTextBlock>(
+		Preview->GetWidgetFromName(TEXT("CurrentTeamText")));
+	TestTrue(TEXT("The Team selector has no second visible label"),
+		!CurrentTeam || CurrentTeam->GetVisibility() == ESlateVisibility::Collapsed
+		|| CurrentTeam->GetText().IsEmpty());
+	if (TeamBox)
+	{
+		TeamBox->SetSelectedOption(TEXT("Opponent Player"));
+		TestEqual(TEXT("Choosing Opponent Player updates the Team selection"),
+			TeamBox->GetSelectedOption(), FString(TEXT("Opponent Player")));
+		TeamBox->SetSelectedOption(TEXT("Opponent AI"));
+		TestEqual(TEXT("Choosing Opponent AI updates the Team selection"),
+			TeamBox->GetSelectedOption(), FString(TEXT("Opponent AI")));
+		TeamBox->SetSelectedOption(TEXT("Player"));
+	}
+	UGameInstance* CatalogInstance = NewObject<UGameInstance>();
+	CatalogInstance->Init();
+	UBattleNextBattleDebugSubsystem* Catalog =
+		CatalogInstance->GetSubsystem<UBattleNextBattleDebugSubsystem>();
+	TArray<FName> SpeciesIds;
+	FString CatalogError;
+	if (TestNotNull(TEXT("The non-PIE debug catalog exists"), Catalog)
+		&& TestTrue(TEXT("The available species list loads"),
+			Catalog->TryGetSpeciesIds(SpeciesIds, CatalogError)))
+	{
+		UBattleDebugPokemonSlotWidget* FirstSlot = Cast<UBattleDebugPokemonSlotWidget>(
+			Preview->GetWidgetFromName(TEXT("Slot1")));
+		FirstSlot->InitializeSlot(1, Catalog, SpeciesIds);
+		UScrollBox* Results = Cast<UScrollBox>(
+			FirstSlot->GetWidgetFromName(TEXT("SearchResults")));
+		USizeBox* Popup = Cast<USizeBox>(
+			FirstSlot->GetWidgetFromName(TEXT("SearchPopupSize")));
+		const UEditableTextBox* EmptySearch = Cast<UEditableTextBox>(
+			FirstSlot->GetWidgetFromName(TEXT("SpeciesSearch")));
+		TestTrue(TEXT("An empty slot shows the search hint"),
+			EmptySearch->GetText().IsEmpty());
+		UEditableTextBox* SpeciesSearch = Cast<UEditableTextBox>(
+			FirstSlot->GetWidgetFromName(TEXT("SpeciesSearch")));
+		TSharedRef<SWindow> SearchWindow = SNew(SWindow)
+			.ClientSize(FVector2D(1920.f, 1080.f));
+		SearchWindow->SetContent(PreviewSlate);
+		FSlateApplication::Get().AddWindow(SearchWindow, true);
+		const auto PressSearchKey = [](const FKey Key)
+		{
+			const FKeyEvent Event(Key, FModifierKeysState(), 0, false, 0, 0);
+			const bool bHandled = FSlateApplication::Get().ProcessKeyDownEvent(Event);
+			FSlateApplication::Get().ProcessKeyUpEvent(Event);
+			return bHandled;
+		};
+		FSlateApplication::Get().Tick();
+		TestTrue(TEXT("The search field has layout geometry before typing"),
+			SpeciesSearch->GetCachedGeometry().GetLocalSize().X > 0.f);
+		SpeciesSearch->SetKeyboardFocus();
+		TestTrue(TEXT("The search field can keep keyboard focus"),
+			SpeciesSearch->HasKeyboardFocus());
+		SpeciesSearch->SetText(FText::FromString(TEXT("char")));
+		SpeciesSearch->OnTextChanged.Broadcast(SpeciesSearch->GetText());
+		TestEqual(TEXT("Typing opens the filtered species choices"),
+			Popup->GetVisibility(), ESlateVisibility::Visible);
+		TestTrue(TEXT("The live results are positioned below the field"),
+			Popup->GetRenderTransform().Translation.X > 0.f
+			&& Popup->GetRenderTransform().Translation.Y > 0.f);
+		TestTrue(TEXT("The open dropdown does not steal typing focus"),
+			SpeciesSearch->HasKeyboardFocus());
+		bool bShowsCharizard = false;
+		bool bShowsChimchar = false;
+		UBattleDebugSearchOptionWidget* CharizardRow = nullptr;
+		for (int32 Option = 0; Option < Results->GetChildrenCount(); ++Option)
+		{
+			UBattleDebugSearchOptionWidget* Row =
+				Cast<UBattleDebugSearchOptionWidget>(Results->GetChildAt(Option));
+			UTextBlock* Label = Row
+				? Cast<UTextBlock>(Row->GetWidgetFromName(TEXT("OptionLabel"))) : nullptr;
+			if (!Label) continue;
+			if (Label->GetText().ToString().StartsWith(TEXT("Charizard")))
+			{
+				bShowsCharizard = true;
+				CharizardRow = Row;
+			}
+			bShowsChimchar |= Label->GetText().ToString().Contains(TEXT("Chimchar"));
+		}
+		TestTrue(TEXT("Prefix search includes Charizard"), bShowsCharizard);
+		TestFalse(TEXT("Prefix search excludes Chimchar"), bShowsChimchar);
+		FWidgetRenderer SearchRenderer(false);
+		UTextureRenderTarget2D* SearchTarget = SearchRenderer.DrawWidget(
+			PreviewSlate, FVector2D(1920, 1080));
+		if (TestNotNull(TEXT("The live search preview renders"), SearchTarget))
+		{
+			FlushRenderingCommands();
+			FImage SearchPixels;
+			if (TestTrue(TEXT("The live search pixels can be read"),
+				FImageUtils::GetRenderTargetImage(SearchTarget, SearchPixels)))
+			{
+				SearchPixels.GammaSpace = EGammaSpace::Linear;
+				FImage SearchPng;
+				SearchPixels.CopyTo(SearchPng, ERawImageFormat::BGRA8, EGammaSpace::sRGB);
+				TestTrue(TEXT("The live search preview is saved"),
+					FImageUtils::SaveImageByExtension(
+						*(FPaths::ProjectSavedDir()
+							/ TEXT("Automation/DebugNextBattleLiveSearch.png")), SearchPng));
+			}
+		}
+		if (CharizardRow)
+		{
+			FSlateApplication::Get().Tick();
+			UButton* OptionButton = Cast<UButton>(
+				CharizardRow->GetWidgetFromName(TEXT("OptionButton")));
+			if (TestNotNull(TEXT("The filtered result has a clickable button"),
+				OptionButton))
+			{
+				const FGeometry& ButtonGeometry = OptionButton->GetCachedGeometry();
+				TestTrue(TEXT("The result button has on-screen geometry"),
+					ButtonGeometry.GetLocalSize().X > 0.f
+					&& ButtonGeometry.GetLocalSize().Y > 0.f);
+				const FVector2D ClickAt = ButtonGeometry.LocalToAbsolute(
+					ButtonGeometry.GetLocalSize() * 0.5f);
+				const FModifierKeysState Modifiers;
+				const TSet<FKey> NoButtons;
+				FSlateApplication::Get().ProcessMouseMoveEvent(FPointerEvent(
+					0, ClickAt, ClickAt, NoButtons, EKeys::Invalid, 0.f, Modifiers));
+				TSet<FKey> PressedButtons;
+				PressedButtons.Add(EKeys::LeftMouseButton);
+				FSlateApplication::Get().ProcessMouseButtonDownEvent(
+					SearchWindow->GetNativeWindow(), FPointerEvent(
+						0, ClickAt, ClickAt, PressedButtons,
+						EKeys::LeftMouseButton, 0.f, Modifiers));
+				FSlateApplication::Get().Tick();
+				TestEqual(TEXT("The dropdown stays open through result mouse-down"),
+					Popup->GetVisibility(), ESlateVisibility::Visible);
+				FSlateApplication::Get().ProcessMouseButtonUpEvent(FPointerEvent(
+					0, ClickAt, ClickAt, NoButtons,
+					EKeys::LeftMouseButton, 0.f, Modifiers));
+			}
+			TestEqual(TEXT("Selecting a filtered result sets the species"),
+				FirstSlot->GetChoice().SpeciesFormId,
+				FName(TEXT("Species.Charizard")));
+			TestTrue(TEXT("After selection the field accepts another search"),
+				SpeciesSearch->HasKeyboardFocus());
+			SpeciesSearch->SetText(FText::FromString(TEXT("ch")));
+			SpeciesSearch->OnTextChanged.Broadcast(SpeciesSearch->GetText());
+			FSlateApplication::Get().Tick();
+			const FName SecondFilteredSpecies =
+				CastChecked<UBattleDebugSearchOptionWidget>(Results->GetChildAt(1))
+					->GetOptionId();
+			TestTrue(TEXT("Down selects the first filtered species"),
+				PressSearchKey(EKeys::Down));
+			TestTrue(TEXT("The keyboard-highlighted row differs from the next row"),
+				CastChecked<UButton>(CastChecked<UBattleDebugSearchOptionWidget>(
+					Results->GetChildAt(0))->GetWidgetFromName(
+					TEXT("OptionButton")))->GetBackgroundColor()
+				!= CastChecked<UButton>(CastChecked<UBattleDebugSearchOptionWidget>(
+					Results->GetChildAt(1))->GetWidgetFromName(
+					TEXT("OptionButton")))->GetBackgroundColor());
+			if (UTextureRenderTarget2D* HighlightTarget = SearchRenderer.DrawWidget(
+				PreviewSlate, FVector2D(1920, 1080)))
+			{
+				FlushRenderingCommands();
+				FImage HighlightPixels;
+				if (FImageUtils::GetRenderTargetImage(HighlightTarget, HighlightPixels))
+				{
+					HighlightPixels.GammaSpace = EGammaSpace::Linear;
+					FImage HighlightPng;
+					HighlightPixels.CopyTo(HighlightPng,
+						ERawImageFormat::BGRA8, EGammaSpace::sRGB);
+					TestTrue(TEXT("The keyboard highlight preview is saved"),
+						FImageUtils::SaveImageByExtension(
+							*(FPaths::ProjectSavedDir()
+								/ TEXT("Automation/DebugNextBattleKeyboardHighlight.png")),
+							HighlightPng));
+				}
+			}
+			TestTrue(TEXT("Down moves to the next filtered species"),
+				PressSearchKey(EKeys::Down));
+			TestTrue(TEXT("Keyboard navigation keeps the text field focused"),
+				SpeciesSearch->HasKeyboardFocus());
+			TestTrue(TEXT("Enter accepts the highlighted species"),
+				PressSearchKey(EKeys::Enter));
+			TestEqual(TEXT("Two Down presses chose the second visible species"),
+				FirstSlot->GetChoice().SpeciesFormId,
+				SecondFilteredSpecies);
+			SpeciesSearch->SetText(FText::FromString(TEXT("ch")));
+			SpeciesSearch->OnTextChanged.Broadcast(SpeciesSearch->GetText());
+			const FName LastFilteredSpecies =
+				CastChecked<UBattleDebugSearchOptionWidget>(
+					Results->GetChildAt(Results->GetChildrenCount() - 1))->GetOptionId();
+			TestTrue(TEXT("Up selects the last filtered species"),
+				PressSearchKey(EKeys::Up));
+			TestTrue(TEXT("Down wraps from the last result to the first"),
+				PressSearchKey(EKeys::Down));
+			TestTrue(TEXT("The first result is highlighted after wrapping Down"),
+				CastChecked<UButton>(CastChecked<UBattleDebugSearchOptionWidget>(
+					Results->GetChildAt(0))->GetWidgetFromName(
+					TEXT("OptionButton")))->GetBackgroundColor()
+				!= CastChecked<UButton>(CastChecked<UBattleDebugSearchOptionWidget>(
+					Results->GetChildAt(Results->GetChildrenCount() - 1))
+					->GetWidgetFromName(TEXT("OptionButton")))->GetBackgroundColor());
+			TestTrue(TEXT("Up wraps from the first result to the last"),
+				PressSearchKey(EKeys::Up));
+			TestTrue(TEXT("Enter accepts the Up-highlighted species"),
+				PressSearchKey(EKeys::Enter));
+			TestEqual(TEXT("Up from no highlight chose the last visible species"),
+				FirstSlot->GetChoice().SpeciesFormId,
+				LastFilteredSpecies);
+			SpeciesSearch->SetText(FText::FromString(TEXT("pika")));
+			SpeciesSearch->OnTextChanged.Broadcast(SpeciesSearch->GetText());
+			TestTrue(TEXT("Typing again reopens the filtered list"),
+				Results->GetChildrenCount() > 0
+				&& Popup->GetVisibility() == ESlateVisibility::Visible);
+			SpeciesSearch->SetText(FText::FromString(TEXT("zzzz-not-a-species")));
+			SpeciesSearch->OnTextChanged.Broadcast(SpeciesSearch->GetText());
+			TestEqual(TEXT("No prefix matches closes the empty results list"),
+				Popup->GetVisibility(), ESlateVisibility::Collapsed);
+		}
+		CastChecked<UButton>(FirstSlot->GetWidgetFromName(TEXT("SpeciesArrow")))
+			->OnClicked.Broadcast();
+		TestEqual(TEXT("The arrow lists every species for scrolling"),
+			Results->GetChildrenCount(), SpeciesIds.Num());
+		for (int32 Step = 0; Step < 18; ++Step)
+		{
+			PressSearchKey(EKeys::Down);
+		}
+		FSlateApplication::Get().Tick();
+		TestTrue(TEXT("Keyboard navigation scrolls a long species list"),
+			Results->GetScrollOffset() > 0.f);
+		FBattleDebugPokemonChoice Dugtrio;
+		Dugtrio.SpeciesFormId = FName(TEXT("Species.Dugtrio"));
+		FirstSlot->SetChoice(Dugtrio);
+		CastChecked<UButton>(FirstSlot->GetWidgetFromName(TEXT("SpeciesArrow")))
+			->OnClicked.Broadcast();
+		TestEqual(TEXT("Opening a selected species restores the full list"),
+			Results->GetChildrenCount(), SpeciesIds.Num());
+		TArray<FName> Abilities;
+		TArray<FName> Moves;
+		Catalog->TryGetRegularAbilities(Dugtrio.SpeciesFormId, Abilities, CatalogError);
+		Catalog->TryGetEligibleMoves(Dugtrio.SpeciesFormId, Moves, CatalogError);
+		CastChecked<UButton>(FirstSlot->GetWidgetFromName(TEXT("AbilityArrow")))
+			->OnClicked.Broadcast();
+		TestEqual(TEXT("Ability list contains all regular abilities"),
+			Results->GetChildrenCount(), Abilities.Num());
+		if (Abilities.Num() > 0 && Results->GetChildrenCount() > 0)
+		{
+			UBattleDebugSearchOptionWidget* FirstAbility =
+				CastChecked<UBattleDebugSearchOptionWidget>(Results->GetChildAt(0));
+			UTextBlock* AbilityLabel = CastChecked<UTextBlock>(
+				FirstAbility->GetWidgetFromName(TEXT("OptionLabel")));
+			UEditableTextBox* AbilitySearch = CastChecked<UEditableTextBox>(
+				FirstSlot->GetWidgetFromName(TEXT("AbilitySearch")));
+			AbilitySearch->SetText(FText::FromString(AbilityLabel->GetText().ToString().Left(3)));
+			AbilitySearch->OnTextChanged.Broadcast(AbilitySearch->GetText());
+			TestTrue(TEXT("Typing filters the live ability list"),
+				Results->GetChildrenCount() > 0 && Results->GetChildrenCount() <= Abilities.Num()
+				&& Popup->GetVisibility() == ESlateVisibility::Visible);
+			const FName FirstFilteredAbility =
+				CastChecked<UBattleDebugSearchOptionWidget>(Results->GetChildAt(0))
+					->GetOptionId();
+			TestTrue(TEXT("Down navigates ability choices"), PressSearchKey(EKeys::Down));
+			TestTrue(TEXT("Enter selects a filtered ability"), PressSearchKey(EKeys::Enter));
+			TestEqual(TEXT("Keyboard selection updates the ability"),
+				FirstSlot->GetChoice().AbilityId, FirstFilteredAbility);
+		}
+		CastChecked<UButton>(FirstSlot->GetWidgetFromName(TEXT("Move1Arrow")))
+			->OnClicked.Broadcast();
+		TestEqual(TEXT("Move list contains all eligible moves and blank"),
+			Results->GetChildrenCount(), Moves.Num() + 1);
+		if (Moves.Num() > 0 && Results->GetChildrenCount() > 1)
+		{
+			UBattleDebugSearchOptionWidget* FirstMove =
+				CastChecked<UBattleDebugSearchOptionWidget>(Results->GetChildAt(1));
+			UTextBlock* MoveLabel = CastChecked<UTextBlock>(
+				FirstMove->GetWidgetFromName(TEXT("OptionLabel")));
+			UEditableTextBox* MoveSearch = CastChecked<UEditableTextBox>(
+				FirstSlot->GetWidgetFromName(TEXT("Move1Search")));
+			MoveSearch->SetText(FText::FromString(MoveLabel->GetText().ToString().Left(3)));
+			MoveSearch->OnTextChanged.Broadcast(MoveSearch->GetText());
+			TestTrue(TEXT("Typing filters the live move list"),
+				Results->GetChildrenCount() > 0 && Results->GetChildrenCount() <= Moves.Num()
+				&& Popup->GetVisibility() == ESlateVisibility::Visible);
+			const FName FirstFilteredMove =
+				CastChecked<UBattleDebugSearchOptionWidget>(Results->GetChildAt(0))
+					->GetOptionId();
+			TestTrue(TEXT("Down navigates move choices"), PressSearchKey(EKeys::Down));
+			TestTrue(TEXT("Enter selects a filtered move"), PressSearchKey(EKeys::Enter));
+			TestEqual(TEXT("Keyboard selection updates the move"),
+				FirstSlot->GetChoice().MoveSlot1, FirstFilteredMove);
+		}
+		SearchWindow->RequestDestroyWindow();
+		FirstSlot->SetChoice(Dugtrio);
+		TestEqual(TEXT("A species without an icon leaves its sprite image hidden"),
+			Cast<UImage>(FirstSlot->GetWidgetFromName(TEXT("SpeciesSprite")))
+				->GetVisibility(), ESlateVisibility::Collapsed);
+		UBattleDebugPokemonSlotWidget* SecondSlot = Cast<UBattleDebugPokemonSlotWidget>(
+			Preview->GetWidgetFromName(TEXT("Slot2")));
+		FBattleDebugPokemonChoice Pikachu;
+		Pikachu.SpeciesFormId = FName(TEXT("Species.Pikachu"));
+		SecondSlot->SetChoice(Pikachu);
+		TestEqual(TEXT("A species with an icon shows it inside the fixed frame"),
+			Cast<UImage>(SecondSlot->GetWidgetFromName(TEXT("SpeciesSprite")))
+				->GetVisibility(), ESlateVisibility::HitTestInvisible);
+	}
+	CatalogInstance->Shutdown();
 	const UBattleDebugMenuSettings* Settings = GetDefault<UBattleDebugMenuSettings>();
 	TestTrue(TEXT("Start Battle has an editable destination map"),
 		Settings && Settings->BattleMap.ToSoftObjectPath().IsValid());
@@ -467,9 +861,7 @@ bool FBattleDebugNextBattleDesignerAssetTest::RunTest(const FString&)
 	TestFalse(TEXT("An ordinary Victory does not offer return"),
 		BattleDebugReturnTravelOption::ShouldOfferReturn(
 			EBattleOutcome::Victory, TEXT("")));
-	for (const TCHAR* Name : {TEXT("SideBox"), TEXT("MemberBox"), TEXT("SpeciesBox"),
-		TEXT("AbilityBox"), TEXT("Move1Box"), TEXT("Move2Box"),
-		TEXT("Move3Box"), TEXT("Move4Box")})
+	for (const TCHAR* Name : {TEXT("SideBox")})
 	{
 		const UComboBoxString* Combo = Cast<UComboBoxString>(
 			Preview->GetWidgetFromName(FName(Name)));
@@ -488,8 +880,8 @@ bool FBattleDebugNextBattleDesignerAssetTest::RunTest(const FString&)
 			FLinearColor::White);
 	}
 	FWidgetRenderer Renderer(false);
-	UTextureRenderTarget2D* Target = Renderer.DrawWidget(Preview->TakeWidget(),
-		FVector2D(1280, 800));
+	UTextureRenderTarget2D* Target = Renderer.DrawWidget(PreviewSlate,
+		FVector2D(1920, 1080));
 	if (!TestNotNull(TEXT("A non-PIE WBP preview renders"), Target)) return false;
 	FlushRenderingCommands();
 	FImage Pixels;
@@ -505,6 +897,38 @@ bool FBattleDebugNextBattleDesignerAssetTest::RunTest(const FString&)
 		/ TEXT("Automation/DebugNextBattleWBP.png");
 	TestTrue(TEXT("The non-PIE preview is saved"),
 		FImageUtils::SaveImageByExtension(*Path, PngPixels));
+	if (TeamBox)
+	{
+		const TCHAR* Options[] = {TEXT("Opponent AI"), TEXT("Opponent Player")};
+		const TCHAR* Filenames[] = {
+			TEXT("DebugNextBattleWBP-OpponentAI.png"),
+			TEXT("DebugNextBattleWBP-OpponentPlayer.png")};
+		for (int32 Index = 0; Index < 2; ++Index)
+		{
+			TeamBox->SetSelectedOption(Options[Index]);
+			FSlateApplication::Get().Tick();
+			UTextureRenderTarget2D* OpponentTarget = Renderer.DrawWidget(
+				PreviewSlate, FVector2D(1920, 1080));
+			if (!TestNotNull(TEXT("The opponent sheet preview renders"), OpponentTarget))
+			{
+				return false;
+			}
+			FlushRenderingCommands();
+			FImage OpponentPixels;
+			if (!TestTrue(TEXT("The opponent preview pixels can be read"),
+				FImageUtils::GetRenderTargetImage(OpponentTarget, OpponentPixels)))
+			{
+				return false;
+			}
+			OpponentPixels.GammaSpace = EGammaSpace::Linear;
+			FImage OpponentPng;
+			OpponentPixels.CopyTo(OpponentPng, ERawImageFormat::BGRA8, EGammaSpace::sRGB);
+			TestTrue(TEXT("The opponent sheet preview is saved"),
+				FImageUtils::SaveImageByExtension(
+					*(FPaths::ProjectSavedDir() / TEXT("Automation") / Filenames[Index]),
+					OpponentPng));
+		}
+	}
 	return true;
 }
 

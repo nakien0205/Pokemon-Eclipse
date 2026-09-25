@@ -161,6 +161,29 @@ bool BattleDebugNextBattleSelection::TryApplyToScenario(
 		OutError = TEXT("The authored Battle scenario must have one local player and one opponent trainer.");
 		return false;
 	}
+	if (Selection.OpponentControl == EBattleDebugOpponentControl::Player)
+	{
+		const FBattleRuntimeTrainerTableEntry* PlayerTrainer =
+			InOutScenario.Trainers.FindByPredicate(
+				[&PlayerTrainerId](const FBattleRuntimeTrainerTableEntry& Trainer)
+				{
+					return Trainer.TrainerId == PlayerTrainerId;
+				});
+		FBattleRuntimeTrainerTableEntry* OpponentTrainer =
+			InOutScenario.Trainers.FindByPredicate(
+				[&OpponentTrainerId](const FBattleRuntimeTrainerTableEntry& Trainer)
+				{
+					return Trainer.TrainerId == OpponentTrainerId;
+				});
+		if (!PlayerTrainer || !OpponentTrainer)
+		{
+			OutError = TEXT("The SvS debug setup is missing a trainer.");
+			return false;
+		}
+		OpponentTrainer->Controller = FName(TEXT("Human"));
+		OpponentTrainer->SelectorProfileId = PlayerTrainer->SelectorProfileId;
+		OpponentTrainer->Bag = PlayerTrainer->Bag;
+	}
 	TArray<FBattleRuntimePartyEntryTableEntry> Party;
 	TArray<FBattleRuntimeActiveAssignmentTableEntry> Active;
 	TArray<FBattleRuntimeObedienceTableEntry> Obedience;

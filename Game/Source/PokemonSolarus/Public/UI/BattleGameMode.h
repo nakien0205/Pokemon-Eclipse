@@ -81,6 +81,8 @@ private:
 	void EnsureBattleRuntimeSource();
 	void TryConsumeReadyDebugSelection();
 	void ReportPendingDebugStartupFailure(const FString& Error);
+	[[nodiscard]] FTrainerId GetCurrentInputTrainerId() const;
+	[[nodiscard]] bool TryPresentNextSelfVsSelfDecision(FString& OutError);
 	[[nodiscard]] bool TryCreateStartedRuntimeBundle(
 		FBattleRuntimeBundle& OutBundle,
 		FString& OutError) const;
@@ -104,6 +106,7 @@ private:
 	[[nodiscard]] bool TryResolveBagUse(
 		const FBattleBagUseIntent& Intent,
 		FString& OutError);
+	[[nodiscard]] bool TryPresentCurrentBagAction(FString& OutError);
 	[[nodiscard]] bool TryResolveRequestedTurn(
 		const FBattleMoveSelectionIntent& Intent,
 		FBattleSelectionError& OutSelectionError,
@@ -227,7 +230,7 @@ private:
 		FBattleSnapshot& OutSnapshot,
 		FBattleDecisionRequest& OutRequest,
 		FString& OutError) const;
-	[[nodiscard]] bool TryFindLocalActionRequest(
+	[[nodiscard]] bool TryFindCurrentInputActionRequest(
 		const FBattleSnapshot& Snapshot,
 		const FBattleDecisionRequest*& OutRequest,
 		FString& OutError) const;
@@ -272,6 +275,7 @@ private:
 	TUniquePtr<IBattleRuntimeSource> BattleRuntimeSource;
 	TWeakObjectPtr<UBattleNextBattleDebugSubsystem> PendingDebugSelectionOwner;
 	TOptional<uint64> PendingDebugSelectionRevision;
+	bool bSelfVsSelfDebugBattle = false;
 	TUniquePtr<FBattleEngine> BattleEngine;
 	FTrainerId LocalTrainerId;
 	TSharedPtr<const IBattleDisplayNameResolver> BattleDisplayNames;

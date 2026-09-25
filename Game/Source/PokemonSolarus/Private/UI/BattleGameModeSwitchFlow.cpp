@@ -116,10 +116,14 @@ bool ABattleGameMode::TryOpenPokemonSwitch(
 		OutError = TEXT("The Battle runtime or HUD is unavailable for Pokemon switching.");
 		return false;
 	}
-	const FBattleSnapshot Snapshot = BattleEngine->GetSnapshotForObserver(LocalTrainerId);
+	const FBattleSnapshot Snapshot = BattleEngine->GetSnapshotForObserver(
+		Request.GetDecisionOwnerTrainerId());
 	FBattlePokemonSwitchProjection Projection;
 	if (!FBattlePresentationAdapter::TryBuildPokemonSwitchProjection(
-			Snapshot, Request, *BattleDisplayNames, PlayerBattleDisplayOrder,
+			Snapshot, Request, *BattleDisplayNames,
+			Request.GetDecisionOwnerTrainerId() == LocalTrainerId
+				? TConstArrayView<FBattlerId>(PlayerBattleDisplayOrder)
+				: TConstArrayView<FBattlerId>(),
 			Mode, Projection, OutError)
 		|| !HUD->OpenPokemonSwitch(Projection))
 	{
@@ -211,6 +215,16 @@ bool ABattleGameMode::TryResolvePokemonSwitchIntent(
 			OutError = TEXT("BattleEngine rejected a currently allowed voluntary switch.");
 			return false;
 		}
+		if (bSelfVsSelfDebugBattle)
+		{
+			if (!TryPresentNextSelfVsSelfDecision(OutError)) return false;
+			if (BattleEngine->GetSnapshot().GetPhase() == EBattlePhase::Selecting)
+			{
+				return true;
+			}
+			ResetPresentedRequest();
+			return TryContinueFightTurnAfterFeedback(OutError);
+		}
 		const FBattleOpponentPolicyResult OpponentResult =
 			BattleEngine->RunSingleOpponentStrategicPolicy();
 		if (OpponentResult.GetStatus() != EBattleOpponentPolicyStatus::Accepted
@@ -243,8 +257,9 @@ bool ABattleGameMode::TryResolvePokemonSwitchIntent(
 			Resolution.GetEvents(), EBattleEventType::EnteredActiveSlot, Intent.BattlerId)
 		|| !BattleGameModeSwitchFlowPrivate::HasTargetEvent(
 			Resolution.GetEvents(), EBattleEventType::Switched, Intent.BattlerId)
-		|| !TryApplyPlayerBattleDisplaySwap(
-			OutgoingBattlerId, Intent.BattlerId, OutError))
+		|| (CurrentRequest->GetDecisionOwnerTrainerId() == LocalTrainerId
+			&& !TryApplyPlayerBattleDisplaySwap(
+				OutgoingBattlerId, Intent.BattlerId, OutError)))
 	{
 		if (OutError.IsEmpty())
 		{
@@ -274,10 +289,13 @@ bool ABattleGameMode::TryExecuteCurrentVoluntarySwitch(FString& OutError)
 	}
 	const FBattleSnapshot BeforeSnapshot =
 		BattleEngine->GetSnapshotForObserver(LocalTrainerId);
+	const FBattleSnapshot OwnerBeforeSnapshot =
+		BattleEngine->GetSnapshotForObserver(
+			Action->Decision.GetDecisionOwnerTrainerId());
 	const FBattlerId OutgoingBattlerId = Action->Decision.GetActingBattlerId();
 	const FBattleObservedBattler* IncomingBefore =
 		BattleGameModeSwitchFlowPrivate::FindPartyBattler(
-			BeforeSnapshot, Action->Decision.GetDecisionOwnerTrainerId(),
+			OwnerBeforeSnapshot, Action->Decision.GetDecisionOwnerTrainerId(),
 			Action->Decision.GetSwitchPartySlotId());
 	if (!BeforeSnapshot.IsValid() || IncomingBefore == nullptr)
 	{
@@ -295,8 +313,9 @@ bool ABattleGameMode::TryExecuteCurrentVoluntarySwitch(FString& OutError)
 			Resolution.GetEvents(), EBattleEventType::EnteredActiveSlot, IncomingBattlerId)
 		|| !BattleGameModeSwitchFlowPrivate::HasTargetEvent(
 			Resolution.GetEvents(), EBattleEventType::Switched, IncomingBattlerId)
-		|| !TryApplyPlayerBattleDisplaySwap(
-			OutgoingBattlerId, IncomingBattlerId, OutError))
+		|| (Action->Decision.GetDecisionOwnerTrainerId() == LocalTrainerId
+			&& !TryApplyPlayerBattleDisplaySwap(
+				OutgoingBattlerId, IncomingBattlerId, OutError)))
 	{
 		if (OutError.IsEmpty())
 		{
@@ -425,7 +444,7 @@ bool ABattleGameMode::TryHandleMandatoryReplacement(FString& OutError)
 		return false;
 	}
 	const FBattleDecisionRequest& Request = Requests[0];
-	if (Request.GetDecisionOwnerTrainerId() == LocalTrainerId)
+	if (Request.GetDecisionOwnerTrainerId() == LocalTrainerId || bSelfVsSelfDebugBattle)
 	{
 		return TryOpenPokemonSwitch(
 			EBattlePokemonMenuMode::MandatoryReplacement, Request, OutError);

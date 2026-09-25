@@ -34,10 +34,12 @@ public:
 	bool TryGetSpeciesIds(TArray<FName>& OutIds, FString& OutError) const;
 	bool TryGetRegularAbilities(FName SpeciesFormId, TArray<FName>& OutIds, FString& OutError) const;
 	bool TryGetEligibleMoves(FName SpeciesFormId, TArray<FName>& OutIds, FString& OutReason) const;
+	bool TryGetSpeciesExclusionSummary(FName SpeciesFormId, FString& OutSummary, FString& OutError) const;
 	FString GetSpeciesLabel(FName SpeciesFormId) const;
 	FString GetMoveLabel(FName MoveId) const;
 
 private:
+	friend class FBattleDebugNextBattleCatalogAndRevisionTest;
 	bool TryValidateCatalogChoice(const FBattleDebugPokemonChoice& Choice, FString& OutError) const;
 	bool TryRequireTables(FString& OutError) const;
 
@@ -58,6 +60,9 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UDataTable> LearnsetsTable;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UDataTable> SingleBattleMoveExclusionsTable;
 
 	TOptional<FBattleDebugNextBattleSelection> ArmedSelection;
 	uint64 Revision = 0;

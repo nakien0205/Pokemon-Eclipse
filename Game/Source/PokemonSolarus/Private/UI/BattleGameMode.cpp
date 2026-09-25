@@ -117,6 +117,7 @@ void ABattleGameMode::EnsureBattleRuntimeSource()
 {
 	if (!BattleRuntimeSource)
 	{
+		bSelfVsSelfDebugBattle = false;
 		TOptional<FBattleDebugNextBattleSelection> DebugSelection;
 		if (UGameInstance* Instance = GetGameInstance())
 		{
@@ -127,6 +128,8 @@ void ABattleGameMode::EnsureBattleRuntimeSource()
 				uint64 Revision = 0;
 				if (Debug->Peek(Snapshot, Revision))
 				{
+					bSelfVsSelfDebugBattle = Snapshot.OpponentControl
+						== EBattleDebugOpponentControl::Player;
 					DebugSelection = MoveTemp(Snapshot);
 					PendingDebugSelectionOwner = Debug;
 					PendingDebugSelectionRevision = Revision;
@@ -263,6 +266,7 @@ void ABattleGameMode::ResetBattleRuntime()
 {
 	CancelPokemonTransition();
 	BattleEngine.Reset();
+	bSelfVsSelfDebugBattle = false;
 	LocalTrainerId = FTrainerId();
 	BattleDisplayNames.Reset();
 	BattleItemDisplays.Reset();

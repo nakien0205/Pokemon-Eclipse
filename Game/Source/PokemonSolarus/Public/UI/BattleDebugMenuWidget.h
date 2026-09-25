@@ -5,13 +5,13 @@
 #include "Battle/BattleDebugNextBattleSelection.h"
 #include "BattleDebugMenuWidget.generated.h"
 
+class UBattleDebugPokemonSlotWidget;
+class UBattleNextBattleDebugSubsystem;
 class UButton;
 class UComboBoxString;
-class USpinBox;
 class UTextBlock;
-class UBattleNextBattleDebugSubsystem;
 
-/** Named bindings and edit behavior; all controls are authored in WBP Designer. */
+/** Selects the team sheet and launches one validated next battle. The WBP owns layout. */
 UCLASS(BlueprintType, Blueprintable)
 class POKEMONSOLARUS_API UBattleDebugMenuWidget : public UUserWidget
 {
@@ -26,85 +26,38 @@ protected:
 		const FKeyEvent& InKeyEvent) override;
 
 private:
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UComboBoxString> SideBox;
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UComboBoxString> MemberBox;
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UComboBoxString> SpeciesBox;
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<USpinBox> LevelBox;
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UComboBoxString> AbilityBox;
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UComboBoxString> Move1Box;
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UComboBoxString> Move2Box;
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UComboBoxString> Move3Box;
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UComboBoxString> Move4Box;
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UButton> AddButton;
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UButton> RemoveButton;
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UButton> ArmButton;
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UButton> StartBattleButton;
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UButton> ClearButton;
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UButton> CloseButton;
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UTextBlock> StatusText;
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UComboBoxString> SideBox;
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UBattleDebugPokemonSlotWidget> Slot1;
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UBattleDebugPokemonSlotWidget> Slot2;
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UBattleDebugPokemonSlotWidget> Slot3;
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UBattleDebugPokemonSlotWidget> Slot4;
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UBattleDebugPokemonSlotWidget> Slot5;
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UBattleDebugPokemonSlotWidget> Slot6;
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UButton> StartBattleButton;
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UButton> SelfVsSelfButton;
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UButton> ClearButton;
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UButton> CloseButton;
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> StatusText;
 
-	UFUNCTION()
-	void OnSideChanged(FString SelectedItem, ESelectInfo::Type SelectionType);
-	UFUNCTION()
-	void OnMemberChanged(FString SelectedItem, ESelectInfo::Type SelectionType);
-	UFUNCTION()
-	void OnSpeciesChanged(FString SelectedItem, ESelectInfo::Type SelectionType);
-	UFUNCTION()
-	void OnLevelChanged(float NewValue);
-	UFUNCTION()
-	void OnAbilityChanged(FString SelectedItem, ESelectInfo::Type SelectionType);
-	UFUNCTION()
-	void OnMove1Changed(FString SelectedItem, ESelectInfo::Type SelectionType);
-	UFUNCTION()
-	void OnMove2Changed(FString SelectedItem, ESelectInfo::Type SelectionType);
-	UFUNCTION()
-	void OnMove3Changed(FString SelectedItem, ESelectInfo::Type SelectionType);
-	UFUNCTION()
-	void OnMove4Changed(FString SelectedItem, ESelectInfo::Type SelectionType);
-	UFUNCTION()
-	void OnAddClicked();
-	UFUNCTION()
-	void OnRemoveClicked();
-	UFUNCTION()
-	void OnArmClicked();
-	UFUNCTION()
-	void OnStartBattleClicked();
-	UFUNCTION()
-	void OnClearClicked();
-	UFUNCTION()
-	void OnCloseClicked();
+	UFUNCTION() void OnSideChanged(FString SelectedItem, ESelectInfo::Type SelectionType);
+	UFUNCTION() void OnSlotChanged();
+	UFUNCTION() void OnStartBattleClicked();
+	UFUNCTION() void OnSelfVsSelfClicked();
+	UFUNCTION() void OnClearClicked();
+	UFUNCTION() void OnCloseClicked();
 
-	FBattleDebugTeamChoice& CurrentTeam();
-	FBattleDebugPokemonChoice* CurrentMember();
-	void RefreshMemberControls();
-	void RefreshSpeciesDependentControls();
-	void SetMoveSlot(int32 MoveSlotIndex, const FString& SelectedItem);
+	bool SaveVisibleSheet(FString& OutError);
+	void ShowSheet();
+	void BuildSelection(EBattleDebugOpponentControl Control,
+		FBattleDebugNextBattleSelection& OutSelection) const;
+	void StartBattle(EBattleDebugOpponentControl Control);
 	void SetStatus(const FString& Message);
-	static FString LabeledId(const FString& Label, FName Id);
-	static FString FindOptionForId(const TMap<FString, FName>& Options, FName Id);
+	UBattleDebugPokemonSlotWidget* GetSlot(int32 Index) const;
 
-	FBattleDebugNextBattleSelection Draft;
-	TWeakObjectPtr<UBattleNextBattleDebugSubsystem> Debug;
-	TMap<FString, FName> SpeciesOptions;
-	TMap<FString, FName> AbilityOptions;
-	TMap<FString, FName> MoveOptions;
-	int32 CurrentMemberIndex = 0;
-	bool bEditingOpponent = false;
+	UPROPERTY(Transient) TObjectPtr<UBattleNextBattleDebugSubsystem> Debug;
+	TArray<FBattleDebugPokemonChoice> PlayerSheet;
+	TArray<FBattleDebugPokemonChoice> OpponentAISheet;
+	TArray<FBattleDebugPokemonChoice> OpponentPlayerSheet;
+	int32 EditingSheet = 0;
 	bool bRefreshing = false;
 };

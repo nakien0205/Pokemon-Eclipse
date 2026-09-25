@@ -3,6 +3,7 @@
 #include "Battle/BattleDataTableRows.h"
 #include "Battle/BattleMoveLearnsetTableRows.h"
 #include "Battle/BattleRuntimeDataTableRows.h"
+#include "UI/BattleSingleBattleMoveExclusionTableRow.h"
 #include "Engine/DataTable.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBattleNextBattleDebug, Log, All);
@@ -15,6 +16,7 @@ namespace BattleNextBattleDebugSubsystemPrivate
 	const TCHAR* DisplayPath = TEXT("/Game/Data/Battle/Initial/DT_InitialBattleDisplayNames.DT_InitialBattleDisplayNames");
 	const TCHAR* PresentationsPath = TEXT("/Game/Data/Battle/Initial/DT_InitialBattleMovePresentations.DT_InitialBattleMovePresentations");
 	const TCHAR* LearnsetsPath = TEXT("/Game/Data/Battle/Initial/DT_BattleMoveLearnsets.DT_BattleMoveLearnsets");
+	const TCHAR* ExclusionsPath = TEXT("/Game/Data/Battle/Initial/DT_SingleBattleMoveExclusions.DT_SingleBattleMoveExclusions");
 
 	bool IsTable(UDataTable* Table, const UScriptStruct* RowStruct)
 	{
@@ -31,6 +33,7 @@ void UBattleNextBattleDebugSubsystem::Initialize(FSubsystemCollectionBase& Colle
 	DisplayNamesTable = LoadObject<UDataTable>(nullptr, BattleNextBattleDebugSubsystemPrivate::DisplayPath);
 	MovePresentationsTable = LoadObject<UDataTable>(nullptr, BattleNextBattleDebugSubsystemPrivate::PresentationsPath);
 	LearnsetsTable = LoadObject<UDataTable>(nullptr, BattleNextBattleDebugSubsystemPrivate::LearnsetsPath);
+	SingleBattleMoveExclusionsTable = LoadObject<UDataTable>(nullptr, BattleNextBattleDebugSubsystemPrivate::ExclusionsPath);
 	FString Error;
 	if (!TryRequireTables(Error))
 	{
@@ -48,6 +51,7 @@ void UBattleNextBattleDebugSubsystem::Deinitialize()
 	DisplayNamesTable = nullptr;
 	MovePresentationsTable = nullptr;
 	LearnsetsTable = nullptr;
+	SingleBattleMoveExclusionsTable = nullptr;
 	Super::Deinitialize();
 }
 
@@ -65,7 +69,9 @@ bool UBattleNextBattleDebugSubsystem::TryRequireTables(FString& OutError) const
 		|| !BattleNextBattleDebugSubsystemPrivate::IsTable(
 			MovePresentationsTable, FBattleMovePresentationTableRow::StaticStruct())
 		|| !BattleNextBattleDebugSubsystemPrivate::IsTable(
-			LearnsetsTable, FBattleMoveLearnsetTableRow::StaticStruct()))
+			LearnsetsTable, FBattleMoveLearnsetTableRow::StaticStruct())
+		|| !BattleNextBattleDebugSubsystemPrivate::IsTable(
+			SingleBattleMoveExclusionsTable, FBattleSingleBattleMoveExclusionTableRow::StaticStruct()))
 	{
 		OutError = TEXT("The next-battle debug catalog is missing or has an invalid DataTable row type.");
 		return false;
@@ -145,7 +151,9 @@ bool UBattleNextBattleDebugSubsystem::TryGetEligibleMoves(
 	TSet<FName> Eligible;
 	const auto AddIfSupported = [this, &Eligible](const FName MoveId)
 	{
-		if (MovesTable->FindRow<FBattleMoveTableRow>(
+		if (SingleBattleMoveExclusionsTable->FindRow<FBattleSingleBattleMoveExclusionTableRow>(
+				MoveId, TEXT("NextBattleDebug Single Battle exclusion"), false) == nullptr
+			&& MovesTable->FindRow<FBattleMoveTableRow>(
 				MoveId, TEXT("NextBattleDebug executable move"), false) != nullptr
 			&& MovePresentationsTable->FindRow<FBattleMovePresentationTableRow>(
 					MoveId, TEXT("NextBattleDebug move presentation"), false) != nullptr)
@@ -172,6 +180,60 @@ bool UBattleNextBattleDebugSubsystem::TryGetEligibleMoves(
 		return false;
 	}
 	OutReason.Reset();
+	return true;
+}
+
+bool UBattleNextBattleDebugSubsystem::TryGetSpeciesExclusionSummary(
+	const FName SpeciesFormId, FString& OutSummary, FString& OutError) const
+{
+	OutSummary.Reset();
+	if (!TryRequireTables(OutError))
+	{
+		return false;
+	}
+	const FString SpeciesName = SpeciesFormId.ToString();
+	if (!SpeciesName.StartsWith(TEXT("Species.")))
+	{
+		OutError = TEXT("Choose a catalog species.");
+		return false;
+	}
+	const FName LearnsetName(*FString::Printf(TEXT("Learnset.%s.USUM"), *SpeciesName.RightChop(8)));
+	const FBattleMoveLearnsetTableRow* Learnset = LearnsetsTable->FindRow<FBattleMoveLearnsetTableRow>(
+		LearnsetName, TEXT("NextBattleDebug exclusion summary"), false);
+	if (Learnset == nullptr || Learnset->SpeciesFormId != SpeciesFormId
+		|| Learnset->RulesetId != FName(TEXT("Ruleset.USUM")))
+	{
+		OutError = TEXT("This species has no matching cooked USUM learnset.");
+		return false;
+	}
+	TSet<FName> Learned;
+	for (const FBattleLevelUpMoveTableEntry& Entry : Learnset->LevelUpMoves)
+	{
+		Learned.Add(Entry.MoveId);
+	}
+	for (const FBattleEvolutionMoveTableEntry& Entry : Learnset->EvolutionMoves)
+	{
+		Learned.Add(Entry.MoveId);
+	}
+	TArray<FName> Ordered = Learned.Array();
+	Ordered.Sort([](const FName Left, const FName Right) { return Left.LexicalLess(Right); });
+	TArray<FString> Reasons;
+	for (const FName MoveId : Ordered)
+	{
+		if (const FBattleSingleBattleMoveExclusionTableRow* Row =
+			SingleBattleMoveExclusionsTable->FindRow<FBattleSingleBattleMoveExclusionTableRow>(
+				MoveId, TEXT("NextBattleDebug exclusion reason"), false))
+		{
+			if (Row->Reason.IsEmpty())
+			{
+				OutError = FString::Printf(TEXT("The Single Battle exclusion for %s has no reason."), *MoveId.ToString());
+				return false;
+			}
+			Reasons.Add(Row->Reason);
+		}
+	}
+	OutSummary = FString::Join(Reasons, TEXT(" "));
+	OutError.Reset();
 	return true;
 }
 
@@ -206,6 +268,23 @@ FString UBattleNextBattleDebugSubsystem::GetMoveLabel(const FName MoveId) const
 bool UBattleNextBattleDebugSubsystem::TryValidateCatalogChoice(
 	const FBattleDebugPokemonChoice& Choice, FString& OutError) const
 {
+	const FName Moves[] = {
+		Choice.MoveSlot1, Choice.MoveSlot2, Choice.MoveSlot3, Choice.MoveSlot4};
+	for (const FName Move : Moves)
+	{
+		if (!Move.IsNone())
+		{
+			if (const FBattleSingleBattleMoveExclusionTableRow* Exclusion =
+				SingleBattleMoveExclusionsTable->FindRow<FBattleSingleBattleMoveExclusionTableRow>(
+					Move, TEXT("NextBattleDebug arm exclusion"), false))
+			{
+				OutError = Exclusion->Reason.IsEmpty()
+					? FString::Printf(TEXT("%s is excluded from Single Battle."), *Move.ToString())
+					: Exclusion->Reason;
+				return false;
+			}
+		}
+	}
 	TArray<FName> Abilities;
 	if (!TryGetRegularAbilities(Choice.SpeciesFormId, Abilities, OutError)
 		|| !Abilities.Contains(Choice.AbilityId))
@@ -222,8 +301,6 @@ bool UBattleNextBattleDebugSubsystem::TryValidateCatalogChoice(
 	{
 		return false;
 	}
-	const FName Moves[] = {
-		Choice.MoveSlot1, Choice.MoveSlot2, Choice.MoveSlot3, Choice.MoveSlot4};
 	for (const FName Move : Moves)
 	{
 		if (!Move.IsNone() && !Eligible.Contains(Move))

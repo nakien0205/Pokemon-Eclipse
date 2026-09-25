@@ -80,6 +80,11 @@ void ABattleGameMode::HandleBattleCommandRequested(
 	}
 	if (RequestedCommand == EBattleUICommand::Run)
 	{
+		if (bSelfVsSelfDebugBattle)
+		{
+			// The debug scenario is a Trainer Battle, where Run is unavailable.
+			return;
+		}
 		FBattleSnapshot Snapshot;
 		FBattleDecisionRequest Request;
 		FString Error;
@@ -266,6 +271,14 @@ bool ABattleGameMode::TryResolveRequestedTurn(
 	}
 
 	ResetPresentedRequest();
+	if (bSelfVsSelfDebugBattle)
+	{
+		if (!TryPresentNextSelfVsSelfDecision(OutError)) return false;
+		if (BattleEngine->GetSnapshot().GetPhase() == EBattlePhase::Selecting)
+		{
+			return true;
+		}
+	}
 	return TryContinueFightTurnAfterFeedback(OutError);
 }
 
@@ -321,6 +334,16 @@ bool ABattleGameMode::TrySubmitPlayerAndOpponentDecisions(
 	UE_LOG(LogBattleGameModeFourMoveFlow, Log,
 		TEXT("Accepted the selected player Fight move %s."),
 		*Intent.MoveId.GetDefinitionId().GetName().ToString());
+	if (bSelfVsSelfDebugBattle)
+	{
+		const EBattlePhase Phase = BattleEngine->GetSnapshot().GetPhase();
+		if (Phase != EBattlePhase::Selecting && Phase != EBattlePhase::Locked)
+		{
+			OutError = TEXT("The SvS Fight selection left an unexpected phase.");
+			return false;
+		}
+		return true;
+	}
 
 	const FBattleOpponentPolicyResult OpponentResult =
 		BattleEngine->RunSingleOpponentStrategicPolicy();
@@ -388,6 +411,10 @@ bool ABattleGameMode::TryAdvanceLockedFightTurn(FString& OutError)
 		if (CurrentAction->Decision.GetActionKind() == EBattleActionKind::Switch)
 		{
 			return TryExecuteCurrentVoluntarySwitch(OutError);
+		}
+		if (CurrentAction->Decision.GetActionKind() == EBattleActionKind::Bag)
+		{
+			return TryPresentCurrentBagAction(OutError);
 		}
 		if (CurrentAction->Decision.GetActionKind() != EBattleActionKind::Fight)
 		{
@@ -750,29 +777,30 @@ void ABattleGameMode::FailBattleRuntime(
 	}
 }
 
-bool ABattleGameMode::TryFindLocalActionRequest(
+bool ABattleGameMode::TryFindCurrentInputActionRequest(
 	const FBattleSnapshot& Snapshot,
 	const FBattleDecisionRequest*& OutRequest,
 	FString& OutError) const
 {
 	OutRequest = nullptr;
+	const FTrainerId InputTrainerId = GetCurrentInputTrainerId();
 	for (const FBattleDecisionRequest& Request : Snapshot.GetPendingDecisionRequests())
 	{
 		if (Request.GetRequestKind() != EBattleDecisionRequestKind::Action
-			|| Request.GetDecisionOwnerTrainerId() != LocalTrainerId)
+			|| Request.GetDecisionOwnerTrainerId() != InputTrainerId)
 		{
 			continue;
 		}
 		if (OutRequest != nullptr)
 		{
-			OutError = TEXT("The local Trainer has multiple pending action requests.");
+			OutError = TEXT("The input trainer has multiple pending action requests.");
 			return false;
 		}
 		OutRequest = &Request;
 	}
 	if (OutRequest == nullptr)
 	{
-		OutError = TEXT("The local Trainer has no pending action request.");
+		OutError = TEXT("The input trainer has no pending action request.");
 		return false;
 	}
 	return true;
@@ -794,7 +822,7 @@ bool ABattleGameMode::TryGetCurrentPresentationContext(
 		return false;
 	}
 
-	FBattleSnapshot Snapshot = BattleEngine->GetSnapshotForObserver(LocalTrainerId);
+	FBattleSnapshot Snapshot = BattleEngine->GetSnapshotForObserver(GetCurrentInputTrainerId());
 	if (!Snapshot.IsValid()
 		|| Snapshot.GetPhase() != EBattlePhase::Selecting
 		|| Snapshot.GetOutcome() != EBattleOutcome::InProgress)
@@ -804,7 +832,7 @@ bool ABattleGameMode::TryGetCurrentPresentationContext(
 	}
 
 	const FBattleDecisionRequest* Request = nullptr;
-	if (!TryFindLocalActionRequest(Snapshot, Request, OutError))
+	if (!TryFindCurrentInputActionRequest(Snapshot, Request, OutError))
 	{
 		return false;
 	}
@@ -873,6 +901,11 @@ bool ABattleGameMode::TryApplyHUDDisplayState(
 		DisplayState, OutError))
 	{
 		return false;
+	}
+	if (Request.GetDecisionOwnerTrainerId() != LocalTrainerId)
+	{
+		Swap(DisplayState.Player, DisplayState.Opponent);
+		Swap(DisplayState.PlayerStatStages, DisplayState.OpponentStatStages);
 	}
 
 	FBattleMoveSelectorProjection MoveProjection;
@@ -943,7 +976,7 @@ bool ABattleGameMode::TryResolveDisplayedBattlers(
 	OutOpponentBattlerId = FBattlerId();
 	OutError.Reset();
 	if (Snapshot.GetFormat() != EBattleFormat::Single
-		|| Request.GetDecisionOwnerTrainerId() != LocalTrainerId
+		|| Request.GetDecisionOwnerTrainerId() != Snapshot.GetObserverTrainerId()
 		|| !Request.GetActingBattlerId().IsValid()
 		|| !Request.GetActingSlotId().IsValid())
 	{
@@ -951,26 +984,69 @@ bool ABattleGameMode::TryResolveDisplayedBattlers(
 		return false;
 	}
 
-	const EBattleSide PlayerSide = Request.GetActingSlotId().GetSide();
+	int32 PlayerSlotCount = 0;
 	int32 OpponentSlotCount = 0;
 	for (const FBattleObservedActiveSlot& Slot : Snapshot.GetObservedActiveSlots())
 	{
-		if (!Slot.bAvailable || Slot.ActiveSlotId.GetSide() == PlayerSide)
+		if (!Slot.bAvailable)
 		{
 			continue;
 		}
-		OutOpponentBattlerId = Slot.BattlerId;
-		++OpponentSlotCount;
+		if (Slot.TrainerId == LocalTrainerId)
+		{
+			OutPlayerBattlerId = Slot.BattlerId;
+			++PlayerSlotCount;
+		}
+		else
+		{
+			OutOpponentBattlerId = Slot.BattlerId;
+			++OpponentSlotCount;
+		}
 	}
-	if (OpponentSlotCount != 1 || !OutOpponentBattlerId.IsValid())
+	if (PlayerSlotCount != 1 || OpponentSlotCount != 1
+		|| !OutPlayerBattlerId.IsValid() || !OutOpponentBattlerId.IsValid())
 	{
-		OutError = FString::Printf(
-			TEXT("The playable HUD requires exactly one displayed opponent, but found %d."),
-			OpponentSlotCount);
+		OutError = TEXT("The playable HUD requires one active battler on each side.");
 		return false;
 	}
+	return true;
+}
 
-	OutPlayerBattlerId = Request.GetActingBattlerId();
+FTrainerId ABattleGameMode::GetCurrentInputTrainerId() const
+{
+	if (bSelfVsSelfDebugBattle && BattleEngine)
+	{
+		const TArray<FBattleDecisionRequest> Requests = BattleEngine->GetPendingDecisionRequests();
+		if (!Requests.IsEmpty() && Requests[0].GetDecisionOwnerTrainerId().IsValid())
+		{
+			return Requests[0].GetDecisionOwnerTrainerId();
+		}
+	}
+	return LocalTrainerId;
+}
+
+bool ABattleGameMode::TryPresentNextSelfVsSelfDecision(FString& OutError)
+{
+	OutError.Reset();
+	if (!bSelfVsSelfDebugBattle || !BattleEngine)
+	{
+		OutError = TEXT("No SvS Battle is active.");
+		return false;
+	}
+	const EBattlePhase Phase = BattleEngine->GetSnapshot().GetPhase();
+	if (Phase == EBattlePhase::Locked) return true;
+	if (Phase != EBattlePhase::Selecting
+		|| BattleEngine->GetPendingDecisionRequests().IsEmpty())
+	{
+		OutError = TEXT("The SvS Battle has no next action request.");
+		return false;
+	}
+	ResetPresentedRequest();
+	if (!RefreshBattleHUDPresentation())
+	{
+		OutError = TEXT("The second SvS command request could not be presented.");
+		return false;
+	}
 	return true;
 }
 

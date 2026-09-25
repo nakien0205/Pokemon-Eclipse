@@ -629,7 +629,7 @@ bool ABattleGameMode::TryContinueFightTurnAfterFeedback(FString& OutError)
 
 bool ABattleGameMode::IsPostTurnPresentationDeferred() const
 {
-	return bAwaitingFightActionFeedback || bAwaitingPokemonSwitchFeedback
+	return bAwaitingBagUseFeedback || bAwaitingFightActionFeedback || bAwaitingPokemonSwitchFeedback
 		|| bAwaitingEndTurnSpecialEffectFeedback
 		|| bAwaitingMandatoryReplacementSelection;
 }

@@ -2,15 +2,15 @@
 
 #include "Components/Button.h"
 #include "Components/ComboBoxString.h"
-#include "Components/SpinBox.h"
 #include "Components/TextBlock.h"
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
-#include "UI/BattleDebugReturnTravelOption.h"
 #include "UI/BattleDebugMenuLocalPlayerSubsystem.h"
 #include "UI/BattleDebugMenuSettings.h"
+#include "UI/BattleDebugPokemonSlotWidget.h"
+#include "UI/BattleDebugReturnTravelOption.h"
 #include "UI/BattleNextBattleDebugSubsystem.h"
 
 UBattleDebugMenuWidget::UBattleDebugMenuWidget(const FObjectInitializer& ObjectInitializer)
@@ -22,71 +22,73 @@ UBattleDebugMenuWidget::UBattleDebugMenuWidget(const FObjectInitializer& ObjectI
 void UBattleDebugMenuWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
-	if (!ensure(SideBox && MemberBox && SpeciesBox && LevelBox && AbilityBox
-		&& Move1Box && Move2Box && Move3Box && Move4Box && AddButton
-		&& RemoveButton && ArmButton && StartBattleButton && ClearButton
-		&& CloseButton && StatusText))
+	if (!ensure(SideBox && Slot1 && Slot2 && Slot3 && Slot4 && Slot5 && Slot6
+		&& StartBattleButton && SelfVsSelfButton && ClearButton && CloseButton && StatusText))
 	{
 		return;
 	}
-	Debug = GetGameInstance() ? GetGameInstance()->GetSubsystem<UBattleNextBattleDebugSubsystem>() : nullptr;
-	SideBox->OnSelectionChanged.AddUniqueDynamic(this, &UBattleDebugMenuWidget::OnSideChanged);
-	MemberBox->OnSelectionChanged.AddUniqueDynamic(this, &UBattleDebugMenuWidget::OnMemberChanged);
-	SpeciesBox->OnSelectionChanged.AddUniqueDynamic(this, &UBattleDebugMenuWidget::OnSpeciesChanged);
-	LevelBox->OnValueChanged.AddUniqueDynamic(this, &UBattleDebugMenuWidget::OnLevelChanged);
-	AbilityBox->OnSelectionChanged.AddUniqueDynamic(this, &UBattleDebugMenuWidget::OnAbilityChanged);
-	Move1Box->OnSelectionChanged.AddUniqueDynamic(this, &UBattleDebugMenuWidget::OnMove1Changed);
-	Move2Box->OnSelectionChanged.AddUniqueDynamic(this, &UBattleDebugMenuWidget::OnMove2Changed);
-	Move3Box->OnSelectionChanged.AddUniqueDynamic(this, &UBattleDebugMenuWidget::OnMove3Changed);
-	Move4Box->OnSelectionChanged.AddUniqueDynamic(this, &UBattleDebugMenuWidget::OnMove4Changed);
-	AddButton->OnClicked.AddUniqueDynamic(this, &UBattleDebugMenuWidget::OnAddClicked);
-	RemoveButton->OnClicked.AddUniqueDynamic(this, &UBattleDebugMenuWidget::OnRemoveClicked);
-	ArmButton->OnClicked.AddUniqueDynamic(this, &UBattleDebugMenuWidget::OnArmClicked);
-	StartBattleButton->OnClicked.AddUniqueDynamic(this, &UBattleDebugMenuWidget::OnStartBattleClicked);
-	ClearButton->OnClicked.AddUniqueDynamic(this, &UBattleDebugMenuWidget::OnClearClicked);
-	CloseButton->OnClicked.AddUniqueDynamic(this, &UBattleDebugMenuWidget::OnCloseClicked);
-
+	Debug = GetGameInstance()
+		? GetGameInstance()->GetSubsystem<UBattleNextBattleDebugSubsystem>() : nullptr;
+	SideBox->OnSelectionChanged.AddUniqueDynamic(this, &ThisClass::OnSideChanged);
+	StartBattleButton->OnClicked.AddUniqueDynamic(this, &ThisClass::OnStartBattleClicked);
+	SelfVsSelfButton->OnClicked.AddUniqueDynamic(this, &ThisClass::OnSelfVsSelfClicked);
+	ClearButton->OnClicked.AddUniqueDynamic(this, &ThisClass::OnClearClicked);
+	CloseButton->OnClicked.AddUniqueDynamic(this, &ThisClass::OnCloseClicked);
 	bRefreshing = true;
 	SideBox->ClearOptions();
 	SideBox->AddOption(TEXT("Player"));
-	SideBox->AddOption(TEXT("Opponent"));
-	SideBox->SetSelectedOption(TEXT("Player"));
-	SpeciesBox->ClearOptions();
-	SpeciesBox->AddOption(TEXT("(choose species)"));
-	if (UBattleNextBattleDebugSubsystem* Catalog = Debug.Get())
+	SideBox->AddOption(TEXT("Opponent AI"));
+	SideBox->AddOption(TEXT("Opponent Player"));
+	SideBox->RefreshOptions();
+	SideBox->SetSelectedIndex(0);
+	TArray<FName> SpeciesIds;
+	FString Error;
+	if (Debug && !Debug->TryGetSpeciesIds(SpeciesIds, Error))
 	{
-		TArray<FName> SpeciesIds;
-		FString Error;
-		if (Catalog->TryGetSpeciesIds(SpeciesIds, Error))
+		SetStatus(Error);
+	}
+	for (int32 Index = 0; Index < 6; ++Index)
+	{
+		UBattleDebugPokemonSlotWidget* Panel = GetSlot(Index);
+		Panel->InitializeSlot(Index + 1, Debug, SpeciesIds);
+		Panel->OnSlotChanged.AddUniqueDynamic(this, &ThisClass::OnSlotChanged);
+	}
+	PlayerSheet.SetNum(6);
+	OpponentAISheet.SetNum(6);
+	OpponentPlayerSheet.SetNum(6);
+	if (Debug)
+	{
+		FBattleDebugNextBattleSelection Armed;
+		uint64 Revision = 0;
+		if (Debug->Peek(Armed, Revision))
 		{
-			for (const FName Id : SpeciesIds)
+			for (int32 Index = 0; Index < Armed.Player.Members.Num() && Index < 6; ++Index)
 			{
-				const FString Option = LabeledId(Catalog->GetSpeciesLabel(Id), Id);
-				SpeciesOptions.Add(Option, Id);
-				SpeciesBox->AddOption(Option);
+				PlayerSheet[Index] = Armed.Player.Members[Index];
+			}
+			for (int32 Index = 0; Index < Armed.Opponent.Members.Num() && Index < 6; ++Index)
+			{
+				TArray<FBattleDebugPokemonChoice>& OpponentSheet =
+					Armed.OpponentControl == EBattleDebugOpponentControl::Player
+						? OpponentPlayerSheet : OpponentAISheet;
+				OpponentSheet[Index] = Armed.Opponent.Members[Index];
 			}
 		}
-		else
+		if (!Debug->GetLastStartupError().IsEmpty())
 		{
-			SetStatus(Error);
-		}
-		uint64 Revision = 0;
-		Catalog->Peek(Draft, Revision);
-		if (!Catalog->GetLastStartupError().IsEmpty())
-		{
-			SetStatus(Catalog->GetLastStartupError());
+			SetStatus(Debug->GetLastStartupError());
 		}
 	}
+	ShowSheet();
 	bRefreshing = false;
-	RefreshMemberControls();
 	if (StatusText->GetText().IsEmpty())
 	{
-		SetStatus(TEXT("Add one Pokemon to each team, Arm, then press Start Battle."));
+		SetStatus(TEXT("Choose teams, then launch PvE or SvS."));
 	}
 }
 
-FReply UBattleDebugMenuWidget::NativeOnKeyDown(
-	const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
+FReply UBattleDebugMenuWidget::NativeOnKeyDown(const FGeometry& InGeometry,
+	const FKeyEvent& InKeyEvent)
 {
 	const UBattleDebugMenuSettings* Settings = GetDefault<UBattleDebugMenuSettings>();
 	if (InKeyEvent.GetKey() == EKeys::Escape
@@ -98,288 +100,139 @@ FReply UBattleDebugMenuWidget::NativeOnKeyDown(
 	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
 }
 
-FBattleDebugTeamChoice& UBattleDebugMenuWidget::CurrentTeam()
+UBattleDebugPokemonSlotWidget* UBattleDebugMenuWidget::GetSlot(const int32 Index) const
 {
-	return bEditingOpponent ? Draft.Opponent : Draft.Player;
-}
-
-FBattleDebugPokemonChoice* UBattleDebugMenuWidget::CurrentMember()
-{
-	TArray<FBattleDebugPokemonChoice>& Members = CurrentTeam().Members;
-	return Members.IsValidIndex(CurrentMemberIndex) ? &Members[CurrentMemberIndex] : nullptr;
-}
-
-FString UBattleDebugMenuWidget::LabeledId(const FString& Label, const FName Id)
-{
-	return FString::Printf(TEXT("%s [%s]"), *Label, *Id.ToString());
-}
-
-FString UBattleDebugMenuWidget::FindOptionForId(
-	const TMap<FString, FName>& Options, const FName Id)
-{
-	for (const TPair<FString, FName>& Option : Options)
+	switch (Index)
 	{
-		if (Option.Value == Id)
-		{
-			return Option.Key;
-		}
-	}
-	return FString();
-}
-
-void UBattleDebugMenuWidget::RefreshMemberControls()
-{
-	bRefreshing = true;
-	MemberBox->ClearOptions();
-	for (int32 Index = 0; Index < CurrentTeam().Members.Num(); ++Index)
-	{
-		MemberBox->AddOption(FString::FromInt(Index + 1));
-	}
-	CurrentMemberIndex = FMath::Clamp(CurrentMemberIndex, 0,
-		FMath::Max(0, CurrentTeam().Members.Num() - 1));
-	if (!CurrentTeam().Members.IsEmpty())
-	{
-		MemberBox->SetSelectedOption(FString::FromInt(CurrentMemberIndex + 1));
-	}
-	if (FBattleDebugPokemonChoice* Choice = CurrentMember())
-	{
-		SpeciesBox->SetSelectedOption(FindOptionForId(SpeciesOptions, Choice->SpeciesFormId));
-		LevelBox->SetValue(Choice->Level);
-	}
-	else
-	{
-		SpeciesBox->SetSelectedOption(TEXT("(choose species)"));
-		LevelBox->SetValue(50.f);
-	}
-	RefreshSpeciesDependentControls();
-	bRefreshing = false;
-}
-
-void UBattleDebugMenuWidget::RefreshSpeciesDependentControls()
-{
-	AbilityOptions.Reset();
-	MoveOptions.Reset();
-	AbilityBox->ClearOptions();
-	AbilityBox->AddOption(TEXT("(choose ability)"));
-	UComboBoxString* MoveBoxes[] = {Move1Box, Move2Box, Move3Box, Move4Box};
-	for (UComboBoxString* Box : MoveBoxes)
-	{
-		Box->ClearOptions();
-		Box->AddOption(TEXT("(blank)"));
-	}
-	FBattleDebugPokemonChoice* Choice = CurrentMember();
-	UBattleNextBattleDebugSubsystem* Catalog = Debug.Get();
-	if (!Choice || !Catalog)
-	{
-		AbilityBox->SetSelectedOption(TEXT("(choose ability)"));
-		for (UComboBoxString* Box : MoveBoxes)
-		{
-			Box->SetSelectedOption(TEXT("(blank)"));
-		}
-		return;
-	}
-	TArray<FName> Ids;
-	FString Reason;
-	if (Catalog->TryGetRegularAbilities(Choice->SpeciesFormId, Ids, Reason))
-	{
-		for (const FName Id : Ids)
-		{
-			const FString Option = LabeledId(Id.ToString(), Id);
-			AbilityOptions.Add(Option, Id);
-			AbilityBox->AddOption(Option);
-		}
-	}
-	const FString AbilityOption = FindOptionForId(AbilityOptions, Choice->AbilityId);
-	AbilityBox->SetSelectedOption(AbilityOption.IsEmpty()
-		? TEXT("(choose ability)") : AbilityOption);
-	Ids.Reset();
-	if (Catalog->TryGetEligibleMoves(Choice->SpeciesFormId, Ids, Reason))
-	{
-		for (const FName Id : Ids)
-		{
-			const FString Option = LabeledId(Catalog->GetMoveLabel(Id), Id);
-			MoveOptions.Add(Option, Id);
-			for (UComboBoxString* Box : MoveBoxes)
-			{
-				Box->AddOption(Option);
-			}
-		}
-	}
-	else
-	{
-		SetStatus(Reason);
-	}
-	const FName Moves[] = {
-		Choice->MoveSlot1, Choice->MoveSlot2, Choice->MoveSlot3, Choice->MoveSlot4};
-	for (int32 MoveSlotIndex = 0; MoveSlotIndex < 4; ++MoveSlotIndex)
-	{
-		const FString Option = FindOptionForId(MoveOptions, Moves[MoveSlotIndex]);
-		MoveBoxes[MoveSlotIndex]->SetSelectedOption(Option.IsEmpty() ? TEXT("(blank)") : Option);
+	case 0: return Slot1;
+	case 1: return Slot2;
+	case 2: return Slot3;
+	case 3: return Slot4;
+	case 4: return Slot5;
+	case 5: return Slot6;
+	default: return nullptr;
 	}
 }
 
 void UBattleDebugMenuWidget::SetStatus(const FString& Message)
 {
-	if (StatusText)
+	if (StatusText) StatusText->SetText(FText::FromString(Message));
+}
+
+bool UBattleDebugMenuWidget::SaveVisibleSheet(FString& OutError)
+{
+	TArray<FBattleDebugPokemonChoice>& Sheet = EditingSheet == 0
+		? PlayerSheet : (EditingSheet == 1 ? OpponentAISheet : OpponentPlayerSheet);
+	for (int32 Index = 0; Index < 6; ++Index)
 	{
-		StatusText->SetText(FText::FromString(Message));
+		UBattleDebugPokemonSlotWidget* Panel = GetSlot(Index);
+		if (!Panel->CommitLevel(OutError)) return false;
+		Sheet[Index] = Panel->GetChoice();
+	}
+	return true;
+}
+
+void UBattleDebugMenuWidget::ShowSheet()
+{
+	const TArray<FBattleDebugPokemonChoice>& Sheet = EditingSheet == 0
+		? PlayerSheet : (EditingSheet == 1 ? OpponentAISheet : OpponentPlayerSheet);
+	for (int32 Index = 0; Index < 6; ++Index)
+	{
+		GetSlot(Index)->SetChoice(Sheet[Index]);
+	}
+}
+
+void UBattleDebugMenuWidget::BuildSelection(const EBattleDebugOpponentControl Control,
+	FBattleDebugNextBattleSelection& OutSelection) const
+{
+	OutSelection.OpponentControl = Control;
+	for (const FBattleDebugPokemonChoice& Choice : PlayerSheet)
+	{
+		if (!Choice.SpeciesFormId.IsNone()) OutSelection.Player.Members.Add(Choice);
+	}
+	const TArray<FBattleDebugPokemonChoice>& OpponentSheet =
+		Control == EBattleDebugOpponentControl::Player ? OpponentPlayerSheet : OpponentAISheet;
+	for (const FBattleDebugPokemonChoice& Choice : OpponentSheet)
+	{
+		if (!Choice.SpeciesFormId.IsNone()) OutSelection.Opponent.Members.Add(Choice);
 	}
 }
 
 void UBattleDebugMenuWidget::OnSideChanged(FString SelectedItem, ESelectInfo::Type)
 {
 	if (bRefreshing) return;
-	bEditingOpponent = SelectedItem == TEXT("Opponent");
-	CurrentMemberIndex = 0;
-	RefreshMemberControls();
-}
-
-void UBattleDebugMenuWidget::OnMemberChanged(FString SelectedItem, ESelectInfo::Type)
-{
-	if (bRefreshing) return;
-	CurrentMemberIndex = FCString::Atoi(*SelectedItem) - 1;
-	RefreshMemberControls();
-}
-
-void UBattleDebugMenuWidget::OnSpeciesChanged(FString SelectedItem, ESelectInfo::Type)
-{
-	if (bRefreshing) return;
-	if (FBattleDebugPokemonChoice* Choice = CurrentMember())
+	FString Error;
+	if (!SaveVisibleSheet(Error))
 	{
-		Choice->SpeciesFormId = SpeciesOptions.FindRef(SelectedItem);
-		Choice->AbilityId = NAME_None;
-		Choice->MoveSlot1 = NAME_None;
-		Choice->MoveSlot2 = NAME_None;
-		Choice->MoveSlot3 = NAME_None;
-		Choice->MoveSlot4 = NAME_None;
 		bRefreshing = true;
-		RefreshSpeciesDependentControls();
+		SideBox->SetSelectedOption(EditingSheet == 0 ? TEXT("Player")
+			: (EditingSheet == 1 ? TEXT("Opponent AI") : TEXT("Opponent Player")));
 		bRefreshing = false;
-		SetStatus(TEXT("Species changed. Choose a regular ability and at least one supported USUM move."));
-	}
-}
-
-void UBattleDebugMenuWidget::OnLevelChanged(float NewValue)
-{
-	if (!bRefreshing)
-	{
-		if (FBattleDebugPokemonChoice* Choice = CurrentMember())
-		{
-			Choice->Level = FMath::Clamp(FMath::RoundToInt(NewValue), 1, 100);
-		}
-	}
-}
-
-void UBattleDebugMenuWidget::OnAbilityChanged(FString SelectedItem, ESelectInfo::Type)
-{
-	if (!bRefreshing)
-	{
-		if (FBattleDebugPokemonChoice* Choice = CurrentMember())
-		{
-			Choice->AbilityId = AbilityOptions.FindRef(SelectedItem);
-		}
-	}
-}
-
-void UBattleDebugMenuWidget::SetMoveSlot(const int32 MoveSlotIndex, const FString& SelectedItem)
-{
-	if (bRefreshing) return;
-	if (FBattleDebugPokemonChoice* Choice = CurrentMember())
-	{
-		const FName Id = MoveOptions.FindRef(SelectedItem);
-		switch (MoveSlotIndex)
-		{
-		case 0: Choice->MoveSlot1 = Id; break;
-		case 1: Choice->MoveSlot2 = Id; break;
-		case 2: Choice->MoveSlot3 = Id; break;
-		case 3: Choice->MoveSlot4 = Id; break;
-		default: break;
-		}
-	}
-}
-
-void UBattleDebugMenuWidget::OnMove1Changed(FString Item, ESelectInfo::Type) { SetMoveSlot(0, Item); }
-void UBattleDebugMenuWidget::OnMove2Changed(FString Item, ESelectInfo::Type) { SetMoveSlot(1, Item); }
-void UBattleDebugMenuWidget::OnMove3Changed(FString Item, ESelectInfo::Type) { SetMoveSlot(2, Item); }
-void UBattleDebugMenuWidget::OnMove4Changed(FString Item, ESelectInfo::Type) { SetMoveSlot(3, Item); }
-
-void UBattleDebugMenuWidget::OnAddClicked()
-{
-	UBattleNextBattleDebugSubsystem* Catalog = Debug.Get();
-	if (!Catalog || CurrentTeam().Members.Num() >= 6)
-	{
-		SetStatus(TEXT("A team can contain at most six Pokemon."));
+		SetStatus(Error);
 		return;
 	}
-	TArray<FName> SpeciesIds;
+	EditingSheet = SelectedItem == TEXT("Opponent AI") ? 1
+		: (SelectedItem == TEXT("Opponent Player") ? 2 : 0);
+	ShowSheet();
+	SetStatus(FString::Printf(TEXT("Editing %s team."), *SelectedItem));
+}
+
+void UBattleDebugMenuWidget::OnSlotChanged()
+{
+	if (bRefreshing) return;
 	FString Error;
-	if (!Catalog->TryGetSpeciesIds(SpeciesIds, Error))
+	if (!SaveVisibleSheet(Error))
 	{
 		SetStatus(Error);
 		return;
 	}
-	FBattleDebugPokemonChoice Choice;
-	for (const FName Id : SpeciesIds)
+	for (int32 Index = 0; Index < 6; ++Index)
 	{
-		TArray<FName> Moves;
-		TArray<FName> Abilities;
-		if (Catalog->TryGetEligibleMoves(Id, Moves, Error)
-			&& Catalog->TryGetRegularAbilities(Id, Abilities, Error))
+		const FName SpeciesId = GetSlot(Index)->GetChoice().SpeciesFormId;
+		if (SpeciesId.IsNone() || !Debug) continue;
+		FString Summary;
+		if (!Debug->TryGetSpeciesExclusionSummary(SpeciesId, Summary, Error))
 		{
-			Choice.SpeciesFormId = Id;
-			Choice.AbilityId = Abilities[0];
-			Choice.MoveSlot1 = Moves[0];
-			break;
+			SetStatus(Error);
+			return;
+		}
+		if (!Summary.IsEmpty())
+		{
+			SetStatus(Summary);
+			return;
 		}
 	}
-	if (Choice.SpeciesFormId.IsNone())
-	{
-		SetStatus(TEXT("No species currently has a supported USUM move."));
-		return;
-	}
-	CurrentMemberIndex = CurrentTeam().Members.Add(Choice);
-	RefreshMemberControls();
-	SetStatus(TEXT("Pokemon added. Edit its fields, then Arm when both teams are ready."));
-}
-
-void UBattleDebugMenuWidget::OnRemoveClicked()
-{
-	if (!CurrentTeam().Members.IsValidIndex(CurrentMemberIndex))
-	{
-		SetStatus(TEXT("Choose a Pokemon to remove."));
-		return;
-	}
-	CurrentTeam().Members.RemoveAt(CurrentMemberIndex);
-	RefreshMemberControls();
-	SetStatus(TEXT("Pokemon removed from this draft. Arm to use the updated teams."));
-}
-
-void UBattleDebugMenuWidget::OnArmClicked()
-{
-	UBattleNextBattleDebugSubsystem* Catalog = Debug.Get();
-	FString Error;
-	if (Catalog && Catalog->TryArm(Draft, Error))
-	{
-		SetStatus(TEXT("Setup armed. Press Start Battle to enter the Battle map."));
-	}
-	else
-	{
-		SetStatus(Error.IsEmpty() ? TEXT("The debug catalog is unavailable.") : Error);
-	}
+	SetStatus(TEXT("Team sheet updated. PvE or SvS validates the chosen teams."));
 }
 
 void UBattleDebugMenuWidget::OnStartBattleClicked()
 {
-	UBattleNextBattleDebugSubsystem* Catalog = Debug.Get();
-	if (!Catalog || !Catalog->HasArmedSelection())
+	StartBattle(EBattleDebugOpponentControl::AI);
+}
+
+void UBattleDebugMenuWidget::OnSelfVsSelfClicked()
+{
+	StartBattle(EBattleDebugOpponentControl::Player);
+}
+
+void UBattleDebugMenuWidget::StartBattle(const EBattleDebugOpponentControl Control)
+{
+	FString Error;
+	if (!SaveVisibleSheet(Error))
 	{
-		SetStatus(TEXT("Add a valid Pokemon to each team and press Arm next Battle first."));
+		SetStatus(Error);
+		return;
+	}
+	FBattleDebugNextBattleSelection Selection;
+	BuildSelection(Control, Selection);
+	if (!Debug || !Debug->TryArm(Selection, Error))
+	{
+		SetStatus(Error.IsEmpty() ? TEXT("The debug catalog is unavailable.") : Error);
 		return;
 	}
 	const UBattleDebugMenuSettings* Settings = GetDefault<UBattleDebugMenuSettings>();
 	if (!Settings || Settings->BattleMap.IsNull()
-		|| !Settings->BattleMap.ToSoftObjectPath().IsValid()
-		|| !GetWorld())
+		|| !Settings->BattleMap.ToSoftObjectPath().IsValid() || !GetWorld())
 	{
 		SetStatus(TEXT("The Battle map is unavailable in Project Settings."));
 		return;
@@ -393,14 +246,15 @@ void UBattleDebugMenuWidget::OnStartBattleClicked()
 
 void UBattleDebugMenuWidget::OnClearClicked()
 {
-	if (UBattleNextBattleDebugSubsystem* Catalog = Debug.Get())
-	{
-		Catalog->Clear();
-	}
-	Draft = FBattleDebugNextBattleSelection();
-	CurrentMemberIndex = 0;
-	RefreshMemberControls();
-	SetStatus(TEXT("The next-Battle selection is clear."));
+	if (Debug) Debug->Clear();
+	PlayerSheet.SetNum(6);
+	OpponentAISheet.SetNum(6);
+	OpponentPlayerSheet.SetNum(6);
+	for (FBattleDebugPokemonChoice& Choice : PlayerSheet) Choice = FBattleDebugPokemonChoice();
+	for (FBattleDebugPokemonChoice& Choice : OpponentAISheet) Choice = FBattleDebugPokemonChoice();
+	for (FBattleDebugPokemonChoice& Choice : OpponentPlayerSheet) Choice = FBattleDebugPokemonChoice();
+	ShowSheet();
+	SetStatus(TEXT("All team sheets and the pending setup are clear."));
 }
 
 void UBattleDebugMenuWidget::OnCloseClicked()

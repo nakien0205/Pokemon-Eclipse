@@ -5,6 +5,13 @@
 
 struct FBattleRuntimeScenarioTableRow;
 
+UENUM(BlueprintType)
+enum class EBattleDebugOpponentControl : uint8
+{
+	AI,
+	Player
+};
+
 /** One editable Pokemon in the next local Battle only. */
 USTRUCT(BlueprintType)
 struct POKEMONSOLARUS_API FBattleDebugPokemonChoice
@@ -54,6 +61,9 @@ struct POKEMONSOLARUS_API FBattleDebugNextBattleSelection
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Battle|Debug")
 	FBattleDebugTeamChoice Opponent;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Battle|Debug")
+	EBattleDebugOpponentControl OpponentControl = EBattleDebugOpponentControl::AI;
 };
 
 /** Pure shape validation and deterministic conversion to existing scenario arrays. */
