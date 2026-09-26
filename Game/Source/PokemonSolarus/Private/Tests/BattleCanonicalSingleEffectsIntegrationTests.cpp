@@ -220,7 +220,7 @@ namespace BattleCanonicalSingleEffectsPrivate
 				return false;
 			}
 		}
-		return Test.TestEqual(TEXT("All 72 production moves have an integration path"), Exercised.Num(), 72);
+		return Test.TestEqual(TEXT("All production moves have an integration path"), Exercised.Num(), Fixture.Catalog.GetMoves().Num());
 	}
 
 	bool RunMajorStatusMatrix(FAutomationTestBase& Test, const FCatalogFixture& Fixture)

@@ -306,6 +306,23 @@ namespace BattleEffectExecutorPrivate
 		bool& OutShouldSkip)
 	{
 		OutShouldSkip = false;
+		if (EnumHasAllFlags(Effect.Flags, EBattleMoveEffectFlags::OptionalIfPresent))
+		{
+			const FBattleActivePositionState* Position = State.FindActivePosition(Request.UserSlotId);
+			const FBattleBattlerState* User = FindBattler(Request.UserBattlerId);
+			const FBattleConditionDefinition* Condition = State.Catalog.FindCondition(Effect.ConditionId);
+			if (Effect.Kind != EBattleMoveEffectKind::ApplyCondition
+				|| Effect.Target != EBattleEffectTarget::User
+				|| Position == nullptr || !Position->bAvailable
+				|| Position->BattlerId != Request.UserBattlerId
+				|| User == nullptr || User->CurrentHP <= 0
+				|| Condition == nullptr || Condition->Kind != EBattleConditionKind::Volatile)
+			{
+				return false;
+			}
+			OutShouldSkip = HasVolatile(*User, Effect.ConditionId);
+			return true;
+		}
 		if (Effect.Kind != EBattleMoveEffectKind::Charge
 			&& Effect.Kind != EBattleMoveEffectKind::SemiInvulnerability)
 		{

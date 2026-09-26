@@ -3,6 +3,8 @@
 #include "Battle/BattleBagItem.h"
 #include "Battle/BattleEvent.h"
 #include "Battle/BattleDataTableRuntimeSource.h"
+#include "Battle/BattleMoveDisplayResolverFactory.h"
+#include "Battle/BattleRuntimeDataTableRows.h"
 #include "Battle/BattleVolatile.h"
 #include "BattleOpponentPolicyTestSupport.h"
 #include "BattleCanonicalIntegrationTestSupport.h"
@@ -23,6 +25,13 @@ public:
 		GameMode.LocalTrainerId = Bundle.LocalTrainerId;
 		GameMode.BattleDisplayNames = Bundle.DisplayNames;
 		GameMode.BattleMoveDisplays = Bundle.MoveDisplays;
+	}
+
+	static void SetMoveDisplays(
+		ABattleGameMode& GameMode,
+		TSharedPtr<const IBattleMoveDisplayResolver> Displays)
+	{
+		GameMode.BattleMoveDisplays = MoveTemp(Displays);
 	}
 
 	static bool TryBuildFeedback(
@@ -589,14 +598,17 @@ bool FBattleActionFeedbackRealRuntimeTurnTest::RunTest(const FString& Parameters
 		AddError(FeedbackError);
 		return false;
 	}
-	if (!TestEqual(TEXT("The damaging action produces one feedback message"),
-		Messages.Num(), 1))
+	if (!TestEqual(TEXT("The super-effective damaging action produces two feedback messages"),
+		Messages.Num(), 2))
 	{
 		return false;
 	}
 	TestEqual(TEXT("The actual move announcement is first"),
 		Messages.IsValidIndex(0) ? Messages[0].ToString() : FString(),
 		FString(TEXT("Venusaur used Vine Whip!")));
+	TestEqual(TEXT("The public effectiveness message follows the move"),
+		Messages.IsValidIndex(1) ? Messages[1].ToString() : FString(),
+		FString(TEXT("It's super effective!")));
 	const FBattleEvent* MoveUsedEvent = OpponentEvents.FindByPredicate(
 		[](const FBattleEvent& Event)
 		{
@@ -607,6 +619,48 @@ bool FBattleActionFeedbackRealRuntimeTurnTest::RunTest(const FString& Parameters
 	{
 		return false;
 	}
+	// A Minimize marker is a volatile fact, not a new major-status message.
+	FBattleEventSpec MinimizeMarkerSpec;
+	MinimizeMarkerSpec.EventOrdinal = OpponentEvents.Last().GetEventOrdinal() + 1;
+	MinimizeMarkerSpec.BattleId = MoveUsedEvent->GetBattleId();
+	MinimizeMarkerSpec.TurnId = MoveUsedEvent->GetTurnId();
+	MinimizeMarkerSpec.ActionId = MoveUsedEvent->GetActionId();
+	MinimizeMarkerSpec.ResolutionId = MoveUsedEvent->GetResolutionId();
+	MinimizeMarkerSpec.Type = EBattleEventType::StatusChanged;
+	MinimizeMarkerSpec.Cause = EBattleEventCause::Move;
+	MinimizeMarkerSpec.CauseActionKind = MoveUsedEvent->GetCauseActionKind();
+	MinimizeMarkerSpec.Source = MoveUsedEvent->GetSource();
+	FBattleEventTarget MarkerTarget;
+	MarkerTarget.TrainerId = MoveUsedEvent->GetSource().TrainerId;
+	MarkerTarget.BattlerId = MoveUsedEvent->GetSource().BattlerId;
+	MarkerTarget.ActiveSlotId = MoveUsedEvent->GetSource().ActiveSlotId;
+	MinimizeMarkerSpec.Targets.Add(MarkerTarget);
+	MinimizeMarkerSpec.NumericBefore = 0;
+	MinimizeMarkerSpec.NumericAfter = 1;
+	MinimizeMarkerSpec.NumericDelta = 1;
+	FConditionId MinimizeMarkerId;
+	if (!TestTrue(TEXT("Minimize marker has a typed condition ID"),
+		FConditionId::TryCreate(FName(TEXT("Condition.Minimize")), MinimizeMarkerId)))
+		return false;
+	MinimizeMarkerSpec.AffectedConditionId = MinimizeMarkerId;
+	MinimizeMarkerSpec.Visibility.Level = EBattleVisibilityLevel::Public;
+	FBattleEvent MinimizeMarkerEvent;
+	if (!TestTrue(TEXT("Public Minimize marker event is valid"),
+		FBattleEvent::TryCreate(MinimizeMarkerSpec, MinimizeMarkerEvent))) return false;
+	TArray<FBattleEvent> WithMinimizeMarker = OpponentEvents;
+	WithMinimizeMarker.Add(MinimizeMarkerEvent);
+	Messages.Reset();
+	if (!TestTrue(TEXT("Minimize marker remains ordinary event-derived feedback"),
+		FBattleActionFeedbackTestFixture::TryBuildFeedback(*GameMode, OpponentAction,
+			BeforeOpponent, AfterOpponent, WithMinimizeMarker, Messages, FeedbackError)))
+	{
+		AddError(FeedbackError);
+		return false;
+	}
+	TestEqual(TEXT("Minimize marker adds no major-status announcement"), Messages.Num(), 2);
+	TestEqual(TEXT("Move announcement stays first with Minimize marker"),
+		Messages.IsValidIndex(0) ? Messages[0].ToString() : FString(),
+		FString(TEXT("Venusaur used Vine Whip!")));
 	FBattleEvent ConfusionGateEvent;
 	if (!TestTrue(TEXT("A public Confusion gate event is valid"),
 		TryCreateActionFeedbackEvent(
@@ -637,13 +691,16 @@ bool FBattleActionFeedbackRealRuntimeTurnTest::RunTest(const FString& Parameters
 		AddError(FeedbackError);
 		return false;
 	}
-	TestEqual(TEXT("The Confused successful action has two messages"), Messages.Num(), 2);
+	TestEqual(TEXT("The Confused super-effective action has three messages"), Messages.Num(), 3);
 	TestEqual(TEXT("Confusion is announced before the selected move"),
 		Messages.IsValidIndex(0) ? Messages[0].ToString() : FString(),
 		FString(TEXT("Venusaur is confused!")));
 	TestEqual(TEXT("The selected move remains normal after passing Confusion"),
 		Messages.IsValidIndex(1) ? Messages[1].ToString() : FString(),
 		FString(TEXT("Venusaur used Vine Whip!")));
+	TestEqual(TEXT("Effectiveness follows the selected move after Confusion"),
+		Messages.IsValidIndex(2) ? Messages[2].ToString() : FString(),
+		FString(TEXT("It's super effective!")));
 	TArray<FBattleFightActionFeedbackStep> FeedbackSteps;
 	if (!TestTrue(TEXT("The Confused damaging action builds ordered feedback steps"),
 		FBattleActionFeedbackTestFixture::TryBuildFeedbackSteps(
@@ -1279,6 +1336,237 @@ bool FBattleActionFeedbackCanceledTurnTest::RunTest(const FString& Parameters)
 		}
 	}
 	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleActionFeedbackSelfHealCapTest,
+	"PokemonSolarus.Battle.DexPart2.SelfHealFeedback.FullHpCap",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleActionFeedbackSelfHealCapTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	using namespace BattleActionFeedbackTests;
+	namespace Canonical = BattleCanonicalIntegrationTestSupport;
+	FBattleRuntimeBundle Bundle;
+	FBattleSelectionError SourceError;
+	FBattleDataTableRuntimeSource Source{TSoftObjectPtr<UDataTable>(FSoftObjectPath(RuntimeTablePath))};
+	if (!TestTrue(TEXT("Production presentation dependencies load"),
+		Source.TryCreateInitialBattle(Bundle, SourceError)))
+	{
+		AddError(SourceError.Diagnostic);
+		return false;
+	}
+	Canonical::FCatalogFixture Catalog;
+	FString Error;
+	if (!Canonical::TryLoadProductionFixture(*this, Catalog, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	FTestWorldWrapper World;
+	if (!TestTrue(TEXT("Self-heal feedback test world exists"),
+		World.CreateTestWorld(EWorldType::Game)))
+	{
+		World.ForwardErrorMessages(this);
+		return false;
+	}
+	ABattleGameMode* GameMode = World.GetTestWorld()->SpawnActor<ABattleGameMode>();
+	if (!TestNotNull(TEXT("Self-heal feedback GameMode exists"), GameMode)) return false;
+	FBattleActionFeedbackTestFixture::SetPresentationDependencies(*GameMode, Bundle);
+	bool bValid = true;
+	for (int32 MoveIndex = 0; MoveIndex < 2; ++MoveIndex)
+	{
+		const FName MoveId(MoveIndex == 0 ? TEXT("Move.SoftBoiled") : TEXT("Move.SlackOff"));
+		const FName SpeciesId(MoveIndex == 0 ? TEXT("Species.Chansey") : TEXT("Species.Slowbro"));
+		const FName AbilityId(MoveIndex == 0 ? TEXT("Ability.NaturalCure") : TEXT("Ability.Oblivious"));
+		for (int32 Injured = 0; Injured < 2; ++Injured)
+		{
+			const bool bInjured = Injured == 1;
+			Canonical::FSetupSpec Spec;
+			Spec.BattleValue = 15820 + MoveIndex * 2 + Injured;
+			Spec.Trainers = {
+				{1, EBattleSide::Player, EBattleTrainerRole::Player, EBattleDecisionController::Human, {}},
+				{2, EBattleSide::Opponent, EBattleTrainerRole::Opponent, EBattleDecisionController::EnemyAI, {}}};
+			Canonical::FBattlerSpec Player;
+			Player.TrainerValue = 1;
+			Player.BattlerValue = 11;
+			Player.SpeciesId = SpeciesId;
+			Player.AbilityId = AbilityId;
+			Player.MoveIds = {MoveId};
+			Player.CurrentHP = bInjured ? 20 : INDEX_NONE;
+			Spec.Battlers.Add(Player);
+			Canonical::FBattlerSpec Opponent;
+			Opponent.TrainerValue = 2;
+			Opponent.BattlerValue = 21;
+			Opponent.SpeciesId = FName(TEXT("Species.Charizard"));
+			Opponent.AbilityId = FName(TEXT("Ability.Blaze"));
+			Opponent.MoveIds = {FName(TEXT("Move.NastyPlot"))};
+			Spec.Battlers.Add(Opponent);
+			Spec.Active = {{EBattleSide::Player, EBattlePosition::Left, 1, 11},
+				{EBattleSide::Opponent, EBattlePosition::Left, 2, 21}};
+			FBattleSetup Setup;
+			if (!Canonical::TryBuildSetup(Catalog.Catalog, Spec, Setup, Error))
+			{
+				AddError(Error);
+				return false;
+			}
+			UDataTable* PresentationTable = LoadObject<UDataTable>(nullptr,
+				TEXT("/Game/Data/Battle/Initial/DT_InitialBattleMovePresentations.DT_InitialBattleMovePresentations"));
+			const FBattleMovePresentationTableRow* Presentation = PresentationTable != nullptr
+				? PresentationTable->FindRow<FBattleMovePresentationTableRow>(MoveId,
+					TEXT("Batch 8 self-heal feedback"), false) : nullptr;
+			if (!TestNotNull(TEXT("Imported self-heal presentation row"), Presentation)) return false;
+			FBattleMovePresentationSourceRecord Record;
+			Record.MoveId = MakeDefinitionId<FMoveId>(
+				MoveIndex == 0 ? TEXT("Move.SoftBoiled") : TEXT("Move.SlackOff"));
+			Record.Text.DisplayName = Presentation->DisplayName;
+			Record.Text.ShortDescription = Presentation->ShortDescription;
+			FBattleMovePresentationText StruggleText;
+			TSharedPtr<const IBattleMoveDisplayResolver> Displays;
+			FBattleSelectionError DisplayError;
+			const TArray<FMoveId> RequiredMoves{Record.MoveId};
+			const TArray<FBattleMovePresentationSourceRecord> Records{Record};
+			if (!TestTrue(TEXT("Production-catalog self-heal display resolves"),
+				Bundle.MoveDisplays->TryResolveStruggle(StruggleText)
+				&& TryCreateBattleMoveDisplayResolver(Catalog.Catalog,
+					Setup.GetCatalogReference(), RequiredMoves, Records, StruggleText,
+					Displays, DisplayError)))
+			{
+				AddError(DisplayError.Diagnostic);
+				return false;
+			}
+			FBattleActionFeedbackTestFixture::SetMoveDisplays(*GameMode, MoveTemp(Displays));
+			TUniquePtr<FBattleEngine> Engine;
+			FBattleRejection Rejection;
+			if (!TestTrue(TEXT("Production self-heal battle begins"),
+				FBattleEngine::TryCreate(Setup, Catalog.Catalog,
+					MakeUnique<FSeededBattleRandom>(5), Engine, Rejection)
+				&& Engine->TryBeginActionDecisionSequence(Rejection))) return false;
+			const TArray<FBattleDecisionRequest> Requests = Engine->GetPendingDecisionRequests();
+			FBattleDecision Decision;
+			if (!TestTrue(TEXT("Legal self-heal and opponent decisions lock"),
+				Requests.Num() == 1 && TryCreateMoveDecision(Requests[0], MoveId, Decision)
+				&& Engine->SubmitDecision(Decision).WasAccepted()
+				&& SubmitOpponentMove(*Engine, FName(TEXT("Move.NastyPlot"))))) return false;
+			FBattleLockedAction Action;
+			FBattleSnapshot Before;
+			FBattleSnapshot After;
+			TArray<FBattleEvent> Events;
+			bool bFound = false;
+			for (int32 ActionIndex = 0; ActionIndex < 2; ++ActionIndex)
+			{
+				Before = Engine->GetSnapshotForObserver(Bundle.LocalTrainerId);
+				Events.Reset();
+				if (!TestTrue(TEXT("Real locked Fight action resolves"),
+					ResolveCurrentFightAction(*Engine, &Action, &Events, &Error)))
+				{
+					AddError(Error);
+					return false;
+				}
+				After = Engine->GetSnapshotForObserver(Bundle.LocalTrainerId);
+				if (Action.Decision.GetMoveId().GetDefinitionId().GetName() == MoveId)
+				{
+					bFound = true;
+					break;
+				}
+			}
+			if (!TestTrue(TEXT("The requested self-heal action resolved"), bFound)) return false;
+			const FBattleObservedBattler* UserBefore = Before.FindObservedBattler(MakeNumericId<FBattlerId>(11));
+			const FBattleObservedBattler* UserAfter = After.FindObservedBattler(MakeNumericId<FBattlerId>(11));
+			const FBattleObservedBattler* FoeBefore = Before.FindObservedBattler(MakeNumericId<FBattlerId>(21));
+			const FBattleObservedBattler* FoeAfter = After.FindObservedBattler(MakeNumericId<FBattlerId>(21));
+			bValid &= TestTrue(TEXT("Self-heal spends one PP and leaves foe HP unchanged"),
+				UserBefore != nullptr && UserAfter != nullptr && FoeBefore != nullptr && FoeAfter != nullptr
+				&& UserBefore->Moves.Num() == 1 && UserAfter->Moves.Num() == 1
+				&& UserBefore->Moves[0].CurrentPP == 10 && UserAfter->Moves[0].CurrentPP == 9
+				&& FoeBefore->CurrentHP == FoeAfter->CurrentHP);
+			if (UserBefore == nullptr || UserAfter == nullptr
+				|| FoeBefore == nullptr || FoeAfter == nullptr) return false;
+			bValid &= TestEqual(TEXT("One self-heal MoveUsed"),
+				CountActionEvent(Events, Action.ActionId, EBattleEventType::MoveUsed), 1);
+			TArray<FText> Messages;
+			if (!TestTrue(TEXT("Real self-heal event feedback builds"),
+				FBattleActionFeedbackTestFixture::TryBuildFeedback(*GameMode, Action,
+					Before, After, Events, Messages, Error)))
+			{
+				AddError(Error);
+				return false;
+			}
+			if (bInjured)
+			{
+				bValid &= TestTrue(TEXT("Injured heal changes HP without failure message"),
+					UserBefore != nullptr && UserAfter != nullptr
+					&& UserAfter->CurrentHP > UserBefore->CurrentHP
+					&& CountActionEvent(Events, Action.ActionId, EBattleEventType::Healing) == 1
+					&& CountActionEvent(Events, Action.ActionId, EBattleEventType::HPChanged) == 1
+					&& CountActionEvent(Events, Action.ActionId, EBattleEventType::EffectCapped) == 0
+					&& !Messages.ContainsByPredicate([](const FText& Text)
+					{
+					return Text.ToString() == TEXT("But it failed!");
+					}));
+			}
+			else
+			{
+				const FBattleEvent* Cap = Events.FindByPredicate([&Action](const FBattleEvent& Event)
+				{
+					return Event.GetActionId() == Action.ActionId
+						&& Event.GetType() == EBattleEventType::EffectCapped;
+				});
+				bValid &= TestTrue(TEXT("Full HP cap has one public matching zero-delta fact"),
+					Cap != nullptr && UserBefore != nullptr && UserAfter != nullptr
+					&& UserBefore->CurrentHP == UserBefore->MaxHP
+					&& UserAfter->CurrentHP == UserBefore->CurrentHP
+					&& Cap->GetVisibility().Level == EBattleVisibilityLevel::Public
+					&& Cap->GetSource().DefinitionId == Action.Decision.GetMoveId().GetDefinitionId()
+					&& !Cap->GetAffectedStat().IsSet() && !Cap->GetAffectedConditionId().IsSet()
+					&& Cap->GetNumericBefore() == TOptional<int64>(UserBefore->MaxHP)
+					&& Cap->GetNumericAfter() == TOptional<int64>(UserBefore->MaxHP)
+					&& Cap->GetNumericDelta() == TOptional<int64>(0)
+					&& CountActionEvent(Events, Action.ActionId, EBattleEventType::Healing) == 0
+					&& CountActionEvent(Events, Action.ActionId, EBattleEventType::HPChanged) == 0);
+				bValid &= TestEqual(TEXT("Announcement then one generic failure message"), Messages.Num(), 2);
+				bValid &= TestEqual(TEXT("Exact generic failure text"),
+					Messages.IsValidIndex(1) ? Messages[1].ToString() : FString(),
+					FString(TEXT("But it failed!")));
+				if (Cap != nullptr)
+				{
+					TArray<FBattleEvent> Duplicate = Events;
+					Duplicate.Add(*Cap);
+					bValid &= TestFalse(TEXT("Duplicate cap facts fail closed"),
+						FBattleActionFeedbackTestFixture::TryBuildFeedback(*GameMode,
+							Action, Before, After, Duplicate, Messages, Error));
+					bValid &= TestTrue(TEXT("Rejected cap facts publish no messages"), Messages.IsEmpty());
+					FBattleEventSpec WrongFact;
+					WrongFact.EventOrdinal = Cap->GetEventOrdinal();
+					WrongFact.BattleId = Cap->GetBattleId();
+					WrongFact.TurnId = Cap->GetTurnId();
+					WrongFact.ActionId = Cap->GetActionId();
+					WrongFact.ResolutionId = Cap->GetResolutionId();
+					WrongFact.Type = EBattleEventType::EffectCapped;
+					WrongFact.Cause = Cap->GetCause();
+					WrongFact.CauseActionKind = Cap->GetCauseActionKind();
+					WrongFact.Source = Cap->GetSource();
+					WrongFact.Targets.Append(Cap->GetTargets().GetData(), Cap->GetTargets().Num());
+					WrongFact.NumericBefore = UserBefore->MaxHP - 1;
+					WrongFact.NumericAfter = UserBefore->MaxHP - 1;
+					WrongFact.NumericDelta = 0;
+					WrongFact.Visibility = Cap->GetVisibility();
+					FBattleEvent Malformed;
+					if (!TestTrue(TEXT("Conflicting public cap fact can be represented"),
+						FBattleEvent::TryCreate(WrongFact, Malformed))) return false;
+					TArray<FBattleEvent> Conflicting = Events;
+					for (FBattleEvent& Event : Conflicting)
+						if (Event.GetEventOrdinal() == Cap->GetEventOrdinal()) Event = Malformed;
+					bValid &= TestFalse(TEXT("Cap numeric facts conflicting with full-HP snapshot fail closed"),
+						FBattleActionFeedbackTestFixture::TryBuildFeedback(*GameMode,
+							Action, Before, After, Conflicting, Messages, Error));
+					bValid &= TestTrue(TEXT("Conflicting cap facts publish no messages"), Messages.IsEmpty());
+				}
+			}
+		}
+	}
+	return bValid;
 }
 
 #endif // WITH_DEV_AUTOMATION_TESTS

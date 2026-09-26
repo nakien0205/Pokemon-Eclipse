@@ -446,6 +446,10 @@ namespace
 			{
 				Flag = EBattleMoveFlags::RainAlwaysHitsSunAccuracyFifty;
 			}
+			else if (Name == FName(TEXT("MinimizedTargetHitAndDamage")))
+			{
+				Flag = EBattleMoveFlags::MinimizedTargetHitAndDamage;
+			}
 			else return false;
 
 			if (EnumHasAnyFlags(OutFlags, Flag))
@@ -469,6 +473,7 @@ namespace
 			else if (Name == FName(TEXT("StopOnFaint"))) Flag = EBattleMoveEffectFlags::StopOnFaint;
 			else if (Name == FName(TEXT("PerHit"))) Flag = EBattleMoveEffectFlags::PerHit;
 			else if (Name == FName(TEXT("OptionalIfAbsent"))) Flag = EBattleMoveEffectFlags::OptionalIfAbsent;
+			else if (Name == FName(TEXT("OptionalIfPresent"))) Flag = EBattleMoveEffectFlags::OptionalIfPresent;
 			else return false;
 
 			if (EnumHasAnyFlags(OutFlags, Flag))

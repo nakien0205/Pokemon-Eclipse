@@ -1,0 +1,162 @@
+{
+  "source_repository": "https://github.com/PokeAPI/pokeapi",
+  "source_commit": "575291cdb197a7e3a320297be276c9de4ef8401a",
+  "csv_sha256": {
+    "moves": "8aafd37bf78f19471495c05b201545180f50f0a08a2a2a844d69f9837dd39ac9",
+    "move_changelog": "86c1511f6a0e29dcc5a885c5b8f125ffd502afbec9f69c7f2b85a3e0e8b001f8",
+    "move_flags": "1ebc43dfcbc635afcf4d34913158dbfd4cccbca0a496055c4a03e7ee5b9bc4d4",
+    "move_flag_map": "399cf005933418f406b94729903bd1528e9088bddc3bc1966be6c442a625da1b",
+    "move_flag_prose": "dc365ca035d1921d9fbcfc3cbfb97f39d9ab6446cfbdfa916cc1dcd8ed3b0806",
+    "types": "37f039c8d722f47d51ba1c5c5ecf9b7007235b1a9a1af2827645c777b70307c8"
+  },
+  "csv_url_pattern": "https://raw.githubusercontent.com/PokeAPI/pokeapi/575291cdb197a7e3a320297be276c9de4ef8401a/data/v2/csv/<file>.csv",
+  "description_source": "https://projectpokemon.org/home/pokedex/moves/usum/",
+  "description_policy": "Trim only leading/trailing Unicode whitespace; preserve interior CRLF, Unicode, spacing and punctuation.",
+  "moves": [
+    {
+      "move_id": "Move.AcidArmor",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/acid-armor-r18416/",
+      "description_sha256": "54f684818ea1eb9bdc795e7b20a9319755ee19aa893bf092be98aec44d9e320c",
+      "type": "Poison",
+      "base_pp": 20,
+      "accuracy": 0,
+      "target_class": "Self",
+      "stat": "Defense",
+      "stage_delta": 2
+    },
+    {
+      "move_id": "Move.Agility",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/agility-r18362/",
+      "description_sha256": "993cf4bb1cb8e719d7b57a74aa54acd6fac1575a6b49b97d5407408405e40335",
+      "type": "Psychic",
+      "base_pp": 30,
+      "accuracy": 0,
+      "target_class": "Self",
+      "stat": "Speed",
+      "stage_delta": 2
+    },
+    {
+      "move_id": "Move.Amnesia",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/amnesia-r18398/",
+      "description_sha256": "036a03108fb92023ed91021307c8af1c57cb145007f0f75b2914d27c3524c4aa",
+      "type": "Psychic",
+      "base_pp": 20,
+      "accuracy": 0,
+      "target_class": "Self",
+      "stat": "SpecialDefense",
+      "stage_delta": 2
+    },
+    {
+      "move_id": "Move.Harden",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/harden-r18371/",
+      "description_sha256": "95d2d0395be674b415e72e46ee8f89e36d8ef4a8a5bf5f123676642e3819b569",
+      "type": "Normal",
+      "base_pp": 30,
+      "accuracy": 0,
+      "target_class": "Self",
+      "stat": "Defense",
+      "stage_delta": 1
+    },
+    {
+      "move_id": "Move.IronDefense",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/iron-defense-r18599/",
+      "description_sha256": "335932eb4059a9e2b882e90babd7d68c19390ef7cbf02db686ba591a5b657c1b",
+      "type": "Steel",
+      "base_pp": 15,
+      "accuracy": 0,
+      "target_class": "Self",
+      "stat": "Defense",
+      "stage_delta": 2
+    },
+    {
+      "move_id": "Move.ScaryFace",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/scary-face-r18449/",
+      "description_sha256": "2e1538d02e2e24278a91d714f9b4ef2d03bcbf9e3f0f78a49e42352ff8cab98c",
+      "type": "Normal",
+      "base_pp": 10,
+      "accuracy": 100,
+      "target_class": "SelectedOpponent",
+      "stat": "Speed",
+      "stage_delta": -2
+    },
+    {
+      "move_id": "Move.Screech",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/screech-r18368/",
+      "description_sha256": "0a702d646f75a8cfd05c5b1c1f8d9de2d6458b453eaefbc2c78af06d14b53f95",
+      "type": "Normal",
+      "base_pp": 40,
+      "accuracy": 85,
+      "target_class": "SelectedOpponent",
+      "stat": "Defense",
+      "stage_delta": -2
+    },
+    {
+      "move_id": "Move.Sharpen",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/sharpen-r18424/",
+      "description_sha256": "9436c514c6fa087cbdf0541bc8f7c7b033fb1f089b759bc6f3258e20ea35f7f8",
+      "type": "Normal",
+      "base_pp": 30,
+      "accuracy": 0,
+      "target_class": "Self",
+      "stat": "Attack",
+      "stage_delta": 1
+    },
+    {
+      "move_id": "Move.TailWhip",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/tail-whip-r18304/",
+      "description_sha256": "c656dc36e0f86469bfcbdb917f47256c948715b3407a156ddcebfef4aa689b65",
+      "type": "Normal",
+      "base_pp": 30,
+      "accuracy": 100,
+      "target_class": "FixedOpponentSpreadSet",
+      "stat": "Defense",
+      "stage_delta": -1
+    },
+    {
+      "move_id": "Move.Withdraw",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/withdraw-r18375/",
+      "description_sha256": "32c75aff7bd5a0a6f85b68c478059c054ad5202679cd04c9284d6ab0f43b986c",
+      "type": "Water",
+      "base_pp": 40,
+      "accuracy": 0,
+      "target_class": "Self",
+      "stat": "Defense",
+      "stage_delta": 1
+    }
+  ],
+  "single_battle_exclusion": {
+    "move_id": "Move.AllySwitch",
+    "source_url": "https://projectpokemon.org/home/pokedex/moves/usum/ally-switch-r18767/",
+    "reason": "Ally Switch is unavailable in Single Battle: it needs another active ally to switch places with.",
+    "learned_by": [
+      "Species.Kadabra",
+      "Species.Alakazam"
+    ]
+  },
+  "retained_source_sha256": {
+    "move_learnsets": "42780CD36A035A909739C3E304C31F1B4C5CB369EC2CF9B6C5FB13F1362DFE56",
+    "species_forms": "FB6ED3EBE694A187F9E9891900651972DC56A9E7A17135325610B01BFC30884F",
+    "abilities": "4FA501009ACF964260F5AEC119080187A6C6CF49F1C6F519A811D29B6F80E66A",
+    "display_names": "193E9CCC406683911534B05DF79F2F28949E3BFCBC35F1A509C34F567131BFF1"
+  },
+  "batch1_source_sha256_before_append": {
+    "moves": "98B1680C5D2547D3FBF8985E00197663E97EC518D6E037D83E301C2FBB3E7D08",
+    "move_presentations": "DD2BE65D1AE4221A06DBAB541E8DC504982869FD59CF8CC05E4EDFD70F9D7236"
+  },
+  "new_source_sha256": {
+    "moves": "FC72297B62D332D164D962A8DC2DFA91D6CD1123AA3DC7952F9CDCFC8EF31B4C",
+    "move_presentations": "CEC92841C4785121984D26722CED1BD3AFDD332F6B2974BD04D4F523221D8D3F",
+    "single_battle_move_exclusions": "9EBC6B723307F8F5D4AE02F389B905E5518C024E376E3170371CF2B584C0A162"
+  },
+  "counts": {
+    "range_species": 100,
+    "range_referenced_moves": 403,
+    "range_defined_before": 78,
+    "range_undefined_before": 325,
+    "range_undefined_after": 315,
+    "all_learnset_undefined_after": 361,
+    "move_definitions_after": 102,
+    "move_presentations_after": 50,
+    "exclusions": 1
+  }
+}

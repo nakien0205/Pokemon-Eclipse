@@ -1,0 +1,423 @@
+{
+  "scope": "Defined move presentation gap: 50 rows only; audit provenance, no runtime use.",
+  "sourceBaselineSha256": {
+    "moves": "816404F200745C856E3CC481A940F48254BD8393E0927B56B6749669342D2A0B",
+    "movePresentations": "97A3C86F84782F875DF0127387DC252D0E8B78EA57368D512C2AF994DDDF0056"
+  },
+  "deferredDoubleOnly": [
+    "Move.FollowMe",
+    "Move.HelpingHand"
+  ],
+  "entries": [
+    {
+      "moveId": "Move.SwordsDance",
+      "displayName": "Swords Dance",
+      "descriptionSha256": "30CC21299019F2509519E838878E7DC590ACC35ECCE2AC47911AFE9BF2322964",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/swords-dance-r18279/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.ThunderWave",
+      "displayName": "Thunder Wave",
+      "descriptionSha256": "5566E3CA510D54C4491525FEA26BAE2733BADC5F8B0C421BCE1AD22F3CDD4116",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/thunder-wave-r18351/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.WillOWisp",
+      "displayName": "Will-O-Wisp",
+      "descriptionSha256": "417931A3D12CA283CBD325495956444852384B8E37BD2941D3D082175D67B89D",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/will-o-wisp-r18526/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.IceBeam",
+      "displayName": "Ice Beam",
+      "descriptionSha256": "E8EA7C6607E1EA90153FC23D44F00EA4C99AAE3960F6A65053A75758C32823CD",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/ice-beam-r18323/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Toxic",
+      "displayName": "Toxic",
+      "descriptionSha256": "B8493DA53E396C75C718E1B13D06E60D645BC5DB833FBF4F59229C91E211F752",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/toxic-r18357/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Protect",
+      "displayName": "Protect",
+      "descriptionSha256": "2963F6926F4306DEC94101D351607BB60071AAFE817E959648D3A1EA5D2E8657",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/protect-r18447/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.LeechSeed",
+      "displayName": "Leech Seed",
+      "descriptionSha256": "5685EC1501FDD44605E8D4B72244A2DADEDD991C70133728C11DEF80CE0228AC",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/leech-seed-r18338/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Wrap",
+      "displayName": "Wrap",
+      "descriptionSha256": "E5C4E5B5F52062260BB18756925C2FD7189D1FE9C5DFE7366CEC1DDACA93508D",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/wrap-r18300/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.MeanLook",
+      "displayName": "Mean Look",
+      "descriptionSha256": "15C9D6A6268E984CEE89A0D19C8E3BAE0A4C5EA6850D19D6E0CF503BA55DB9D3",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/mean-look-r18477/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Taunt",
+      "displayName": "Taunt",
+      "descriptionSha256": "5D944000E159B91575A0D3D807FAE9CEFFC01DDE066729460C2C665CD39101BE",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/taunt-r18534/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Encore",
+      "displayName": "Encore",
+      "descriptionSha256": "0DD1A5EBEBDF67016C7E18CE91F06295179469767708C3C57F0F14856E2DCEB1",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/encore-r18492/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Disable",
+      "displayName": "Disable",
+      "descriptionSha256": "3E2020C85FA6A08D9D3188D14B5DE5866D3ADF1B606C9E4FC45F4DC5AB5F7028",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/disable-r18315/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Substitute",
+      "displayName": "Substitute",
+      "descriptionSha256": "6A6704BF136A717B1A4945AFA488B8713CE95FB327D5600A0367D28C9BF72409",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/substitute-r18429/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.SolarBeam",
+      "displayName": "Solar Beam",
+      "descriptionSha256": "4944F4D4A29F23E1CA21A15A2E0709F53AEE309B6903A5D53826434713A03FAF",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/solar-beam-r18341/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.HyperBeam",
+      "displayName": "Hyper Beam",
+      "descriptionSha256": "4C33C8A5A4F122655005DEE1C3B09F173DB067F343B3A71A708C97654259052C",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/hyper-beam-r18328/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Fly",
+      "displayName": "Fly",
+      "descriptionSha256": "59E9C3B758110F9677114A68F560DE45C1FEC4805EBBAA3D0748C87E223088D1",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/fly-r18284/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Thunder",
+      "displayName": "Thunder",
+      "descriptionSha256": "45FDCFD7DE55870B61AC04729330061FF129D605B457FD3E527BBE7229A20E28",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/thunder-r18352/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.BulletSeed",
+      "displayName": "Bullet Seed",
+      "descriptionSha256": "44EB6FE2853D9AA1EE627048AF09F0F8BC7B9F9763DA26E7FF39310F008246E6",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/bullet-seed-r18596/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.GigaDrain",
+      "displayName": "Giga Drain",
+      "descriptionSha256": "09EC3F7B6A0A9D7A2D58FDE851406B3673DD7A5F97709CB1C5B9E04706F32A16",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/giga-drain-r18467/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Recover",
+      "displayName": "Recover",
+      "descriptionSha256": "2E0D81FFCE30470A7F638847D4426B8052C02B6102FB89FD1FBFCAEAB41CEA01",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/recover-r18370/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Uturn",
+      "displayName": "U-turn",
+      "descriptionSha256": "E444F6CC27103E968C0CB7FF50948382E9EBE854161F2E3FEE7DD2A1081451A8",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/u-turn-r18634/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Roar",
+      "displayName": "Roar",
+      "descriptionSha256": "E253DFA4043DBC2D762AC8EFDEF0BD069585165C0B9CD4B6E306385D26D2CFD6",
+      "textAuthority": "Owner-approved exception",
+      "exactDescription": "The target is scared off and forced to switch with another member of its party.",
+      "evidencePaths": [
+        "Game/SourceData/Battle/Initial/moves.json:Move.Roar",
+        "Game/Source/PokemonSolarus/Private/Battle/BattleEffectExecutorSwitching.cpp"
+      ]
+    },
+    {
+      "moveId": "Move.KnockOff",
+      "displayName": "Knock Off",
+      "descriptionSha256": "D94240532C71A58AE5949414786C35C689E99BEA94241EC6B4710C70CFE1D3B2",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/knock-off-r18547/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Trick",
+      "displayName": "Trick",
+      "descriptionSha256": "4B10CFE2A528101A46CB58481FFA1273DDD935BC8601F183F1D35658873D8977",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/trick-r18536/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Thief",
+      "displayName": "Thief",
+      "descriptionSha256": "BDB84B5E7AE1CF93F99502613EF6E6219FC41233F04EDD44431A6A24A36F074A",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/thief-r18433/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Recycle",
+      "displayName": "Recycle",
+      "descriptionSha256": "539A72DD825F805B8C5B2CF18EB4563FBCFC4E3EA212CC6B6A485BABAAAFE262",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/recycle-r18543/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.RapidSpin",
+      "displayName": "Rapid Spin",
+      "descriptionSha256": "C79F7D4D94F08546B876034C0AB824BF208D1B077F3F8D327463C0B74CC6959C",
+      "textAuthority": "Owner-approved exception",
+      "exactDescription": "The user spins to attack. This removes Leech Seed, trapping effects, and entry hazards from the user's side, and raises the user's Speed.",
+      "evidencePaths": [
+        "Game/SourceData/Battle/Initial/moves.json:Move.RapidSpin",
+        "Game/Source/PokemonSolarus/Private/Battle/BattleEffectExecutorConditions.cpp"
+      ]
+    },
+    {
+      "moveId": "Move.Defog",
+      "displayName": "Defog",
+      "descriptionSha256": "A8A3FE45B8EABDF6AE9CD93B67348D14FCC628E4B01A16C3822270759EE29133",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/defog-r18697/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.BrickBreak",
+      "displayName": "Brick Break",
+      "descriptionSha256": "C09F67624BF0E5D3742C784314F05B4B257B56810DE7BA54C0212F2FCA8A151E",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/brick-break-r18545/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.SunnyDay",
+      "displayName": "Sunny Day",
+      "descriptionSha256": "AD2BFE7BCD8A8AAB5E6222C57E1AA2C35B517CA44C8BE458C0CBB2BB3E9A9EE3",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/sunny-day-r18506/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.RainDance",
+      "displayName": "Rain Dance",
+      "descriptionSha256": "8E1D549D9D96F4300F979894EE381064D5F3E73FB951AFF132CE1AD8B032D032",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/rain-dance-r18505/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Sandstorm",
+      "displayName": "Sandstorm",
+      "descriptionSha256": "990295A122EC88618CF7288B5B1FC3CB7B4E83816B5CC0242355EC5C7D4122EB",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/sandstorm-r18466/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Snowscape",
+      "displayName": "Snowscape",
+      "descriptionSha256": "8B6C5BD091C623F93E0685368B91484E8222C0DCC27C4001305559556282D26A",
+      "textAuthority": "Owner-approved exception",
+      "exactDescription": "The user summons a snowstorm lasting five turns. This boosts the Defense stats of Ice types.",
+      "evidencePaths": [
+        "Game/SourceData/Battle/Initial/moves.json:Move.Snowscape",
+        "Game/Source/PokemonSolarus/Private/Battle/BattleEffectExecutorConditions.cpp",
+        "Game/Source/PokemonSolarus/Private/Battle/BattleFieldSideConditions.cpp"
+      ]
+    },
+    {
+      "moveId": "Move.ElectricTerrain",
+      "displayName": "Electric Terrain",
+      "descriptionSha256": "8D60A8455C443AEFB3F33D304F2EBF0EB7D97827048F04AA1DE370FFBE158149",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/electric-terrain-r18869/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.GrassyTerrain",
+      "displayName": "Grassy Terrain",
+      "descriptionSha256": "857CB3286ECBF9624AE7D40E7F71E3A132673BE15843A4DE334BC9DC428CA82F",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/grassy-terrain-r18845/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.MistyTerrain",
+      "displayName": "Misty Terrain",
+      "descriptionSha256": "0349C0C867CC98CF807CEC74C4A11DAE9DF81BD125983E0062E0D8EEB17FFD37",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/misty-terrain-r18846/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.PsychicTerrain",
+      "displayName": "Psychic Terrain",
+      "descriptionSha256": "C33186AC12BCD7F65B41DA8CB64AB7D7339E860E8AEB2CCFB3A62AA2C3B73E88",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/psychic-terrain-r18943/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Spikes",
+      "displayName": "Spikes",
+      "descriptionSha256": "3D719E258871DA8C90F16240E4B960B849E11F935EF8D7F67FCA5F26EC083848",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/spikes-r18456/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.ToxicSpikes",
+      "displayName": "Toxic Spikes",
+      "descriptionSha256": "DF9A0BCDC2D41AB3A12A79CEE27BA0F918AE9DA08A408970F58C76B31AF66132",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/toxic-spikes-r18655/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.StealthRock",
+      "displayName": "Stealth Rock",
+      "descriptionSha256": "F96EF32332170E33CF1671B9EA70C4AF492D1B455A8DE413B3FAE602D83B3930",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/stealth-rock-r18711/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.StickyWeb",
+      "displayName": "Sticky Web",
+      "descriptionSha256": "F112809AC6058281BEB5B5ADC9A285ABD40096C3132382B9F40AEAF2A5E9CE9E",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/sticky-web-r18829/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Reflect",
+      "displayName": "Reflect",
+      "descriptionSha256": "349FCA9FD489323A275D1595FF5F8C6D6DAC194DEDCCEF76DA6E39582F2C0725",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/reflect-r18380/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.LightScreen",
+      "displayName": "Light Screen",
+      "descriptionSha256": "D144520D97CFA417777EEEA771757FCD283CECEE76BD4E124AAB3C552EF96418",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/light-screen-r18378/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.AuroraVeil",
+      "displayName": "Aurora Veil",
+      "descriptionSha256": "40781EBC8FA90E19A96B31CCFCDE0D92FC0A6137EA94839D8F4F07CABD1311E9",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/aurora-veil-r18959/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.TrickRoom",
+      "displayName": "Trick Room",
+      "descriptionSha256": "00ABE901C519B30A2F741CFFF95F00C8606170D52BCEEB23266F1473354E6174",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/trick-room-r18698/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.MagicRoom",
+      "displayName": "Magic Room",
+      "descriptionSha256": "62B5F39C1F589C355E35C13FA26633116A6E1ECBE1785B6E6582AF04C285AA22",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/magic-room-r18743/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.WonderRoom",
+      "displayName": "Wonder Room",
+      "descriptionSha256": "D5193D0DB89BB5DCFD6BF154D9AF9E04860F6B41D1035C49D3933AEFC638B2ED",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/wonder-room-r18737/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Tailwind",
+      "displayName": "Tailwind",
+      "descriptionSha256": "984FC689572D8B55CA9CC501FDAF1C63797A4CCC85CC13F317B10FD20A219CB7",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/tailwind-r18631/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Safeguard",
+      "displayName": "Safeguard",
+      "descriptionSha256": "09B5DA7B2473952201A0FD3280B9EEE29CB12546D1CDE8D8B79FC09540F146F5",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/safeguard-r18484/",
+      "retrievedOn": "2026-09-25"
+    },
+    {
+      "moveId": "Move.Mist",
+      "displayName": "Mist",
+      "descriptionSha256": "090F90DDE78A9AEC33BFF66AE0C0967382DB4785C2064F1A204E3D0928110974",
+      "textAuthority": "Project Pokemon USUM",
+      "sourceUrl": "https://projectpokemon.org/home/pokedex/moves/usum/mist-r18319/",
+      "retrievedOn": "2026-09-25"
+    }
+  ]
+}

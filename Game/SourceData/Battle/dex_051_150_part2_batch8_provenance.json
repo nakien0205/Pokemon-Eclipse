@@ -1,0 +1,102 @@
+{
+  "approved_draft_sha256": "BFAFF1E961771F4FA6971111ECDE54774ECAD58B3D99A2633B889C463DCE3E59",
+  "source_repository": "https://github.com/PokeAPI/pokeapi",
+  "source_commit": "575291cdb197a7e3a320297be276c9de4ef8401a",
+  "version_group_id": 18,
+  "csv_url_pattern": "https://raw.githubusercontent.com/PokeAPI/pokeapi/575291cdb197a7e3a320297be276c9de4ef8401a/data/v2/csv/<file>.csv",
+  "csv_sha256": {
+    "moves": "8aafd37bf78f19471495c05b201545180f50f0a08a2a2a844d69f9837dd39ac9",
+    "move_changelog": "86c1511f6a0e29dcc5a885c5b8f125ffd502afbec9f69c7f2b85a3e0e8b001f8",
+    "move_flags": "1ebc43dfcbc635afcf4d34913158dbfd4cccbca0a496055c4a03e7ee5b9bc4d4",
+    "move_flag_map": "399cf005933418f406b94729903bd1528e9088bddc3bc1966be6c442a625da1b",
+    "move_targets": "47600dd1ec76bc6e9f117116686ea5d44219623658b2cfcb140711fc9f021db9"
+  },
+  "rule_source": {
+    "showdown_commit": "a5df8274e85b0889bf2a9b3422a08b39732374fc",
+    "gen8_overrides_sha256": "4595e66323d6e29967fb34f9808b3cd90f85c9cc8cf97551b507f542bb872507",
+    "gen7_overrides_sha256": "d043fc23b4a812ba8734d3520c8f4d7ee629b42b24d005382a447b050db9f8bc",
+    "pp_precedence": "Project Pokemon USUM pages and historical Gen 8 override specify PP 10 for both moves. PokeAPI current moves.csv PP 5 is not the USUM value; no Gen 7 override contradicts PP 10."
+  },
+  "description_policy": "Trim only leading/trailing Unicode whitespace from the Project Pokemon USUM Description dd; preserve interior CRLF and hash UTF-8 without BOM.",
+  "retained_baseline_sha256": {
+    "moves": "D3AE1E2E531E194B501249B4DC7C53D2BA214B02BECE1F9C5E3899EF7B251A53",
+    "move_presentations": "DD570C4923EE5789B815EA317A7C02DAEB6F9A77FE72827CFB837318BDD085BF",
+    "move_learnsets": "42780CD36A035A909739C3E304C31F1B4C5CB369EC2CF9B6C5FB13F1362DFE56",
+    "single_battle_move_exclusions": "9EBC6B723307F8F5D4AE02F389B905E5518C024E376E3170371CF2B584C0A162",
+    "conditions": "F08F27D176E333D5E40A7C81199233647C8213D7AC8921FA27802D3A667A934D"
+  },
+  "result_source_sha256": {
+    "moves": "816404F200745C856E3CC481A940F48254BD8393E0927B56B6749669342D2A0B",
+    "move_presentations": "97A3C86F84782F875DF0127387DC252D0E8B78EA57368D512C2AF994DDDF0056"
+  },
+  "candidate_membership": {
+    "range_species_count": 100,
+    "range_referenced_move_ids": 403,
+    "candidate_ids": ["Move.SoftBoiled", "Move.SlackOff"],
+    "baseline_definitions": [],
+    "baseline_presentations": [],
+    "baseline_exclusions": ["Move.AllySwitch"],
+    "in_range_level_up_examples": {
+      "Move.SoftBoiled": ["Species.Chansey:16"],
+      "Move.SlackOff": ["Species.Slowpoke:36", "Species.Slowbro:36"]
+    }
+  },
+  "expected_counts": {
+    "moves": 144,
+    "move_presentations": 92,
+    "conditions": 41,
+    "range_referenced_move_ids": 403,
+    "range_defined_move_ids": 130,
+    "range_undefined_move_ids": 273,
+    "range_undefined_unexcluded_move_ids": 272,
+    "all_undefined_move_ids": 319,
+    "c11a_coverage_ids": 456
+  },
+  "import_profile": "dex_part2_self_heal",
+  "import_families": ["moves", "move_presentations"],
+  "fidelity_boundary": "Single Battle battle-use half-HP healing only. Snatch and out-of-battle field use are outside this scope; no new ability, generic flag, condition, exclusion, or move-specific runtime branch is authorized.",
+  "moves": [
+    {
+      "move_id": "Move.SoftBoiled",
+      "pokeapi_move_id": 135,
+      "pokeapi_effect_id": 33,
+      "pokeapi_target_id": 7,
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/soft-boiled-r18400/",
+      "display_name": "Soft-Boiled",
+      "description_sha256": "04183f3dcb992d934e684178ab45dc843f8289348b55446eb678cf7e511f9361",
+      "type": "Normal",
+      "category": "Status",
+      "power": 0,
+      "base_pp": 10,
+      "accuracy": 0,
+      "priority": 0,
+      "target_class": "Self",
+      "effect_kind": "Heal",
+      "effect_target": "User",
+      "effect_magnitude": "1/2 maximum HP, minimum one",
+      "pokeapi_flags": ["snatch", "heal"],
+      "mapped_move_flags": []
+    },
+    {
+      "move_id": "Move.SlackOff",
+      "pokeapi_move_id": 303,
+      "pokeapi_effect_id": 33,
+      "pokeapi_target_id": 7,
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/slack-off-r18568/",
+      "display_name": "Slack Off",
+      "description_sha256": "0ff00eef135f302d8db09d7e544157f017618a4fb3a010ae83fd005683491ac9",
+      "type": "Normal",
+      "category": "Status",
+      "power": 0,
+      "base_pp": 10,
+      "accuracy": 0,
+      "priority": 0,
+      "target_class": "Self",
+      "effect_kind": "Heal",
+      "effect_target": "User",
+      "effect_magnitude": "1/2 maximum HP, minimum one",
+      "pokeapi_flags": ["snatch", "heal"],
+      "mapped_move_flags": []
+    }
+  ]
+}

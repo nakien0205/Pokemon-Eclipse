@@ -88,6 +88,255 @@ class BattleSourceValidationTests(unittest.TestCase):
         )
         self.assertEqual(validation.EXPECTED_COUNTS, result.counts)
 
+    def test_dex_part2_stat_stage_facts_text_and_exclusion_are_exact(self):
+        result = self.validate(families=validation.DEX_PART2_STAT_STAGES_IMPORT_FAMILIES)
+        self.assertTrue(result.is_valid, result.diagnostics)
+        self.assertEqual(144, result.counts["moves"])
+        self.assertEqual(142, result.counts["move_presentations"])
+        self.assertEqual(1, result.counts["single_battle_move_exclusions"])
+        for move_id, facts in validation.DEX_PART2_STAT_STAGES.items():
+            row = self.move(self.valid_documents, next(
+                value["Name"] for value in self.valid_documents["moves"]
+                if value["Name"].casefold() == move_id))
+            text = next(value for value in self.valid_documents["move_presentations"]
+                        if value["Name"].casefold() == move_id)
+            self.assertEqual(
+                facts[7], hashlib.sha256(text["ShortDescription"].encode("utf-8")).hexdigest())
+            self.assertEqual(facts[4], row["Effects"][0]["Stat"])
+            self.assertEqual(facts[5], row["Effects"][0]["MagnitudeNumerator"])
+        self.assertEqual(
+            [{"Name": "Move.AllySwitch", "Reason": validation.ALLY_SWITCH_EXCLUSION_REASON}],
+            self.valid_documents["single_battle_move_exclusions"])
+        self.assertTrue(validation.validate_import_allowlist(
+            ("moves", "single_battle_move_exclusions")))
+
+    def test_dex_part2_stat_stage_mutations_fail_preflight(self):
+        def remove_kadabra_ally_switch(docs):
+            learnset = next(row for row in docs["move_learnsets"]
+                            if row["SpeciesFormId"] == "Species.Kadabra")
+            learnset["LevelUpMoves"] = [
+                entry for entry in learnset["LevelUpMoves"]
+                if entry["MoveId"] != "Move.AllySwitch"
+            ]
+
+        cases = [
+            (lambda docs: self.move(docs, "Move.Amnesia")["Effects"][0].__setitem__("MagnitudeNumerator", 1), "moves"),
+            (lambda docs: self.move(docs, "Move.TailWhip").__setitem__("TargetClass", "SelectedOpponent"), "moves"),
+            (lambda docs: self.move(docs, "Move.Screech")["Flags"].remove("BypassesSubstitute"), "moves"),
+            (lambda docs: self.move(docs, "Move.ScaryFace").__setitem__("Accuracy", 90), "moves"),
+            (lambda docs: next(row for row in docs["move_presentations"] if row["Name"] == "Move.Sharpen").__setitem__("ShortDescription", "Altered."), "move_presentations"),
+            (lambda docs: docs["single_battle_move_exclusions"][0].__setitem__("Reason", "Unavailable."), "single_battle_move_exclusions"),
+            (lambda docs: docs["single_battle_move_exclusions"].append({"Name": "Move.Splash", "Reason": "Unsupported."}), "single_battle_move_exclusions"),
+            (remove_kadabra_ally_switch, "single_battle_move_exclusions"),
+        ]
+        for mutate, family in cases:
+            with self.subTest(family=family, mutate=str(mutate)):
+                result = self.validate(mutate, families=validation.DEX_PART2_STAT_STAGES_IMPORT_FAMILIES)
+                self.assertFalse(result.is_valid)
+                self.assertTrue(any(item.family == family for item in result.diagnostics))
+
+    def test_dex_part2_major_status_secondary_facts_and_retained_rows(self):
+        profile = validation.DEX_PART2_MAJOR_STATUS_SECONDARY_IMPORT_FAMILIES
+        result = self.validate(families=profile)
+        self.assertTrue(result.is_valid, result.diagnostics)
+        provenance = json.loads(
+            (BATTLE_SOURCE / "dex_051_150_part2_batch3_provenance.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(10, len(provenance["moves"]))
+        self.assertEqual(144, result.counts["moves"])
+        self.assertEqual(142, result.counts["move_presentations"])
+        self.assertEqual(1, result.counts["single_battle_move_exclusions"])
+        self.assertEqual(profile, tuple(provenance["import_families"]))
+        self.assertEqual(
+            {entry["move_id"].casefold() for entry in provenance["moves"]},
+            set(validation.DEX_PART2_MAJOR_STATUS_SECONDARY),
+        )
+        for entry in provenance["moves"]:
+            move = self.move(self.valid_documents, entry["move_id"])
+            text = next(row for row in self.valid_documents["move_presentations"]
+                        if row["Name"] == entry["move_id"])
+            self.assertEqual(["Damage", "ApplyCondition"], [effect["Kind"] for effect in move["Effects"]])
+            self.assertEqual([0, 1], [effect["Order"] for effect in move["Effects"]])
+            self.assertEqual(entry["condition_id"], move["Effects"][1]["ConditionId"])
+            self.assertEqual(entry["status_chance_numerator"], move["Effects"][1]["ChanceNumerator"])
+            self.assertEqual(entry["makes_contact"], "MakesContact" in move["Flags"])
+            self.assertEqual(entry["display_name"], text["DisplayName"])
+            self.assertEqual(entry["description_sha256"],
+                             hashlib.sha256(text["ShortDescription"].encode("utf-8")).hexdigest())
+        for family, name in (("moves", "moves.json"),
+                             ("move_presentations", "move_presentations.json")):
+            raw = self.valid_raw_documents[family]
+            marker = b'  {\n    "Name": "Move.FirePunch"'
+            boundary = raw.index(marker)
+            retained = raw[:boundary - 2] + b"\n]\n"
+            self.assertEqual(
+                provenance["retained_baseline_sha256"][family],
+                hashlib.sha256(retained).hexdigest().upper(),
+            )
+            self.assertEqual(
+                provenance["source_sha256"][family],
+                hashlib.sha256(
+                    raw[:raw.index(b'  {\n    "Name": "Move.AerialAce"') - 2] + b"\n]\n"
+                ).hexdigest().upper(),
+            )
+        self.assertEqual(
+            [{"Name": "Move.AllySwitch", "Reason": validation.ALLY_SWITCH_EXCLUSION_REASON}],
+            self.valid_documents["single_battle_move_exclusions"],
+        )
+        dex_ids = set(json.loads(
+            (BATTLE_SOURCE / "dex_051_150_provenance.json").read_text(encoding="utf-8")
+        )["national_dex_species_ids"])
+        learned = {fact["MoveId"] for row in self.valid_documents["move_learnsets"]
+                   if row["SpeciesFormId"] in dex_ids
+                   for family in ("LevelUpMoves", "EvolutionMoves") for fact in row[family]}
+        all_learned = {fact["MoveId"] for row in self.valid_documents["move_learnsets"]
+                       for family in ("LevelUpMoves", "EvolutionMoves") for fact in row[family]}
+        defined = {row["Name"] for row in self.valid_documents["moves"]}
+        self.assertEqual((100, 403, 273, 319),
+                         (len(dex_ids), len(learned), len(learned - defined), len(all_learned - defined)))
+        self.assertIn("allowlist.incomplete", self.codes(self.validate(
+            families=("moves", "single_battle_move_exclusions"))))
+
+    def test_dex_part2_major_status_secondary_wrong_rows_fail_preflight(self):
+        cases = (
+            ("Move.FirePunch", lambda row: row["Effects"].reverse(), "moves"),
+            ("Move.IcePunch", lambda row: row["Effects"][1].__setitem__("ConditionId", "Condition.Burn"), "moves"),
+            ("Move.ThunderPunch", lambda row: row["Effects"][1].__setitem__("ChanceNumerator", 30), "moves"),
+            ("Move.PoisonSting", lambda row: row["Flags"].append("MakesContact"), "moves"),
+            ("Move.FireBlast", lambda row: row.__setitem__("Accuracy", 100), "moves"),
+        )
+        for move_id, change, family in cases:
+            with self.subTest(move_id=move_id):
+                result = self.validate(lambda docs: change(self.move(docs, move_id)))
+                self.assertFalse(result.is_valid)
+                self.assertTrue(any(item.family == family for item in result.diagnostics))
+        result = self.validate(
+            lambda docs: next(row for row in docs["move_presentations"]
+                              if row["Name"] == "Move.GunkShot").__setitem__(
+                                  "ShortDescription", "Changed description."
+                              )
+        )
+        self.assertIn("text.mismatch", self.codes(result))
+
+    def test_dex_part2_always_hit_priority_facts_text_retained_rows_and_gap(self):
+        profile = validation.DEX_PART2_ALWAYS_HIT_PRIORITY_IMPORT_FAMILIES
+        result = self.validate(families=profile)
+        self.assertTrue(result.is_valid, result.diagnostics)
+        provenance = json.loads(
+            (BATTLE_SOURCE / "dex_051_150_part2_batch4_provenance.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(("moves", "move_presentations"), profile)
+        self.assertEqual(14, len(provenance["moves"]))
+        self.assertEqual(
+            {entry["move_id"] for entry in provenance["moves"]},
+            set(validation.DEX_PART2_ALWAYS_HIT_PRIORITY),
+        )
+        self.assertEqual((144, 142), (result.counts["moves"], result.counts["move_presentations"]))
+        for entry in provenance["moves"]:
+            move = self.move(self.valid_documents, entry["move_id"])
+            text = self.move({"moves": self.valid_documents["move_presentations"]}, entry["move_id"])
+            for field, expected in (
+                ("Type", entry["type"]), ("Category", entry["category"]),
+                ("Power", entry["power"]), ("BasePP", entry["base_pp"]),
+                ("bAlwaysHits", entry["always_hits"]), ("Accuracy", entry["accuracy"]),
+                ("Priority", entry["priority"]), ("TargetClass", entry["target_class"]),
+            ):
+                self.assertEqual(expected, move[field], (entry["move_id"], field))
+            self.assertEqual(entry["makes_contact"], "MakesContact" in move["Flags"])
+            self.assertEqual(entry["blocked_by_protect"], "BlockedByProtect" in move["Flags"])
+            self.assertEqual([0], [effect["Order"] for effect in move["Effects"]])
+            self.assertEqual(["Damage"], [effect["Kind"] for effect in move["Effects"]])
+            self.assertEqual("ResolvedTarget", move["Effects"][0]["Target"])
+            self.assertEqual(entry["display_name"], text["DisplayName"])
+            self.assertEqual(
+                entry["description_sha256"],
+                hashlib.sha256(text["ShortDescription"].encode("utf-8")).hexdigest(),
+            )
+        for family, file_name, retained_count in (
+            ("moves", "moves.json", 112),
+            ("move_presentations", "move_presentations.json", 60),
+        ):
+            raw = self.valid_raw_documents[family]
+            boundary = raw.index(b'  {\n    "Name": "Move.AerialAce"')
+            retained_raw = raw[:boundary - 2] + b"\n]\n"
+            self.assertEqual(
+                provenance["retained_baseline_sha256"][family],
+                hashlib.sha256(retained_raw).hexdigest().upper(),
+            )
+            self.assertEqual(
+                json.loads(retained_raw),
+                self.valid_documents[family][:retained_count],
+            )
+            self.assertEqual(
+                provenance["result_source_sha256"][family],
+                hashlib.sha256(
+                    raw[:raw.index(b'  {\n    "Name": "Move.Meditate"') - 2] + b"\n]\n"
+                ).hexdigest().upper(),
+            )
+        for family in ("move_learnsets", "single_battle_move_exclusions"):
+            self.assertEqual(
+                provenance["retained_baseline_sha256"][family],
+                hashlib.sha256(self.valid_raw_documents[family]).hexdigest().upper(),
+            )
+        self.assertEqual(
+            [{"Name": "Move.AllySwitch", "Reason": validation.ALLY_SWITCH_EXCLUSION_REASON}],
+            self.valid_documents["single_battle_move_exclusions"],
+        )
+        dex_ids = set(json.loads(
+            (BATTLE_SOURCE / "dex_051_150_provenance.json").read_text(encoding="utf-8")
+        )["national_dex_species_ids"])
+        range_refs = {
+            entry["MoveId"] for row in self.valid_documents["move_learnsets"]
+            if row["SpeciesFormId"] in dex_ids
+            for family in ("LevelUpMoves", "EvolutionMoves") for entry in row[family]
+        }
+        all_refs = {
+            entry["MoveId"] for row in self.valid_documents["move_learnsets"]
+            for family in ("LevelUpMoves", "EvolutionMoves") for entry in row[family]
+        }
+        defined = {row["Name"] for row in self.valid_documents["moves"]}
+        excluded = {row["Name"] for row in self.valid_documents["single_battle_move_exclusions"]}
+        self.assertEqual((100, 403, 273, 319, 272), (
+            len(dex_ids), len(range_refs), len(range_refs - defined),
+            len(all_refs - defined), len(range_refs - defined - excluded),
+        ))
+        self.assertIn("allowlist.incomplete", self.codes(
+            self.validate(families=("move_presentations", "moves"))
+        ))
+
+    def test_dex_part2_always_hit_priority_mutations_fail_preflight(self):
+        cases = (
+            ("Move.AerialAce", "bAlwaysHits", lambda row: row.__setitem__("bAlwaysHits", False)),
+            ("Move.AuraSphere", "Accuracy", lambda row: row.__setitem__("Accuracy", 100)),
+            ("Move.ExtremeSpeed", "Priority", lambda row: row.__setitem__("Priority", 1)),
+            ("Move.VitalThrow", "Priority", lambda row: row.__setitem__("Priority", 0)),
+            ("Move.IceShard", "Flags", lambda row: row["Flags"].append("MakesContact")),
+            ("Move.MagicalLeaf", "TargetClass", lambda row: row.__setitem__("TargetClass", "Self")),
+            ("Move.AquaJet", "Effects", lambda row: row["Effects"][0].__setitem__("Kind", "None")),
+        )
+        for move_id, field, change in cases:
+            with self.subTest(move_id=move_id, field=field):
+                result = self.validate(lambda docs: change(self.move(docs, move_id)))
+                self.assert_diagnostic(
+                    result, family="moves", row=move_id, field=field, code="source.mismatch"
+                )
+        for field in ("DisplayName", "ShortDescription"):
+            with self.subTest(field=field):
+                result = self.validate(lambda docs: self.move(
+                    {"moves": docs["move_presentations"]}, "Move.ShockWave"
+                ).__setitem__(field, "Wrong"))
+                self.assert_diagnostic(
+                    result, family="move_presentations", row="Move.ShockWave",
+                    field=field, code="text.mismatch",
+                )
+        result = self.validate(lambda docs: docs["move_presentations"].__setitem__(
+            slice(None), [row for row in docs["move_presentations"]
+                          if row["Name"] != "Move.VitalThrow"]))
+        self.assert_diagnostic(
+            result, family="move_presentations", row="Move.VitalThrow",
+            field="Name", code="reference.missing",
+        )
+
     def test_step1_import_profile_is_valid(self):
         result = self.validate(families=validation.STEP1_IMPORT_FAMILIES)
         self.assertTrue(result.is_valid, result.diagnostics)
@@ -213,7 +462,7 @@ class BattleSourceValidationTests(unittest.TestCase):
         self.assertTrue(result.is_valid, result.diagnostics)
         self.assertEqual(("species_forms", "moves", "display_names", "move_presentations", "runtime_scenario"), result.import_families)
         docs = self.valid_documents
-        self.assertEqual((153, 72, 20, 153), tuple(len(docs[f]) for f in ("species_forms", "moves", "move_presentations", "move_learnsets")))
+        self.assertEqual((153, 144, 142, 153), tuple(len(docs[f]) for f in ("species_forms", "moves", "move_presentations", "move_learnsets")))
         learnsets = docs["move_learnsets"]
         self.assertEqual(2380, sum(len(r["LevelUpMoves"]) for r in learnsets))
         self.assertEqual(40, sum(len(r["EvolutionMoves"]) for r in learnsets))
@@ -221,7 +470,7 @@ class BattleSourceValidationTests(unittest.TestCase):
         self.assertEqual(453, len(facts))
         original_moves = {r["Name"] for r in docs["moves"][:62]}
         self.assertEqual(401, len(facts - original_moves))
-        self.assertEqual(391, len(facts - {r["Name"] for r in docs["moves"]}))
+        self.assertEqual(319, len(facts - {r["Name"] for r in docs["moves"]}))
         for family in validation.ACCEPTED_SOURCE_HASHES:
             digest = validation.ACCEPTED_SOURCE_HASHES[family]
             self.assertEqual(digest, hashlib.sha256(self.valid_raw_documents[family]).hexdigest().upper())
@@ -311,11 +560,53 @@ class BattleSourceValidationTests(unittest.TestCase):
         self.assertIn("reference.missing", self.codes(result))
 
     def test_all_step5_descriptions_and_names_are_exact(self):
-        for index in range(3, 20):
+        for index in range(3, 40):
             for field in ("ShortDescription", "DisplayName"):
                 with self.subTest(row=index, field=field):
                     result = self.validate(lambda d: d["move_presentations"][index].__setitem__(field, "Wrong"))
                     self.assertIn("text.mismatch", self.codes(result))
+
+    def test_dex_part2_damage_source_facts_and_remaining_scope(self):
+        result = self.validate(families=validation.DEX_PART2_DAMAGE_IMPORT_FAMILIES)
+        self.assertTrue(result.is_valid, result.diagnostics)
+        provenance = json.loads(
+            (BATTLE_SOURCE / "dex_051_150_part2_damage_provenance.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        facts = provenance["source_facts"]
+        self.assertEqual(20, len(facts))
+        self.assertEqual(
+            {entry["move_id"] for entry in provenance["moves"]},
+            {entry["Name"] for entry in facts},
+        )
+        for expected in facts:
+            actual = self.move(self.valid_documents, expected["Name"])
+            self.assertEqual(expected, {key: actual[key] for key in expected})
+            self.assertEqual("SelectedOpponent", actual["TargetClass"])
+            self.assertEqual(1, len(actual["Effects"]))
+            self.assertEqual("Damage", actual["Effects"][0]["Kind"])
+            self.assertEqual("ResolvedTarget", actual["Effects"][0]["Target"])
+        dex_ids = set(json.loads(
+            (BATTLE_SOURCE / "dex_051_150_provenance.json").read_text(encoding="utf-8")
+        )["national_dex_species_ids"])
+        referenced = {
+            move["MoveId"]
+            for row in self.valid_documents["move_learnsets"]
+            if row["SpeciesFormId"] in dex_ids
+            for family in ("LevelUpMoves", "EvolutionMoves")
+            for move in row[family]
+        }
+        self.assertEqual(
+            273,
+            len(referenced - {row["Name"] for row in self.valid_documents["moves"]}),
+        )
+        self.assertIn(
+            "allowlist.incomplete",
+            self.codes(self.validate(
+                families=tuple(reversed(validation.DEX_PART2_DAMAGE_IMPORT_FAMILIES))
+            )),
+        )
 
     def test_learnsets_require_their_own_import_profile_and_step5_order_is_fixed(self):
         result = self.validate(families=validation.STEP5_IMPORT_FAMILIES + ("move_learnsets",))
@@ -615,6 +906,28 @@ class BattleSourceValidationTests(unittest.TestCase):
                         else "effect.incompatible"
                     ),
                 )
+
+
+    def test_defined_presentations_one_family_profile_and_text_pins(self):
+        families = validation.DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES
+        self.assertEqual(("move_presentations",), families)
+        result = self.validate(families=families)
+        self.assertTrue(result.is_valid, result.diagnostics)
+        self.assertEqual(142, result.counts["move_presentations"])
+        self.assertEqual(
+            set(validation.DEFINED_MOVE_PRESENTATIONS),
+            {row["Name"].casefold()
+             for row in self.valid_documents["move_presentations"][92:]},
+        )
+        self.assertTrue(validation.validate_import_allowlist(
+            ("moves", "move_presentations", "abilities")))
+        def alter_description(docs):
+            next(row for row in docs["move_presentations"]
+                 if row["Name"] == "Move.Snowscape")["ShortDescription"] = "Wrong."
+        result = self.validate(alter_description, families=families)
+        self.assert_diagnostic(
+            result, family="move_presentations", row="Move.Snowscape",
+            field="ShortDescription", code="text.mismatch")
 
 
 if __name__ == "__main__":

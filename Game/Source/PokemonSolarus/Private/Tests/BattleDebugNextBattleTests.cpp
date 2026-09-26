@@ -225,8 +225,11 @@ bool FBattleDebugNextBattleCatalogAndRevisionTest::RunTest(const FString&)
 		"Ally Switch is unavailable in Single Battle: it needs another active ally to switch places with.");
 	for (const FName SpeciesId : {FName(TEXT("Species.Kadabra")), FName(TEXT("Species.Alakazam"))})
 	{
-		TestFalse(TEXT("Kadabra and Alakazam have no executable learned move"),
+		TestTrue(TEXT("Kadabra and Alakazam have presented learned moves"),
 			Debug->TryGetEligibleMoves(SpeciesId, Moves, Error));
+		TestTrue(TEXT("Kinesis is available with its authored label"),
+			Moves.Contains(FName(TEXT("Move.Kinesis")))
+			&& Debug->GetMoveLabel(FName(TEXT("Move.Kinesis"))) == TEXT("Kinesis"));
 		TestFalse(TEXT("Ally Switch is never offered"),
 			Moves.Contains(FName(TEXT("Move.AllySwitch"))));
 		FString Summary;
@@ -234,9 +237,26 @@ bool FBattleDebugNextBattleCatalogAndRevisionTest::RunTest(const FString&)
 			Debug->TryGetSpeciesExclusionSummary(SpeciesId, Summary, Error));
 		TestEqual(TEXT("Explicit reason is exact"), Summary, AllySwitchReason);
 	}
-	TestFalse(TEXT("A zero-supported-move species is unavailable"),
-		Debug->TryGetEligibleMoves(FName(TEXT("Species.Clefable")), Moves, Error));
+	TestTrue(TEXT("Clefable now has presented Minimize"),
+		Debug->TryGetEligibleMoves(FName(TEXT("Species.Clefable")), Moves, Error)
+		&& Moves.Contains(FName(TEXT("Move.Minimize"))));
+	TestFalse(TEXT("Abra still has only undefined or unpresented Teleport"),
+		Debug->TryGetEligibleMoves(FName(TEXT("Species.Abra")), Moves, Error));
 	TestTrue(TEXT("Unavailable reason is visible to the widget"), !Error.IsEmpty());
+	TestTrue(TEXT("Squirtle has the approved Rapid Spin presentation"),
+		Debug->TryGetEligibleMoves(FName(TEXT("Species.Squirtle")), Moves, Error)
+		&& Moves.Contains(FName(TEXT("Move.RapidSpin")))
+		&& Debug->GetMoveLabel(FName(TEXT("Move.RapidSpin"))) == TEXT("Rapid Spin"));
+	TestTrue(TEXT("Growlithe has the approved Roar presentation"),
+		Debug->TryGetEligibleMoves(FName(TEXT("Species.Growlithe")), Moves, Error)
+		&& Moves.Contains(FName(TEXT("Move.Roar")))
+		&& Debug->GetMoveLabel(FName(TEXT("Move.Roar"))) == TEXT("Roar"));
+	TestFalse(TEXT("Helping Hand stays unavailable in Singles"),
+		Moves.Contains(FName(TEXT("Move.HelpingHand"))));
+	TestTrue(TEXT("Clefairy has eligible Singles moves"),
+		Debug->TryGetEligibleMoves(FName(TEXT("Species.Clefairy")), Moves, Error));
+	TestFalse(TEXT("Follow Me stays unavailable in Singles"),
+		Moves.Contains(FName(TEXT("Move.FollowMe"))));
 	FBattleDebugNextBattleSelection Selection = OneEach();
 	if (!TestTrue(TEXT("A valid next Battle can be armed"), Debug->TryArm(Selection, Error)))
 	{

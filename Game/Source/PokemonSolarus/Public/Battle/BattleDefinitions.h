@@ -144,7 +144,9 @@ enum class EBattleMoveFlags : uint32
 	/** Halves authored move power under active Rain, Sandstorm, or Snow. */
 	HalvesPowerInRainSandstormOrSnow = 1U << 20,
 	/** Uses literal always-hit in active Rain and numeric accuracy 50 in active Sun. */
-	RainAlwaysHitsSunAccuracyFifty = 1U << 21
+	RainAlwaysHitsSunAccuracyFifty = 1U << 21,
+	/** Bypasses accuracy and doubles final damage against a Minimize marker. */
+	MinimizedTargetHitAndDamage = 1U << 22
 };
 ENUM_CLASS_FLAGS(EBattleMoveFlags);
 
@@ -157,7 +159,9 @@ enum class EBattleMoveEffectFlags : uint32
 	MinimumOne = 1U << 2,
 	StopOnFaint = 1U << 3,
 	PerHit = 1U << 4,
-	OptionalIfAbsent = 1U << 5
+	OptionalIfAbsent = 1U << 5,
+	/** Skips a certain self volatile application only when already present. */
+	OptionalIfPresent = 1U << 6
 };
 ENUM_CLASS_FLAGS(EBattleMoveEffectFlags);
 

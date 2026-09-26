@@ -31,6 +31,7 @@ SOURCE_FILES = MappingProxyType(
         "item_presentations": "item_presentations.json",
         "runtime_scenario": "runtime_scenario.json",
         "move_learnsets": "move_learnsets.json",
+        "single_battle_move_exclusions": "single_battle_move_exclusions.json",
     }
 )
 MUTABLE_FAMILIES = (
@@ -50,10 +51,19 @@ STEP4_IMPORT_FAMILIES = (
     "display_names",
     "runtime_scenario",
 )
-IMPORTABLE_FAMILIES = MUTABLE_FAMILIES + ("move_presentations", "item_presentations", "runtime_scenario", "move_learnsets")
+IMPORTABLE_FAMILIES = MUTABLE_FAMILIES + ("move_presentations", "item_presentations", "runtime_scenario", "move_learnsets", "single_battle_move_exclusions")
 STEP5_IMPORT_FAMILIES = (
     "species_forms", "moves", "display_names", "move_presentations", "runtime_scenario",
 )
+DEX_PART2_DAMAGE_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_STAT_STAGES_IMPORT_FAMILIES = ("moves", "move_presentations", "single_battle_move_exclusions")
+DEX_PART2_MAJOR_STATUS_SECONDARY_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_ALWAYS_HIT_PRIORITY_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_SINGLE_STAT_STAGES_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_MINIMIZE_PARALYSIS_IMPORT_FAMILIES = ("moves", "move_presentations", "conditions")
+DEX_PART2_EVASION_SPREAD_STAT_STAGES_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_SELF_HEAL_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES = ("move_presentations",)
 DEX_PART1_IMPORT_FAMILIES = ("species_forms", "abilities", "display_names")
 DEBUG_LEARNSETS_IMPORT_FAMILIES = ("move_learnsets",)
 VALIDATE_ONLY_FAMILIES = ("type_chart",)
@@ -63,6 +73,15 @@ APPROVED_IMPORT_PROFILES = (
     STEP3_IMPORT_FAMILIES,
     STEP4_IMPORT_FAMILIES,
     STEP5_IMPORT_FAMILIES,
+    DEX_PART2_DAMAGE_IMPORT_FAMILIES,
+    DEX_PART2_STAT_STAGES_IMPORT_FAMILIES,
+    DEX_PART2_MAJOR_STATUS_SECONDARY_IMPORT_FAMILIES,
+    DEX_PART2_ALWAYS_HIT_PRIORITY_IMPORT_FAMILIES,
+    DEX_PART2_SINGLE_STAT_STAGES_IMPORT_FAMILIES,
+    DEX_PART2_MINIMIZE_PARALYSIS_IMPORT_FAMILIES,
+    DEX_PART2_EVASION_SPREAD_STAT_STAGES_IMPORT_FAMILIES,
+    DEX_PART2_SELF_HEAL_IMPORT_FAMILIES,
+    DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES,
     DEX_PART1_IMPORT_FAMILIES,
     DEBUG_LEARNSETS_IMPORT_FAMILIES,
 )
@@ -70,16 +89,17 @@ EXPECTED_COUNTS = MappingProxyType(
     {
         "species_forms": 153,
         "natures": 25,
-        "moves": 72,
+        "moves": 144,
         "abilities": 79,
         "items": 14,
-        "conditions": 40,
+        "conditions": 41,
         "type_chart": 18,
         "display_names": 153,
-        "move_presentations": 20,
+        "move_presentations": 142,
         "item_presentations": 3,
         "runtime_scenario": 1,
         "move_learnsets": 153,
+        "single_battle_move_exclusions": 1,
     }
 )
 ACCEPTED_C10A_HASHES = MappingProxyType(
@@ -134,6 +154,114 @@ ACCEPTED_DEX_PART1_HASHES = MappingProxyType(
         "move_learnsets": "42780CD36A035A909739C3E304C31F1B4C5CB369EC2CF9B6C5FB13F1362DFE56",
     }
 )
+ACCEPTED_DEX_PART2_DAMAGE_HASHES = MappingProxyType(
+    {
+        "moves": "98B1680C5D2547D3FBF8985E00197663E97EC518D6E037D83E301C2FBB3E7D08",
+        "move_presentations": "DD2BE65D1AE4221A06DBAB541E8DC504982869FD59CF8CC05E4EDFD70F9D7236",
+    }
+)
+ACCEPTED_DEX_PART2_STAT_STAGES_HASHES = MappingProxyType(
+    {
+        "moves": "FC72297B62D332D164D962A8DC2DFA91D6CD1123AA3DC7952F9CDCFC8EF31B4C",
+        "move_presentations": "CEC92841C4785121984D26722CED1BD3AFDD332F6B2974BD04D4F523221D8D3F",
+        "single_battle_move_exclusions": "9EBC6B723307F8F5D4AE02F389B905E5518C024E376E3170371CF2B584C0A162",
+    }
+)
+ACCEPTED_DEX_PART2_MAJOR_STATUS_SECONDARY_HASHES = MappingProxyType(
+    {
+        "moves": "80FF7E7D6021DFC1095F18CDE05C6BF38CEC73D571372E299BC1CC698297E6C0",
+        "move_presentations": "EA5CE95FD305F91FB980D1A52F1397DE4C79ED1719A27175E9AC35BD7F5DDD1C",
+    }
+)
+ACCEPTED_DEX_PART2_ALWAYS_HIT_PRIORITY_HASHES = MappingProxyType(
+    {
+        "moves": "75FC83B35C0F36DAACC36506F67CF16B6644B5EEDFC7F98536FE763BFA4B3F1B",
+        "move_presentations": "D175C76103FD8A3F11A1C367F0F9E9DCAB8D5A542AFE0E7882A0F71D6A2C1B81",
+    }
+)
+ACCEPTED_DEX_PART2_SINGLE_STAT_STAGES_HASHES = MappingProxyType(
+    {
+        "moves": "D5F55FD82C61296C4858B1595CC31314023F43F78871A4BBEB85F96A5902FAEB",
+        "move_presentations": "DCEF16CD973A4D66BDA2302C1C5C5A0D89A6A84D936FA2AD74FAC4C3F6B8578F",
+    }
+)
+ACCEPTED_DEX_PART2_MINIMIZE_PARALYSIS_HASHES = MappingProxyType(
+    {
+        "moves": "7564B6A859B47D8C0E47F0164E0592D22F7FCC807C24BFE84E0400062D3A26FD",
+        "move_presentations": "1B8B946D6F7DC11B4F61199A8B7380C0AD68CB80F7B7E1211AFE1B9A44B013F3",
+        "conditions": "F08F27D176E333D5E40A7C81199233647C8213D7AC8921FA27802D3A667A934D",
+    }
+)
+ACCEPTED_DEX_PART2_EVASION_SPREAD_STAT_STAGES_HASHES = MappingProxyType(
+    {
+        "moves": "D3AE1E2E531E194B501249B4DC7C53D2BA214B02BECE1F9C5E3899EF7B251A53",
+        "move_presentations": "DD570C4923EE5789B815EA317A7C02DAEB6F9A77FE72827CFB837318BDD085BF",
+    }
+)
+ACCEPTED_DEX_PART2_SELF_HEAL_HASHES = MappingProxyType(
+    {
+        "moves": "816404F200745C856E3CC481A940F48254BD8393E0927B56B6749669342D2A0B",
+        "move_presentations": "97A3C86F84782F875DF0127387DC252D0E8B78EA57368D512C2AF994DDDF0056",
+    }
+)
+ACCEPTED_DEFINED_MOVE_PRESENTATIONS_HASHES = MappingProxyType(
+    {"move_presentations": "A6F49F402A13A070529C68DC65C658F41635A6ACBDCA9059254FD479C420A6C1"}
+)
+
+DEFINED_MOVE_PRESENTATIONS = MappingProxyType(
+    {
+        "move.swordsdance": ("Swords Dance", "30cc21299019f2509519e838878e7dc590acc35ecce2ac47911afe9bf2322964"),
+        "move.thunderwave": ("Thunder Wave", "5566e3ca510d54c4491525fea26bae2733badc5f8b0c421bce1ad22f3cdd4116"),
+        "move.willowisp": ("Will-O-Wisp", "417931a3d12ca283cbd325495956444852384b8e37bd2941d3d082175d67b89d"),
+        "move.icebeam": ("Ice Beam", "e8ea7c6607e1ea90153fc23d44f00ea4c99aae3960f6a65053a75758c32823cd"),
+        "move.toxic": ("Toxic", "b8493da53e396c75c718e1b13d06e60d645bc5db833fbf4f59229c91e211f752"),
+        "move.protect": ("Protect", "2963f6926f4306dec94101d351607bb60071aafe817e959648d3a1ea5d2e8657"),
+        "move.leechseed": ("Leech Seed", "5685ec1501fdd44605e8d4b72244a2dadedd991c70133728c11def80ce0228ac"),
+        "move.wrap": ("Wrap", "e5c4e5b5f52062260bb18756925c2fd7189d1fe9c5dfe7366cec1ddaca93508d"),
+        "move.meanlook": ("Mean Look", "15c9d6a6268e984cee89a0d19c8e3bae0a4c5ea6850d19d6e0cf503ba55db9d3"),
+        "move.taunt": ("Taunt", "5d944000e159b91575a0d3d807fae9ceffc01dde066729460c2c665cd39101be"),
+        "move.encore": ("Encore", "0dd1a5ebebdf67016c7e18ce91f06295179469767708c3c57f0f14856e2dceb1"),
+        "move.disable": ("Disable", "3e2020c85fa6a08d9d3188d14b5de5866d3adf1b606c9e4fc45f4dc5ab5f7028"),
+        "move.substitute": ("Substitute", "6a6704bf136a717b1a4945afa488b8713ce95fb327d5600a0367d28c9bf72409"),
+        "move.solarbeam": ("Solar Beam", "4944f4d4a29f23e1ca21a15a2e0709f53aee309b6903a5d53826434713a03faf"),
+        "move.hyperbeam": ("Hyper Beam", "4c33c8a5a4f122655005dee1c3b09f173db067f343b3a71a708c97654259052c"),
+        "move.fly": ("Fly", "59e9c3b758110f9677114a68f560de45c1fec4805ebbaa3d0748c87e223088d1"),
+        "move.thunder": ("Thunder", "45fdcfd7de55870b61ac04729330061ff129d605b457fd3e527bbe7229a20e28"),
+        "move.bulletseed": ("Bullet Seed", "44eb6fe2853d9aa1ee627048af09f0f8bc7b9f9763da26e7ff39310f008246e6"),
+        "move.gigadrain": ("Giga Drain", "09ec3f7b6a0a9d7a2d58fde851406b3673dd7a5f97709cb1c5b9e04706f32a16"),
+        "move.recover": ("Recover", "2e0d81ffce30470a7f638847d4426b8052c02b6102fb89fd1fbfcaeab41cea01"),
+        "move.uturn": ("U-turn", "e444f6cc27103e968c0cb7ff50948382e9ebe854161f2e3fee7dd2a1081451a8"),
+        "move.roar": ("Roar", "e253dfa4043dbc2d762ac8efdef0bd069585165c0b9cd4b6e306385d26d2cfd6"),
+        "move.knockoff": ("Knock Off", "d94240532c71a58ae5949414786c35c689e99bea94241ec6b4710c70cfe1d3b2"),
+        "move.trick": ("Trick", "4b10cfe2a528101a46cb58481ffa1273ddd935bc8601f183f1d35658873d8977"),
+        "move.thief": ("Thief", "bdb84b5e7ae1cf93f99502613ef6e6219fc41233f04edd44431a6a24a36f074a"),
+        "move.recycle": ("Recycle", "539a72dd825f805b8c5b2cf18eb4563fbcfc4e3ea212cc6b6a485babaaafe262"),
+        "move.rapidspin": ("Rapid Spin", "c79f7d4d94f08546b876034c0ab824bf208d1b077f3f8d327463c0b74cc6959c"),
+        "move.defog": ("Defog", "a8a3fe45b8eabdf6ae9cd93b67348d14fcc628e4b01a16c3822270759ee29133"),
+        "move.brickbreak": ("Brick Break", "c09f67624bf0e5d3742c784314f05b4b257b56810de7ba54c0212f2fca8a151e"),
+        "move.sunnyday": ("Sunny Day", "ad2bfe7bcd8a8aab5e6222c57e1aa2c35b517ca44c8be458c0cbb2bb3e9a9ee3"),
+        "move.raindance": ("Rain Dance", "8e1d549d9d96f4300f979894ee381064d5f3e73fb951aff132ce1ad8b032d032"),
+        "move.sandstorm": ("Sandstorm", "990295a122ec88618cf7288b5b1fc3cb7b4e83816b5cc0242355ec5c7d4122eb"),
+        "move.snowscape": ("Snowscape", "8b6c5bd091c623f93e0685368b91484e8222c0dcc27c4001305559556282d26a"),
+        "move.electricterrain": ("Electric Terrain", "8d60a8455c443aefb3f33d304f2ebf0eb7d97827048f04aa1de370ffbe158149"),
+        "move.grassyterrain": ("Grassy Terrain", "857cb3286ecbf9624ae7d40e7f71e3a132673be15843a4de334bc9dc428ca82f"),
+        "move.mistyterrain": ("Misty Terrain", "0349c0c867cc98cf807cec74c4a11dae9df81bd125983e0062e0d8eeb17ffd37"),
+        "move.psychicterrain": ("Psychic Terrain", "c33186ac12bcd7f65b41da8cb64ab7d7339e860e8aeb2ccfb3a62aa2c3b73e88"),
+        "move.spikes": ("Spikes", "3d719e258871da8c90f16240e4b960b849e11f935ef8d7f67fca5f26ec083848"),
+        "move.toxicspikes": ("Toxic Spikes", "df9a0bcdc2d41ab3a12a79cee27ba0f918ae9da08a408970f58c76b31af66132"),
+        "move.stealthrock": ("Stealth Rock", "f96ef32332170e33cf1671b9ea70c4af492d1b455a8de413b3fae602d83b3930"),
+        "move.stickyweb": ("Sticky Web", "f112809ac6058281beb5b5adc9a285abd40096c3132382b9f40aeaf2a5e9ce9e"),
+        "move.reflect": ("Reflect", "349fca9fd489323a275d1595ff5f8c6d6dac194dedccef76da6e39582f2c0725"),
+        "move.lightscreen": ("Light Screen", "d144520d97cfa417777eeea771757fcd283cecee76bd4e124aab3c552ef96418"),
+        "move.auroraveil": ("Aurora Veil", "40781ebc8fa90e19a96b31ccfcde0d92fc0a6137ea94839d8f4f07cabd1311e9"),
+        "move.trickroom": ("Trick Room", "00abe901c519b30a2f741cfff95f00c8606170d52bceeb23266f1473354e6174"),
+        "move.magicroom": ("Magic Room", "62b5f39c1f589c355e35c13fa26633116a6e1ecbe1785b6e6582af04c285aa22"),
+        "move.wonderroom": ("Wonder Room", "d5193d0db89bb5dcfd6bf154d9af9e04860f6b41d1035c49d3933aefc638b2ed"),
+        "move.tailwind": ("Tailwind", "984fc689572d8b55ca9cc501fdaf1c63797a4ccc85cc13f317b10fd20a219cb7"),
+        "move.safeguard": ("Safeguard", "09b5da7b2473952201a0fd3280b9eee29cb12546d1cde8d8b79fc09540f146f5"),
+        "move.mist": ("Mist", "090f90dde78a9aec33bff66ae0c0967382db4785c2064f1a204e3d0928110974"),
+    }
+)
 ACCEPTED_SOURCE_HASHES = MappingProxyType(
     {
         **ACCEPTED_C10A_HASHES,
@@ -143,11 +271,118 @@ ACCEPTED_SOURCE_HASHES = MappingProxyType(
         **ACCEPTED_STEP5_HASHES,
         **ACCEPTED_STEP8_HASHES,
         **ACCEPTED_DEX_PART1_HASHES,
+        **ACCEPTED_DEX_PART2_DAMAGE_HASHES,
+        **ACCEPTED_DEX_PART2_STAT_STAGES_HASHES,
+        **ACCEPTED_DEX_PART2_MAJOR_STATUS_SECONDARY_HASHES,
+        **ACCEPTED_DEX_PART2_ALWAYS_HIT_PRIORITY_HASHES,
+        **ACCEPTED_DEX_PART2_SINGLE_STAT_STAGES_HASHES,
+        **ACCEPTED_DEX_PART2_MINIMIZE_PARALYSIS_HASHES,
+        **ACCEPTED_DEX_PART2_EVASION_SPREAD_STAT_STAGES_HASHES,
+        **ACCEPTED_DEX_PART2_SELF_HEAL_HASHES,
+        **ACCEPTED_DEFINED_MOVE_PRESENTATIONS_HASHES,
     }
 )
 ACCEPTED_PINNED_MANIFEST_SHA256 = (
     "721EE44EF5D0EF6B9522D4BA1A94546D7032D1F17E1CAE812D52C4EC8D986629"
 )
+
+# USUM page text pins for the first Part 2 ordinary-damage batch.
+DEX_PART2_DAMAGE_PRESENTATIONS = MappingProxyType(
+    {
+        "move.dragonpulse": ("Dragon Pulse", "dc1a44e6acd281622be212495ea630fea0e7a0234af1ea19798eb7f52a38ddc9"),
+        "move.drillpeck": ("Drill Peck", "13bc352fe649120ca5e8db0875ec960c73358c4a2d3176b28d10d72506762044"),
+        "move.eggbomb": ("Egg Bomb", "c2ca38ebd414282b8d71512f5033ab68ca05f6bb7be9dd9a753658b328b479d1"),
+        "move.highhorsepower": ("High Horsepower", "73fcc0b2b93f536658201c0974828a817c58cba7b07e659b475f6e462193adaf"),
+        "move.hornattack": ("Horn Attack", "dd224a9e7ddf4e2be2b109d16af0e28b89320e8eb8f6cfe6bad460c97d691916"),
+        "move.hydropump": ("Hydro Pump", "d683f356118d65f67acca5a258dca5d693af4a63137aa6a96797de414e1e7a5f"),
+        "move.megakick": ("Mega Kick", "e93076db8703bc1f1790bfba5b4b20245c0aec3b76da7bafa76b78c9a7b6fc5c"),
+        "move.megapunch": ("Mega Punch", "95bbd600247b3080324bdbfc0f28bab05ad415389be9e5237a852d9d66ecc070"),
+        "move.megahorn": ("Megahorn", "4d7f082cd3fc0b8d006da43a757a4156d1d662b66205d0dd7425e116a74d3718"),
+        "move.peck": ("Peck", "8b2ef1c47c396cf462157813b0cc74528b1ddf614a13a7624d8b5023393abffc"),
+        "move.pound": ("Pound", "b3de9636fab8f95cb6e8c4affa8579be9e9700566a2240b81eaf9d52988cd5fb"),
+        "move.powergem": ("Power Gem", "130a6f73e47dbc0875f72dc5790c544b6e9605c02a9ff86eaaae6edfd40b21df"),
+        "move.powerwhip": ("Power Whip", "83fb2212215ccf893694ca02e612b4b8b187a357840bcf472b14e7af8eb981b7"),
+        "move.rockthrow": ("Rock Throw", "52b3e145bfe37a6dc32c2114db22275f7ff48fbd8611bc342ae3ffb420622039"),
+        "move.seedbomb": ("Seed Bomb", "d6ceb77cde93fb147ea26fa7dbd7608212ca21be25aea527a756cdd16f59bcc0"),
+        "move.slam": ("Slam", "33821c44e912ad856bf9b31faf35bc3157e75fe5ee445833213c754b5c7351e6"),
+        "move.strength": ("Strength", "6c45d59c2f3594023ab8803838dd779412bf337e611137ae9e14bbf5a200f17d"),
+        "move.vicegrip": ("Vice Grip", "e64210c6421bce4c58dafdaff4faefc7c39ddbaea379e3783d2a4a88a5ea0633"),
+        "move.wingattack": ("Wing Attack", "f81741fa72f24bc4c35cfd0d375ad9166d8a54dc51cbafb988896e41bf82d4c2"),
+        "move.xscissor": ("X-Scissor", "e290499cfab73ff37295e2ff04496252e0201fbf26e3b187e30cae6bdae13232"),
+    }
+)
+DEX_PART2_STAT_STAGES = MappingProxyType({
+    "move.acidarmor": ("Poison", 20, 0, "Self", "Defense", 2, "Acid Armor", "54f684818ea1eb9bdc795e7b20a9319755ee19aa893bf092be98aec44d9e320c"),
+    "move.agility": ("Psychic", 30, 0, "Self", "Speed", 2, "Agility", "993cf4bb1cb8e719d7b57a74aa54acd6fac1575a6b49b97d5407408405e40335"),
+    "move.amnesia": ("Psychic", 20, 0, "Self", "SpecialDefense", 2, "Amnesia", "036a03108fb92023ed91021307c8af1c57cb145007f0f75b2914d27c3524c4aa"),
+    "move.harden": ("Normal", 30, 0, "Self", "Defense", 1, "Harden", "95d2d0395be674b415e72e46ee8f89e36d8ef4a8a5bf5f123676642e3819b569"),
+    "move.irondefense": ("Steel", 15, 0, "Self", "Defense", 2, "Iron Defense", "335932eb4059a9e2b882e90babd7d68c19390ef7cbf02db686ba591a5b657c1b"),
+    "move.scaryface": ("Normal", 10, 100, "SelectedOpponent", "Speed", -2, "Scary Face", "2e1538d02e2e24278a91d714f9b4ef2d03bcbf9e3f0f78a49e42352ff8cab98c"),
+    "move.screech": ("Normal", 40, 85, "SelectedOpponent", "Defense", -2, "Screech", "0a702d646f75a8cfd05c5b1c1f8d9de2d6458b453eaefbc2c78af06d14b53f95"),
+    "move.sharpen": ("Normal", 30, 0, "Self", "Attack", 1, "Sharpen", "9436c514c6fa087cbdf0541bc8f7c7b033fb1f089b759bc6f3258e20ea35f7f8"),
+    "move.tailwhip": ("Normal", 30, 100, "FixedOpponentSpreadSet", "Defense", -1, "Tail Whip", "c656dc36e0f86469bfcbdb917f47256c948715b3407a156ddcebfef4aa689b65"),
+    "move.withdraw": ("Water", 40, 0, "Self", "Defense", 1, "Withdraw", "32c75aff7bd5a0a6f85b68c478059c054ad5202679cd04c9284d6ab0f43b986c"),
+})
+DEX_PART2_MAJOR_STATUS_SECONDARY = MappingProxyType({
+    "move.firepunch": ("Fire", "Physical", 75, 15, 100, "Condition.Burn", 10, True, "Fire Punch", "e6df996781822e97eca8119df58af21570c1278087eb774dcd869f441a9ffa52"),
+    "move.icepunch": ("Ice", "Physical", 75, 15, 100, "Condition.Freeze", 10, True, "Ice Punch", "99337c6f1a836a931fd211b62b5270642441deaa190bbefdc76fadd363c18a8d"),
+    "move.thunderpunch": ("Electric", "Physical", 75, 15, 100, "Condition.Paralysis", 10, True, "Thunder Punch", "7fa1240fcb51a5ed862d62d48c754fac68cbc0069bf4fc7dc3dc6ef8bab7a310"),
+    "move.poisonsting": ("Poison", "Physical", 15, 35, 100, "Condition.Poison", 30, False, "Poison Sting", "0d75a8064e90774815af1ba1bf475a51d70b4cc81a1c7aa70037358241296273"),
+    "move.thundershock": ("Electric", "Special", 40, 30, 100, "Condition.Paralysis", 10, False, "Thunder Shock", "0f6828aa6c289e7873873d1754c125976d5f2092f5e872f7fb04298cc22d743c"),
+    "move.thunderbolt": ("Electric", "Special", 90, 15, 100, "Condition.Paralysis", 10, False, "Thunderbolt", "93b0a7ed2da4bfcc8bbc5d2fe39b40f6a18c8218edda87948bab1eb3c4f25055"),
+    "move.sludge": ("Poison", "Special", 65, 20, 100, "Condition.Poison", 30, False, "Sludge", "00479f8c2de261f97fb24229bd4e62ebe46b4f373dd6c7735b6856f0d5134e19"),
+    "move.fireblast": ("Fire", "Special", 110, 5, 85, "Condition.Burn", 10, False, "Fire Blast", "4979afbf1d187ece92671e63bcd5c187b1a5522a9003580c9a3f04858a08d687"),
+    "move.poisonjab": ("Poison", "Physical", 80, 20, 100, "Condition.Poison", 30, True, "Poison Jab", "bba093073f0c07847c8beb9dbd26758dd9b7b79b8b0abf1297fbd5ea8652375a"),
+    "move.gunkshot": ("Poison", "Physical", 120, 5, 80, "Condition.Poison", 30, False, "Gunk Shot", "7f52e4aaafd82a58c2c441b37f749826622cbc26597655f8e96d818e73eb097c"),
+})
+DEX_PART2_ALWAYS_HIT_PRIORITY = MappingProxyType({
+    "Move.AerialAce": ("Flying", "Physical", 60, 20, True, 0, 0, True, "Aerial Ace", "69f19f3a2760adbf15325c2acf9d1cebc2cb73d05e4e44220b53a48caf3560ff"),
+    "Move.AuraSphere": ("Fighting", "Special", 80, 20, True, 0, 0, False, "Aura Sphere", "25608603da75fb4fe8148c67fa8baac189494f6d1d77c0273d4c05fd4bcdac06"),
+    "Move.FeintAttack": ("Dark", "Physical", 60, 20, True, 0, 0, True, "Feint Attack", "f2b653b8ae1e665909655bc01b285c5d07766d284011808b639b4918f2ad8105"),
+    "Move.MagicalLeaf": ("Grass", "Special", 60, 20, True, 0, 0, False, "Magical Leaf", "7ee2dbf78d54c80027c26849a10974f99ba981b8c6c0a921313728fa17fdcb71"),
+    "Move.MagnetBomb": ("Steel", "Physical", 60, 20, True, 0, 0, False, "Magnet Bomb", "18b58d8d12040dde5106a379725850112fb4d7e0b645060820dea9f6ca52b918"),
+    "Move.ShadowPunch": ("Ghost", "Physical", 60, 20, True, 0, 0, True, "Shadow Punch", "4b45871b3d92dc0721d01096e3c4fb12e2413413c6192a1287daa70ba5c50f41"),
+    "Move.ShockWave": ("Electric", "Special", 60, 20, True, 0, 0, False, "Shock Wave", "04b096dbbec4b8335e44cdbd320af65dc7f326b453406fa57157fe0dbbc89d76"),
+    "Move.AquaJet": ("Water", "Physical", 40, 20, False, 100, 1, True, "Aqua Jet", "dedece0ae9f059c945754b90fd9eb2ca78b28215d31d7b7d51b41df2b4adb1f1"),
+    "Move.BulletPunch": ("Steel", "Physical", 40, 30, False, 100, 1, True, "Bullet Punch", "5995fce3e7026d3352b636b73f10a040ec9a5db548ab9c9aaf34adc3fc4a8ed1"),
+    "Move.ExtremeSpeed": ("Normal", "Physical", 80, 5, False, 100, 2, True, "Extreme Speed", "c2094dd474f44a5a7446a9405faefaa5a1cfe4e69b9350db0bd5114a0eaabdf4"),
+    "Move.IceShard": ("Ice", "Physical", 40, 30, False, 100, 1, False, "Ice Shard", "ef51504b043bd32837587ce6fcdca20895e743a0bc30fa87ffbec899fa0789b5"),
+    "Move.MachPunch": ("Fighting", "Physical", 40, 30, False, 100, 1, True, "Mach Punch", "3b67e24cad13fa97f4dee4aeda95435f8ce22a8ce54d404ee8a57368f2a648b7"),
+    "Move.VacuumWave": ("Fighting", "Special", 40, 30, False, 100, 1, False, "Vacuum Wave", "a6082faeaeaee00c54c17b728b880c7b584a2d2820498005c29cace328c05f08"),
+    "Move.VitalThrow": ("Fighting", "Physical", 70, 10, True, 0, -1, True, "Vital Throw", "778b5e63843b1286f823b36eca79daba0d27b419f1aa23f721e59cb04cd6fccc"),
+})
+DEX_PART2_SINGLE_STAT_STAGES = MappingProxyType({
+    "Move.Meditate": ("Psychic", 40, 0, "Self", "Attack", 1, "Meditate", "b75d1e74bb791093d26e06c017e83fb25ec7fb64d664231e021f0c138831b654"),
+    "Move.Barrier": ("Psychic", 20, 0, "Self", "Defense", 2, "Barrier", "964a9ece71e19ad3e4e78a1126acdab93377e067448119a26ccb02f7e15c319c"),
+    "Move.RockPolish": ("Rock", 20, 0, "Self", "Speed", 2, "Rock Polish", "3605ede90c46e02204bb2628046e59a4ee64eb43a49b0ca005103b581e7298bc"),
+    "Move.Kinesis": ("Psychic", 15, 80, "SelectedOpponent", "Accuracy", -1, "Kinesis", "04734430ceea42b558a1e53d6c9965f035f70c3a5b626cad0241368c7317350b"),
+    "Move.Smokescreen": ("Normal", 20, 100, "SelectedOpponent", "Accuracy", -1, "Smokescreen", "3735883be49b87d024019c358a91776e0d6f41d220497fd2c325c611eaf4e4b6"),
+    "Move.FakeTears": ("Dark", 20, 100, "SelectedOpponent", "SpecialDefense", -2, "Fake Tears", "2b9a5c5bc2c0ab910b4bba9bd1a0787bbdf7648dbb6ca62b0fa49f1e047c1817"),
+})
+DEX_PART2_MINIMIZE_PARALYSIS = MappingProxyType({
+    "Move.Minimize": ("Normal", "Status", 0, 10, 0, False, "Minimize", "89b6db9cf89f57028e266e1af8e2bef65ce24637a07aab31f1c26e63782d8969"),
+    "Move.BodySlam": ("Normal", "Physical", 85, 15, 100, True, "Body Slam", "87c7fadbcd8ea1eac1e92c7c9e0f306256ad385f38db0a2956355999d476ca97"),
+    "Move.Discharge": ("Electric", "Special", 80, 15, 100, False, "Discharge", "887509de571206f5729a38a06775533abd62ee19d2a4bfbb50327a0f22ec9cdf"),
+    "Move.DragonBreath": ("Dragon", "Special", 60, 20, 100, False, "Dragon Breath", "adb648ddfefbe64e6c815d6608dc1a41f69b304a779419d59c78cfba600f7472"),
+    "Move.Lick": ("Ghost", "Physical", 30, 30, 100, True, "Lick", "fbf32212bf8c0d943cc078f0cf8872455ecf9839425b3b516ecf941f88461ce3"),
+    "Move.Spark": ("Electric", "Physical", 65, 20, 100, True, "Spark", "2ed8e4c9f8f3c00fef50efc22df1ed0c29f3acb8a291c7975de465f62634ec6b"),
+    "Move.ZapCannon": ("Electric", "Special", 120, 5, 50, False, "Zap Cannon", "250842bfc60f796d92a29507b9fd7a7c2176c8c515068b401b8cb07b0cfaaf84"),
+})
+DEX_PART2_EVASION_SPREAD_STAT_STAGES = MappingProxyType({
+    "Move.DoubleTeam": (15, True, 0, "Self", [], "User", "Evasion", 1,
+                        "Double Team", "403947b12415632f2d04a5ba4fac22535bc8c98adfd6bf6b892b4a85d8d03b0c"),
+    "Move.Growl": (40, False, 100, "FixedOpponentSpreadSet",
+                   ["BlockedByProtect", "BypassesSubstitute"], "AllResolvedTargets",
+                   "Attack", -1, "Growl", "31c43ff179a69da8ad5a2bfd20e32d687ffba10cfdd3762ca90ca2537a6fa918"),
+    "Move.SweetScent": (20, False, 100, "FixedOpponentSpreadSet",
+                        ["BlockedByProtect"], "AllResolvedTargets", "Evasion", -2,
+                        "Sweet Scent", "2317f5b38918c0ae489221ecedb7ab6d1cbfabdcb627098a08d4fcd575004336"),
+})
+DEX_PART2_SELF_HEAL = MappingProxyType({
+    "Move.SoftBoiled": ("Soft-Boiled", "04183f3dcb992d934e684178ab45dc843f8289348b55446eb678cf7e511f9361"),
+    "Move.SlackOff": ("Slack Off", "0ff00eef135f302d8db09d7e544157f017618a4fb3a010ae83fd005683491ac9"),
+})
+ALLY_SWITCH_EXCLUSION_REASON = "Ally Switch is unavailable in Single Battle: it needs another active ally to switch places with."
 
 TYPES = (
     "Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting",
@@ -185,9 +420,9 @@ MOVE_FLAGS = {
     "BypassesSideProtection", "ReducedByGrassyTerrain", "RespectsTypeImmunity",
     "Powder", "PoisonTypeUserBypassesSemiInvulnerabilityAndAccuracy",
     "SkipsChargeInSun", "HalvesPowerInRainSandstormOrSnow",
-    "RainAlwaysHitsSunAccuracyFifty",
+    "RainAlwaysHitsSunAccuracyFifty", "MinimizedTargetHitAndDamage",
 }
-EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent"}
+EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent"}
 HELD_OPERATIONS = {"None", "RemoveCurrent", "ExchangeCurrent", "TransferCurrent", "RestoreLastConsumed"}
 ITEM_KINDS = {"Held", "Battle", "Capture"}
 CONDITION_KINDS = {"MajorStatus", "Volatile", "Weather", "Terrain", "Hazard", "Screen", "Room", "SideCondition"}
@@ -196,7 +431,7 @@ PREFIXES = {
     "abilities": "Ability.", "items": "Item.", "conditions": "Condition.",
     "display_names": "Species.", "move_presentations": "Move.",
     "item_presentations": "Item.",
-    "runtime_scenario": "",
+    "runtime_scenario": "", "single_battle_move_exclusions": "Move.",
     "move_learnsets": "Learnset.",
 }
 ROW_FIELDS = {
@@ -211,6 +446,7 @@ ROW_FIELDS = {
     "move_presentations": {"Name", "DisplayName", "ShortDescription"},
     "item_presentations": {"Name", "Category", "DisplayName", "Description"},
     "move_learnsets": {"Name", "SpeciesFormId", "RulesetId", "LevelUpMoves", "EvolutionMoves"},
+    "single_battle_move_exclusions": {"Name", "Reason"},
 }
 EFFECT_FIELDS = {"Order", "Kind", "Target", "ConditionId", "ItemId", "HeldItemOperation", "Stat", "ChanceNumerator", "ChanceDenominator", "MagnitudeNumerator", "MagnitudeDenominator", "MinimumCount", "MaximumCount", "DurationTurns", "LayerCount", "Flags"}
 ID_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$")
@@ -694,6 +930,14 @@ def _validate_effect(items: list[Diagnostic], move: dict[str, Any], effect: obje
         _diag(items, "moves", name, f"{field}.Count", "range.invalid", "Multi-hit count must be fixed 2-5 or range 2-5.")
     if "OptionalIfAbsent" in effect_flags and kind != "RemoveCondition":
         _diag(items, "moves", name, f"{field}.Flags", "effect.incompatible", "OptionalIfAbsent is valid only for RemoveCondition.")
+    if "OptionalIfPresent" in effect_flags and (
+        effect_flags != {"OptionalIfPresent"} or kind != "ApplyCondition"
+        or target != "User" or move.get("TargetClass") != "Self"
+        or chance != (1, 1) or condition is None
+        or condition.get("Kind") != "Volatile"
+    ):
+        _diag(items, "moves", name, f"{field}.Flags", "effect.incompatible",
+              "OptionalIfPresent requires a certain self volatile application.")
     if "PerHit" in effect_flags and (
         move.get("Category") == "Status"
         or chance == (1, 1)
@@ -725,6 +969,14 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
             _diag(items, "moves", name, "Flags", "effect.incompatible", "AlwaysCritical and NeverCritical conflict.")
         if "TypelessDamage" in flags:
             _diag(items, "moves", name, "Flags", "effect.incompatible", "TypelessDamage is not approved for canonical content.")
+        if "MinimizedTargetHitAndDamage" in flags and (
+            move.get("Category") not in {"Physical", "Special"}
+            or move.get("TargetClass") != "SelectedOpponent"
+            or move.get("bAlwaysHits") is not False
+            or conditions.get("condition.minimize", {}).get("Kind") != "Volatile"
+        ):
+            _diag(items, "moves", name, "Flags", "effect.incompatible",
+                  "Minimized target hit and damage requires a damaging selected-opponent move and Condition.Minimize.")
         effects = move.get("Effects")
         if not isinstance(effects, list) or not effects:
             _diag(items, "moves", name, "Effects", "range.invalid", "At least one effect is required.")
@@ -878,14 +1130,23 @@ def _validate_move_presentations(
         for row in rows
         if isinstance(row.get("Name"), str)
     }
-    if actual_ids != set(expected):
+    if actual_ids != (
+        set(expected) | set(DEX_PART2_DAMAGE_PRESENTATIONS) | set(DEX_PART2_STAT_STAGES)
+        | set(DEX_PART2_MAJOR_STATUS_SECONDARY)
+        | {move_id.casefold() for move_id in DEX_PART2_ALWAYS_HIT_PRIORITY}
+        | {move_id.casefold() for move_id in DEX_PART2_SINGLE_STAT_STAGES}
+        | {move_id.casefold() for move_id in DEX_PART2_MINIMIZE_PARALYSIS}
+        | {move_id.casefold() for move_id in DEX_PART2_EVASION_SPREAD_STAT_STAGES}
+        | {move_id.casefold() for move_id in DEX_PART2_SELF_HEAL}
+        | set(DEFINED_MOVE_PRESENTATIONS)
+    ):
         _diag(
             items,
             "move_presentations",
             "document",
             "Name",
             "reference.mismatch",
-            "Expected exactly the twenty approved Step 5 presentation rows.",
+            "Expected the retained Step 5 and approved Part 2 presentation rows.",
         )
     for index, row in enumerate(rows):
         name = row.get("Name", index)
@@ -900,9 +1161,29 @@ def _validate_move_presentations(
                 "Presentation Move is not in the catalog.",
             )
         expected_text = expected.get(folded)
-        if expected_text is None:
+        part2_text = DEX_PART2_DAMAGE_PRESENTATIONS.get(folded)
+        stat_text = DEX_PART2_STAT_STAGES.get(folded)
+        secondary_text = DEX_PART2_MAJOR_STATUS_SECONDARY.get(folded)
+        gap_text = DEFINED_MOVE_PRESENTATIONS.get(folded)
+        if gap_text is not None:
+            if row.get("DisplayName") != gap_text[0]:
+                _diag(items, "move_presentations", name, "DisplayName",
+                      "text.mismatch", "DisplayName must equal the approved move name.")
+            description = row.get("ShortDescription")
+            if not isinstance(description, str) or (
+                hashlib.sha256(description.encode("utf-8")).hexdigest() != gap_text[1]
+            ):
+                _diag(items, "move_presentations", name, "ShortDescription",
+                      "text.mismatch", "ShortDescription must equal the pinned source text.")
             continue
-        if row.get("DisplayName") != expected_text[0]:
+        if expected_text is None and part2_text is None and stat_text is None and secondary_text is None:
+            continue
+        expected_name = expected_text[0] if expected_text is not None else (
+            part2_text[0] if part2_text is not None else (
+                stat_text[6] if stat_text is not None else secondary_text[8]
+            )
+        )
+        if row.get("DisplayName") != expected_name:
             _diag(
                 items,
                 "move_presentations",
@@ -911,7 +1192,17 @@ def _validate_move_presentations(
                 "text.mismatch",
                 "DisplayName must equal the owner-approved move name.",
             )
-        if row.get("ShortDescription") != expected_text[1]:
+        description = row.get("ShortDescription")
+        valid_description = (
+            description == expected_text[1] if expected_text is not None
+            else isinstance(description, str)
+            and hashlib.sha256(description.encode("utf-8")).hexdigest() == (
+                part2_text[1] if part2_text is not None else (
+                    stat_text[7] if stat_text is not None else secondary_text[9]
+                )
+            )
+        )
+        if not valid_description:
             _diag(
                 items,
                 "move_presentations",
@@ -920,6 +1211,354 @@ def _validate_move_presentations(
                 "text.mismatch",
                 "ShortDescription must equal the owner-approved text.",
             )
+
+def _validate_dex_part2_stat_stages(items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]]) -> None:
+    for move_id, (move_type, pp, accuracy, target_class, stat, delta, _, _) in DEX_PART2_STAT_STAGES.items():
+        move = indexes["moves"].get(move_id)
+        if move is None:
+            _diag(items, "moves", move_id, "Name", "reference.missing", "Approved stat-stage move is missing.")
+            continue
+        self_target = target_class == "Self"
+        target = "User" if self_target else (
+            "AllResolvedTargets" if target_class == "FixedOpponentSpreadSet" else "ResolvedTarget"
+        )
+        flags = [] if self_target else (
+            ["BlockedByProtect", "BypassesSubstitute"] if move_id == "move.screech"
+            else ["BlockedByProtect"]
+        )
+        expected = {
+            "Type": move_type, "Category": "Status", "Power": 0,
+            "bAlwaysHits": self_target, "Accuracy": accuracy,
+            "bUsesPP": True, "BasePP": pp, "bAllowsPPBoosts": True,
+            "Priority": 0, "TargetClass": target_class, "Flags": flags,
+        }
+        for field, value in expected.items():
+            if move.get(field) != value:
+                _diag(items, "moves", move_id, field, "source.mismatch", "Move differs from pinned USUM stat-stage facts.")
+        effects = move.get("Effects")
+        expected_effect = {
+            "Order": 0, "Kind": "ModifyStatStage", "Target": target,
+            "ConditionId": "None", "ItemId": "None", "HeldItemOperation": "None",
+            "Stat": stat, "ChanceNumerator": 1, "ChanceDenominator": 1,
+            "MagnitudeNumerator": delta, "MagnitudeDenominator": 1,
+            "MinimumCount": 0, "MaximumCount": 0, "DurationTurns": 0,
+            "LayerCount": 0, "Flags": [],
+        }
+        if effects != [expected_effect]:
+            _diag(items, "moves", move_id, "Effects", "source.mismatch", "Move must have its exact one-stage effect.")
+
+
+def _validate_dex_part2_major_status_secondary(
+    items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]]
+) -> None:
+    for move_id, (move_type, category, power, pp, accuracy, condition, chance,
+                  contact, _, _) in DEX_PART2_MAJOR_STATUS_SECONDARY.items():
+        move = indexes["moves"].get(move_id)
+        if move is None:
+            _diag(items, "moves", move_id, "Name", "reference.missing",
+                  "Approved major-status secondary move is missing.")
+            continue
+        expected = {
+            "Type": move_type, "Category": category, "Power": power,
+            "bAlwaysHits": False, "Accuracy": accuracy, "bUsesPP": True,
+            "BasePP": pp, "bAllowsPPBoosts": True, "Priority": 0,
+            "TargetClass": "SelectedOpponent",
+            "Flags": ["BlockedByProtect", "MakesContact"] if contact else ["BlockedByProtect"],
+        }
+        for field, value in expected.items():
+            if move.get(field) != value:
+                _diag(items, "moves", move_id, field, "source.mismatch",
+                      "Move differs from pinned USUM secondary-status facts.")
+        neutral = {
+            "Target": "ResolvedTarget", "ItemId": "None",
+            "HeldItemOperation": "None", "Stat": "None",
+            "MagnitudeNumerator": 0, "MagnitudeDenominator": 1,
+            "MinimumCount": 0, "MaximumCount": 0,
+            "DurationTurns": 0, "LayerCount": 0, "Flags": [],
+        }
+        damage = {
+            "Order": 0, "Kind": "Damage", "ConditionId": "None",
+            "ChanceNumerator": 1, "ChanceDenominator": 1, **neutral,
+        }
+        status = {
+            "Order": 1, "Kind": "ApplyCondition", "ConditionId": condition,
+            "ChanceNumerator": chance, "ChanceDenominator": 100, **neutral,
+        }
+        if move.get("Effects") != [damage, status]:
+            _diag(items, "moves", move_id, "Effects", "source.mismatch",
+                  "Move must damage before its exact major-status chance.")
+
+
+def _validate_dex_part2_always_hit_priority(
+    items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]]
+) -> None:
+    for move_id, (move_type, category, power, pp, always_hits, accuracy,
+                  priority, contact, display_name, description_sha256) in DEX_PART2_ALWAYS_HIT_PRIORITY.items():
+        key = move_id.casefold()
+        move = indexes["moves"].get(key)
+        if move is None:
+            _diag(items, "moves", move_id, "Name", "reference.missing",
+                  "Approved always-hit or priority move is missing.")
+        else:
+            expected = {
+                "Name": move_id, "Type": move_type, "Category": category,
+                "Power": power, "bAlwaysHits": always_hits, "Accuracy": accuracy,
+                "bUsesPP": True, "BasePP": pp, "bAllowsPPBoosts": True,
+                "Priority": priority, "TargetClass": "SelectedOpponent",
+                "Flags": ["BlockedByProtect", "MakesContact"] if contact else ["BlockedByProtect"],
+            }
+            for field, value in expected.items():
+                if move.get(field) != value:
+                    _diag(items, "moves", move_id, field, "source.mismatch",
+                          "Move differs from pinned USUM always-hit or priority facts.")
+            damage = {
+                "Order": 0, "Kind": "Damage", "Target": "ResolvedTarget",
+                "ConditionId": "None", "ItemId": "None", "HeldItemOperation": "None",
+                "Stat": "None", "ChanceNumerator": 1, "ChanceDenominator": 1,
+                "MagnitudeNumerator": 0, "MagnitudeDenominator": 1,
+                "MinimumCount": 0, "MaximumCount": 0, "DurationTurns": 0,
+                "LayerCount": 0, "Flags": [],
+            }
+            if move.get("Effects") != [damage]:
+                _diag(items, "moves", move_id, "Effects", "source.mismatch",
+                      "Move must have exactly one resolved-target damage effect.")
+
+        presentation = indexes["move_presentations"].get(key)
+        if presentation is None:
+            _diag(items, "move_presentations", move_id, "Name", "reference.missing",
+                  "Approved move presentation is missing.")
+            continue
+        if presentation.get("Name") != move_id:
+            _diag(items, "move_presentations", move_id, "Name", "source.mismatch",
+                  "Move presentation must use the approved identifier.")
+        if presentation.get("DisplayName") != display_name:
+            _diag(items, "move_presentations", move_id, "DisplayName", "text.mismatch",
+                  "DisplayName must equal the pinned USUM name.")
+        description = presentation.get("ShortDescription")
+        if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
+            _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
+                  "ShortDescription must equal the pinned USUM text.")
+
+
+def _validate_dex_part2_single_stat_stages(
+    items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]]
+) -> None:
+    for move_id, (move_type, pp, accuracy, target_class, stat, delta,
+                  display_name, description_sha256) in DEX_PART2_SINGLE_STAT_STAGES.items():
+        key = move_id.casefold()
+        move = indexes["moves"].get(key)
+        if move is None:
+            _diag(items, "moves", move_id, "Name", "reference.missing",
+                  "Approved single-target stat-stage move is missing.")
+        else:
+            self_target = target_class == "Self"
+            expected = {
+                "Name": move_id, "Type": move_type, "Category": "Status",
+                "Power": 0, "bAlwaysHits": self_target, "Accuracy": accuracy,
+                "bUsesPP": True, "BasePP": pp, "bAllowsPPBoosts": True,
+                "Priority": 0, "TargetClass": target_class,
+                "Flags": [] if self_target else ["BlockedByProtect"],
+            }
+            for field, value in expected.items():
+                if move.get(field) != value:
+                    _diag(items, "moves", move_id, field, "source.mismatch",
+                          "Move differs from pinned USUM single-target stat-stage facts.")
+            effect = {
+                "Order": 0, "Kind": "ModifyStatStage",
+                "Target": "User" if self_target else "ResolvedTarget",
+                "ConditionId": "None", "ItemId": "None", "HeldItemOperation": "None",
+                "Stat": stat, "ChanceNumerator": 1, "ChanceDenominator": 1,
+                "MagnitudeNumerator": delta, "MagnitudeDenominator": 1,
+                "MinimumCount": 0, "MaximumCount": 0, "DurationTurns": 0,
+                "LayerCount": 0, "Flags": [],
+            }
+            if move.get("Effects") != [effect]:
+                _diag(items, "moves", move_id, "Effects", "source.mismatch",
+                      "Move must have exactly one pinned stat-stage effect.")
+        presentation = indexes["move_presentations"].get(key)
+        if presentation is None:
+            _diag(items, "move_presentations", move_id, "Name", "reference.missing",
+                  "Approved move presentation is missing.")
+            continue
+        if presentation.get("Name") != move_id:
+            _diag(items, "move_presentations", move_id, "Name", "source.mismatch",
+                  "Move presentation must use the approved identifier.")
+        if presentation.get("DisplayName") != display_name:
+            _diag(items, "move_presentations", move_id, "DisplayName", "text.mismatch",
+                  "DisplayName must equal the pinned USUM name.")
+        description = presentation.get("ShortDescription")
+        if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
+            _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
+                  "ShortDescription must equal the pinned USUM text.")
+
+
+def _validate_dex_part2_minimize_paralysis(
+    items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]]
+) -> None:
+    condition = indexes["conditions"].get("condition.minimize")
+    if condition != {"Name": "Condition.Minimize", "Kind": "Volatile"}:
+        _diag(items, "conditions", "Condition.Minimize", "Kind", "source.mismatch",
+              "Minimize requires its one persistent volatile condition.")
+
+    def effect(order: int, kind: str, target: str, condition_id: str = "None",
+               stat: str = "None", chance: int = 1, magnitude: int = 0,
+               flags: list[str] | None = None) -> dict[str, Any]:
+        return {
+            "Order": order, "Kind": kind, "Target": target,
+            "ConditionId": condition_id, "ItemId": "None", "HeldItemOperation": "None",
+            "Stat": stat, "ChanceNumerator": chance,
+            "ChanceDenominator": 1 if chance == 1 else 100,
+            "MagnitudeNumerator": magnitude, "MagnitudeDenominator": 1,
+            "MinimumCount": 0, "MaximumCount": 0, "DurationTurns": 0,
+            "LayerCount": 0, "Flags": [] if flags is None else flags,
+        }
+
+    for move_id, (move_type, category, power, pp, accuracy, contact,
+                  display_name, description_sha256) in DEX_PART2_MINIMIZE_PARALYSIS.items():
+        minimize = move_id == "Move.Minimize"
+        flags = [] if minimize else ["BlockedByProtect"]
+        if contact:
+            flags.append("MakesContact")
+        if move_id == "Move.BodySlam":
+            flags.append("MinimizedTargetHitAndDamage")
+        chance = 100 if move_id == "Move.ZapCannon" else 30
+        expected = {
+            "Name": move_id, "Type": move_type, "Category": category,
+            "Power": power, "bAlwaysHits": minimize, "Accuracy": accuracy,
+            "bUsesPP": True, "BasePP": pp, "bAllowsPPBoosts": True,
+            "Priority": 0, "TargetClass": "Self" if minimize else "SelectedOpponent",
+            "Flags": flags,
+            "Effects": [
+                effect(0, "ModifyStatStage", "User", stat="Evasion", magnitude=2),
+                effect(1, "ApplyCondition", "User", "Condition.Minimize",
+                       flags=["OptionalIfPresent"]),
+            ] if minimize else [
+                effect(0, "Damage", "ResolvedTarget"),
+                effect(1, "ApplyCondition", "ResolvedTarget", "Condition.Paralysis",
+                       chance=chance),
+            ],
+        }
+        if indexes["moves"].get(move_id.casefold()) != expected:
+            _diag(items, "moves", move_id, "document", "source.mismatch",
+                  "Move differs from the approved Batch 6 facts or effect order.")
+        presentation = indexes["move_presentations"].get(move_id.casefold())
+        if presentation is None or presentation.get("Name") != move_id or presentation.get("DisplayName") != display_name:
+            _diag(items, "move_presentations", move_id, "DisplayName", "source.mismatch",
+                  "Pinned USUM move presentation is missing or renamed.")
+        description = presentation.get("ShortDescription") if presentation else None
+        if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
+            _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
+                  "Pinned USUM description bytes differ.")
+
+
+def _validate_dex_part2_evasion_spread_stat_stages(
+    items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]]
+) -> None:
+    for move_id, (pp, always_hits, accuracy, target_class, flags, effect_target,
+                  stat, delta, display_name, description_sha256) in DEX_PART2_EVASION_SPREAD_STAT_STAGES.items():
+        move = indexes["moves"].get(move_id.casefold())
+        expected = {
+            "Name": move_id, "Type": "Normal", "Category": "Status",
+            "Power": 0, "bAlwaysHits": always_hits, "Accuracy": accuracy,
+            "bUsesPP": True, "BasePP": pp, "bAllowsPPBoosts": True,
+            "Priority": 0, "TargetClass": target_class, "Flags": flags,
+            "Effects": [{
+                "Order": 0, "Kind": "ModifyStatStage", "Target": effect_target,
+                "ConditionId": "None", "ItemId": "None", "HeldItemOperation": "None",
+                "Stat": stat, "ChanceNumerator": 1, "ChanceDenominator": 1,
+                "MagnitudeNumerator": delta, "MagnitudeDenominator": 1,
+                "MinimumCount": 0, "MaximumCount": 0, "DurationTurns": 0,
+                "LayerCount": 0, "Flags": [],
+            }],
+        }
+        if move is None:
+            _diag(items, "moves", move_id, "Name", "reference.missing",
+                  "Approved Batch 7 move is missing.")
+        else:
+            for field, value in expected.items():
+                if move.get(field) != value:
+                    _diag(items, "moves", move_id, field, "source.mismatch",
+                          "Move differs from approved Batch 7 facts.")
+        presentation = indexes["move_presentations"].get(move_id.casefold())
+        if presentation is None:
+            _diag(items, "move_presentations", move_id, "Name", "reference.missing",
+                  "Approved Batch 7 presentation is missing.")
+            continue
+        if presentation.get("Name") != move_id:
+            _diag(items, "move_presentations", move_id, "Name", "source.mismatch",
+                  "Presentation must use the approved identifier.")
+        if presentation.get("DisplayName") != display_name:
+            _diag(items, "move_presentations", move_id, "DisplayName", "text.mismatch",
+                  "DisplayName must equal the pinned USUM name.")
+        description = presentation.get("ShortDescription")
+        if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
+            _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
+                  "ShortDescription bytes differ from the approved pin.")
+
+
+def _validate_dex_part2_self_heal(
+    items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]]
+) -> None:
+    for move_id, (display_name, description_sha256) in DEX_PART2_SELF_HEAL.items():
+        expected = {
+            "Name": move_id, "Type": "Normal", "Category": "Status",
+            "Power": 0, "bAlwaysHits": True, "Accuracy": 0,
+            "bUsesPP": True, "BasePP": 10, "bAllowsPPBoosts": True,
+            "Priority": 0, "TargetClass": "Self", "Flags": [],
+            "Effects": [{
+                "Order": 0, "Kind": "Heal", "Target": "User",
+                "ConditionId": "None", "ItemId": "None", "HeldItemOperation": "None",
+                "Stat": "None", "ChanceNumerator": 1, "ChanceDenominator": 1,
+                "MagnitudeNumerator": 1, "MagnitudeDenominator": 2,
+                "MinimumCount": 0, "MaximumCount": 0, "DurationTurns": 0,
+                "LayerCount": 0, "Flags": ["MinimumOne"],
+            }],
+        }
+        move = indexes["moves"].get(move_id.casefold())
+        if move != expected:
+            _diag(items, "moves", move_id, "document", "source.mismatch",
+                  "Move differs from the approved Batch 8 self-heal descriptor.")
+        presentation = indexes["move_presentations"].get(move_id.casefold())
+        if presentation is None or presentation.get("Name") != move_id or presentation.get("DisplayName") != display_name:
+            _diag(items, "move_presentations", move_id, "DisplayName", "text.mismatch",
+                  "Approved Batch 8 presentation is missing or renamed.")
+        description = presentation.get("ShortDescription") if presentation else None
+        if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
+            _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
+                  "Pinned USUM description bytes differ.")
+
+
+def _validate_single_battle_exclusions(
+    items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]],
+    learnsets: list[dict[str, Any]],
+) -> None:
+    exclusions = indexes["single_battle_move_exclusions"]
+    if set(exclusions) != {"move.allyswitch"}:
+        _diag(items, "single_battle_move_exclusions", "document", "Name", "reference.mismatch", "Only the approved Ally Switch exclusion is supported.")
+    learned: set[str] = set()
+    ally_switch_species: set[str] = set()
+    for row in learnsets:
+        if not isinstance(row, dict):
+            continue
+        for family in ("LevelUpMoves", "EvolutionMoves"):
+            entries = row.get(family)
+            if isinstance(entries, list):
+                for entry in entries:
+                    if isinstance(entry, dict):
+                        move_id = str(entry.get("MoveId")).casefold()
+                        learned.add(move_id)
+                        if move_id == "move.allyswitch":
+                            ally_switch_species.add(str(row.get("SpeciesFormId")).casefold())
+    if not {"species.kadabra", "species.alakazam"} <= ally_switch_species:
+        _diag(items, "single_battle_move_exclusions", "Move.AllySwitch", "Name",
+              "reference.missing", "Ally Switch must be acquired by the in-range Kadabra and Alakazam learnsets.")
+    for move_id, row in exclusions.items():
+        if row.get("Reason") != ALLY_SWITCH_EXCLUSION_REASON or move_id != "move.allyswitch":
+            _diag(items, "single_battle_move_exclusions", move_id, "Reason", "source.mismatch", "Exclusion reason must match the approved Single Battle explanation.")
+        if move_id not in learned:
+            _diag(items, "single_battle_move_exclusions", move_id, "Name", "reference.missing", "Excluded move is not in the USUM learnsets.")
+        if move_id in indexes["moves"] or move_id in indexes["move_presentations"]:
+            _diag(items, "single_battle_move_exclusions", move_id, "Name", "reference.conflict", "Excluded move must not be executable or presented.")
 
 
 def _validate_item_presentations(
@@ -1371,6 +2010,14 @@ def validate_documents(
         _rows_no_diag(docs.get("move_presentations")),
         set(indexes["moves"]),
     )
+    _validate_dex_part2_stat_stages(items, indexes)
+    _validate_dex_part2_major_status_secondary(items, indexes)
+    _validate_dex_part2_always_hit_priority(items, indexes)
+    _validate_dex_part2_single_stat_stages(items, indexes)
+    _validate_dex_part2_minimize_paralysis(items, indexes)
+    _validate_dex_part2_evasion_spread_stat_stages(items, indexes)
+    _validate_dex_part2_self_heal(items, indexes)
+    _validate_single_battle_exclusions(items, indexes, _rows_no_diag(docs.get("move_learnsets")))
     _validate_item_presentations(
         items,
         _rows_no_diag(docs.get("item_presentations")),

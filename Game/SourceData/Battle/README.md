@@ -44,6 +44,176 @@ Validation runs before live Unreal asset mutation.
 * `item_presentations.json`
 * `runtime_scenario.json`
 * `move_learnsets.json`
+* `single_battle_move_exclusions.json` — explicit Single Battle selector exclusions and reasons; no executable move definition.
+
+### National Dex 051–150 Part 2, Batch 2
+
+The approved stat-stage batch adds Acid Armor, Agility, Amnesia, Harden, Iron Defense,
+Scary Face, Screech, Sharpen, Tail Whip, and Withdraw. At Batch 2, the source
+bundle had 102 move definitions and 50 move presentations. There were 315 undefined moves
+referenced by the 100 in-range species and 361 across all 153 learnsets.
+Those counts include Ally Switch, which remains undefined and is explicitly
+excluded from the current Single Battle selector. Kadabra and Alakazam learn it;
+the existing debug-menu status text displays its specific reason.
+
+The only Batch 2 import profile is `dex_part2_stat_stages`, which writes
+`moves`, `move_presentations`, and `single_battle_move_exclusions` together.
+Exact PokeAPI USUM CSV pins, Project Pokémon USUM description URLs and UTF-8
+hashes, retained source hashes, and gap accounting are recorded in
+`dex_051_150_part2_batch2_provenance.json`. The validator holds executable
+source facts and the exclusion contract. No ability effect or non-level-up
+acquisition family is introduced.
+
+### National Dex 051–150 Part 2, Batch 3
+
+Batch 3 adds Fire Punch, Ice Punch, Thunder Punch, Poison Sting, Thunder Shock,
+Thunderbolt, Sludge, Fire Blast, Poison Jab, and Gunk Shot. Each has ordered
+Damage then ApplyCondition descriptors and uses the BattleEngine's existing
+major-status, hit, PP, event, and replay rules. At Batch 3, source totals were
+112 moves and 60 presentations. The 100 species in National Dex 051–150
+referenced 305 undefined moves; all 153 learnsets referenced 351 undefined
+moves. Ally Switch was the one explicit Single Battle exclusion within those
+counts.
+
+`dex_051_150_part2_batch3_provenance.json` records the pinned PokeAPI CSV
+hashes and USUM facts, exact Project Pokémon description URLs and UTF-8
+description hashes, retained Batch 2 source hashes, and final source counts.
+The `dex_part2_major_status_secondary` import profile writes only
+`moves` and `move_presentations` in one transaction. Learnsets, the
+exclusion table, BattleEngine, and UI assets are outside this batch.
+
+### National Dex 051–150 Part 2, Batch 4
+
+Batch 4 adds Aerial Ace, Aura Sphere, Feint Attack, Magical Leaf, Magnet Bomb,
+Shadow Punch, Shock Wave, Aqua Jet, Bullet Punch, Extreme Speed, Ice Shard,
+Mach Punch, Vacuum Wave, and Vital Throw. All 14 use the existing single-target
+Damage effect. Seven have literal always-hit accuracy, six have ordinary
+numeric accuracy and positive action priority, and Vital Throw is always-hit
+at priority -1. No new exclusion is added.
+
+The live source has 126 move definitions and 74 presentations. The 100 species
+in National Dex 051–150 reference 403 distinct moves, of which 291 are still
+undefined, including the owner-approved Ally Switch exclusion. That leaves
+290 undefined and unexcluded in-range IDs. Across all 153 learnsets, 337 IDs
+are undefined. Part 2 remains open until every referenced in-range move is
+implemented with its required data and presentation or has an explicitly
+owner-approved exclusion.
+
+`dex_051_150_part2_batch4_provenance.json` records the pinned PokeAPI USUM
+facts and CSV hashes, Project Pokémon USUM description URLs and UTF-8 hashes,
+retained Batch 3 source hashes, and current source counts. The current source
+SHA-256 pins are `moves.json`
+`75FC83B35C0F36DAACC36506F67CF16B6644B5EEDFC7F98536FE763BFA4B3F1B`
+and `move_presentations.json`
+`D175C76103FD8A3F11A1C367F0F9E9DCAB8D5A542AFE0E7882A0F71D6A2C1B81`.
+Select `C10B_IMPORT_PROFILE=dex_part2_always_hit_priority` to write only
+`moves` and `move_presentations` in one verified transaction. Learnsets, the
+Ally Switch exclusion, BattleEngine, and UI assets remain outside this batch.
+
+### National Dex 051–150 Part 2, Batch 5
+
+Batch 5 adds Meditate, Barrier, Rock Polish, Kinesis, Smokescreen, and Fake Tears
+through the existing `ModifyStatStage` descriptor. It adds exactly six move
+definitions and six presentations, with no new Single Battle exclusion.
+`dex_part2_single_stat_stages` imports only `moves` and `move_presentations` in
+one transaction. The pinned PokeAPI and Project Pokémon USUM sources, six exact
+facts, retained source hashes, and gap accounting are recorded in
+`dex_051_150_part2_batch5_provenance.json`.
+
+The editable source now contains 132 moves and 80 presentations. The 100
+in-range species still reference 403 distinct moves; 285 are undefined, including
+the one approved Ally Switch exclusion. Thus 284 in-range moves remain undefined
+and unexcluded. Across all 153 learnsets, 331 moves remain undefined. Part 2 is
+incomplete. Learnsets and the Ally Switch exclusion are unchanged. The current
+source SHA-256 pins are `moves.json`
+`D5F55FD82C61296C4858B1595CC31314023F43F78871A4BBEB85F96A5902FAEB`
+and `move_presentations.json`
+`DCEF16CD973A4D66BDA2302C1C5C5A0D89A6A84D936FA2AD74FAC4C3F6B8578F`.
+
+### National Dex 051–150 Part 2, Batch 6
+
+Batch 6 adds Minimize, Body Slam, Discharge, Dragon Breath, Lick, Spark, and
+Zap Cannon, their seven pinned USUM move presentations, and the persistent
+`Condition.Minimize` volatile marker. Minimize raises evasion by two stages;
+Body Slam's authored flag bypasses accuracy and doubles final damage against a
+target with that marker. The other five damage moves and Body Slam use the
+existing secondary paralysis path. `dex_051_150_part2_batch6_provenance.json`
+records the exact source, description, and rule pins.
+
+The source now has 139 move definitions, 87 presentations, and 41 conditions.
+The 100 in-range learnsets still reference 403 move IDs. Of those, 278 remain
+undefined and 277 remain undefined without an approved exclusion. Across all
+learnsets, 324 move IDs remain undefined. Part 2 is incomplete; learnsets and
+the existing Ally Switch exclusion are unchanged.
+
+Set `C10B_IMPORT_PROFILE=dex_part2_minimize_paralysis` to import exactly
+`moves`, `move_presentations`, and `conditions` with the existing transactional
+preflight, binary backup, single-save, equality, and restoration checks. Set a
+unique `C10B_EVIDENCE_ROOT` under `Game/Saved/AutomationReports` for each run.
+The current source SHA-256 pins are `moves.json`
+`7564B6A859B47D8C0E47F0164E0592D22F7FCC807C24BFE84E0400062D3A26FD`,
+`move_presentations.json`
+`1B8B946D6F7DC11B4F61199A8B7380C0AD68CB80F7B7E1211AFE1B9A44B013F3`,
+and `conditions.json`
+`F08F27D176E333D5E40A7C81199233647C8213D7AC8921FA27802D3A667A934D`.
+
+### National Dex 051–150 Part 2, Batch 7
+
+Batch 7 adds Double Team, Growl, and Sweet Scent through the existing
+`ModifyStatStage` descriptor, with three pinned USUM presentations. The
+`dex_part2_evasion_spread_stat_stages` profile imports exactly `moves` and
+`move_presentations` in one verified transaction. Source totals are 142 moves,
+90 presentations, and 41 conditions. The 100 in-range learnsets still reference
+403 distinct move IDs: 275 remain undefined and 274 remain undefined without
+the one approved Ally Switch exclusion. Across all learnsets, 321 IDs remain
+undefined. Part 2 is incomplete.
+
+`dex_051_150_part2_batch7_provenance.json` records the frozen Batch 6 source
+hashes, three exact facts and description pins, the result hashes, and the
+remaining coverage. Growl bypasses Substitute, but Soundproof immunity is not
+supported by the current runtime; the owner accepted this bounded fidelity
+limit. No new exclusion, ability hook, reflection behavior, or visual asset is
+part of this batch.
+
+### National Dex 051–150 Part 2, Batch 8
+
+Batch 8 adds Soft-Boiled and Slack Off as Single Battle self-target moves using
+the existing half-maximum-HP `Heal` descriptor, with their exact Project
+Pokémon USUM presentations. Both have 10 PP in USUM. The current PokeAPI
+`moves.csv` value of 5 PP reflects a later change; the pinned historical
+Showdown Gen 8 override confirms 10 PP for these USUM rows. `Move.Recover`
+retains its existing data. The current functional feedback formatter reports
+one generic “But it failed!” after the move announcement when a public,
+matching non-stat effect cap proves the user was already at full HP.
+
+`dex_part2_self_heal` imports exactly `moves` and `move_presentations` in one
+verified transaction. The current source has 144 moves, 92 presentations, and
+41 conditions. The 100 in-range learnsets still reference 403 distinct move
+IDs: 273 remain undefined and 272 remain undefined without the sole approved
+Ally Switch exclusion. Across all 153 learnsets, 319 IDs remain undefined.
+Part 2 is incomplete. The new audit-only
+`dex_051_150_part2_batch8_provenance.json` pins source, text, USUM PP
+precedence, retained bytes, import profile, and the remaining gap. Snatch and
+out-of-battle field use are outside this battle-use scope.
+
+### Defined move presentation gap
+
+The source contains 144 move definitions and 142 presentation rows. This
+bounded batch added text for 50 previously defined moves and retained all 92
+earlier presentation rows. Follow Me and Helping Hand remain defined but
+unpresented and unavailable in the current Single Battle debug chooser. Their
+Double Battle tests and owner acceptance are future work.
+
+`defined_move_presentation_provenance.json` records the 47 Project Pokémon
+USUM Name/Description sources, retrieval date, and UTF-8 text hashes. The
+owner-approved Snowscape, Rapid Spin, and Roar descriptions are pinned there
+as source exceptions, with exact text and live behavior evidence paths.
+Presentation coverage does not close Part 2 situational feedback or prove
+full battle-use acceptance.
+
+`C10B_IMPORT_PROFILE=defined_move_presentations` imports only
+`move_presentations` through the existing transactional importer. Set a unique
+`C10B_EVIDENCE_ROOT` under `Game/Saved/AutomationReports` for each run.
 
 For a Battle content change, begin with the relevant JSON family.
 
@@ -113,8 +283,37 @@ species_forms
 abilities
 display_names
 
+National Dex 51-150 Part 2 ordinary-damage import profile (`dex_part2_damage`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 stat-stage import profile (`dex_part2_stat_stages`):
+moves
+move_presentations
+single_battle_move_exclusions
+
+National Dex 51-150 Part 2 major-status secondary import profile (`dex_part2_major_status_secondary`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 always-hit and priority import profile (`dex_part2_always_hit_priority`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 single stat-stage import profile (`dex_part2_single_stat_stages`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 Minimize and paralysis import profile (`dex_part2_minimize_paralysis`):
+moves
+move_presentations
+conditions
+
 Next-Battle debug foundation import profile (`debug_learnsets`):
 move_learnsets
+
+Defined move presentation gap import profile (`defined_move_presentations`):
+move_presentations
 
 Validate-only in this importer:
 type_chart
@@ -130,9 +329,21 @@ Trainer runtime scenario. It does not write presentation or visual assets.
 
 Select `C10B_IMPORT_PROFILE=step5` for the five-table move-pool import. It
 refreshes the 54 retained Gen 1–7 species and display names (excluding
-Espathra), 72 executable moves, 20 move presentations, and six exact four-move
+Espathra), the current executable moves and move presentations, and six exact four-move
 loadouts. All five tables use the existing transient preparation, verified
 backups, single save, post-save equality, and rollback boundary.
+
+The first approved Part 2 batch added 20 ordinary single-target damage moves
+from the #51–150 USUM level-up/evolution learnsets. At Batch 1, the source
+catalogs contained 92 executable moves and 40 move presentations; 325 distinct
+referenced moves were undefined for that Dex range (371 across all 153 learnsets).
+`dex_051_150_part2_damage_provenance.json` pins the PokeAPI source CSVs,
+USUM presentation pages, and exact Batch 1 facts. Select
+`C10B_IMPORT_PROFILE=dex_part2_damage` to refresh only
+`DT_InitialBattleMoves` and `DT_InitialBattleMovePresentations` through the
+existing transactional importer. Later Part 2 mechanics require separate
+approved batches. Learnsets, roster, ability effects, and authored visuals are
+unchanged.
 
 `move_learnsets.json` is validated by every profile but imported only by
 `C10B_IMPORT_PROFILE=debug_learnsets` into `DT_BattleMoveLearnsets`. Its

@@ -3432,5 +3432,2909 @@
         "Flags": []
       }
     ]
+  },
+  {
+    "Name": "Move.DragonPulse",
+    "Type": "Dragon",
+    "Category": "Special",
+    "Power": 85,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.DrillPeck",
+    "Type": "Flying",
+    "Category": "Physical",
+    "Power": 80,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.EggBomb",
+    "Type": "Normal",
+    "Category": "Physical",
+    "Power": 100,
+    "bAlwaysHits": false,
+    "Accuracy": 75,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.HighHorsepower",
+    "Type": "Ground",
+    "Category": "Physical",
+    "Power": 95,
+    "bAlwaysHits": false,
+    "Accuracy": 95,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.HornAttack",
+    "Type": "Normal",
+    "Category": "Physical",
+    "Power": 65,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 25,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.HydroPump",
+    "Type": "Water",
+    "Category": "Special",
+    "Power": 110,
+    "bAlwaysHits": false,
+    "Accuracy": 80,
+    "bUsesPP": true,
+    "BasePP": 5,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.MegaKick",
+    "Type": "Normal",
+    "Category": "Physical",
+    "Power": 120,
+    "bAlwaysHits": false,
+    "Accuracy": 75,
+    "bUsesPP": true,
+    "BasePP": 5,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.MegaPunch",
+    "Type": "Normal",
+    "Category": "Physical",
+    "Power": 80,
+    "bAlwaysHits": false,
+    "Accuracy": 85,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Megahorn",
+    "Type": "Bug",
+    "Category": "Physical",
+    "Power": 120,
+    "bAlwaysHits": false,
+    "Accuracy": 85,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Peck",
+    "Type": "Flying",
+    "Category": "Physical",
+    "Power": 35,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 35,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Pound",
+    "Type": "Normal",
+    "Category": "Physical",
+    "Power": 40,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 35,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.PowerGem",
+    "Type": "Rock",
+    "Category": "Special",
+    "Power": 80,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.PowerWhip",
+    "Type": "Grass",
+    "Category": "Physical",
+    "Power": 120,
+    "bAlwaysHits": false,
+    "Accuracy": 85,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.RockThrow",
+    "Type": "Rock",
+    "Category": "Physical",
+    "Power": 50,
+    "bAlwaysHits": false,
+    "Accuracy": 90,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.SeedBomb",
+    "Type": "Grass",
+    "Category": "Physical",
+    "Power": 80,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Slam",
+    "Type": "Normal",
+    "Category": "Physical",
+    "Power": 80,
+    "bAlwaysHits": false,
+    "Accuracy": 75,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Strength",
+    "Type": "Normal",
+    "Category": "Physical",
+    "Power": 80,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.ViceGrip",
+    "Type": "Normal",
+    "Category": "Physical",
+    "Power": 55,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 30,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.WingAttack",
+    "Type": "Flying",
+    "Category": "Physical",
+    "Power": 60,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 35,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.XScissor",
+    "Type": "Bug",
+    "Category": "Physical",
+    "Power": 80,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "MakesContact",
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.AcidArmor",
+    "Type": "Poison",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "User",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Defense",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 2,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Agility",
+    "Type": "Psychic",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 30,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "User",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Speed",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 2,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Amnesia",
+    "Type": "Psychic",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "User",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "SpecialDefense",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 2,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Harden",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 30,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "User",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Defense",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 1,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.IronDefense",
+    "Type": "Steel",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "User",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Defense",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 2,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.ScaryFace",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Speed",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": -2,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Screech",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": false,
+    "Accuracy": 85,
+    "bUsesPP": true,
+    "BasePP": 40,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "BypassesSubstitute"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Defense",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": -2,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Sharpen",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 30,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "User",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Attack",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 1,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.TailWhip",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 30,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "FixedOpponentSpreadSet",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "AllResolvedTargets",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Defense",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": -1,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Withdraw",
+    "Type": "Water",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 40,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "User",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Defense",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 1,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.FirePunch",
+    "Type": "Fire",
+    "Category": "Physical",
+    "Power": 75,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "MakesContact"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Burn",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 10,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.IcePunch",
+    "Type": "Ice",
+    "Category": "Physical",
+    "Power": 75,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "MakesContact"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Freeze",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 10,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.ThunderPunch",
+    "Type": "Electric",
+    "Category": "Physical",
+    "Power": 75,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "MakesContact"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Paralysis",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 10,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.PoisonSting",
+    "Type": "Poison",
+    "Category": "Physical",
+    "Power": 15,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 35,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Poison",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 30,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.ThunderShock",
+    "Type": "Electric",
+    "Category": "Special",
+    "Power": 40,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 30,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Paralysis",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 10,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Thunderbolt",
+    "Type": "Electric",
+    "Category": "Special",
+    "Power": 90,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Paralysis",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 10,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Sludge",
+    "Type": "Poison",
+    "Category": "Special",
+    "Power": 65,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Poison",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 30,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.FireBlast",
+    "Type": "Fire",
+    "Category": "Special",
+    "Power": 110,
+    "bAlwaysHits": false,
+    "Accuracy": 85,
+    "bUsesPP": true,
+    "BasePP": 5,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Burn",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 10,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.PoisonJab",
+    "Type": "Poison",
+    "Category": "Physical",
+    "Power": 80,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "MakesContact"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Poison",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 30,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.GunkShot",
+    "Type": "Poison",
+    "Category": "Physical",
+    "Power": 120,
+    "bAlwaysHits": false,
+    "Accuracy": 80,
+    "bUsesPP": true,
+    "BasePP": 5,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Poison",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 30,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.AerialAce",
+    "Type": "Flying",
+    "Category": "Physical",
+    "Power": 60,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "MakesContact"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.AuraSphere",
+    "Type": "Fighting",
+    "Category": "Special",
+    "Power": 80,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.FeintAttack",
+    "Type": "Dark",
+    "Category": "Physical",
+    "Power": 60,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "MakesContact"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.MagicalLeaf",
+    "Type": "Grass",
+    "Category": "Special",
+    "Power": 60,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.MagnetBomb",
+    "Type": "Steel",
+    "Category": "Physical",
+    "Power": 60,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.ShadowPunch",
+    "Type": "Ghost",
+    "Category": "Physical",
+    "Power": 60,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "MakesContact"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.ShockWave",
+    "Type": "Electric",
+    "Category": "Special",
+    "Power": 60,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.AquaJet",
+    "Type": "Water",
+    "Category": "Physical",
+    "Power": 40,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 1,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "MakesContact"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.BulletPunch",
+    "Type": "Steel",
+    "Category": "Physical",
+    "Power": 40,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 30,
+    "bAllowsPPBoosts": true,
+    "Priority": 1,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "MakesContact"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.ExtremeSpeed",
+    "Type": "Normal",
+    "Category": "Physical",
+    "Power": 80,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 5,
+    "bAllowsPPBoosts": true,
+    "Priority": 2,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "MakesContact"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.IceShard",
+    "Type": "Ice",
+    "Category": "Physical",
+    "Power": 40,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 30,
+    "bAllowsPPBoosts": true,
+    "Priority": 1,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.MachPunch",
+    "Type": "Fighting",
+    "Category": "Physical",
+    "Power": 40,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 30,
+    "bAllowsPPBoosts": true,
+    "Priority": 1,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "MakesContact"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.VacuumWave",
+    "Type": "Fighting",
+    "Category": "Special",
+    "Power": 40,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 30,
+    "bAllowsPPBoosts": true,
+    "Priority": 1,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.VitalThrow",
+    "Type": "Fighting",
+    "Category": "Physical",
+    "Power": 70,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": -1,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "MakesContact"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Meditate",
+    "Type": "Psychic",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 40,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "User",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Attack",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 1,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Barrier",
+    "Type": "Psychic",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "User",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Defense",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 2,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.RockPolish",
+    "Type": "Rock",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "User",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Speed",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 2,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Kinesis",
+    "Type": "Psychic",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": false,
+    "Accuracy": 80,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Accuracy",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": -1,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Smokescreen",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Accuracy",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": -1,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.FakeTears",
+    "Type": "Dark",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "SpecialDefense",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": -2,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Minimize",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "User",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Evasion",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 2,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "User",
+        "ConditionId": "Condition.Minimize",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": [
+          "OptionalIfPresent"
+        ]
+      }
+    ]
+  },
+  {
+    "Name": "Move.BodySlam",
+    "Type": "Normal",
+    "Category": "Physical",
+    "Power": 85,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "MakesContact",
+      "MinimizedTargetHitAndDamage"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Paralysis",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 30,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Discharge",
+    "Type": "Electric",
+    "Category": "Special",
+    "Power": 80,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Paralysis",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 30,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.DragonBreath",
+    "Type": "Dragon",
+    "Category": "Special",
+    "Power": 60,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Paralysis",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 30,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Lick",
+    "Type": "Ghost",
+    "Category": "Physical",
+    "Power": 30,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 30,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "MakesContact"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Paralysis",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 30,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Spark",
+    "Type": "Electric",
+    "Category": "Physical",
+    "Power": 65,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "MakesContact"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Paralysis",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 30,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.ZapCannon",
+    "Type": "Electric",
+    "Category": "Special",
+    "Power": 120,
+    "bAlwaysHits": false,
+    "Accuracy": 50,
+    "bUsesPP": true,
+    "BasePP": 5,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Paralysis",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 100,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.DoubleTeam",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "User",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Evasion",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 1,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Growl",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 40,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "FixedOpponentSpreadSet",
+    "Flags": [
+      "BlockedByProtect",
+      "BypassesSubstitute"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "AllResolvedTargets",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Attack",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": -1,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.SweetScent",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 20,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "FixedOpponentSpreadSet",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ModifyStatStage",
+        "Target": "AllResolvedTargets",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "Evasion",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": -2,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.SoftBoiled",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Heal",
+        "Target": "User",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 1,
+        "MagnitudeDenominator": 2,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": ["MinimumOne"]
+      }
+    ]
+  },
+  {
+    "Name": "Move.SlackOff",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Heal",
+        "Target": "User",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 1,
+        "MagnitudeDenominator": 2,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": ["MinimumOne"]
+      }
+    ]
   }
 ]

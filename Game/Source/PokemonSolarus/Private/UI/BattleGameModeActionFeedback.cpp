@@ -67,6 +67,56 @@ namespace BattleGameModeActionFeedbackPrivate
 		return Target != nullptr && Target->MajorStatusId.IsValid();
 	}
 
+	bool TryClassifyFullHpSelfCap(
+		const FBattleLockedAction& Action,
+		const FBattleSnapshot& BeforeSnapshot,
+		const FBattleSnapshot& AfterSnapshot,
+		const TConstArrayView<FBattleEvent> Events,
+		bool& bOutCapped)
+	{
+		bOutCapped = false;
+		const FBattlerId ActorId = Action.Decision.GetActingBattlerId();
+		const FBattleObservedBattler* Before = BeforeSnapshot.FindObservedBattler(ActorId);
+		const FBattleObservedBattler* After = AfterSnapshot.FindObservedBattler(ActorId);
+		for (const FBattleEvent& Event : Events)
+		{
+			if (Event.GetActionId() != Action.ActionId
+				|| Event.GetType() != EBattleEventType::EffectCapped
+				|| Event.GetAffectedStat().IsSet())
+			{
+				continue;
+			}
+			if (bOutCapped || Event.GetCause() != EBattleEventCause::Move
+				|| Event.GetVisibility().Level != EBattleVisibilityLevel::Public
+				|| Event.GetSource().BattlerId != ActorId
+				|| Event.GetSource().DefinitionId != Action.Decision.GetMoveId().GetDefinitionId()
+				|| Event.GetAffectedConditionId().IsSet()
+				|| Event.GetTargets().Num() != 1
+				|| Event.GetTargets()[0].BattlerId != ActorId
+				|| !Event.GetNumericBefore().IsSet()
+				|| !Event.GetNumericAfter().IsSet()
+				|| !Event.GetNumericDelta().IsSet()
+				|| Before == nullptr || After == nullptr
+				|| Before->MaxHP <= 0 || Before->MaxHP != After->MaxHP
+				|| Before->CurrentHP != Before->MaxHP
+				|| After->CurrentHP != Before->MaxHP
+				|| Event.GetNumericBefore().GetValue() != Before->MaxHP
+				|| Event.GetNumericAfter().GetValue() != After->MaxHP
+				|| Event.GetNumericDelta().GetValue() != 0
+				|| Events.ContainsByPredicate([&Action](const FBattleEvent& Other)
+				{
+					return Other.GetActionId() == Action.ActionId
+						&& (Other.GetType() == EBattleEventType::Healing
+							|| Other.GetType() == EBattleEventType::HPChanged);
+				}))
+			{
+				return false;
+			}
+			bOutCapped = true;
+		}
+		return true;
+	}
+
 	bool TryClassifyConfusionActionFeedback(
 		const FBattleLockedAction& Action,
 		const TConstArrayView<FBattleEvent> Events,
@@ -372,11 +422,30 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 						"It's not very effective..."));
 			}
 		}
-		if (Events.ContainsByPredicate(
+		bool bFullHpSelfCap = false;
+		if (!TryClassifyFullHpSelfCap(
+				Action, BeforeSnapshot, AfterSnapshot, Events, bFullHpSelfCap))
+		{
+			OutError = TEXT("A non-stat full-HP cap conflicts with its public move, target, or snapshot facts.");
+			return false;
+		}
+		if (bFullHpSelfCap && (ImmunityEvent != nullptr
+			|| HasActionEvent(Events, Action.ActionId, EBattleEventType::Missed)))
+		{
+			OutError = TEXT("A full-HP cap conflicts with an immunity or miss.");
+			return false;
+		}
+		const bool bDuplicateMajorStatus = Events.ContainsByPredicate(
 			[&Action, &BeforeSnapshot](const FBattleEvent& Event)
 			{
 				return IsDuplicateMajorStatusFailure(Event, Action, BeforeSnapshot);
-			}))
+			});
+		if (bFullHpSelfCap && bDuplicateMajorStatus)
+		{
+			OutError = TEXT("A full-HP cap conflicts with a duplicate major status failure.");
+			return false;
+		}
+		if (bFullHpSelfCap || bDuplicateMajorStatus)
 		{
 			Messages.Add(NSLOCTEXT(
 				"BattleGameModeActionFeedback", "MajorStatusAlreadyPresent",

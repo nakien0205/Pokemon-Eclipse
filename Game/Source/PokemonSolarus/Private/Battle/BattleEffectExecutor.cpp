@@ -39,14 +39,16 @@ namespace BattleEffectExecutorPrivate
 			EBattleMoveFlags::PoisonTypeUserBypassesSemiInvulnerabilityAndAccuracy)
 		| static_cast<uint32>(EBattleMoveFlags::SkipsChargeInSun)
 		| static_cast<uint32>(EBattleMoveFlags::HalvesPowerInRainSandstormOrSnow)
-		| static_cast<uint32>(EBattleMoveFlags::RainAlwaysHitsSunAccuracyFifty);
+		| static_cast<uint32>(EBattleMoveFlags::RainAlwaysHitsSunAccuracyFifty)
+		| static_cast<uint32>(EBattleMoveFlags::MinimizedTargetHitAndDamage);
 	constexpr uint32 KnownEffectFlags =
 		static_cast<uint32>(EBattleMoveEffectFlags::BypassesSubstitute)
 		| static_cast<uint32>(EBattleMoveEffectFlags::UsesActualDamage)
 		| static_cast<uint32>(EBattleMoveEffectFlags::MinimumOne)
 		| static_cast<uint32>(EBattleMoveEffectFlags::StopOnFaint)
 		| static_cast<uint32>(EBattleMoveEffectFlags::PerHit)
-		| static_cast<uint32>(EBattleMoveEffectFlags::OptionalIfAbsent);
+		| static_cast<uint32>(EBattleMoveEffectFlags::OptionalIfAbsent)
+		| static_cast<uint32>(EBattleMoveEffectFlags::OptionalIfPresent);
 
 	FDefinitionId MakeRuleId(const TCHAR* Name)
 	{
@@ -610,6 +612,15 @@ namespace BattleEffectExecutorPrivate
 			{
 				return false;
 			}
+			if (EnumHasAllFlags(Effect.Flags, EBattleMoveEffectFlags::OptionalIfPresent)
+				&& (Effect.Flags != EBattleMoveEffectFlags::OptionalIfPresent
+					|| Effect.Kind != EBattleMoveEffectKind::ApplyCondition
+					|| Effect.Target != EBattleEffectTarget::User
+					|| Move.TargetClass != EBattleTargetClass::Self
+					|| !bPrimary))
+			{
+				return false;
+			}
 			const bool bRequiresCondition = RequiresConditionReference(Effect.Kind);
 			if (bRequiresCondition != Effect.ConditionId.IsValid()
 				|| (Effect.Kind != EBattleMoveEffectKind::ModifyStatStage
@@ -1033,6 +1044,11 @@ namespace BattleEffectExecutorPrivate
 			}
 			if (Eligibility.Outcome != EBattleEffectExecutionOutcome::Applied)
 			{
+				if (EnumHasAllFlags(Effect.Flags, EBattleMoveEffectFlags::OptionalIfPresent))
+				{
+					OutError = EBattleEffectExecutorError::InvalidHookResult;
+					return false;
+				}
 				if (!TryAddHookOutcomeEvent(
 						Context,
 						Result,
@@ -1172,6 +1188,11 @@ namespace BattleEffectExecutorPrivate
 			}
 			if (Applied.Outcome != EBattleEffectExecutionOutcome::Applied)
 			{
+				if (EnumHasAllFlags(Effect.Flags, EBattleMoveEffectFlags::OptionalIfPresent))
+				{
+					OutError = EBattleEffectExecutorError::InvalidHookResult;
+					return false;
+				}
 				const int32 OutcomeEventIndex = Result.Events.Num();
 				if (!TryAddHookOutcomeEvent(
 						Context, Result, Target, Applied, HitIndex, AffectedStat))

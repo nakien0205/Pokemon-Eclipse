@@ -36,6 +36,20 @@ transient diagnostics and are deleted when the session ends.
 - **2026-09-19 — StartTown:** Continuous keyboard and gamepad movement were
   owner-accepted in PIE.
 
+## Production content batch acceptances
+
+- **2026-09-24 — National Dex 051–150 Part 2, Batch 3:** Ten major-status
+  secondary moves were imported and passed focused host tests, Editor builds,
+  and connected Automation. The owner reported a PIE pass. This accepts Batch
+  3 only; Part 2 remains incomplete.
+- **2026-09-25 — National Dex 051–150 Part 2, Batch 8:** Soft-Boiled and Slack
+  Off passed owner-run PIE. This accepts Batch 8 only; Part 2 remains
+  incomplete.
+- **2026-09-26 — Defined move presentation gap:** The owner reported PIE
+  approval for the 50-row presentation check. This accepts presentation
+  coverage only; Part 2 situational feedback and full battle-use acceptance
+  remain open.
+
 ## Scope boundary
 
 This record does not authorize new work. Use

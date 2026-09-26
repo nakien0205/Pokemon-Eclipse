@@ -30,7 +30,8 @@ namespace
 			EBattleMoveFlags::PoisonTypeUserBypassesSemiInvulnerabilityAndAccuracy)
 		| static_cast<uint32>(EBattleMoveFlags::SkipsChargeInSun)
 		| static_cast<uint32>(EBattleMoveFlags::HalvesPowerInRainSandstormOrSnow)
-		| static_cast<uint32>(EBattleMoveFlags::RainAlwaysHitsSunAccuracyFifty);
+		| static_cast<uint32>(EBattleMoveFlags::RainAlwaysHitsSunAccuracyFifty)
+		| static_cast<uint32>(EBattleMoveFlags::MinimizedTargetHitAndDamage);
 
 	constexpr uint32 KnownEffectFlags =
 		static_cast<uint32>(EBattleMoveEffectFlags::BypassesSubstitute)
@@ -38,7 +39,16 @@ namespace
 		| static_cast<uint32>(EBattleMoveEffectFlags::MinimumOne)
 		| static_cast<uint32>(EBattleMoveEffectFlags::StopOnFaint)
 		| static_cast<uint32>(EBattleMoveEffectFlags::PerHit)
-		| static_cast<uint32>(EBattleMoveEffectFlags::OptionalIfAbsent);
+		| static_cast<uint32>(EBattleMoveEffectFlags::OptionalIfAbsent)
+		| static_cast<uint32>(EBattleMoveEffectFlags::OptionalIfPresent);
+
+	FConditionId GetMinimizeConditionId()
+	{
+		FConditionId Id;
+		const bool bValid = FConditionId::TryCreate(FName(TEXT("Condition.Minimize")), Id);
+		check(bValid);
+		return Id;
+	}
 
 	template <typename IdType>
 	FDefinitionId GenericId(const IdType& Id)
@@ -367,6 +377,15 @@ namespace
 				EBattleCatalogDiagnosticCode::IncompatibleEffect,
 				TEXT("Effects.Flags"));
 		}
+		if (EnumHasAllFlags(Effect.Flags, EBattleMoveEffectFlags::OptionalIfPresent)
+			&& (Effect.Flags != EBattleMoveEffectFlags::OptionalIfPresent
+				|| Effect.Kind != EBattleMoveEffectKind::ApplyCondition
+				|| Effect.Target != EBattleEffectTarget::User
+				|| Move.TargetClass != EBattleTargetClass::Self
+				|| !bPrimaryChance))
+		{
+			AddEffectDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("Effects.Flags"));
+		}
 
 		if (Effect.Kind == EBattleMoveEffectKind::Damage
 			&& (!IsDamageTarget(Effect.Target)
@@ -444,6 +463,11 @@ namespace
 			else if (!ConditionKindMatchesEffect(Effect.Kind, Condition->Kind))
 			{
 				AddEffectDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("Effects.ConditionId"));
+			}
+			else if (EnumHasAllFlags(Effect.Flags, EBattleMoveEffectFlags::OptionalIfPresent)
+				&& Condition->Kind != EBattleConditionKind::Volatile)
+			{
+				AddEffectDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("Effects.Flags"));
 			}
 			else if (Effect.Kind == EBattleMoveEffectKind::RemoveCondition
 				&& !IsRemovalTargetCompatible(Effect.Target, Condition->Kind))
@@ -555,6 +579,20 @@ namespace
 			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::InvalidEnum, TEXT("Flags"));
 		}
 		if (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::TypelessDamage))
+		{
+			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("Flags"));
+		}
+		if (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::MinimizedTargetHitAndDamage)
+			&& (Move.Category == EBattleMoveCategory::Status
+				|| Move.TargetClass != EBattleTargetClass::SelectedOpponent
+				|| Move.bAlwaysHits
+				|| (FindConditionDefinition(
+					Conditions,
+					GetMinimizeConditionId()) == nullptr)
+				|| FindConditionDefinition(
+					Conditions,
+					GetMinimizeConditionId())->Kind
+					!= EBattleConditionKind::Volatile))
 		{
 			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("Flags"));
 		}

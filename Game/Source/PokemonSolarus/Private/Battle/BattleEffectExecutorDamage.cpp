@@ -17,6 +17,14 @@ namespace BattleEffectExecutorPrivate
 {
 	FDefinitionId MakeRuleId(const TCHAR* Name);
 
+	FConditionId GetMinimizeConditionIdForDamage()
+	{
+		FConditionId Id;
+		const bool bValid = FConditionId::TryCreate(FName(TEXT("Condition.Minimize")), Id);
+		check(bValid);
+		return Id;
+	}
+
 	bool FStateExecutionContext::TryResolveMoveUserHitQualifiers(
 		const FBattleMoveDefinition& Move,
 		FBattleMoveUserHitQualifiers& OutQualifiers) const
@@ -216,6 +224,12 @@ namespace BattleEffectExecutorPrivate
 				return false;
 			}
 			OutInput.DefenderStages = TargetBattler->Stages;
+			if (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::MinimizedTargetHitAndDamage)
+				&& HasVolatile(*TargetBattler, GetMinimizeConditionIdForDamage()))
+			{
+				OutInput.bAlwaysHits = true;
+				OutInput.BaseAccuracy = 0;
+			}
 		}
 		return true;
 	}
@@ -341,6 +355,14 @@ namespace BattleEffectExecutorPrivate
 		OutInput.WeatherModifierQ12 = FBattleFinalDamageCalculator::Q12Neutral;
 		OutInput.StabModifierQ12 = FBattleFinalDamageCalculator::Q12Neutral;
 		OutInput.TypeEffectiveness = {1, 1};
+		if (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::MinimizedTargetHitAndDamage)
+			&& HasVolatile(*TargetBattler, GetMinimizeConditionIdForDamage()))
+		{
+			OutInput.FinalModifiers.Add({
+				GetMinimizeConditionIdForDamage().GetDefinitionId(),
+				FBattleFinalDamageCalculator::Q12Neutral * 2,
+				false});
+		}
 
 		FBattleAbilityOffensiveStatFacts AbilityFacts;
 		AbilityFacts.AbilityId = User->AbilityId;

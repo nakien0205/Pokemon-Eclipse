@@ -158,5 +158,9 @@
   {
     "Name": "Condition.Mist",
     "Kind": "SideCondition"
+  },
+  {
+    "Name": "Condition.Minimize",
+    "Kind": "Volatile"
   }
 ]

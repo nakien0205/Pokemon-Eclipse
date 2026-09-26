@@ -98,5 +98,615 @@
     "Name": "Move.NastyPlot",
     "DisplayName": "Nasty Plot",
     "ShortDescription": "The user stimulates its brain by thinking bad thoughts. This sharply raises the user’s Sp. Atk stat."
+  },
+  {
+    "Name": "Move.DragonPulse",
+    "DisplayName": "Dragon Pulse",
+    "ShortDescription": "The target is attacked with a shock wave generated\r\nby the user\u2019s gaping mouth."
+  },
+  {
+    "Name": "Move.DrillPeck",
+    "DisplayName": "Drill Peck",
+    "ShortDescription": "A corkscrewing attack with a sharp beak acting as\r\na drill."
+  },
+  {
+    "Name": "Move.EggBomb",
+    "DisplayName": "Egg Bomb",
+    "ShortDescription": "A large egg is hurled at the target with maximum\r\nforce to inflict damage."
+  },
+  {
+    "Name": "Move.HighHorsepower",
+    "DisplayName": "High Horsepower",
+    "ShortDescription": "The user fiercely attacks the target using its\r\nentire body."
+  },
+  {
+    "Name": "Move.HornAttack",
+    "DisplayName": "Horn Attack",
+    "ShortDescription": "The target is jabbed with a sharply pointed horn to\r\ninflict damage."
+  },
+  {
+    "Name": "Move.HydroPump",
+    "DisplayName": "Hydro Pump",
+    "ShortDescription": "The target is blasted by a huge volume of water\r\nlaunched under great pressure."
+  },
+  {
+    "Name": "Move.MegaKick",
+    "DisplayName": "Mega Kick",
+    "ShortDescription": "The target is attacked by a kick launched with\r\nmuscle-packed power."
+  },
+  {
+    "Name": "Move.MegaPunch",
+    "DisplayName": "Mega Punch",
+    "ShortDescription": "The target is slugged by a punch thrown with\r\nmuscle-packed power."
+  },
+  {
+    "Name": "Move.Megahorn",
+    "DisplayName": "Megahorn",
+    "ShortDescription": "Using its tough and impressive horn, the user rams\r\ninto the target with no letup."
+  },
+  {
+    "Name": "Move.Peck",
+    "DisplayName": "Peck",
+    "ShortDescription": "The target is jabbed with a sharply pointed beak\r\nor horn."
+  },
+  {
+    "Name": "Move.Pound",
+    "DisplayName": "Pound",
+    "ShortDescription": "The target is physically pounded with a long tail, a\r\nforeleg, or the like."
+  },
+  {
+    "Name": "Move.PowerGem",
+    "DisplayName": "Power Gem",
+    "ShortDescription": "The user attacks with a ray of light that sparkles as\r\nif it were made of gemstones."
+  },
+  {
+    "Name": "Move.PowerWhip",
+    "DisplayName": "Power Whip",
+    "ShortDescription": "The user violently whirls its vines, tentacles, or the \r\nlike to harshly lash the target."
+  },
+  {
+    "Name": "Move.RockThrow",
+    "DisplayName": "Rock Throw",
+    "ShortDescription": "The user picks up and throws a small rock at the\r\ntarget to attack."
+  },
+  {
+    "Name": "Move.SeedBomb",
+    "DisplayName": "Seed Bomb",
+    "ShortDescription": "The user slams a barrage of hard-shelled seeds\r\ndown on the target from above."
+  },
+  {
+    "Name": "Move.Slam",
+    "DisplayName": "Slam",
+    "ShortDescription": "The target is slammed with a long tail, vines, or the\r\nlike to inflict damage."
+  },
+  {
+    "Name": "Move.Strength",
+    "DisplayName": "Strength",
+    "ShortDescription": "The target is slugged with a punch thrown at\r\nmaximum power."
+  },
+  {
+    "Name": "Move.ViceGrip",
+    "DisplayName": "Vice Grip",
+    "ShortDescription": "The target is gripped and squeezed from both sides\r\nto inflict damage."
+  },
+  {
+    "Name": "Move.WingAttack",
+    "DisplayName": "Wing Attack",
+    "ShortDescription": "The target is struck with large, imposing wings\r\nspread wide to inflict damage."
+  },
+  {
+    "Name": "Move.XScissor",
+    "DisplayName": "X-Scissor",
+    "ShortDescription": "The user slashes at the target by crossing its\r\nscythes or claws as if they were a pair of scissors."
+  },
+  {
+    "Name": "Move.AcidArmor",
+    "DisplayName": "Acid Armor",
+    "ShortDescription": "The user alters its cellular structure to liquefy itself,\r\nsharply raising its Defense stat."
+  },
+  {
+    "Name": "Move.Agility",
+    "DisplayName": "Agility",
+    "ShortDescription": "The user relaxes and lightens its body to move\r\nfaster. This sharply raises the Speed stat."
+  },
+  {
+    "Name": "Move.Amnesia",
+    "DisplayName": "Amnesia",
+    "ShortDescription": "The user temporarily empties its mind to forget its\r\nconcerns. This sharply raises the user’s Sp. Def stat."
+  },
+  {
+    "Name": "Move.Harden",
+    "DisplayName": "Harden",
+    "ShortDescription": "The user stiffens all the muscles in its body to raise\r\nits Defense stat."
+  },
+  {
+    "Name": "Move.IronDefense",
+    "DisplayName": "Iron Defense",
+    "ShortDescription": "The user hardens its body’s surface like iron,\r\nsharply raising its Defense stat."
+  },
+  {
+    "Name": "Move.ScaryFace",
+    "DisplayName": "Scary Face",
+    "ShortDescription": "The user frightens the target with a scary face to\r\nharshly lower its Speed stat."
+  },
+  {
+    "Name": "Move.Screech",
+    "DisplayName": "Screech",
+    "ShortDescription": "An earsplitting screech harshly lowers the target’s\r\nDefense stat."
+  },
+  {
+    "Name": "Move.Sharpen",
+    "DisplayName": "Sharpen",
+    "ShortDescription": "The user makes its edges more jagged, \r\nwhich raises its Attack stat."
+  },
+  {
+    "Name": "Move.TailWhip",
+    "DisplayName": "Tail Whip",
+    "ShortDescription": "The user wags its tail cutely, making opposing\r\nPokémon less wary and lowering their Defense stat."
+  },
+  {
+    "Name": "Move.Withdraw",
+    "DisplayName": "Withdraw",
+    "ShortDescription": "The user withdraws its body into its hard shell,\r\nraising its Defense stat."
+  },
+  {
+    "Name": "Move.FirePunch",
+    "DisplayName": "Fire Punch",
+    "ShortDescription": "The target is punched with a fiery fist. This may also\r\nleave the target with a burn."
+  },
+  {
+    "Name": "Move.IcePunch",
+    "DisplayName": "Ice Punch",
+    "ShortDescription": "The target is punched with an icy fist. This may also\r\nleave the target frozen."
+  },
+  {
+    "Name": "Move.ThunderPunch",
+    "DisplayName": "Thunder Punch",
+    "ShortDescription": "The target is punched with an electrified fist.\r\nThis may also leave the target with paralysis."
+  },
+  {
+    "Name": "Move.PoisonSting",
+    "DisplayName": "Poison Sting",
+    "ShortDescription": "The user stabs the target with a poisonous stinger.\r\nThis may also poison the target."
+  },
+  {
+    "Name": "Move.ThunderShock",
+    "DisplayName": "Thunder Shock",
+    "ShortDescription": "A jolt of electricity crashes down on the target to\r\ninflict damage. This may also leave the target\r\nwith paralysis."
+  },
+  {
+    "Name": "Move.Thunderbolt",
+    "DisplayName": "Thunderbolt",
+    "ShortDescription": "A strong electric blast crashes down on the target.\r\nThis may also leave the target with paralysis."
+  },
+  {
+    "Name": "Move.Sludge",
+    "DisplayName": "Sludge",
+    "ShortDescription": "Unsanitary sludge is hurled at the target. This may\r\nalso poison the target."
+  },
+  {
+    "Name": "Move.FireBlast",
+    "DisplayName": "Fire Blast",
+    "ShortDescription": "The target is attacked with an intense blast of\r\nall-consuming fire. This may also leave the target\r\nwith a burn."
+  },
+  {
+    "Name": "Move.PoisonJab",
+    "DisplayName": "Poison Jab",
+    "ShortDescription": "The target is stabbed with a tentacle or arm steeped\r\nin poison. This may also poison the target."
+  },
+  {
+    "Name": "Move.GunkShot",
+    "DisplayName": "Gunk Shot",
+    "ShortDescription": "The user shoots filthy garbage at the target to\r\nattack. This may also poison the target."
+  },
+  {
+    "Name": "Move.AerialAce",
+    "DisplayName": "Aerial Ace",
+    "ShortDescription": "The user confounds the target with speed, then\r\nslashes. This attack never misses."
+  },
+  {
+    "Name": "Move.AuraSphere",
+    "DisplayName": "Aura Sphere",
+    "ShortDescription": "The user lets loose a blast of aura power from deep\r\nwithin its body at the target. This attack\r\nnever misses."
+  },
+  {
+    "Name": "Move.FeintAttack",
+    "DisplayName": "Feint Attack",
+    "ShortDescription": "The user approaches the target disarmingly, then\r\nthrows a sucker punch. This attack never misses."
+  },
+  {
+    "Name": "Move.MagicalLeaf",
+    "DisplayName": "Magical Leaf",
+    "ShortDescription": "The user scatters curious leaves that chase the\r\ntarget. This attack never misses."
+  },
+  {
+    "Name": "Move.MagnetBomb",
+    "DisplayName": "Magnet Bomb",
+    "ShortDescription": "The user launches steel bombs that stick to the\r\ntarget. This attack never misses."
+  },
+  {
+    "Name": "Move.ShadowPunch",
+    "DisplayName": "Shadow Punch",
+    "ShortDescription": "The user throws a punch from the shadows. This\r\nattack never misses."
+  },
+  {
+    "Name": "Move.ShockWave",
+    "DisplayName": "Shock Wave",
+    "ShortDescription": "The user strikes the target with a quick jolt of\r\nelectricity. This attack never misses."
+  },
+  {
+    "Name": "Move.AquaJet",
+    "DisplayName": "Aqua Jet",
+    "ShortDescription": "The user lunges at the target at a speed that makes\r\nit almost invisible. This move always goes first."
+  },
+  {
+    "Name": "Move.BulletPunch",
+    "DisplayName": "Bullet Punch",
+    "ShortDescription": "The user strikes the target with tough punches as\r\nfast as bullets. This move always goes first."
+  },
+  {
+    "Name": "Move.ExtremeSpeed",
+    "DisplayName": "Extreme Speed",
+    "ShortDescription": "The user charges the target at blinding speed.\r\nThis move always goes first."
+  },
+  {
+    "Name": "Move.IceShard",
+    "DisplayName": "Ice Shard",
+    "ShortDescription": "The user flash-freezes chunks of ice and hurls them\r\nat the target. This move always goes first."
+  },
+  {
+    "Name": "Move.MachPunch",
+    "DisplayName": "Mach Punch",
+    "ShortDescription": "The user throws a punch at blinding speed. This\r\nmove always goes first."
+  },
+  {
+    "Name": "Move.VacuumWave",
+    "DisplayName": "Vacuum Wave",
+    "ShortDescription": "The user whirls its fists to send a wave of pure\r\nvacuum at the target. This move always goes first."
+  },
+  {
+    "Name": "Move.VitalThrow",
+    "DisplayName": "Vital Throw",
+    "ShortDescription": "The user attacks last. In return, this throw move\r\nnever misses."
+  },
+  {
+    "Name": "Move.Meditate",
+    "DisplayName": "Meditate",
+    "ShortDescription": "The user meditates to awaken the power deep\r\nwithin its body and raise its Attack stat."
+  },
+  {
+    "Name": "Move.Barrier",
+    "DisplayName": "Barrier",
+    "ShortDescription": "The user throws up a sturdy wall that sharply raises\r\nits Defense stat."
+  },
+  {
+    "Name": "Move.RockPolish",
+    "DisplayName": "Rock Polish",
+    "ShortDescription": "The user polishes its body to reduce drag.\r\nThis can sharply raise the Speed stat."
+  },
+  {
+    "Name": "Move.Kinesis",
+    "DisplayName": "Kinesis",
+    "ShortDescription": "The user distracts the target by bending a spoon.\r\nThis lowers the target\u2019s accuracy."
+  },
+  {
+    "Name": "Move.Smokescreen",
+    "DisplayName": "Smokescreen",
+    "ShortDescription": "The user releases an obscuring cloud of smoke or\r\nink. This lowers the target\u2019s accuracy."
+  },
+  {
+    "Name": "Move.FakeTears",
+    "DisplayName": "Fake Tears",
+    "ShortDescription": "The user feigns crying to fluster the target, harshly\r\nlowering its Sp. Def stat."
+  },
+  {
+    "Name": "Move.BodySlam",
+    "DisplayName": "Body Slam",
+    "ShortDescription": "The user drops onto the target with its full body\r\nweight. This may also leave the target with paralysis."
+  },
+  {
+    "Name": "Move.Discharge",
+    "DisplayName": "Discharge",
+    "ShortDescription": "The user strikes everything around it by letting loose\r\na flare of electricity. This may also cause paralysis."
+  },
+  {
+    "Name": "Move.DragonBreath",
+    "DisplayName": "Dragon Breath",
+    "ShortDescription": "The user exhales a mighty gust that inflicts damage.\r\nThis may also leave the target with paralysis."
+  },
+  {
+    "Name": "Move.Lick",
+    "DisplayName": "Lick",
+    "ShortDescription": "The target is licked with a long tongue, causing\r\ndamage. This may also leave the target\r\nwith paralysis."
+  },
+  {
+    "Name": "Move.Spark",
+    "DisplayName": "Spark",
+    "ShortDescription": "The user throws an electrically charged tackle at the\r\ntarget. This may also leave the target with paralysis."
+  },
+  {
+    "Name": "Move.ZapCannon",
+    "DisplayName": "Zap Cannon",
+    "ShortDescription": "The user fires an electric blast like a cannon to inflict\r\ndamage and cause paralysis."
+  },
+  {
+    "Name": "Move.Minimize",
+    "DisplayName": "Minimize",
+    "ShortDescription": "The user compresses its body to make itself look\r\nsmaller, which sharply raises its evasiveness."
+  },
+  {
+    "Name": "Move.DoubleTeam",
+    "DisplayName": "Double Team",
+    "ShortDescription": "By moving rapidly, the user makes illusory copies of\r\nitself to raise its evasiveness."
+  },
+  {
+    "Name": "Move.Growl",
+    "DisplayName": "Growl",
+    "ShortDescription": "The user growls in an endearing way, making\r\nopposing Pokémon less wary. This lowers their\r\nAttack stat."
+  },
+  {
+    "Name": "Move.SweetScent",
+    "DisplayName": "Sweet Scent",
+    "ShortDescription": "A sweet scent that harshly lowers opposing\r\nPokémon’s evasiveness."
+  },
+  {
+    "Name": "Move.SoftBoiled",
+    "DisplayName": "Soft-Boiled",
+    "ShortDescription": "The user restores its own HP by up to half of its\r\nmax HP."
+  },
+  {
+    "Name": "Move.SlackOff",
+    "DisplayName": "Slack Off",
+    "ShortDescription": "The user slacks off, restoring its own HP by up to\r\nhalf of its max HP."
+  },
+  {
+    "Name": "Move.SwordsDance",
+    "DisplayName": "Swords Dance",
+    "ShortDescription": "A frenetic dance to uplift the fighting spirit.\r\nThis sharply raises the user’s Attack stat."
+  },
+  {
+    "Name": "Move.ThunderWave",
+    "DisplayName": "Thunder Wave",
+    "ShortDescription": "The user launches a weak jolt of electricity that\r\nparalyzes the target."
+  },
+  {
+    "Name": "Move.WillOWisp",
+    "DisplayName": "Will-O-Wisp",
+    "ShortDescription": "The user shoots a sinister, bluish-white flame at the\r\ntarget to inflict a burn."
+  },
+  {
+    "Name": "Move.IceBeam",
+    "DisplayName": "Ice Beam",
+    "ShortDescription": "The target is struck with an icy-cold beam of energy.\r\nThis may also leave the target frozen."
+  },
+  {
+    "Name": "Move.Toxic",
+    "DisplayName": "Toxic",
+    "ShortDescription": "A move that leaves the target badly poisoned.\r\nIts poison damage worsens every turn."
+  },
+  {
+    "Name": "Move.Protect",
+    "DisplayName": "Protect",
+    "ShortDescription": "Enables the user to evade all attacks. Its chance of\r\nfailing rises if it is used in succession."
+  },
+  {
+    "Name": "Move.LeechSeed",
+    "DisplayName": "Leech Seed",
+    "ShortDescription": "A seed is planted on the target. It steals some HP\r\nfrom the target every turn."
+  },
+  {
+    "Name": "Move.Wrap",
+    "DisplayName": "Wrap",
+    "ShortDescription": "A long body, vines, or the like are used to wrap and \r\nsqueeze the target for four to five turns."
+  },
+  {
+    "Name": "Move.MeanLook",
+    "DisplayName": "Mean Look",
+    "ShortDescription": "The user pins the target with a dark, arresting look.\r\nThe target becomes unable to flee."
+  },
+  {
+    "Name": "Move.Taunt",
+    "DisplayName": "Taunt",
+    "ShortDescription": "The target is taunted into a rage that allows it to use\r\nonly attack moves for three turns."
+  },
+  {
+    "Name": "Move.Encore",
+    "DisplayName": "Encore",
+    "ShortDescription": "The user compels the target to keep using the move\r\nit encored for three turns."
+  },
+  {
+    "Name": "Move.Disable",
+    "DisplayName": "Disable",
+    "ShortDescription": "For four turns, this move prevents the target from\r\nusing the move it last used."
+  },
+  {
+    "Name": "Move.Substitute",
+    "DisplayName": "Substitute",
+    "ShortDescription": "The user makes a copy of itself using some of its HP.\r\nThe copy serves as the user’s decoy."
+  },
+  {
+    "Name": "Move.SolarBeam",
+    "DisplayName": "Solar Beam",
+    "ShortDescription": "In this two-turn attack, the user gathers light, then\r\nblasts a bundled beam on the next turn."
+  },
+  {
+    "Name": "Move.HyperBeam",
+    "DisplayName": "Hyper Beam",
+    "ShortDescription": "The target is attacked with a powerful beam.\r\nThe user can’t move on the next turn."
+  },
+  {
+    "Name": "Move.Fly",
+    "DisplayName": "Fly",
+    "ShortDescription": "The user soars and then strikes its target on the\r\nnext turn."
+  },
+  {
+    "Name": "Move.Thunder",
+    "DisplayName": "Thunder",
+    "ShortDescription": "A wicked thunderbolt is dropped on the target to\r\ninflict damage. This may also leave the target\r\nwith paralysis."
+  },
+  {
+    "Name": "Move.BulletSeed",
+    "DisplayName": "Bullet Seed",
+    "ShortDescription": "The user forcefully shoots seeds at the target two\r\nto five times in a row."
+  },
+  {
+    "Name": "Move.GigaDrain",
+    "DisplayName": "Giga Drain",
+    "ShortDescription": "A nutrient-draining attack. The user’s HP is restored\r\nby half the damage taken by the target."
+  },
+  {
+    "Name": "Move.Recover",
+    "DisplayName": "Recover",
+    "ShortDescription": "Restoring its own cells, the user restores its own HP\r\nby half of its max HP."
+  },
+  {
+    "Name": "Move.Uturn",
+    "DisplayName": "U-turn",
+    "ShortDescription": "After making its attack, the user rushes back to\r\nswitch places with a party Pokémon in waiting."
+  },
+  {
+    "Name": "Move.Roar",
+    "DisplayName": "Roar",
+    "ShortDescription": "The target is scared off and forced to switch with another member of its party."
+  },
+  {
+    "Name": "Move.KnockOff",
+    "DisplayName": "Knock Off",
+    "ShortDescription": "The user slaps down the target’s held item, and that\r\nitem can’t be used in that battle. The move does\r\nmore damage if the target has a held item."
+  },
+  {
+    "Name": "Move.Trick",
+    "DisplayName": "Trick",
+    "ShortDescription": "The user catches the target off guard and swaps its\r\nheld item with its own."
+  },
+  {
+    "Name": "Move.Thief",
+    "DisplayName": "Thief",
+    "ShortDescription": "The user attacks and steals the target’s held item\r\nsimultaneously. The user can’t steal anything if it\r\nalready holds an item."
+  },
+  {
+    "Name": "Move.Recycle",
+    "DisplayName": "Recycle",
+    "ShortDescription": "The user recycles a held item that has been used in\r\nbattle so it can be used again."
+  },
+  {
+    "Name": "Move.RapidSpin",
+    "DisplayName": "Rapid Spin",
+    "ShortDescription": "The user spins to attack. This removes Leech Seed, trapping effects, and entry hazards from the user's side, and raises the user's Speed."
+  },
+  {
+    "Name": "Move.Defog",
+    "DisplayName": "Defog",
+    "ShortDescription": "A strong wind blows away the target’s barriers such\r\nas Reflect or Light Screen. This also lowers the\r\ntarget’s evasiveness."
+  },
+  {
+    "Name": "Move.BrickBreak",
+    "DisplayName": "Brick Break",
+    "ShortDescription": "The user attacks with a swift chop. It can also break\r\nbarriers, such as Light Screen and Reflect."
+  },
+  {
+    "Name": "Move.SunnyDay",
+    "DisplayName": "Sunny Day",
+    "ShortDescription": "The user intensifies the sun for five turns, powering\r\nup Fire-type moves. It lowers the power of\r\nWater-type moves."
+  },
+  {
+    "Name": "Move.RainDance",
+    "DisplayName": "Rain Dance",
+    "ShortDescription": "The user summons a heavy rain that falls for five\r\nturns, powering up Water-type moves. It lowers\r\nthe power of Fire-type moves."
+  },
+  {
+    "Name": "Move.Sandstorm",
+    "DisplayName": "Sandstorm",
+    "ShortDescription": "A five-turn sandstorm is summoned to hurt all\r\ncombatants except the Rock, Ground, and\r\nSteel types. It raises the Sp. Def stat of Rock types."
+  },
+  {
+    "Name": "Move.Snowscape",
+    "DisplayName": "Snowscape",
+    "ShortDescription": "The user summons a snowstorm lasting five turns. This boosts the Defense stats of Ice types."
+  },
+  {
+    "Name": "Move.ElectricTerrain",
+    "DisplayName": "Electric Terrain",
+    "ShortDescription": "The user electrifies the ground for five turns,\r\npowering up Electric-type moves. Pokémon on the\r\nground no longer fall asleep."
+  },
+  {
+    "Name": "Move.GrassyTerrain",
+    "DisplayName": "Grassy Terrain",
+    "ShortDescription": "The user turns the ground to grass for five turns.\r\nThis restores the HP of Pokémon on the ground a\r\nlittle every turn and powers up Grass type-moves."
+  },
+  {
+    "Name": "Move.MistyTerrain",
+    "DisplayName": "Misty Terrain",
+    "ShortDescription": "This protects Pokémon on the ground from status\r\nconditions and halves damage from Dragon-type\r\nmoves for five turns."
+  },
+  {
+    "Name": "Move.PsychicTerrain",
+    "DisplayName": "Psychic Terrain",
+    "ShortDescription": "This protects Pokémon on the ground from priority\r\nmoves and powers up Psychic-type moves for\r\nfive turns."
+  },
+  {
+    "Name": "Move.Spikes",
+    "DisplayName": "Spikes",
+    "ShortDescription": "The user lays a trap of spikes at the opposing\r\nteam’s feet. The trap hurts Pokémon that switch\r\ninto battle."
+  },
+  {
+    "Name": "Move.ToxicSpikes",
+    "DisplayName": "Toxic Spikes",
+    "ShortDescription": "The user lays a trap of poison spikes at the feet of\r\nthe opposing team. The spikes will poison opposing\r\nPokémon that switch into battle."
+  },
+  {
+    "Name": "Move.StealthRock",
+    "DisplayName": "Stealth Rock",
+    "ShortDescription": "The user lays a trap of levitating stones around the\r\nopposing team. The trap hurts opposing Pokémon\r\nthat switch into battle."
+  },
+  {
+    "Name": "Move.StickyWeb",
+    "DisplayName": "Sticky Web",
+    "ShortDescription": "The user weaves a sticky net around the opposing\r\nteam, which lowers their Speed stat upon switching\r\ninto battle."
+  },
+  {
+    "Name": "Move.Reflect",
+    "DisplayName": "Reflect",
+    "ShortDescription": "A wondrous wall of light is put up to reduce damage\r\nfrom physical attacks for five turns."
+  },
+  {
+    "Name": "Move.LightScreen",
+    "DisplayName": "Light Screen",
+    "ShortDescription": "A wondrous wall of light is put up to reduce damage\r\nfrom special attacks for five turns."
+  },
+  {
+    "Name": "Move.AuroraVeil",
+    "DisplayName": "Aurora Veil",
+    "ShortDescription": "This move reduces damage from physical and\r\nspecial moves for five turns. This can be used only\r\nin a hailstorm."
+  },
+  {
+    "Name": "Move.TrickRoom",
+    "DisplayName": "Trick Room",
+    "ShortDescription": "The user creates a bizarre area in which slower\r\nPokémon get to move first for five turns."
+  },
+  {
+    "Name": "Move.MagicRoom",
+    "DisplayName": "Magic Room",
+    "ShortDescription": "The user creates a bizarre area in which Pokémon’s\r\nheld items lose their effects for five turns."
+  },
+  {
+    "Name": "Move.WonderRoom",
+    "DisplayName": "Wonder Room",
+    "ShortDescription": "The user creates a bizarre area in which Pokémon’s\r\nDefense and Sp. Def stats are swapped for\r\nfive turns."
+  },
+  {
+    "Name": "Move.Tailwind",
+    "DisplayName": "Tailwind",
+    "ShortDescription": "The user whips up a turbulent whirlwind that ups\r\nthe Speed stat of the user and its allies for\r\nfour turns."
+  },
+  {
+    "Name": "Move.Safeguard",
+    "DisplayName": "Safeguard",
+    "ShortDescription": "The user creates a protective field that prevents\r\nstatus conditions for five turns."
+  },
+  {
+    "Name": "Move.Mist",
+    "DisplayName": "Mist",
+    "ShortDescription": "The user cloaks itself and its allies in a white mist\r\nthat prevents any of their stats from being lowered\r\nfor five turns."
   }
 ]

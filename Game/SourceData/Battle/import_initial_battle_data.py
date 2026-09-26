@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 from dataclasses import dataclass
@@ -67,6 +68,7 @@ TABLE_SPECS = {
         TableSpec("item_presentations", "item_presentations.json", "DT_InitialBattleItemPresentations", "/Script/PokemonSolarus.BattleItemPresentationTableRow"),
         TableSpec("runtime_scenario", "runtime_scenario.json", "DT_BattleRuntimeScenario", "/Script/PokemonSolarus.BattleRuntimeScenarioTableRow"),
         TableSpec("move_learnsets", "move_learnsets.json", "DT_BattleMoveLearnsets", "/Script/PokemonSolarus.BattleMoveLearnsetTableRow"),
+        TableSpec("single_battle_move_exclusions", "single_battle_move_exclusions.json", "DT_SingleBattleMoveExclusions", "/Script/PokemonSolarus.BattleSingleBattleMoveExclusionTableRow"),
     )
 }
 APPROVED_IMPORT_FAMILIES = validation.MUTABLE_FAMILIES
@@ -74,6 +76,15 @@ STEP1_IMPORT_FAMILIES = validation.STEP1_IMPORT_FAMILIES
 STEP3_IMPORT_FAMILIES = validation.STEP3_IMPORT_FAMILIES
 STEP4_IMPORT_FAMILIES = validation.STEP4_IMPORT_FAMILIES
 STEP5_IMPORT_FAMILIES = validation.STEP5_IMPORT_FAMILIES
+DEX_PART2_DAMAGE_IMPORT_FAMILIES = validation.DEX_PART2_DAMAGE_IMPORT_FAMILIES
+DEX_PART2_STAT_STAGES_IMPORT_FAMILIES = validation.DEX_PART2_STAT_STAGES_IMPORT_FAMILIES
+DEX_PART2_MAJOR_STATUS_SECONDARY_IMPORT_FAMILIES = validation.DEX_PART2_MAJOR_STATUS_SECONDARY_IMPORT_FAMILIES
+DEX_PART2_ALWAYS_HIT_PRIORITY_IMPORT_FAMILIES = validation.DEX_PART2_ALWAYS_HIT_PRIORITY_IMPORT_FAMILIES
+DEX_PART2_SINGLE_STAT_STAGES_IMPORT_FAMILIES = validation.DEX_PART2_SINGLE_STAT_STAGES_IMPORT_FAMILIES
+DEX_PART2_MINIMIZE_PARALYSIS_IMPORT_FAMILIES = validation.DEX_PART2_MINIMIZE_PARALYSIS_IMPORT_FAMILIES
+DEX_PART2_EVASION_SPREAD_STAT_STAGES_IMPORT_FAMILIES = validation.DEX_PART2_EVASION_SPREAD_STAT_STAGES_IMPORT_FAMILIES
+DEX_PART2_SELF_HEAL_IMPORT_FAMILIES = validation.DEX_PART2_SELF_HEAL_IMPORT_FAMILIES
+DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES = validation.DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES
 DEX_PART1_IMPORT_FAMILIES = validation.DEX_PART1_IMPORT_FAMILIES
 DEBUG_LEARNSETS_IMPORT_FAMILIES = validation.DEBUG_LEARNSETS_IMPORT_FAMILIES
 IMPORTABLE_FAMILIES = validation.IMPORTABLE_FAMILIES
@@ -424,7 +435,7 @@ def capture_binary_backups(
         source_path = source_directory / spec.file_name
         asset_path = spec.asset_file
         if (
-            family == "move_learnsets"
+            family in {"move_learnsets", "single_battle_move_exclusions"}
             and family not in manifest["mutableFamilies"]
             and not asset_path.is_file()
         ):
@@ -503,8 +514,8 @@ def _restore_verified_binary_files(
         raise RuntimeError(
             "Backup inputs do not cover the exact requested families"
         )
-    if set(created_families) - {"move_learnsets"} or set(created_families) - set(families):
-        raise RuntimeError("Only a newly created debug learnset table can be removed")
+    if set(created_families) - {"move_learnsets", "single_battle_move_exclusions"} or set(created_families) - set(families):
+        raise RuntimeError("Only approved newly created optional tables can be removed")
     for family in families:
         backup = backup_directory / target_files[family].name
         if (
@@ -567,12 +578,30 @@ def selected_import_families() -> tuple[str, ...]:
         return STEP4_IMPORT_FAMILIES
     if profile == "step5":
         return STEP5_IMPORT_FAMILIES
+    if profile == "dex_part2_damage":
+        return DEX_PART2_DAMAGE_IMPORT_FAMILIES
+    if profile == "dex_part2_stat_stages":
+        return DEX_PART2_STAT_STAGES_IMPORT_FAMILIES
+    if profile == "dex_part2_major_status_secondary":
+        return DEX_PART2_MAJOR_STATUS_SECONDARY_IMPORT_FAMILIES
+    if profile == "dex_part2_always_hit_priority":
+        return DEX_PART2_ALWAYS_HIT_PRIORITY_IMPORT_FAMILIES
+    if profile == "dex_part2_single_stat_stages":
+        return DEX_PART2_SINGLE_STAT_STAGES_IMPORT_FAMILIES
+    if profile == "dex_part2_minimize_paralysis":
+        return DEX_PART2_MINIMIZE_PARALYSIS_IMPORT_FAMILIES
+    if profile == "dex_part2_evasion_spread_stat_stages":
+        return DEX_PART2_EVASION_SPREAD_STAT_STAGES_IMPORT_FAMILIES
+    if profile == "dex_part2_self_heal":
+        return DEX_PART2_SELF_HEAL_IMPORT_FAMILIES
+    if profile == "defined_move_presentations":
+        return DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES
     if profile == "dex_part1":
         return DEX_PART1_IMPORT_FAMILIES
     if profile == "debug_learnsets":
         return DEBUG_LEARNSETS_IMPORT_FAMILIES
     raise RuntimeError(
-        "C10B_IMPORT_PROFILE must be 'canonical', 'step1', 'step3', 'step4', 'step5', 'dex_part1', or 'debug_learnsets'"
+        "C10B_IMPORT_PROFILE must be 'canonical', 'step1', 'step3', 'step4', 'step5', 'dex_part1', 'dex_part2_damage', 'dex_part2_stat_stages', 'dex_part2_major_status_secondary', 'dex_part2_always_hit_priority', 'dex_part2_single_stat_stages', 'dex_part2_minimize_paralysis', 'dex_part2_evasion_spread_stat_stages', 'dex_part2_self_heal', 'defined_move_presentations', or 'debug_learnsets'"
     )
 
 
@@ -608,12 +637,14 @@ class UnrealTableService:
             )
         return table
 
-    def ensure_debug_learnset_table(self, row_struct: Any) -> None:
-        spec = TABLE_SPECS["move_learnsets"]
+    def ensure_optional_table(self, family: str, row_struct: Any) -> None:
+        if family not in {"move_learnsets", "single_battle_move_exclusions"}:
+            raise RuntimeError(f"Unapproved optional table family: {family}")
+        spec = TABLE_SPECS[family]
         if self.unreal.EditorAssetLibrary.does_asset_exist(spec.asset_path):
             existing = self.load_production_table(spec.asset_path)
             if existing.get_row_struct() != row_struct:
-                raise RuntimeError("Existing debug learnset DataTable has the wrong row struct")
+                raise RuntimeError(f"Existing {family} DataTable has the wrong row struct")
             return
         factory = self.unreal.DataTableFactory()
         factory.set_editor_property("struct", row_struct)
@@ -624,13 +655,16 @@ class UnrealTableService:
             factory,
         )
         if not isinstance(table, self.unreal.DataTable):
-            raise RuntimeError("Could not create debug learnset DataTable")
+            raise RuntimeError(f"Could not create {family} DataTable")
         if table.get_row_struct() != row_struct:
-            raise RuntimeError("Created debug learnset DataTable has the wrong row struct")
+            raise RuntimeError(f"Created {family} DataTable has the wrong row struct")
         if not self.unreal.EditorAssetLibrary.save_loaded_asset(
             table, only_if_is_dirty=False
         ):
-            raise RuntimeError("Could not save blank debug learnset DataTable")
+            raise RuntimeError(f"Could not save blank {family} DataTable")
+
+    def ensure_debug_learnset_table(self, row_struct: Any) -> None:
+        self.ensure_optional_table("move_learnsets", row_struct)
 
     def fill_from_json(self, table: Any, text: str, row_struct: Any) -> bool:
         return bool(table.fill_from_json_string(text, row_struct))
@@ -666,6 +700,92 @@ class UnrealTableService:
         )
 
 
+def _decode_exported_text(value: str) -> str:
+    """Recover FText source text from DataTable's saved NSLOCTEXT export."""
+    match = re.fullmatch(
+        r'NSLOCTEXT\("(?:[^"\\]|\\.)*", "(?:[^"\\]|\\.)*", ("(?:[^"\\]|\\.)*")\)',
+        value,
+    )
+    if match is None:
+        raise RuntimeError(f"Saved FText has an unexpected export format: {value!r}")
+    try:
+        # Unreal escapes ASCII apostrophes in NSLOCTEXT source strings.
+        encoded_text = match.group(1).replace("\\'", "'")
+        return json.loads(encoded_text).replace("\\r", "\r").replace("\\n", "\n")
+    except json.JSONDecodeError as error:
+        raise RuntimeError(f"Saved FText has invalid escapes: {value!r}") from error
+
+
+def import_with_evidence(
+    service: UnrealTableService,
+    source_directory: Path,
+    import_families: Sequence[str],
+    evidence_root: Path,
+) -> ImportOutcome:
+    """Run one bounded live import with optional-table rollback boundaries."""
+    created_optional_family: str | None = None
+
+    def prepare_live_import(
+        tables: Sequence[PreparedTable], result: validation.ValidationResult
+    ) -> None:
+        nonlocal created_optional_family
+        optional_family = (
+            "move_learnsets" if tuple(import_families) == DEBUG_LEARNSETS_IMPORT_FAMILIES
+            else "single_battle_move_exclusions"
+            if tuple(import_families) == DEX_PART2_STAT_STAGES_IMPORT_FAMILIES
+            else None
+        )
+        if optional_family is not None:
+            optional_table = next(item for item in tables if item.spec.family == optional_family)
+            if not service.unreal.EditorAssetLibrary.does_asset_exist(optional_table.spec.asset_path):
+                created_optional_family = optional_family
+            service.ensure_optional_table(optional_family, optional_table.row_struct)
+        capture_binary_backups(
+            evidence_root, source_directory, tables, result.source_sha256,
+            created_assets=(created_optional_family,) if created_optional_family else (),
+        )
+
+    try:
+        outcome = import_approved_tables(
+            service,
+            source_directory,
+            import_families,
+            before_live_load=prepare_live_import,
+            after_live_snapshot=lambda snapshots: write_live_snapshots(
+                evidence_root, snapshots
+            ),
+        )
+    except Exception as error:
+        if created_optional_family and not isinstance(error, SaveFailure):
+            asset_path = TABLE_SPECS[created_optional_family].asset_path
+            if service.unreal.EditorAssetLibrary.does_asset_exist(asset_path):
+                if not service.unreal.EditorAssetLibrary.delete_asset(asset_path):
+                    raise RuntimeError(
+                        f"Import failed and newly created {created_optional_family} "
+                        "table could not be removed"
+                    ) from error
+        raise
+    (evidence_root / "import-result.json").write_text(
+        json.dumps(
+            {
+                "status": "success",
+                "families": [
+                    item.spec.family for item in outcome.prepared_tables
+                ],
+                "tables": [
+                    item.spec.asset_name for item in outcome.prepared_tables
+                ],
+                "sourceSha256": dict(outcome.validation_result.source_sha256),
+            },
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return outcome
+
+
 def main() -> None:
     mode = os.environ.get("C10B_IMPORT_MODE", "").casefold()
     evidence_value = os.environ.get("C10B_EVIDENCE_ROOT")
@@ -697,8 +817,20 @@ def main() -> None:
                 raise RuntimeError(f"Saved {family} table has the wrong row struct")
             expected = {row["Name"]: row for row in documents[family]}
             actual = {row["Name"]: row for row in json.loads(service.export_to_json(table))}
+            if family == "move_presentations":
+                for row in actual.values():
+                    row["DisplayName"] = _decode_exported_text(row["DisplayName"])
+                    row["ShortDescription"] = _decode_exported_text(row["ShortDescription"])
             if actual != expected:
-                raise RuntimeError(f"Saved {family} rows differ from editable source JSON")
+                first_difference = next(
+                    name for name in expected.keys() | actual.keys()
+                    if expected.get(name) != actual.get(name)
+                )
+                raise RuntimeError(
+                    f"Saved {family} rows differ from editable source JSON at "
+                    f"{first_difference}: expected {expected.get(first_difference)!r}; "
+                    f"actual {actual.get(first_difference)!r}"
+                )
             unreal.log(f"Verified saved {family}: {len(actual)} exact source rows")
         return
     if mode == "probe":
@@ -717,61 +849,8 @@ def main() -> None:
         raise RuntimeError(
             "C10B_EVIDENCE_ROOT is required for import mode"
         )
-    evidence_root = Path(evidence_value)
-    created_debug_table = False
-    def prepare_live_import(
-        tables: Sequence[PreparedTable], result: validation.ValidationResult
-    ) -> None:
-        nonlocal created_debug_table
-        if import_families == DEBUG_LEARNSETS_IMPORT_FAMILIES:
-            created_debug_table = not service.unreal.EditorAssetLibrary.does_asset_exist(
-                TABLE_SPECS["move_learnsets"].asset_path
-            )
-            service.ensure_debug_learnset_table(tables[0].row_struct)
-        capture_binary_backups(
-            evidence_root, SOURCE_DIRECTORY, tables, result.source_sha256,
-            created_assets=("move_learnsets",) if created_debug_table else (),
-        )
-
-    try:
-        outcome = import_approved_tables(
-            service,
-            SOURCE_DIRECTORY,
-            import_families,
-            before_live_load=prepare_live_import,
-            after_live_snapshot=lambda snapshots: write_live_snapshots(
-                evidence_root, snapshots
-            ),
-        )
-    except Exception as error:
-        if created_debug_table:
-            asset_path = TABLE_SPECS["move_learnsets"].asset_path
-            if service.unreal.EditorAssetLibrary.does_asset_exist(asset_path):
-                if not service.unreal.EditorAssetLibrary.delete_asset(asset_path):
-                    raise RuntimeError(
-                        "Import failed and the newly created debug learnset "
-                        "table could not be removed"
-                    ) from error
-        raise
-    (evidence_root / "import-result.json").write_text(
-        json.dumps(
-            {
-                "status": "success",
-                "families": [
-                    item.spec.family for item in outcome.prepared_tables
-                ],
-                "tables": [
-                    item.spec.asset_name for item in outcome.prepared_tables
-                ],
-                "sourceSha256": dict(
-                    outcome.validation_result.source_sha256
-                ),
-            },
-            indent=2,
-            sort_keys=True,
-        )
-        + "\n",
-        encoding="utf-8",
+    outcome = import_with_evidence(
+        service, SOURCE_DIRECTORY, import_families, Path(evidence_value)
     )
     for item in outcome.prepared_tables:
         unreal.log(f"Imported {item.spec.asset_path}")

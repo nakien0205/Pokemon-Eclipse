@@ -1,6 +1,6 @@
 # National Dex 051–150, Part 1 — implementation draft
 
-**Mode:** Production. **Status:** Pre-implementation; independent approval required.
+**Mode:** Production. **Status:** Implemented; the owner reported a PIE pass.
 
 ## Objective and fixed decisions
 

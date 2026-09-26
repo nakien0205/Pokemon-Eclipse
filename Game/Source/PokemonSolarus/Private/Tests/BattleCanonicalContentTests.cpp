@@ -383,10 +383,10 @@ bool FC10BCatalogEquivalence::RunTest(const FString& Parameters)
 	if (!Build(*this, Source, SourceCatalog) || !Build(*this, ProductionA, CatalogA) || !Build(*this, ProductionB, CatalogB)) return false;
 	TestEqual(TEXT("Species inventory"), CatalogA.GetSpeciesForms().Num(), 153);
 	TestEqual(TEXT("Nature inventory"), CatalogA.GetNatures().Num(), 25);
-	TestEqual(TEXT("Move inventory"), CatalogA.GetMoves().Num(), 72);
+	TestEqual(TEXT("Move inventory"), CatalogA.GetMoves().Num(), 144);
 	TestEqual(TEXT("Ability inventory"), CatalogA.GetAbilities().Num(), 79);
 	TestEqual(TEXT("Item inventory"), CatalogA.GetItems().Num(), 14);
-	TestEqual(TEXT("Condition inventory"), CatalogA.GetConditions().Num(), 40);
+	TestEqual(TEXT("Condition inventory"), CatalogA.GetConditions().Num(), 41);
 	CheckDisplay(*this, Source.Display);
 	CheckDisplay(*this, ProductionA.Display);
 	const FString SourceSummary = CatalogSummary(SourceCatalog);

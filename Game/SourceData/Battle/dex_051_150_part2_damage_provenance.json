@@ -1,0 +1,142 @@
+{
+  "source_repository": "https://github.com/PokeAPI/pokeapi",
+  "source_commit": "575291cdb197a7e3a320297be276c9de4ef8401a",
+  "csv_sha256": {
+    "moves": "8aafd37bf78f19471495c05b201545180f50f0a08a2a2a844d69f9837dd39ac9",
+    "move_changelog": "86c1511f6a0e29dcc5a885c5b8f125ffd502afbec9f69c7f2b85a3e0e8b001f8",
+    "move_flags": "1ebc43dfcbc635afcf4d34913158dbfd4cccbca0a496055c4a03e7ee5b9bc4d4",
+    "move_flag_map": "399cf005933418f406b94729903bd1528e9088bddc3bc1966be6c442a625da1b",
+    "types": "37f039c8d722f47d51ba1c5c5ecf9b7007235b1a9a1af2827645c777b70307c8"
+  },
+  "description_source": "https://projectpokemon.org/home/pokedex/moves/usum/",
+  "description_policy": "Trim only leading/trailing Unicode whitespace; preserve interior Unicode and punctuation.",
+  "moves": [
+    {
+      "move_id": "Move.DragonPulse",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/dragon-pulse-r18671/",
+      "description_sha256": "dc1a44e6acd281622be212495ea630fea0e7a0234af1ea19798eb7f52a38ddc9"
+    },
+    {
+      "move_id": "Move.DrillPeck",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/drill-peck-r18330/",
+      "description_sha256": "13bc352fe649120ca5e8db0875ec960c73358c4a2d3176b28d10d72506762044"
+    },
+    {
+      "move_id": "Move.EggBomb",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/egg-bomb-r18386/",
+      "description_sha256": "c2ca38ebd414282b8d71512f5033ab68ca05f6bb7be9dd9a753658b328b479d1"
+    },
+    {
+      "move_id": "Move.HighHorsepower",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/high-horsepower-r18932/",
+      "description_sha256": "73fcc0b2b93f536658201c0974828a817c58cba7b07e659b475f6e462193adaf"
+    },
+    {
+      "move_id": "Move.HornAttack",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/horn-attack-r18295/",
+      "description_sha256": "dd224a9e7ddf4e2be2b109d16af0e28b89320e8eb8f6cfe6bad460c97d691916"
+    },
+    {
+      "move_id": "Move.HydroPump",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/hydro-pump-r18321/",
+      "description_sha256": "d683f356118d65f67acca5a258dca5d693af4a63137aa6a96797de414e1e7a5f"
+    },
+    {
+      "move_id": "Move.MegaKick",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/mega-kick-r18290/",
+      "description_sha256": "e93076db8703bc1f1790bfba5b4b20245c0aec3b76da7bafa76b78c9a7b6fc5c"
+    },
+    {
+      "move_id": "Move.MegaPunch",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/mega-punch-r18270/",
+      "description_sha256": "95bbd600247b3080324bdbfc0f28bab05ad415389be9e5237a852d9d66ecc070"
+    },
+    {
+      "move_id": "Move.Megahorn",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/megahorn-r18489/",
+      "description_sha256": "4d7f082cd3fc0b8d006da43a757a4156d1d662b66205d0dd7425e116a74d3718"
+    },
+    {
+      "move_id": "Move.Peck",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/peck-r18329/",
+      "description_sha256": "8b2ef1c47c396cf462157813b0cc74528b1ddf614a13a7624d8b5023393abffc"
+    },
+    {
+      "move_id": "Move.Pound",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/pound-r18266/",
+      "description_sha256": "b3de9636fab8f95cb6e8c4affa8579be9e9700566a2240b81eaf9d52988cd5fb"
+    },
+    {
+      "move_id": "Move.PowerGem",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/power-gem-r18673/",
+      "description_sha256": "130a6f73e47dbc0875f72dc5790c544b6e9605c02a9ff86eaaae6edfd40b21df"
+    },
+    {
+      "move_id": "Move.PowerWhip",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/power-whip-r18703/",
+      "description_sha256": "83fb2212215ccf893694ca02e612b4b8b187a357840bcf472b14e7af8eb981b7"
+    },
+    {
+      "move_id": "Move.RockThrow",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/rock-throw-r18353/",
+      "description_sha256": "52b3e145bfe37a6dc32c2114db22275f7ff48fbd8611bc342ae3ffb420622039"
+    },
+    {
+      "move_id": "Move.SeedBomb",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/seed-bomb-r18667/",
+      "description_sha256": "d6ceb77cde93fb147ea26fa7dbd7608212ca21be25aea527a756cdd16f59bcc0"
+    },
+    {
+      "move_id": "Move.Slam",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/slam-r18286/",
+      "description_sha256": "33821c44e912ad856bf9b31faf35bc3157e75fe5ee445833213c754b5c7351e6"
+    },
+    {
+      "move_id": "Move.Strength",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/strength-r18335/",
+      "description_sha256": "6c45d59c2f3594023ab8803838dd779412bf337e611137ae9e14bbf5a200f17d"
+    },
+    {
+      "move_id": "Move.ViceGrip",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/vice-grip-r18276/",
+      "description_sha256": "e64210c6421bce4c58dafdaff4faefc7c39ddbaea379e3783d2a4a88a5ea0633"
+    },
+    {
+      "move_id": "Move.WingAttack",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/wing-attack-r18282/",
+      "description_sha256": "f81741fa72f24bc4c35cfd0d375ad9166d8a54dc51cbafb988896e41bf82d4c2"
+    },
+    {
+      "move_id": "Move.XScissor",
+      "description_url": "https://projectpokemon.org/home/pokedex/moves/usum/x-scissor-r18669/",
+      "description_sha256": "e290499cfab73ff37295e2ff04496252e0201fbf26e3b187e30cae6bdae13232"
+    }
+  ],
+  "source_facts": [
+    {"Name":"Move.DragonPulse","Type":"Dragon","Category":"Special","Power":85,"Accuracy":100,"BasePP":10,"Flags":["BlockedByProtect"]},
+    {"Name":"Move.DrillPeck","Type":"Flying","Category":"Physical","Power":80,"Accuracy":100,"BasePP":20,"Flags":["MakesContact","BlockedByProtect"]},
+    {"Name":"Move.EggBomb","Type":"Normal","Category":"Physical","Power":100,"Accuracy":75,"BasePP":10,"Flags":["BlockedByProtect"]},
+    {"Name":"Move.HighHorsepower","Type":"Ground","Category":"Physical","Power":95,"Accuracy":95,"BasePP":10,"Flags":["MakesContact","BlockedByProtect"]},
+    {"Name":"Move.HornAttack","Type":"Normal","Category":"Physical","Power":65,"Accuracy":100,"BasePP":25,"Flags":["MakesContact","BlockedByProtect"]},
+    {"Name":"Move.HydroPump","Type":"Water","Category":"Special","Power":110,"Accuracy":80,"BasePP":5,"Flags":["BlockedByProtect"]},
+    {"Name":"Move.MegaKick","Type":"Normal","Category":"Physical","Power":120,"Accuracy":75,"BasePP":5,"Flags":["MakesContact","BlockedByProtect"]},
+    {"Name":"Move.MegaPunch","Type":"Normal","Category":"Physical","Power":80,"Accuracy":85,"BasePP":20,"Flags":["MakesContact","BlockedByProtect"]},
+    {"Name":"Move.Megahorn","Type":"Bug","Category":"Physical","Power":120,"Accuracy":85,"BasePP":10,"Flags":["MakesContact","BlockedByProtect"]},
+    {"Name":"Move.Peck","Type":"Flying","Category":"Physical","Power":35,"Accuracy":100,"BasePP":35,"Flags":["MakesContact","BlockedByProtect"]},
+    {"Name":"Move.Pound","Type":"Normal","Category":"Physical","Power":40,"Accuracy":100,"BasePP":35,"Flags":["MakesContact","BlockedByProtect"]},
+    {"Name":"Move.PowerGem","Type":"Rock","Category":"Special","Power":80,"Accuracy":100,"BasePP":20,"Flags":["BlockedByProtect"]},
+    {"Name":"Move.PowerWhip","Type":"Grass","Category":"Physical","Power":120,"Accuracy":85,"BasePP":10,"Flags":["MakesContact","BlockedByProtect"]},
+    {"Name":"Move.RockThrow","Type":"Rock","Category":"Physical","Power":50,"Accuracy":90,"BasePP":15,"Flags":["BlockedByProtect"]},
+    {"Name":"Move.SeedBomb","Type":"Grass","Category":"Physical","Power":80,"Accuracy":100,"BasePP":15,"Flags":["BlockedByProtect"]},
+    {"Name":"Move.Slam","Type":"Normal","Category":"Physical","Power":80,"Accuracy":75,"BasePP":20,"Flags":["MakesContact","BlockedByProtect"]},
+    {"Name":"Move.Strength","Type":"Normal","Category":"Physical","Power":80,"Accuracy":100,"BasePP":15,"Flags":["MakesContact","BlockedByProtect"]},
+    {"Name":"Move.ViceGrip","Type":"Normal","Category":"Physical","Power":55,"Accuracy":100,"BasePP":30,"Flags":["MakesContact","BlockedByProtect"]},
+    {"Name":"Move.WingAttack","Type":"Flying","Category":"Physical","Power":60,"Accuracy":100,"BasePP":35,"Flags":["MakesContact","BlockedByProtect"]},
+    {"Name":"Move.XScissor","Type":"Bug","Category":"Physical","Power":80,"Accuracy":100,"BasePP":15,"Flags":["MakesContact","BlockedByProtect"]}
+  ],
+  "new_move_count": 20,
+  "expected_total_move_count": 92,
+  "expected_total_presentation_count": 40,
+  "retained_move_count": 72,
+  "retained_presentation_count": 20
+}
