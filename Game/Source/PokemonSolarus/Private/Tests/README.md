@@ -50,6 +50,25 @@ Search for the subsystem name instead of browsing this list manually.
 
 Other focused families cover setup, identifiers, items, field/side conditions, move rules, replay, replacement, partner flow, redirection, and related mechanics.
 
+### National Dex Ability batches
+
+`BattleAbilityContactBatch3Tests.cpp`, `BattleAbilityFlashFireBatch3Tests.cpp`,
+`BattleAbilityStatReactionBatch3Tests.cpp`, `BattleAbilityStatusBatch3Tests.cpp`,
+`BattleAbilityArenaTrapBatch3Tests.cpp`, `BattleAbilitySpeedBatch3Tests.cpp`,
+and `BattleAbilityCriticalReactionBatch3Tests.cpp` register the 26 focused
+`PokemonSolarus.Battle.AbilityBatch3.*` cases. Shared synthetic fixtures live in
+`BattleAbilityBatch3TestSupport.*`. Run the full Batch 3 prefix, then the
+affected Batch 1/2 and Battle integration filters named in the Batch 3
+provenance report. Inspect every exported `index.json` test state and counters;
+the approved scope revision includes C09B and requires it to pass. Run the
+C11A field/side lifecycle case separately to verify the Defog removal repair.
+The C11A switching case directly checks owner-visible Pivot and Shift requests
+and other-trainer privacy. Passing the 26 focused cases alone does not establish
+the Production gate. Status Berry ordering is exercised with supported Lum
+Berry; the owner approved deferring Cheri/Chesto-specific checks until those
+item behaviors are separately authorized. The provenance links compact filter
+lists and verifies their exported names against the exact required test sets.
+
 ### Atomic and checkpoint tests
 
 Files beginning with `BattleAtomic*` verify Battle operations that must preserve transactional, rollback, checkpoint, stale-identity, and exact-publication behavior.

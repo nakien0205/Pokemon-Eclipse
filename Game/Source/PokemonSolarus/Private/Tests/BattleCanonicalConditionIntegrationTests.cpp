@@ -775,15 +775,70 @@ namespace BattleCanonicalConditionPrivate
 		if (!TryBuildSetup(Fixture.Catalog, RemovalSpec, RemovalSetup, Error)) { Test.AddError(Error); return false; }
 		const TArray<TPair<FName, FName>> RemovalTurns = {{TEXT("Move.SwordsDance"), TEXT("Move.Reflect")}, {TEXT("Move.SwordsDance"), TEXT("Move.GrassyTerrain")},
 			{TEXT("Move.SwordsDance"), TEXT("Move.Spikes")}, {TEXT("Move.Defog"), TEXT("Move.SwordsDance")}};
-		const FDriveFunction RemovalDrive = [RemovalTurns](FBattleEngine& Engine, FRunEvidence& Evidence, FString& DriveError)
+		const FDriveFunction RemovalDrive = [&Test, RemovalTurns](FBattleEngine& Engine, FRunEvidence& Evidence, FString& DriveError)
 		{
-			return RunTurns(Engine, Evidence, DriveError, RemovalTurns, false)
+			if (!RunTurns(Engine, Evidence, DriveError,
+				{RemovalTurns[0], RemovalTurns[1], RemovalTurns[2]})) return false;
+			bool bPresent = true;
+			for (const TCHAR* Id : {TEXT("Condition.Reflect"), TEXT("Condition.GrassyTerrain"), TEXT("Condition.Spikes")})
+			{
+				bPresent &= Test.TestTrue(FString(TEXT("Defog setup contains ")) + Id,
+					SnapshotContainsCondition(Engine.GetSnapshot(), Id));
+			}
+			return bPresent && RunTurns(Engine, Evidence, DriveError, {RemovalTurns[3]}, false)
 				&& !SnapshotContainsCondition(Engine.GetSnapshot(), TEXT("Condition.Reflect"))
 				&& !SnapshotContainsCondition(Engine.GetSnapshot(), TEXT("Condition.GrassyTerrain"))
 				&& !SnapshotContainsCondition(Engine.GetSnapshot(), TEXT("Condition.Spikes"));
 		};
 		FRunEvidence RemovalEvidence;
 		bValid &= RunDeterministicTwins(Test, TEXT("Defog public removal"), Fixture.Catalog, RemovalSetup, RemovalDrive, &RemovalEvidence);
+		TArray<FBattleEvent> RemovalEvents;
+		uint64 EvasionOrdinal = 0;
+		for (const FBattleResolution& Resolution : RemovalEvidence.Replay.GetResolutions())
+		{
+			for (const FBattleEvent& Event : Resolution.GetEvents())
+			{
+				if (Event.GetSource().DefinitionId != MakeDefinitionId<FDefinitionId>(TEXT("Move.Defog"))) continue;
+				if (Event.GetType() == EBattleEventType::StatStageChanged)
+				{
+					EvasionOrdinal = Event.GetEventOrdinal();
+				}
+				if (Event.GetType() == EBattleEventType::FieldEffectChanged)
+				{
+					RemovalEvents.Add(Event);
+				}
+			}
+		}
+		bValid &= Test.TestEqual(TEXT("Defog publishes exactly the three real removals"), RemovalEvents.Num(), 3);
+		bValid &= Test.TestTrue(TEXT("Defog keeps its Evasion change before removals"), EvasionOrdinal > 0);
+		for (int32 Index = 0; Index < RemovalEvents.Num(); ++Index)
+		{
+			const FBattleEvent& Event = RemovalEvents[Index];
+			bValid &= Test.TestFalse(TEXT("Field removal carries no status-only condition metadata"), Event.GetAffectedConditionId().IsSet());
+			bValid &= Test.TestTrue(TEXT("Defog removal retains exact source identities"),
+				Event.GetCause() == EBattleEventCause::Move && Event.GetCauseActionKind() == EBattleActionKind::Fight
+				&& Event.GetSource().TrainerId == MakeNumericId<FTrainerId>(1)
+				&& Event.GetSource().BattlerId == MakeNumericId<FBattlerId>(11)
+				&& Event.GetSource().ActiveSlotId == MakeActiveSlotId(EBattleSide::Player, EBattlePosition::Left));
+			bValid &= Test.TestTrue(TEXT("Defog removal retains exact numeric facts"),
+				Event.GetNumericBefore().IsSet() && Event.GetNumericBefore().GetValue() == 1
+				&& Event.GetNumericAfter().IsSet() && Event.GetNumericAfter().GetValue() == 0
+				&& Event.GetNumericDelta().IsSet() && Event.GetNumericDelta().GetValue() == -1);
+			bValid &= Test.TestTrue(TEXT("Defog removals preserve descriptor order within one action"),
+				Event.GetEventOrdinal() > (Index == 0 ? EvasionOrdinal : RemovalEvents[Index - 1].GetEventOrdinal())
+				&& Event.GetActionId() == RemovalEvents[0].GetActionId());
+			if (!Test.TestEqual(TEXT("Each Defog removal has one exact target"), Event.GetTargets().Num(), 1))
+			{
+				bValid = false;
+				continue;
+			}
+			const FBattleEventTarget& Target = Event.GetTargets()[0];
+			bValid &= Test.TestTrue(TEXT("Defog removes opposing Reflect, own Spikes, then field terrain"),
+				Index < 2 ? Target.bHasSide && !Target.bField
+					&& Target.Side == (Index == 0 ? EBattleSide::Opponent : EBattleSide::Player)
+					: Target.bField && !Target.bHasSide);
+		}
+		bValid &= ValidateGlobalInvariants(Test, Fixture.Catalog, RemovalEvidence, TEXT("Defog removal facts"));
 		return bValid;
 	}
 }

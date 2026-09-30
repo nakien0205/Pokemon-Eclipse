@@ -123,6 +123,133 @@ namespace BattleEffectExecutorPrivate
 		return true;
 	}
 
+	bool FStateExecutionContext::TryApplyPreTypeAbilityImmunity(
+		const FBattleMoveDefinition& Move,
+		const FBattleResolvedTarget& Target,
+		EBattlePreTypeAbilityImmunityOutcome& OutOutcome)
+	{
+		OutOutcome = EBattlePreTypeAbilityImmunityOutcome::NotApplicable;
+		if (Target.GetKind() != EBattleResolvedTargetKind::Battler
+			|| (Move.Type != EPokemonType::Electric
+				&& Move.Type != EPokemonType::Fire)
+			|| EnumHasAllFlags(Move.Flags, EBattleMoveFlags::TypelessDamage))
+		{
+			return true;
+		}
+		FBattleBattlerState* Defender = FindMutableBattler(Target.GetBattler().BattlerId);
+		const FBattleBattlerState* User = FindBattler(Request.UserBattlerId);
+		const FBattleActivePositionState* Active = Defender != nullptr
+			? FindActiveForBattler(Defender->BattlerId) : nullptr;
+		if (Defender == nullptr || User == nullptr || Active == nullptr
+			|| !Active->bAvailable
+			|| Active->ActiveSlotId != Target.GetBattler().ActiveSlotId)
+		{
+			return false;
+		}
+		const bool bLightningRod = Defender->AbilityId
+			== FBattleAbilityRules::GetLightningRodId();
+		const bool bFlashFire = Defender->AbilityId
+			== FBattleAbilityRules::GetFlashFireId();
+		if (!bLightningRod && !bFlashFire)
+		{
+			return true;
+		}
+		TArray<FBattleAbilityItemHookDefinition> Hooks;
+		if (!FBattleAbilityRules::TryGetHookDefinitionsForPhase(
+				Defender->AbilityId, EBattleTriggerPhase::BeforeHit, Hooks))
+		{
+			return false;
+		}
+		const FBattleAbilityItemHookDefinition* Hook = Hooks.FindByPredicate(
+			[](const FBattleAbilityItemHookDefinition& Candidate)
+			{
+				return Candidate.HookPoint == EBattleAbilityItemHookPoint::TypeImmunity;
+			});
+		if (Hook == nullptr)
+		{
+			return false;
+		}
+		FBattleAbilityProtectionFacts Facts;
+		Facts.AbilityId = Defender->AbilityId;
+		Facts.MoveType = Move.Type;
+		Facts.bOpponentSource = Request.UserSlotId.GetSide()
+			!= Target.GetBattler().ActiveSlotId.GetSide();
+		Facts.bSuppressed = Defender->bAbilitySuppressed;
+		Facts.bIgnored = FBattleAbilityRules::ShouldMoldBreakerIgnoreDefenderHookForMove(
+			User->AbilityId, User->bAbilitySuppressed,
+			Defender->AbilityId, *Hook);
+		if (bFlashFire
+			? !FBattleAbilityRules::ShouldFlashFireConsumeHit(Facts, false)
+			: !FBattleAbilityRules::ShouldLightningRodConsumeHit(Facts))
+		{
+			return true;
+		}
+		if (bFlashFire)
+		{
+			Defender->FlashFireCharge.bCharged = true;
+			FBattleAbilityItemEffectRequest AbilityRequest;
+			if (!TryGetAbilityEffectRequest(*Defender,
+					EBattleTriggerPhase::BeforeHit,
+					EBattleAbilityItemHookPoint::TypeImmunity,
+					AbilityRequest)
+				|| !TryRecordAbilityActivation(AbilityRequest,
+					EBattleAbilityItemActivationOutcome::Applied, *Defender))
+			{
+				return false;
+			}
+			OutOutcome = EBattlePreTypeAbilityImmunityOutcome::Immune;
+			return true;
+		}
+		int32 Stage = 0;
+		if (!Defender->Stages.TryGetStage(EBattleStat::SpecialAttack, Stage))
+		{
+			return false;
+		}
+		if (Stage < FBattleStatStages::MaximumStage)
+		{
+			const FBattleStatStageChangeResult Change =
+				Defender->Stages.ApplyChange(EBattleStat::SpecialAttack, 1);
+			if (Change.Outcome != EBattleStatStageChangeOutcome::Applied
+				|| ExecutionResult == nullptr)
+			{
+				return false;
+			}
+			FBattleEventTarget EventTarget;
+			if (!TryBuildEventTarget(Target, EventTarget))
+			{
+				return false;
+			}
+			FBattleEffectExecutionEvent& Event =
+				ExecutionResult->Events.AddDefaulted_GetRef();
+			Event.Type = EBattleEventType::StatStageChanged;
+			Event.Cause = EBattleEventCause::Rule;
+			Event.Outcome = EBattleEffectExecutionOutcome::Applied;
+			Event.Targets.Add(MoveTemp(EventTarget));
+			Event.AffectedStat = EBattleStat::SpecialAttack;
+			Event.NumericBefore = Change.PreviousStage;
+			Event.NumericAfter = Change.NewStage;
+			Event.NumericDelta = Change.AppliedDelta;
+			FBattleEventSource Source;
+			Source.TrainerId = Defender->TrainerId;
+			Source.BattlerId = Defender->BattlerId;
+			Source.ActiveSlotId = Active->ActiveSlotId;
+			Source.DefinitionId = Defender->AbilityId.GetDefinitionId();
+			Event.SourceOverride = MoveTemp(Source);
+		}
+		FBattleAbilityItemEffectRequest AbilityRequest;
+		if (!TryGetAbilityEffectRequest(*Defender,
+				EBattleTriggerPhase::BeforeHit,
+				EBattleAbilityItemHookPoint::TypeImmunity,
+				AbilityRequest)
+			|| !TryRecordAbilityActivation(AbilityRequest,
+				EBattleAbilityItemActivationOutcome::Applied, *Defender))
+		{
+			return false;
+		}
+		OutOutcome = EBattlePreTypeAbilityImmunityOutcome::Immune;
+		return true;
+	}
+
 	FBattleEffectHookResult FStateExecutionContext::CheckAbilityImmunity(
 		const FBattleMoveDefinition& Move,
 		const FBattleResolvedTarget& Target)
@@ -305,6 +432,11 @@ namespace BattleEffectExecutorPrivate
 				Event.NumericDelta = -1;
 			}
 			PendingImmediateItemUpdates.Remove(TargetId);
+			if (Battler != nullptr && !TryCureStatusByAbility(*Battler, Target))
+			{
+				bRuntimeValid = false;
+				return;
+			}
 			if (Battler != nullptr && !TryRunImmediateHeldItemUpdate(*Battler))
 			{
 				bRuntimeValid = false;

@@ -155,6 +155,7 @@ namespace BattleEffectExecutorPrivate
 			Outgoing->LastMoveId = FMoveId();
 			Outgoing->HeldItem.ChoiceLockedMoveId = FMoveId();
 			Outgoing->bAbilitySuppressed = false;
+			Outgoing->FlashFireCharge.bCharged = false;
 			Outgoing->EnteredActiveOnTurnId = FTurnId();
 			FBattleMoveRedirection::RemoveForOccupant(
 				MoveRedirectionRegistrations,
@@ -509,6 +510,17 @@ namespace BattleEffectExecutorPrivate
 					Event.NumericBefore = Change.PreviousStage;
 					Event.NumericAfter = Change.NewStage;
 					Event.NumericDelta = Change.AppliedDelta;
+					TOptional<EBattleSide> CompetitiveSourceSide;
+					if (SourceTrainer != nullptr)
+					{
+						CompetitiveSourceSide = SourceTrainer->Side;
+					}
+					if (!TryApplyCompetitiveAfterExternalDrop(
+							ResolvedIncoming, Change.AppliedDelta,
+							CompetitiveSourceSide, EBattleTriggerPhase::SwitchIn, 0))
+					{
+						return false;
+					}
 				}
 			}
 			else if (HazardResult.EffectKind
@@ -551,7 +563,9 @@ namespace BattleEffectExecutorPrivate
 				Event.NumericAfter = 0;
 				Event.NumericDelta = -PreviousLayers;
 			}
-			if (!TryRunImmediateHeldItemUpdate(Incoming))
+			if (!TryCureStatusByAbility(
+					Incoming, ResolvedIncoming, EBattleTriggerPhase::SwitchIn)
+				|| !TryRunImmediateHeldItemUpdate(Incoming))
 			{
 				return false;
 			}

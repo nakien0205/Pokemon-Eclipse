@@ -1092,7 +1092,7 @@ bool VerifyRejectedCheckpoint(
 			HasEvent(Returned, EBattleEventType::ActionCompleted));
 
 		const FBattleReplayRecord Replay = Engine.ExportReplayRecord();
-		bValid &= Test.TestEqual(TEXT("Replay schema remains 6"), Replay.GetSchemaVersion(), 6U);
+		bValid &= Test.TestEqual(TEXT("Replay schema remains current"), Replay.GetSchemaVersion(), FBattleReplayRecord::CurrentSchemaVersion);
 		bValid &= Test.TestTrue(
 			TEXT("Replay contains the same rejected resolution"),
 			!Replay.GetResolutions().IsEmpty()

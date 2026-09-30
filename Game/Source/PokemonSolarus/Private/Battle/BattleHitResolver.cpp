@@ -38,17 +38,61 @@ bool FBattleHitResolver::TryResolveAccuracy(
 		return true;
 	}
 
+	FBattleStatStages DefenderStages = Input.DefenderStages;
+	if (Input.bIgnoreDefenderEvasion)
+	{
+		int32 EvasionStage = 0;
+		if (!DefenderStages.TryGetStage(EBattleStat::Evasion, EvasionStage))
+		{
+			OutError = EBattleHitResolverError::InvalidAccuracy;
+			return false;
+		}
+		if (EvasionStage != 0
+			&& DefenderStages.ApplyChange(EBattleStat::Evasion, -EvasionStage).Outcome
+				== EBattleStatStageChangeOutcome::Invalid)
+		{
+			OutError = EBattleHitResolverError::InvalidAccuracy;
+			return false;
+		}
+	}
 	if (Input.BaseAccuracy <= 0
 		|| Input.BaseAccuracy > 100
 		|| !FBattleStatCalculator::TryCalculateEffectiveAccuracy(
 			Input.BaseAccuracy,
 			Input.AttackerStages,
-			Input.DefenderStages,
+			DefenderStages,
 			OutResult.EffectiveAccuracy))
 	{
 		OutResult = FBattleAccuracyCheckResult();
 		OutError = EBattleHitResolverError::InvalidAccuracy;
 		return false;
+	}
+	int64 AccuracyModifierChainQ12 = 4096;
+	for (const int32 ModifierQ12 : Input.AccuracyModifiersQ12)
+	{
+		if (ModifierQ12 <= 0 || ModifierQ12 > 8192)
+		{
+			OutError = EBattleHitResolverError::InvalidAccuracy;
+			return false;
+		}
+		AccuracyModifierChainQ12 = (AccuracyModifierChainQ12 * ModifierQ12 + 2048) / 4096;
+		if (AccuracyModifierChainQ12 <= 0
+			|| AccuracyModifierChainQ12 > TNumericLimits<int32>::Max())
+		{
+			OutError = EBattleHitResolverError::InvalidAccuracy;
+			return false;
+		}
+	}
+	if (!Input.AccuracyModifiersQ12.IsEmpty())
+	{
+		const int64 Modified = (static_cast<int64>(OutResult.EffectiveAccuracy)
+			* AccuracyModifierChainQ12 + 2047) / 4096;
+		if (Modified < 0 || Modified > TNumericLimits<int32>::Max())
+		{
+			OutError = EBattleHitResolverError::InvalidAccuracy;
+			return false;
+		}
+		OutResult.EffectiveAccuracy = static_cast<int32>(Modified);
 	}
 
 	if (!BattleHitResolverPrivate::IsActionRandomContextValid(Input.RandomContext))

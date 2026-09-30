@@ -47,6 +47,8 @@ struct POKEMONSOLARUS_API FBattleAccuracyCheckInput
 	int32 BaseAccuracy = 0;
 	FBattleStatStages AttackerStages;
 	FBattleStatStages DefenderStages;
+	TArray<int32> AccuracyModifiersQ12;
+	bool bIgnoreDefenderEvasion = false;
 	FBattleRandomContext RandomContext;
 };
 

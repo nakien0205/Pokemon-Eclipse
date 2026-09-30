@@ -4,6 +4,9 @@
 #include "BattleEngineCommon.h"
 #include "BattleEngineEvents.h"
 #include "BattleEngineTriggerRuntime.h"
+#include "BattleEngineAbilityTrapping.h"
+#include "BattleEngineStatusAbilityUpdate.h"
+#include "BattleEngineStatDropAbilityReaction.h"
 #include "BattleEntryHazardPrevention.h"
 #include "BattleFaintOutcomeResolver.h"
 #include "BattleMoveRedirection.h"
@@ -64,6 +67,17 @@ namespace BattleEngineSwitchPipelinePrivate
 		if (Active == nullptr)
 		{
 			return true;
+		}
+		const EBattleTriggerPhase CurePhase =
+			ActionKind == EBattleActionKind::Switch
+				|| ActionKind == EBattleActionKind::Replacement
+			? EBattleTriggerPhase::SwitchIn
+			: EBattleTriggerPhase::AfterHit;
+		if (!BattleEngineStatusAbilityUpdate::TryCureBeforeItemOrAction(
+				State, BattlerId, CurePhase, ResolutionId,
+				ActionId, ActionKind, Events))
+		{
+			return false;
 		}
 		if (!IsHeldItemActive(*Battler))
 		{
@@ -444,6 +458,14 @@ namespace BattleEngineSwitchPipelinePrivate
 						Mutation.Change.PreviousStage,
 						Mutation.Change.NewStage,
 						Mutation.Change.AppliedDelta));
+					if (!BattleEngineStatDropAbilityReaction::TryApplyCompetitiveAfterDrop(
+							State, Mutation.Target.BattlerId,
+							Mutation.Change.AppliedDelta,
+							OwnerActive->ActiveSlotId.GetSide(),
+							ResolutionId, FActionId(), ActionKind, Events))
+					{
+						return false;
+					}
 				}
 				continue;
 			}
@@ -941,6 +963,18 @@ namespace BattleEngineSwitchPipelinePrivate
 						Change.PreviousStage,
 						Change.NewStage,
 						Change.AppliedDelta));
+					TOptional<EBattleSide> CompetitiveSourceSide;
+					if (HazardSourceTrainer != nullptr)
+					{
+						CompetitiveSourceSide = HazardSourceTrainer->Side;
+					}
+					if (!BattleEngineStatDropAbilityReaction::TryApplyCompetitiveAfterDrop(
+							State, Incoming->BattlerId, Change.AppliedDelta,
+							CompetitiveSourceSide, ResolutionId, FActionId(),
+							EBattleActionKind::Switch, Events))
+					{
+						return false;
+					}
 				}
 			}
 			else if (HazardResult.EffectKind
@@ -1197,6 +1231,18 @@ namespace BattleEngineSwitchPipelinePrivate
 		}
 		if (Kind == EBattleSwitchKind::Voluntary && Battler != nullptr)
 		{
+			bool bArenaTrapped = false;
+			if (!BattleEngineAbilityTrapping::TryIsTrappedByArenaTrap(
+					State, *Battler, bArenaTrapped))
+			{
+				return false;
+			}
+			if (bArenaTrapped)
+			{
+				Spec.Blockers.bTrapped = true;
+				Spec.Blockers.TrappingRuleId =
+					BattleEngineAbilityTrapping::GetSelectionTrapRuleId();
+			}
 			const FBattleSpeciesFormDefinition* Species = State.Catalog.FindSpeciesForm(
 				Battler->SpeciesFormId);
 			if (Species == nullptr)
@@ -1233,7 +1279,10 @@ namespace BattleEngineSwitchPipelinePrivate
 						true))
 				{
 					Spec.Blockers.bTrapped = true;
-					Spec.Blockers.TrappingRuleId = Condition.ConditionId.GetDefinitionId();
+					if (!bArenaTrapped)
+					{
+						Spec.Blockers.TrappingRuleId = Condition.ConditionId.GetDefinitionId();
+					}
 					break;
 				}
 			}

@@ -714,6 +714,16 @@ namespace BattleEngineBagActionsPrivate
 				check(Battler != nullptr);
 				Battler->Volatiles = Staged.Volatiles;
 			}
+			for (const FBattleFlashFireCleanupEntry& Entry :
+				Delta.CleanupStage.FlashFireChargeCleanup)
+			{
+				if (Delta.Phase == EBattlePhase::Terminal || Entry.BattlerId == Delta.TargetBattlerId)
+				{
+					FBattleBattlerState* Battler = State.FindMutableBattler(Entry.BattlerId);
+					check(Battler != nullptr);
+					Battler->FlashFireCharge.bCharged = false;
+				}
+			}
 		}
 
 		if (Delta.bSucceeded)
@@ -1840,6 +1850,7 @@ FBattleResolution FBattleEngine::ExecuteCurrentBagItem()
 			CaptureDelta.TargetBattler.Volatiles.Reset();
 			CaptureDelta.TargetBattler.LastMoveId = FMoveId();
 			CaptureDelta.TargetBattler.bAbilitySuppressed = false;
+			CaptureDelta.TargetBattler.FlashFireCharge.bCharged = false;
 			CaptureDelta.TargetBattler.HeldItem.ChoiceLockedMoveId = FMoveId();
 			CaptureDelta.TargetBattler.EnteredActiveOnTurnId = FTurnId();
 			CaptureDelta.TargetBattler.bCaptured = true;

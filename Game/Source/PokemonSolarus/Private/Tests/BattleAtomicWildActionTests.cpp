@@ -121,8 +121,8 @@ bool FBattleADR00023D1RunAtomicCommitTest::RunTest(const FString& Parameters)
 		FBattleC09BWildFlowEngineFixture::GetState(*Guaranteed).Random->GetTrace().Num(), 0);
 	TestEqual(TEXT("Guaranteed Run remains ordinary Escape"),
 		Guaranteed->GetSnapshot().GetOutcomeCause(), EBattleOutcomeCause::Ordinary);
-	TestEqual(TEXT("Run replay schema remains 6"),
-		Guaranteed->ExportReplayRecord().GetSchemaVersion(), 6U);
+	TestEqual(TEXT("Run replay schema remains current"),
+		Guaranteed->ExportReplayRecord().GetSchemaVersion(), FBattleReplayRecord::CurrentSchemaVersion);
 	return true;
 }
 

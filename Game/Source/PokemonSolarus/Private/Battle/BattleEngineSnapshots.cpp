@@ -513,6 +513,13 @@ FBattleSnapshot FBattleEngine::BuildSnapshot(const FTrainerId* ObserverTrainerId
 				return Snapshot;
 			}
 
+			if (Request.GetRequestKind() == EBattleDecisionRequestKind::PivotSwitch
+				|| Request.GetRequestKind() == EBattleDecisionRequestKind::ShiftResponse)
+			{
+				// The owner retains the switch request and actor projection above.
+				// Pivot and Shift responses select a reserve or decline, not a move.
+				continue;
+			}
 			const FMoveId StruggleMoveId = FBattleBuiltInMoveDefinitions::GetStruggleMoveId();
 			const bool bStruggleRequested = Request.GetLegalMoveIds().Contains(StruggleMoveId);
 			TArray<FBattleMoveSlotState> AssignedMoves = ActingBattler->Moves;

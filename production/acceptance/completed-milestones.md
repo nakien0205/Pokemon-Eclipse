@@ -38,6 +38,12 @@ transient diagnostics and are deleted when the session ends.
 
 ## Production content batch acceptances
 
+- **2026-09-27 — National Dex 001–151 Ability Batch 2:** The owner reported
+  all ten implemented Ability behaviors passed PIE. The focused Batch 2 and
+  Batch 1 Automation filters passed (15/15 and 10/10). The broader required
+  Automation filter remains blocked by two existing expectations outside the
+  approved write set; this records the owner’s PIE acceptance only, not a
+  fully green Production validation gate.
 - **2026-09-24 — National Dex 051–150 Part 2, Batch 3:** Ten major-status
   secondary moves were imported and passed focused host tests, Editor builds,
   and connected Automation. The owner reported a PIE pass. This accepts Batch

@@ -281,6 +281,50 @@ namespace BattleCanonicalSingleCorePrivate
 		return bValid;
 	}
 
+	bool VerifyShiftObservation(
+		FAutomationTestBase& Test,
+		const FBattleEngine& Engine,
+		const FBattleDecisionRequest& Request)
+	{
+		const FBattleSnapshot Owner = Engine.GetSnapshotForObserver(Request.GetDecisionOwnerTrainerId());
+		bool bValid = Test.TestTrue(TEXT("Owner Shift snapshot is valid"), Owner.IsValid());
+		if (!Test.TestEqual(TEXT("Owner sees exactly the Shift request"),
+			Owner.GetPendingDecisionRequests().Num(), 1)) return false;
+		const FBattleDecisionRequest& Visible = Owner.GetPendingDecisionRequests()[0];
+		bValid &= Test.TestEqual(TEXT("Shift kind retained"), Visible.GetRequestKind(), EBattleDecisionRequestKind::ShiftResponse);
+		bValid &= Test.TestEqual(TEXT("Shift owner retained"), Visible.GetDecisionOwnerTrainerId(), Request.GetDecisionOwnerTrainerId());
+		bValid &= Test.TestEqual(TEXT("Shift version retained"), Visible.GetStateVersion(), Request.GetStateVersion());
+		bValid &= Test.TestEqual(TEXT("Shift actor retained"), Visible.GetActingBattlerId(), Request.GetActingBattlerId());
+		bValid &= Test.TestEqual(TEXT("Shift acting slot retained"), Visible.GetActingSlotId(), Request.GetActingSlotId());
+		bValid &= Test.TestTrue(TEXT("Shift exposes only Switch"), Visible.GetLegalActionKinds().Num() == 1
+			&& Visible.GetLegalActionKinds()[0] == EBattleActionKind::Switch);
+		bValid &= Test.TestTrue(TEXT("Shift retains the exact reserve"), Visible.GetLegalSwitchPartySlots().Num() == 1
+			&& Visible.GetLegalSwitchPartySlots()[0] == MakePartySlotId(1));
+		bValid &= Test.TestTrue(TEXT("Shift retains the exact active target"), Visible.GetLegalActiveTargets().Num() == 1
+			&& Visible.GetLegalActiveTargets()[0] == Request.GetActingSlotId());
+		bValid &= Test.TestTrue(TEXT("Shift has no move choices"), Visible.GetLegalMoveIds().IsEmpty()
+			&& Visible.GetLegalMoveTargets().IsEmpty() && Visible.GetAutomaticallyTargetedMoveIds().IsEmpty());
+		bValid &= Test.TestTrue(TEXT("Shift has no move or target effectiveness facts"),
+			Owner.GetMoveEffectivenessKnowledge().IsEmpty() && Owner.GetTargetEffectivenessKnowledge().IsEmpty());
+		const FBattleObservedBattler* Actor = Owner.FindObservedBattler(Request.GetActingBattlerId());
+		bValid &= Test.TestTrue(TEXT("Shift preserves normal owned actor state"), Actor != nullptr && !Actor->Moves.IsEmpty());
+		FBattleDecision Accept;
+		FBattleDecision Decline;
+		FBattleRejection Rejection;
+		bValid &= Test.TestTrue(TEXT("Visible Shift request permits accepting the reserve"),
+			FBattleDecision::TryCreateShiftSwitch(Visible.GetStateVersion(), Visible.GetDecisionOwnerTrainerId(),
+				Visible.GetActingBattlerId(), MakePartySlotId(1), Visible.GetActingSlotId(), Accept)
+			&& Visible.Allows(Accept, Rejection));
+		bValid &= Test.TestTrue(TEXT("Visible Shift request permits declining without a target"),
+			FBattleDecision::TryCreateShiftDecline(Visible.GetStateVersion(), Visible.GetDecisionOwnerTrainerId(),
+				Visible.GetActingBattlerId(), Decline) && Visible.Allows(Decline, Rejection));
+		const FBattleSnapshot Other = Engine.GetSnapshotForObserver(MakeNumericId<FTrainerId>(2));
+		bValid &= Test.TestTrue(TEXT("Other Shift observer stays valid"), Other.IsValid());
+		bValid &= Test.TestTrue(TEXT("Other observer cannot see the Shift request"),
+			Other.GetPendingDecisionRequests().IsEmpty() && !Other.GetPendingDecision().IsSet());
+		return bValid;
+	}
+
 	bool RunShiftScenarios(
 		FAutomationTestBase& Test,
 		const FCatalogFixture& Fixture)
@@ -331,10 +375,26 @@ namespace BattleCanonicalSingleCorePrivate
 				}
 				return true;
 			};
-			const FDriveFunction Drive = [Provider](FBattleEngine& Engine, FRunEvidence& Evidence, FString& DriveError)
+			const FDriveFunction Drive = [&Test, Provider, ShiftCase](FBattleEngine& Engine, FRunEvidence& Evidence, FString& DriveError)
 			{
-				return LockTurn(Engine, Provider, Evidence, DriveError)
-					&& HandleRequestsAndQueue(Engine, Provider, Evidence, DriveError);
+				bool bObservedShift = false;
+				const FChoiceProvider ObservedProvider = [&](const FBattleDecisionRequest& Request, FChoice& Out, FString& Error)
+				{
+					if (Request.GetRequestKind() == EBattleDecisionRequestKind::ShiftResponse)
+					{
+						bObservedShift = true;
+						if (!VerifyShiftObservation(Test, Engine, Request))
+						{
+							Error = TEXT("Shift observation lost exact switch facts or privacy.");
+							return false;
+						}
+					}
+					return Provider(Request, Out, Error);
+				};
+				return LockTurn(Engine, ObservedProvider, Evidence, DriveError)
+					&& HandleRequestsAndQueue(Engine, ObservedProvider, Evidence, DriveError)
+					&& Test.TestEqual(TEXT("Shift observation checked only when policy offers a prompt"),
+						bObservedShift, ShiftCase.bExpectPrompt);
 			};
 			FRunEvidence Evidence;
 			bValid &= RunDeterministicTwins(Test, ShiftCase.Label, Fixture.Catalog, Setup, Drive, &Evidence, 5);
@@ -555,10 +615,42 @@ bool FC11ASwitchingMatrix::RunTest(const FString& Parameters)
 		}
 		return true;
 	};
-	const FDriveFunction Drive = [Provider](FBattleEngine& Engine, FRunEvidence& Evidence, FString& Error)
+	const FDriveFunction Drive = [this, Provider](FBattleEngine& Engine, FRunEvidence& Evidence, FString& Error)
 	{
 		if (!LockTurn(Engine, Provider, Evidence, Error)
-			|| !HandleRequestsAndQueue(Engine, Provider, Evidence, Error)) return false;
+			|| !ExecuteLockedQueue(Engine, Evidence, Error)) return false;
+		const TArray<FBattleDecisionRequest> Requests = Engine.GetPendingDecisionRequests();
+		if (!TestEqual(TEXT("Pivot exposes exactly one pending request"), Requests.Num(), 1)) return false;
+		const FBattleDecisionRequest& Request = Requests[0];
+		TestEqual(TEXT("Pending request is PivotSwitch"), Request.GetRequestKind(),
+			EBattleDecisionRequestKind::PivotSwitch);
+		const FBattleSnapshot Owner = Engine.GetSnapshotForObserver(Request.GetDecisionOwnerTrainerId());
+		TestTrue(TEXT("Owner pivot snapshot is valid"), Owner.IsValid());
+		if (!TestEqual(TEXT("Owner sees exactly the pivot request"),
+			Owner.GetPendingDecisionRequests().Num(), 1)) return false;
+		const FBattleDecisionRequest& Visible = Owner.GetPendingDecisionRequests()[0];
+		TestEqual(TEXT("Pivot owner retained"), Visible.GetDecisionOwnerTrainerId(), Request.GetDecisionOwnerTrainerId());
+		TestEqual(TEXT("Pivot kind retained"), Visible.GetRequestKind(), Request.GetRequestKind());
+		TestEqual(TEXT("Pivot version retained"), Visible.GetStateVersion(), Request.GetStateVersion());
+		TestEqual(TEXT("Pivot actor retained"), Visible.GetActingBattlerId(), Request.GetActingBattlerId());
+		TestEqual(TEXT("Pivot acting slot retained"), Visible.GetActingSlotId(), Request.GetActingSlotId());
+		TestTrue(TEXT("Exact switch action remains legal"), Visible.GetLegalActionKinds().Num() == 1
+			&& Visible.GetLegalActionKinds()[0] == EBattleActionKind::Switch);
+		TestTrue(TEXT("Exact reserve slot remains legal"), Visible.GetLegalSwitchPartySlots().Num() == 1
+			&& Visible.GetLegalSwitchPartySlots()[0] == MakePartySlotId(1));
+		TestTrue(TEXT("Exact active target remains legal"), Visible.GetLegalActiveTargets().Num() == 1
+			&& Visible.GetLegalActiveTargets()[0] == Request.GetActingSlotId());
+		TestTrue(TEXT("Pivot has no move choices"), Visible.GetLegalMoveIds().IsEmpty()
+			&& Visible.GetLegalMoveTargets().IsEmpty());
+		TestTrue(TEXT("Pivot has no move effectiveness projection"), Owner.GetMoveEffectivenessKnowledge().IsEmpty());
+		TestTrue(TEXT("Pivot has no target effectiveness projection"), Owner.GetTargetEffectivenessKnowledge().IsEmpty());
+		const FBattleObservedBattler* Actor = Owner.FindObservedBattler(Request.GetActingBattlerId());
+		TestTrue(TEXT("Normal owned actor state remains projected"), Actor != nullptr && !Actor->Moves.IsEmpty());
+		const FBattleSnapshot Other = Engine.GetSnapshotForObserver(MakeNumericId<FTrainerId>(2));
+		TestTrue(TEXT("Other observer remains valid"), Other.IsValid());
+		TestTrue(TEXT("Other observer has no pivot request"), Other.GetPendingDecisionRequests().IsEmpty()
+			&& !Other.GetPendingDecision().IsSet());
+		if (!HandleRequestsAndQueue(Engine, Provider, Evidence, Error)) return false;
 		return HasEvent(Engine.ExportReplayRecord(), EBattleEventType::Switched);
 	};
 	FRunEvidence Evidence;

@@ -1,0 +1,38 @@
+{
+  "Scope": "National Dex 001-151 Ability behavior Batch 1, USUM Singles",
+  "ApprovedDraftSha256": "4dfff31da2d74ec83113eb45236411ca94a4474dbd691d2b41a443899f68847d",
+  "StartingHead": "d9d256d7fb5053e844be4b0abf01519468559588",
+  "ResearchSha256": "eb6aec354ad6f0bd245417410278e8def4d288b2304e90f51302238590bdffea",
+  "ShowdownCommit": "a5df8274e85b0889bf2a9b3422a08b39732374fc",
+  "ShowdownSources": [
+    {
+      "Url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/a5df8274e85b0889bf2a9b3422a08b39732374fc/data/abilities.ts",
+      "Sha256": "818edd100c8eb5bdf4d4ded8dd1b1ce9d394f87f40f7d9d53a5414276e84f82b"
+    },
+    {
+      "Url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/a5df8274e85b0889bf2a9b3422a08b39732374fc/data/mods/gen7/abilities.ts",
+      "Sha256": "484ab6c9f5f625086b120380195908c50bebbe77f33afa566483ddf8a359e769"
+    },
+    {
+      "Url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/a5df8274e85b0889bf2a9b3422a08b39732374fc/data/moves.ts",
+      "Sha256": "b9ec9ea2222b456739577d62068a70b55217a887efe57f3f82eb7acc8230cbee"
+    }
+  ],
+  "InitialSourceHashes": {
+    "abilities.json": "4fa501009acf964260f5aec119080187a6c6cf49f1c6f519a811d29b6f80e66a",
+    "species_forms.json": "fb6ed3ebe694a187f9e9891900651972dc56a9e7a17135325610b01bfc30884f",
+    "moves.json": "816404f200745c856e3cc481a940f48254bd8393e0927b56b6749669342d2a0b",
+    "move_learnsets.json": "42780cd36a035a909739c3e304c31f1b4c5cb369ec2cf9b6c5fb13f1362dfe56",
+    "runtime_scenario.json": "94365efb81591448b3690e072857d0e52bea037fe9e53279b075138a1e7d3a70"
+  },
+  "NewBehaviorIds": [
+    "Ability.Torrent", "Ability.Swarm", "Ability.Adaptability",
+    "Ability.TintedLens", "Ability.Technician", "Ability.Guts",
+    "Ability.ThickFat", "Ability.Filter", "Ability.Reckless",
+    "Ability.RockHead"
+  ],
+  "RuleOrder": "Reckless base-power priority 23, Technician base-power priority 19, existing ally priority 10, terrain priority 6, weather and Knock Off priority 0; intrinsic move power precedes all hooks. Final chain uses checked Q12 rounding.",
+  "SourceOverlap": "All ten IDs occur in abilities.json and species_forms.json. The only authored Recoil descriptor is Move.DoubleEdge. Live species_forms.json assigns Reckless only to Hitmonlee; its USUM learnset lacks Double-Edge.",
+  "KnownLimits": "Reckless crash-damage behavior awaits a separately approved move capability. No positive owner PIE case for Reckless is reachable from the current learnset. This audit note is not runtime data.",
+  "DataImportExpected": false
+}

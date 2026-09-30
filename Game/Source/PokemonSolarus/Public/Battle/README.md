@@ -95,6 +95,9 @@ Use `BattleTriggerFramework.h` when the change concerns when or how a condition,
 Start here for Ability behavior, held-item interaction, or Bag-item rules.
 
 * `BattleAbility.h`
+  This contract declares the thirty-eight canonical Ability identities and
+  typed Batch 1 damage, Batch 2 speed/accuracy/hit/contact/escape, and Batch 3
+  contact, status, trapping, Speed, critical, stat, and Flash Fire rules.
 * `BattleAbilityItemContracts.h`
 * `BattleItem.h`
 * `BattleBagItem.h`

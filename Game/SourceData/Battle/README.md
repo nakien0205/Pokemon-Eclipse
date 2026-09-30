@@ -10,6 +10,21 @@ Game/SourceData/Battle/Initial/
 
 Do not treat imported `.uasset` DataTables as the authoring source when corresponding source JSON exists.
 
+`dex_001_151_abilities_batch1_provenance.json` pins the approved ten-Ability
+behavior batch to source commits and initial JSON hashes. It is audit-only;
+runtime ability behavior is implemented in C++ and this batch has no data import.
+
+`dex_001_151_abilities_batch2_provenance.json` pins the next ten behavior IDs,
+their Gen VII rule sources, and the unchanged editable source hashes. It is
+audit-only and has no data import.
+
+`dex_001_151_abilities_batch3_provenance.json` records the third ten-Ability
+behavior batch, unchanged Initial source hashes, and linked build and Automation
+report evidence. It also records the approved scope revision, preserved inputs,
+Shift/Defog follow-up repairs, Berry coverage deferral, and excluded diagnostics.
+Gravity handling is deferred under the revised approved draft. This audit
+record is not runtime source data and has no data import.
+
 ## Battle data pipeline
 
 ```text

@@ -9,6 +9,7 @@
 #include "Battle/BattleTriggerFramework.h"
 #include "BattleAllyActionPowerModifier.h"
 #include "BattleMoveRedirection.h"
+#include "BattleFlashFireState.h"
 
 /** Typed result from validating the authoritative internal battle state. */
 enum class EBattleStateValidationError : uint8
@@ -131,6 +132,7 @@ struct FBattleBattlerState
 	FAbilityId AbilityId;
 	/** Runtime suppression never changes the battler's owned Ability identity. */
 	bool bAbilitySuppressed = false;
+	FBattleFlashFireChargeState FlashFireCharge;
 	/** Invalid for starting actives; otherwise the turn on which this battler most recently entered. */
 	FTurnId EnteredActiveOnTurnId;
 	FBattleHeldItemState HeldItem;

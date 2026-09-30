@@ -18,6 +18,7 @@
 #include "BattleEngineEvents.h"
 #include "BattleEngineQueueBoundary.h"
 #include "BattleEngineSwitchPipeline.h"
+#include "BattleEngineStatusAbilityUpdate.h"
 #include "BattleEngineTriggerRuntime.h"
 #include "BattleAllyActionPowerModifier.h"
 #include "BattleResolutionCommit.h"
@@ -76,6 +77,7 @@ namespace BattleEnginePreMovePrivate
 			|| Left.MajorStatusId != Right.MajorStatusId
 			|| Left.AbilityId != Right.AbilityId
 			|| Left.bAbilitySuppressed != Right.bAbilitySuppressed
+			|| Left.FlashFireCharge.bCharged != Right.FlashFireCharge.bCharged
 			|| Left.EnteredActiveOnTurnId != Right.EnteredActiveOnTurnId
 			|| Left.HeldItem.InstanceId != Right.HeldItem.InstanceId
 			|| Left.HeldItem.OriginalItemId != Right.HeldItem.OriginalItemId
@@ -742,6 +744,12 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 			return RejectCheckpoint(EBattleRejectionReason::CheckpointPreparationFailed);
 		}
 
+		if (!BattleEngineStatusAbilityUpdate::TryCureBeforeItemOrAction(
+				Projection, ActorId, EBattleTriggerPhase::BeforeAction,
+				ResolutionId, ActionId, EBattleActionKind::Fight, Events))
+		{
+			return RejectCheckpoint(EBattleRejectionReason::CheckpointPreparationFailed);
+		}
 		bool bStatusDeniedAction = false;
 		bool bStatusCured = false;
 		FBattleMajorStatusActionResult StatusAction;

@@ -1,4 +1,5 @@
 #include "Battle/BattleState.h"
+#include "Battle/BattleAbility.h"
 #include "Battle/BattleItem.h"
 #include "Battle/BattleWildFlow.h"
 
@@ -529,6 +530,7 @@ bool FBattleEngineState::TryCreate(
 		Battler.bRemoved = SetupEntry.BattlerId
 			== Setup.GetConfiguredReinforcementBattlerId();
 		Battler.AbilityId = SetupEntry.AbilityId;
+		Battler.FlashFireCharge = FBattleFlashFireChargeState();
 		Battler.HeldItem.OriginalItemId = SetupEntry.OriginalHeldItemId;
 		Battler.HeldItem.CurrentItemId = SetupEntry.CurrentHeldItemId;
 		if (SetupEntry.CurrentHeldItemId.IsValid()
@@ -1140,6 +1142,20 @@ bool FBattleEngineState::ValidateInvariants(EBattleStateValidationError& OutErro
 
 	for (const FBattleBattlerState& Battler : Battlers)
 	{
+		if (Battler.FlashFireCharge.bCharged)
+		{
+			const bool bStillActive = ActivePositions.ContainsByPredicate(
+				[&Battler](const FBattleActivePositionState& Position)
+				{
+					return Position.bAvailable && Position.BattlerId == Battler.BattlerId;
+				});
+			if (Battler.AbilityId != FBattleAbilityRules::GetFlashFireId()
+				|| Battler.bFainted || Battler.bCaptured || Battler.bRemoved
+				|| !bStillActive || Outcome != EBattleOutcome::InProgress)
+			{
+				return Fail(EBattleStateValidationError::InvalidBattler);
+			}
+		}
 		if (Battler.bFaintTransitionPending)
 		{
 			const bool bStillActive = ActivePositions.ContainsByPredicate(

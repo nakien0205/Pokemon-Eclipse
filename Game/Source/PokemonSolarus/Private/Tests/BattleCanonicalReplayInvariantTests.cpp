@@ -96,7 +96,7 @@ FSetupSpec MakeWildDoubleSpec(const uint64 BattleValue)
 		{1, 11, 0, TEXT("Species.Clefable"), TEXT("Nature.Hardy"), TEXT("Ability.MagicGuard"), {TEXT("Move.Protect")}},
 		{1, 12, 1, TEXT("Species.Charizard"), TEXT("Nature.Jolly"), TEXT("Ability.Blaze"), {TEXT("Move.Flamethrower")}},
 		{2, 21, 0, TEXT("Species.Venusaur"), TEXT("Nature.Hardy"), TEXT("Ability.Overgrow"), {TEXT("Move.SwordsDance")}},
-		{2, 22, 1, TEXT("Species.Clefable"), TEXT("Nature.Hardy"), TEXT("Ability.SpeedBoost"), {TEXT("Move.SwordsDance")}}};
+		{2, 22, 1, TEXT("Species.Clefable"), TEXT("Nature.Hardy"), TEXT("Ability.MagicGuard"), {TEXT("Move.SwordsDance")}}};
 	Spec.Active = {{EBattleSide::Player, EBattlePosition::Left, 1, 11}, {EBattleSide::Player, EBattlePosition::Right, 1, 12},
 		{EBattleSide::Opponent, EBattlePosition::Left, 2, 21}, {EBattleSide::Opponent, EBattlePosition::Right, 2, 22}};
 	Spec.CaptureCapacity = {1, 1};

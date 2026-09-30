@@ -1,4 +1,5 @@
 #include "BattleEngineCommon.h"
+#include "BattleEngineAbilityTrapping.h"
 
 #include "BattleEngineEvents.h"
 
@@ -401,8 +402,18 @@ namespace BattleEngineCommonPrivate
 		const FBattleBattlerState* WildOpponent = FindLeftmostLivingWildOpponent(State);
 		const FBattleTrainerEncounterPolicy* TrainerPolicy =
 			FindTrainerEncounterPolicy(State, Trainer.TrainerId);
+		bool bArenaTrapped = false;
+		if (FindActiveForBattler(State, Battler.BattlerId) == nullptr
+			|| !BattleEngineAbilityTrapping::TryIsTrappedByArenaTrap(
+				State, Battler, bArenaTrapped))
+		{
+			return false;
+		}
+		const bool bRunAway = FBattleAbilityRules::ShouldRunAwayGuaranteeEscape(
+			Battler.AbilityId, Battler.bAbilitySuppressed, true);
 		return TrainerPolicy != nullptr
 			&& TrainerPolicy->bMayRun
+			&& (!bArenaTrapped || bRunAway)
 			&& IsLivingSelectableBattler(&Battler)
 			&& FindActiveForBattler(State, Battler.BattlerId) != nullptr
 			&& WildOpponent != nullptr
@@ -418,7 +429,15 @@ namespace BattleEngineCommonPrivate
 	{
 		const FBattleTrainerEncounterPolicy* TrainerPolicy =
 			FindTrainerEncounterPolicy(State, Trainer.TrainerId);
+		bool bArenaTrapped = false;
+		if (FindActiveForBattler(State, Battler.BattlerId) == nullptr
+			|| !BattleEngineAbilityTrapping::TryIsTrappedByArenaTrap(
+				State, Battler, bArenaTrapped))
+		{
+			return false;
+		}
 		return State.CompiledEncounterPolicies.IsWildFleeConfigured()
+			&& !bArenaTrapped
 			&& TrainerPolicy != nullptr
 			&& TrainerPolicy->Side == EBattleSide::Opponent
 			&& TrainerPolicy->Role == EBattleTrainerRole::Opponent

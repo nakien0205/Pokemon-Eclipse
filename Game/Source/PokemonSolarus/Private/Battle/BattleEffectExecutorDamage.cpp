@@ -3,6 +3,7 @@
 #include "BattleAllyActionPowerModifier.h"
 #include "BattleHeldItemMoveEffects.h"
 #include "Battle/BattleAbility.h"
+#include "Battle/BattleActionQueue.h"
 #include "BattleEntryHazardPrevention.h"
 #include "Battle/BattleFieldSideConditions.h"
 #include "Battle/BattleItem.h"
@@ -168,6 +169,7 @@ namespace BattleEffectExecutorPrivate
 		EBattleFieldSideConditionKind WeatherKind =
 			FBattleFieldSideConditionRules::GetKind(WeatherId);
 		bool bWeatherTriggerActive = false;
+		bool bSandstormEffectiveForAbility = false;
 		const bool bCanonicalWeather =
 			FBattleFieldSideConditionRules::IsCanonical(WeatherId);
 		if (bCanonicalWeather)
@@ -182,6 +184,16 @@ namespace BattleEffectExecutorPrivate
 					EBattleTriggerPhase::BeforeAccuracy,
 					ActiveSlotId,
 					bWeatherTriggerActive))
+			{
+				return false;
+			}
+			if (WeatherKind == EBattleFieldSideConditionKind::Sandstorm
+				&& !TryIsFieldSideConditionActiveForPhase(
+					WeatherId,
+					TOptional<EBattleSide>(),
+					EBattleTriggerPhase::BeforeDamage,
+					ActiveSlotId,
+					bSandstormEffectiveForAbility))
 			{
 				return false;
 			}
@@ -216,6 +228,25 @@ namespace BattleEffectExecutorPrivate
 			}
 		}
 		OutInput.AttackerStages = User->Stages;
+		const EBattleAbilityKind AttackerAbility = FBattleAbilityRules::GetKind(User->AbilityId);
+		if (AttackerAbility == EBattleAbilityKind::CompoundEyes
+			|| AttackerAbility == EBattleAbilityKind::KeenEye)
+		{
+			FBattleAbilityAccuracyFacts Facts;
+			Facts.AbilityId = User->AbilityId;
+			Facts.bSuppressed = User->bAbilitySuppressed;
+			FBattleAbilityAccuracyResult AbilityResult;
+			if (!FBattleAbilityRules::TryGetAccuracyModifier(Facts, AbilityResult)
+				|| !AbilityResult.bValid)
+			{
+				return false;
+			}
+			if (AbilityResult.ModifierQ12 != 4096)
+			{
+				OutInput.AccuracyModifiersQ12.Add(AbilityResult.ModifierQ12);
+			}
+			OutInput.bIgnoreDefenderEvasion = AbilityResult.bIgnoreTargetEvasion;
+		}
 		if (Target.GetKind() == EBattleResolvedTargetKind::Battler)
 		{
 			const FBattleBattlerState* TargetBattler = FindBattler(Target.GetBattler().BattlerId);
@@ -224,6 +255,53 @@ namespace BattleEffectExecutorPrivate
 				return false;
 			}
 			OutInput.DefenderStages = TargetBattler->Stages;
+			if (FindActiveForBattler(TargetBattler->BattlerId) == nullptr
+				|| FindActiveForBattler(TargetBattler->BattlerId)->ActiveSlotId
+					!= Target.GetBattler().ActiveSlotId)
+			{
+				return false;
+			}
+			const EBattleAbilityKind DefenderAbility =
+				FBattleAbilityRules::GetKind(TargetBattler->AbilityId);
+			if (DefenderAbility == EBattleAbilityKind::TangledFeet
+				|| DefenderAbility == EBattleAbilityKind::SandVeil)
+			{
+				TArray<FBattleAbilityItemHookDefinition> Hooks;
+				if (!FBattleAbilityRules::TryGetHookDefinitionsForPhase(
+						TargetBattler->AbilityId,
+						EBattleTriggerPhase::BeforeAccuracy, Hooks))
+				{
+					return false;
+				}
+				const FBattleAbilityItemHookDefinition* AccuracyHook =
+					Hooks.FindByPredicate([](const FBattleAbilityItemHookDefinition& Hook)
+					{
+						return Hook.HookPoint == EBattleAbilityItemHookPoint::Accuracy;
+					});
+				if (AccuracyHook == nullptr)
+				{
+					return false;
+				}
+				FBattleAbilityAccuracyFacts Facts;
+				Facts.AbilityId = TargetBattler->AbilityId;
+				Facts.bSuppressed = TargetBattler->bAbilitySuppressed;
+				Facts.bIgnored = FBattleAbilityRules::ShouldMoldBreakerIgnoreDefenderHookForMove(
+					User->AbilityId, User->bAbilitySuppressed,
+					TargetBattler->AbilityId, *AccuracyHook);
+				Facts.bConfused = HasVolatile(*TargetBattler,
+					FBattleVolatileRules::GetConfusionId());
+				Facts.bSandstormEffective = bSandstormEffectiveForAbility;
+				FBattleAbilityAccuracyResult AbilityResult;
+				if (!FBattleAbilityRules::TryGetAccuracyModifier(Facts, AbilityResult)
+					|| !AbilityResult.bValid)
+				{
+					return false;
+				}
+				if (AbilityResult.ModifierQ12 != 4096)
+				{
+					OutInput.AccuracyModifiersQ12.Add(AbilityResult.ModifierQ12);
+				}
+			}
 			if (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::MinimizedTargetHitAndDamage)
 				&& HasVolatile(*TargetBattler, GetMinimizeConditionIdForDamage()))
 			{
@@ -334,6 +412,19 @@ namespace BattleEffectExecutorPrivate
 		}
 		OutInput.MoveCategory = Move.Category;
 		OutInput.MovePower = Move.Power;
+		const bool bBuiltInStruggle = Move.Id
+			== FBattleBuiltInMoveDefinitions::GetStruggleMoveId();
+		const bool bTypelessDamage = EnumHasAllFlags(
+			Move.Flags, EBattleMoveFlags::TypelessDamage);
+		const bool bValidTypelessStruggle = bBuiltInStruggle && bTypelessDamage
+			&& Move.Type == EPokemonType::Invalid
+			&& Move.Category == EBattleMoveCategory::Physical && Move.Power == 50;
+		if (!bValidTypelessStruggle
+			&& (bBuiltInStruggle || bTypelessDamage
+				|| !FBattleTypeChart::IsKnownType(Move.Type)))
+		{
+			return false;
+		}
 		if (IsVolatileActiveForPhase(
 				TargetBattler->BattlerId,
 				FBattleVolatileRules::GetFlySemiInvulnerableId(),
@@ -369,12 +460,61 @@ namespace BattleEffectExecutorPrivate
 		AbilityFacts.MoveType = Move.Type;
 		AbilityFacts.CurrentHP = User->CurrentHP;
 		AbilityFacts.BaseMaximumHP = User->PermanentStats.MaxHP;
+		AbilityFacts.bBuiltInStruggle = bBuiltInStruggle;
+		AbilityFacts.bTypelessDamage = bTypelessDamage;
 		AbilityFacts.bSuppressed = User->bAbilitySuppressed;
 		FBattleAbilityOffensiveStatResult AbilityResult;
 		const EBattleAbilityKind UserAbilityKind = FBattleAbilityRules::GetKind(
 			User->AbilityId);
+		const EBattleAbilityKind DefenderAbilityKind = FBattleAbilityRules::GetKind(
+			TargetBattler->AbilityId);
+		auto TryQueryBatch1 = [this, bActualDamageBuild](
+			const FBattleBattlerState& Holder,
+			const FBattleAbilityDamageFacts& Facts,
+			const EBattleAbilityItemHookPoint HookPoint,
+			FBattleAbilityDamageResult& Result)
+		{
+			if (!FBattleAbilityRules::TryEvaluateDamageModifier(Facts, Result)
+				|| !Result.bValid)
+			{
+				return false;
+			}
+			if (Result.bApplies && bActualDamageBuild)
+			{
+				FBattleAbilityItemEffectRequest AbilityRequest;
+				if (!TryGetAbilityEffectRequest(Holder,
+						EBattleTriggerPhase::BeforeDamage, HookPoint, AbilityRequest)
+					|| !TryRecordAbilityActivation(
+						AbilityRequest, Result.Outcome, Holder))
+				{
+					return false;
+				}
+			}
+			return true;
+		};
+		auto MakeDamageFacts = [&Move](const FBattleBattlerState& Holder)
+		{
+			FBattleAbilityDamageFacts Facts;
+			Facts.AbilityId = Holder.AbilityId;
+			Facts.MoveType = Move.Type;
+			Facts.MoveCategory = Move.Category;
+			Facts.MajorStatusId = Holder.MajorStatusId;
+			Facts.bTypelessDamage = EnumHasAllFlags(
+				Move.Flags, EBattleMoveFlags::TypelessDamage);
+			Facts.bAuthoredRecoil = Move.Effects.ContainsByPredicate(
+				[](const FBattleMoveEffectDescriptor& Effect)
+				{
+					return Effect.Kind == EBattleMoveEffectKind::Recoil;
+				});
+			Facts.bBuiltInStruggle = Move.Id
+				== FBattleBuiltInMoveDefinitions::GetStruggleMoveId();
+			Facts.bSuppressed = Holder.bAbilitySuppressed;
+			return Facts;
+		};
 		if ((UserAbilityKind == EBattleAbilityKind::Blaze
-				|| UserAbilityKind == EBattleAbilityKind::Overgrow)
+				|| UserAbilityKind == EBattleAbilityKind::Overgrow
+				|| UserAbilityKind == EBattleAbilityKind::Torrent
+				|| UserAbilityKind == EBattleAbilityKind::Swarm)
 			&& (!FBattleAbilityRules::TryEvaluateOffensiveStatModifier(
 					AbilityFacts,
 					AbilityResult)
@@ -403,6 +543,67 @@ namespace BattleEffectExecutorPrivate
 				{
 					return false;
 				}
+			}
+		}
+		if (FBattleAbilityRules::ShouldFlashFireBoostOffensiveStat(
+				User->AbilityId, Move.Type, User->FlashFireCharge.bCharged,
+				User->bAbilitySuppressed, bTypelessDamage || bBuiltInStruggle))
+		{
+			OutInput.OffensiveStatModifiers.Add({
+				User->AbilityId.GetDefinitionId(), 6144, false});
+			if (bActualDamageBuild)
+			{
+				FBattleAbilityItemEffectRequest AbilityRequest;
+				if (!TryGetAbilityEffectRequest(*User,
+						EBattleTriggerPhase::BeforeDamage,
+						EBattleAbilityItemHookPoint::OffensiveStat,
+						AbilityRequest)
+					|| !TryRecordAbilityActivation(AbilityRequest,
+						EBattleAbilityItemActivationOutcome::Applied, *User))
+				{
+					return false;
+				}
+			}
+		}
+
+		if (UserAbilityKind == EBattleAbilityKind::Guts)
+		{
+			const FBattleAbilityDamageFacts Facts = MakeDamageFacts(*User);
+			FBattleAbilityDamageResult Result;
+			if (!TryQueryBatch1(*User, Facts,
+					EBattleAbilityItemHookPoint::OffensiveStat, Result))
+			{
+				return false;
+			}
+			if (Result.bApplies)
+			{
+				OutInput.OffensiveStatModifiers.Add({
+					User->AbilityId.GetDefinitionId(), Result.ModifierQ12, false});
+				OutInput.bBypassBurnPenalty = Result.bBypassBurnPenalty;
+			}
+		}
+		if (DefenderAbilityKind == EBattleAbilityKind::ThickFat)
+		{
+			FBattleAbilityDamageFacts Facts = MakeDamageFacts(*TargetBattler);
+			TArray<FBattleAbilityItemHookDefinition> Hooks;
+			if (!FBattleAbilityRules::TryBuildHookDefinitions(
+					TargetBattler->AbilityId, Hooks) || Hooks.Num() != 1)
+			{
+				return false;
+			}
+			Facts.bIgnored = FBattleAbilityRules::ShouldMoldBreakerIgnoreDefenderHookForMove(
+				User->AbilityId, User->bAbilitySuppressed,
+				TargetBattler->AbilityId, Hooks[0]);
+			FBattleAbilityDamageResult Result;
+			if (!TryQueryBatch1(*TargetBattler, Facts,
+					EBattleAbilityItemHookPoint::OffensiveStat, Result))
+			{
+				return false;
+			}
+			if (Result.bApplies)
+			{
+				OutInput.OffensiveStatModifiers.Add({
+					TargetBattler->AbilityId.GetDefinitionId(), Result.ModifierQ12, false});
 			}
 		}
 
@@ -505,7 +706,8 @@ namespace BattleEffectExecutorPrivate
 		}
 		if (bActualDamageBuild && bWeatherTriggerActive)
 		{
-			if (!FBattleFieldSideConditionRules::TryGetWeatherDamageModifierQ12(
+			if (!bValidTypelessStruggle
+				&& !FBattleFieldSideConditionRules::TryGetWeatherDamageModifierQ12(
 				WeatherId,
 				Move.Type,
 				OutInput.WeatherModifierQ12))
@@ -531,7 +733,45 @@ namespace BattleEffectExecutorPrivate
 			}
 		}
 
-		// Priority 10 ally-action modifiers precede priority 6 terrain modifiers.
+		// Priority 23 Reckless and priority 19 Technician precede priority 10
+		// ally-action, priority 6 terrain, and priority 0 weather/item modifiers.
+		if (UserAbilityKind == EBattleAbilityKind::Reckless)
+		{
+			const FBattleAbilityDamageFacts Facts = MakeDamageFacts(*User);
+			FBattleAbilityDamageResult Result;
+			if (!TryQueryBatch1(*User, Facts,
+					EBattleAbilityItemHookPoint::Power, Result))
+			{
+				return false;
+			}
+			if (Result.bApplies)
+			{
+				OutInput.PowerModifiers.Add({
+					User->AbilityId.GetDefinitionId(), Result.ModifierQ12, false});
+			}
+		}
+		if (UserAbilityKind == EBattleAbilityKind::Technician)
+		{
+			int32 EffectivePower = 0;
+			if (!FBattleFinalDamageCalculator::TryCalculateEffectivePower(
+					OutInput.MovePower, OutInput.PowerModifiers, EffectivePower))
+			{
+				return false;
+			}
+			FBattleAbilityDamageFacts Facts = MakeDamageFacts(*User);
+			Facts.EffectivePower = EffectivePower;
+			FBattleAbilityDamageResult Result;
+			if (!TryQueryBatch1(*User, Facts,
+					EBattleAbilityItemHookPoint::Power, Result))
+			{
+				return false;
+			}
+			if (Result.bApplies)
+			{
+				OutInput.PowerModifiers.Add({
+					User->AbilityId.GetDefinitionId(), Result.ModifierQ12, false});
+			}
+		}
 		if (!FBattleAllyActionPowerModifier::AppendMatchingPowerModifiers(
 				Request.TurnId,
 				Request.ActionId,
@@ -558,7 +798,7 @@ namespace BattleEffectExecutorPrivate
 				return false;
 			}
 		}
-		if (bTerrainTriggerActive)
+		if (bTerrainTriggerActive && !bValidTypelessStruggle)
 		{
 			bool bAttackerTerrainEffectSkippedByLevitate = false;
 			bool bDefenderTerrainEffectSkippedByLevitate = false;
@@ -742,7 +982,7 @@ namespace BattleEffectExecutorPrivate
 		bool bBurnPenalty = FBattleMajorStatusRules::ShouldApplyBurnPhysicalPenalty(
 			User->MajorStatusId,
 			Move.Category,
-			false);
+			OutInput.bBypassBurnPenalty);
 		if (bBurnPenalty)
 		{
 			if (bActualDamageBuild)
@@ -759,7 +999,7 @@ namespace BattleEffectExecutorPrivate
 			}
 		}
 		OutInput.bAttackerBurned = bBurnPenalty;
-		OutInput.bBypassBurnPenalty = false;
+		// Guts may already have selected the burn bypass for this physical hit.
 
 		if (!OutInput.bBypassTypeImmunity)
 		{
@@ -781,6 +1021,92 @@ namespace BattleEffectExecutorPrivate
 			{
 				return false;
 			}
+		}
+		if (UserAbilityKind == EBattleAbilityKind::Adaptability
+			|| UserAbilityKind == EBattleAbilityKind::TintedLens)
+		{
+			FBattleAbilityDamageFacts Facts = MakeDamageFacts(*User);
+			Facts.bMatchingUserType = !bTypelessDamage
+				&& (UserSpecies->PrimaryType == Move.Type
+					|| UserSpecies->SecondaryType == Move.Type);
+			Facts.TypeEffectiveness = OutInput.TypeEffectiveness;
+			FBattleAbilityDamageResult Result;
+			if (!TryQueryBatch1(*User, Facts,
+					EBattleAbilityItemHookPoint::FinalDamage, Result))
+			{
+				return false;
+			}
+			if (Result.bApplies)
+			{
+				if (UserAbilityKind == EBattleAbilityKind::Adaptability)
+				{
+					OutInput.StabModifierQ12 = Result.ModifierQ12;
+				}
+				else
+				{
+					OutInput.FinalModifiers.Add({
+						User->AbilityId.GetDefinitionId(), Result.ModifierQ12, false});
+				}
+			}
+		}
+		if (DefenderAbilityKind == EBattleAbilityKind::Filter)
+		{
+			FBattleAbilityDamageFacts Facts = MakeDamageFacts(*TargetBattler);
+			Facts.TypeEffectiveness = OutInput.TypeEffectiveness;
+			TArray<FBattleAbilityItemHookDefinition> Hooks;
+			if (!FBattleAbilityRules::TryBuildHookDefinitions(
+					TargetBattler->AbilityId, Hooks) || Hooks.Num() != 1)
+			{
+				return false;
+			}
+			Facts.bIgnored = FBattleAbilityRules::ShouldMoldBreakerIgnoreDefenderHookForMove(
+				User->AbilityId, User->bAbilitySuppressed,
+				TargetBattler->AbilityId, Hooks[0]);
+			FBattleAbilityDamageResult Result;
+			if (!TryQueryBatch1(*TargetBattler, Facts,
+					EBattleAbilityItemHookPoint::FinalDamage, Result))
+			{
+				return false;
+			}
+			if (Result.bApplies)
+			{
+				OutInput.FinalModifiers.Add({
+					TargetBattler->AbilityId.GetDefinitionId(), Result.ModifierQ12, false});
+			}
+		}
+		return true;
+	}
+
+	bool FStateExecutionContext::TryBuildActualCriticalDamageInput(
+		const FBattleMoveDefinition& Move,
+		const FBattleResolvedTarget& Target,
+		const bool bSpreadAcrossMultipleTargets,
+		const bool bActualCritical,
+		FBattleFinalDamageInput& OutInput)
+	{
+		if (!TryBuildDamageInput(Move, Target, bSpreadAcrossMultipleTargets, OutInput))
+		{
+			return false;
+		}
+		const FBattleBattlerState* User = FindBattler(Request.UserBattlerId);
+		if (User == nullptr)
+		{
+			return false;
+		}
+		if (FBattleAbilityRules::ShouldSniperBoostCritical(
+				User->AbilityId, User->bAbilitySuppressed, bActualCritical))
+		{
+			FBattleAbilityItemEffectRequest AbilityRequest;
+			if (!TryGetAbilityEffectRequest(*User,
+					EBattleTriggerPhase::BeforeDamage,
+					EBattleAbilityItemHookPoint::FinalDamage,
+					AbilityRequest)
+				|| !TryRecordAbilityActivation(AbilityRequest,
+					EBattleAbilityItemActivationOutcome::Applied, *User))
+			{
+				return false;
+			}
+			OutInput.FinalModifiers.Add({User->AbilityId.GetDefinitionId(), 6144, false});
 		}
 		return true;
 	}

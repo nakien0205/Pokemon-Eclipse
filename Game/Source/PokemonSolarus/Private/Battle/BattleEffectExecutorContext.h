@@ -44,6 +44,10 @@ namespace BattleEffectExecutorPrivate
 		virtual FBattleEffectHookResult CheckTryHit(
 			const FBattleMoveDefinition& Move,
 			const FBattleResolvedTarget& Target) override;
+		virtual bool TryApplyPreTypeAbilityImmunity(
+			const FBattleMoveDefinition& Move,
+			const FBattleResolvedTarget& Target,
+			EBattlePreTypeAbilityImmunityOutcome& OutOutcome) override;
 
 		virtual FBattleEffectHookResult CheckMoveImmunity(
 			const FBattleMoveDefinition& Move,
@@ -76,6 +80,29 @@ namespace BattleEffectExecutorPrivate
 			const FBattleResolvedTarget& Target,
 			const bool bSpreadAcrossMultipleTargets,
 			FBattleFinalDamageInput& OutInput) override;
+		virtual bool TryBuildActualCriticalDamageInput(
+			const FBattleMoveDefinition& Move,
+			const FBattleResolvedTarget& Target,
+			bool bSpreadAcrossMultipleTargets,
+			bool bActualCritical,
+			FBattleFinalDamageInput& OutInput) override;
+		virtual bool TryApplyReachedContactAbility(
+			const FBattleMoveDefinition& Move,
+			const FBattleResolvedTarget& Target,
+			int64 ActualRemoved,
+			bool bAffectsSubstitute,
+			uint16 HitIndex) override;
+		virtual bool TryApplyCriticalAbilityReaction(
+			const FBattleResolvedTarget& Target,
+			bool bActualCritical,
+			int64 ActualRemoved,
+			bool bAffectsSubstitute,
+			uint16 HitIndex) override;
+		virtual bool TryApplyStatDropAbilityReaction(
+			const FBattleMoveEffectDescriptor& Effect,
+			const FBattleResolvedTarget& Target,
+			int32 AppliedDelta,
+			uint16 HitIndex) override;
 
 		virtual void SetDirectMoveDamageHit(const bool bActive) override;
 
@@ -94,6 +121,11 @@ namespace BattleEffectExecutorPrivate
 		virtual FBattleEffectHookResult CheckEffectEligibility(
 			const FBattleMoveEffectDescriptor& Effect,
 			const FBattleResolvedTarget& Target) override;
+		virtual bool TrySilentlySkipTargetedEffect(
+			const FBattleMoveEffectDescriptor& Effect,
+			const FBattleResolvedTarget& Target,
+			bool bBeforeChance,
+			bool& OutSkip) override;
 
 		virtual bool TryGetHp(
 			const FBattleResolvedTarget& Target,
@@ -383,6 +415,28 @@ namespace BattleEffectExecutorPrivate
 		FBattleEffectHookResult ApplyCondition(
 			const FBattleMoveEffectDescriptor& Effect,
 			const FBattleResolvedTarget& Target);
+		bool TryEvaluateMajorStatusEligibility(
+			const FConditionId& StatusId,
+			const FBattleResolvedTarget& Target,
+			EBattleSide SourceSide,
+			bool bBypassSideProtection,
+			bool bIgnoreLevitate,
+			EBattleEffectExecutionOutcome& OutOutcome);
+		bool TryPreventStatusAbilityEffect(
+			const FBattleMoveEffectDescriptor& Effect,
+			const FBattleResolvedTarget& Target,
+			bool bRecordPrimaryActivation,
+			bool& bOutPrevented);
+		bool TryCureStatusByAbility(
+			FBattleBattlerState& Battler,
+			const FBattleResolvedTarget& Target,
+			EBattleTriggerPhase Phase = EBattleTriggerPhase::AfterHit);
+		bool TryApplyCompetitiveAfterExternalDrop(
+			const FBattleResolvedTarget& Target,
+			int32 AppliedDelta,
+			TOptional<EBattleSide> SourceSide,
+			EBattleTriggerPhase Phase,
+			uint16 HitIndex);
 
 		FBattleEffectHookResult ApplyStatStage(
 			const FBattleMoveEffectDescriptor& Effect,

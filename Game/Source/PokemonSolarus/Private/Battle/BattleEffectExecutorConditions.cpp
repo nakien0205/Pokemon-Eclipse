@@ -1,6 +1,7 @@
 #include "BattleEffectExecutorContext.h"
 
 #include "Battle/BattleAbility.h"
+#include "Battle/BattleActionQueue.h"
 #include "BattleEntryHazardPrevention.h"
 #include "Battle/BattleFieldSideConditions.h"
 #include "Battle/BattleItem.h"
@@ -392,6 +393,193 @@ namespace BattleEffectExecutorPrivate
 		return true;
 	}
 
+	bool FStateExecutionContext::TryEvaluateMajorStatusEligibility(
+		const FConditionId& StatusId,
+		const FBattleResolvedTarget& Target,
+		const EBattleSide SourceSide,
+		const bool bBypassSideProtection,
+		const bool bIgnoreLevitate,
+		EBattleEffectExecutionOutcome& OutOutcome)
+	{
+		OutOutcome = EBattleEffectExecutionOutcome::Invalid;
+		if (Target.GetKind() != EBattleResolvedTargetKind::Battler)
+		{
+			return false;
+		}
+		const FBattleBattlerState* Battler = FindBattler(Target.GetBattler().BattlerId);
+		const FBattleSpeciesFormDefinition* Species = Battler != nullptr
+			? State.Catalog.FindSpeciesForm(Battler->SpeciesFormId) : nullptr;
+		if (Battler == nullptr || Species == nullptr)
+		{
+			return false;
+		}
+		FBattleMajorStatusApplicationFacts Facts;
+		Facts.RequestedStatusId = StatusId;
+		Facts.ExistingMajorStatusId = Battler->MajorStatusId;
+		Facts.PrimaryType = Species->PrimaryType;
+		Facts.SecondaryType = Species->SecondaryType;
+		bool bTargetGrounded = false;
+		bool bLevitateMadeAirborne = false;
+		if (!TryIsGrounded(*Battler, bTargetGrounded,
+				bIgnoreLevitate, &bLevitateMadeAirborne))
+		{
+			return false;
+		}
+		const FConditionId WeatherId = GetWeatherId();
+		bool bWeatherTriggerActive = false;
+		if (FBattleFieldSideConditionRules::IsCanonical(WeatherId)
+			&& !TryIsFieldSideConditionActiveForPhase(
+				WeatherId, TOptional<EBattleSide>(),
+				EBattleTriggerPhase::BeforeHit,
+				Target.GetBattler().ActiveSlotId, bWeatherTriggerActive))
+		{
+			return false;
+		}
+		Facts.Prevention.bSunActive = bWeatherTriggerActive
+			&& FBattleFieldSideConditionRules::ShouldSunPreventFreeze(WeatherId);
+		const FConditionId TerrainId = GetTerrainId();
+		bool bTerrainTriggerActive = false;
+		if (FBattleFieldSideConditionRules::IsCanonical(TerrainId)
+			&& !TryIsFieldSideConditionActiveForPhase(
+				TerrainId, TOptional<EBattleSide>(),
+				EBattleTriggerPhase::BeforeHit,
+				Target.GetBattler().ActiveSlotId, bTerrainTriggerActive))
+		{
+			return false;
+		}
+		Facts.Prevention.bTerrainPrevents = bTerrainTriggerActive
+			&& FBattleFieldSideConditionRules::ShouldTerrainPreventMajorStatus(
+				TerrainId, StatusId, bTargetGrounded);
+		bool bSafeguardTriggerActive = false;
+		if (!TryIsFieldSideConditionActiveForPhase(
+				FBattleFieldSideConditionRules::GetSafeguardId(),
+				Target.GetBattler().ActiveSlotId.GetSide(),
+				EBattleTriggerPhase::BeforeHit,
+				Target.GetBattler().ActiveSlotId, bSafeguardTriggerActive))
+		{
+			return false;
+		}
+		Facts.Prevention.bSafeguardPrevents =
+			FBattleFieldSideConditionRules::ShouldSafeguardPrevent(
+					bSafeguardTriggerActive,
+					Target.GetBattler().ActiveSlotId.GetSide() != SourceSide,
+					bBypassSideProtection);
+		FBattleMajorStatusApplicationResult Application;
+		if (!FBattleMajorStatusRules::TryEvaluateApplication(Facts, Application))
+		{
+			return false;
+		}
+		switch (Application.Outcome)
+		{
+		case EBattleMajorStatusApplicationOutcome::CanApply:
+			OutOutcome = EBattleEffectExecutionOutcome::Applied;
+			break;
+		case EBattleMajorStatusApplicationOutcome::TypeImmune:
+			OutOutcome = EBattleEffectExecutionOutcome::Immune;
+			break;
+		case EBattleMajorStatusApplicationOutcome::Prevented:
+			OutOutcome = EBattleEffectExecutionOutcome::Prevented;
+			break;
+		case EBattleMajorStatusApplicationOutcome::AlreadyHasMajorStatus:
+			OutOutcome = EBattleEffectExecutionOutcome::Failed;
+			break;
+		default:
+			return false;
+		}
+		if (OutOutcome == EBattleEffectExecutionOutcome::Applied
+			&& bLevitateMadeAirborne && bTerrainTriggerActive
+			&& FBattleFieldSideConditionRules::ShouldTerrainPreventMajorStatus(
+				TerrainId, StatusId, true)
+			&& !TryRecordLevitateGroundedActivation(*Battler,
+				EBattleTriggerPhase::BeforeHit,
+				EBattleAbilityItemHookPoint::TypeImmunity))
+		{
+			return false;
+		}
+		return true;
+	}
+
+	bool FStateExecutionContext::TrySilentlySkipTargetedEffect(
+		const FBattleMoveEffectDescriptor& Effect,
+		const FBattleResolvedTarget& Target,
+		const bool bBeforeChance,
+		bool& OutSkip)
+	{
+		OutSkip = false;
+		if (Target.GetKind() != EBattleResolvedTargetKind::Battler)
+		{
+			return true;
+		}
+		const bool bSecondary = Effect.ChanceDenominator == 100
+			&& Effect.ChanceNumerator >= 1
+			&& Effect.ChanceNumerator <= 100;
+		if (!bBeforeChance && bSecondary
+			&& !TryPreventStatusAbilityEffect(Effect, Target, false, OutSkip))
+		{
+			return false;
+		}
+		if (OutSkip || Effect.ChanceDenominator != 100)
+		{
+			return true;
+		}
+		const FBattleBattlerState* Defender = FindBattler(Target.GetBattler().BattlerId);
+		const FBattleBattlerState* User = FindBattler(Request.UserBattlerId);
+		const FBattleActivePositionState* Active = Defender != nullptr
+			? FindActiveForBattler(Defender->BattlerId) : nullptr;
+		if (Defender == nullptr || User == nullptr || Active == nullptr
+			|| !Active->bAvailable
+			|| Active->ActiveSlotId != Target.GetBattler().ActiveSlotId)
+		{
+			return false;
+		}
+		const EBattleAbilityKind Kind = FBattleAbilityRules::GetKind(Defender->AbilityId);
+		if ((bBeforeChance && Kind != EBattleAbilityKind::ShieldDust)
+			|| (!bBeforeChance && Kind != EBattleAbilityKind::KeenEye))
+		{
+			return true;
+		}
+		TArray<FBattleAbilityItemHookDefinition> Hooks;
+		if (!FBattleAbilityRules::TryGetHookDefinitionsForPhase(
+				Defender->AbilityId, EBattleTriggerPhase::AfterHit, Hooks))
+		{
+			return false;
+		}
+		const FBattleAbilityItemHookDefinition* Hook = Hooks.FindByPredicate(
+			[](const FBattleAbilityItemHookDefinition& Candidate)
+			{
+				return Candidate.HookPoint == EBattleAbilityItemHookPoint::EffectApplication;
+			});
+		if (Hook == nullptr)
+		{
+			return false;
+		}
+		const bool bIgnored =
+			FBattleAbilityRules::ShouldMoldBreakerIgnoreDefenderHookForMove(
+				User->AbilityId, User->bAbilitySuppressed,
+				Defender->AbilityId, *Hook);
+		const bool bOpponent = Target.GetBattler().ActiveSlotId.GetSide()
+			!= Request.UserSlotId.GetSide();
+		if (bBeforeChance)
+		{
+			FBattleAbilityProtectionFacts Facts;
+			Facts.AbilityId = Defender->AbilityId;
+			Facts.bOpponentSource = bOpponent;
+			Facts.bSecondary = true;
+			Facts.bSuppressed = Defender->bAbilitySuppressed;
+			Facts.bIgnored = bIgnored;
+			OutSkip = FBattleAbilityRules::ShouldShieldDustFilter(Facts);
+		}
+		else
+		{
+			OutSkip = Effect.Kind == EBattleMoveEffectKind::ModifyStatStage
+				&& Effect.Stat == EBattleStat::Accuracy
+				&& FBattleAbilityRules::ShouldKeenEyePreventDrop(
+					Defender->AbilityId, Defender->bAbilitySuppressed,
+					bIgnored, bOpponent, Effect.MagnitudeNumerator);
+		}
+		return true;
+	}
+
 	FBattleEffectHookResult FStateExecutionContext::CheckEffectEligibility(
 		const FBattleMoveEffectDescriptor& Effect,
 		const FBattleResolvedTarget& Target)
@@ -418,6 +606,45 @@ namespace BattleEffectExecutorPrivate
 					&& !bReachedPostHitItemRemoval))
 			{
 				return Outcome(EBattleEffectExecutionOutcome::Prevented);
+			}
+			if (Effect.Kind == EBattleMoveEffectKind::Recoil
+				&& Target.GetBattler().BattlerId == Request.UserBattlerId
+				&& FBattleAbilityRules::GetKind(Battler->AbilityId)
+					== EBattleAbilityKind::RockHead)
+			{
+				FBattleAbilityDamageFacts Facts;
+				Facts.AbilityId = Battler->AbilityId;
+				Facts.MoveType = Request.Move->Type;
+				Facts.MoveCategory = Request.Move->Category;
+				Facts.MajorStatusId = Battler->MajorStatusId;
+				Facts.bAuthoredRecoil = true;
+				Facts.bBuiltInStruggle = Request.Move->Id
+					== FBattleBuiltInMoveDefinitions::GetStruggleMoveId();
+				Facts.bTypelessDamage = EnumHasAllFlags(
+					Request.Move->Flags, EBattleMoveFlags::TypelessDamage);
+				Facts.bSuppressed = Battler->bAbilitySuppressed;
+				FBattleAbilityDamageResult AbilityResult;
+				if (!FBattleAbilityRules::TryEvaluateDamageModifier(Facts, AbilityResult)
+					|| !AbilityResult.bValid)
+				{
+					SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
+					return Outcome(EBattleEffectExecutionOutcome::Failed);
+				}
+				if (AbilityResult.bApplies)
+				{
+					FBattleAbilityItemEffectRequest AbilityRequest;
+					if (!TryGetAbilityEffectRequest(*Battler,
+							EBattleTriggerPhase::AfterDamage,
+							EBattleAbilityItemHookPoint::EffectApplication,
+							AbilityRequest)
+						|| !TryRecordAbilityActivation(
+							AbilityRequest, AbilityResult.Outcome, *Battler))
+					{
+						SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
+						return Outcome(EBattleEffectExecutionOutcome::Failed);
+					}
+					return Outcome(EBattleEffectExecutionOutcome::Prevented);
+				}
 			}
 			const bool bEffectFromOpponent = Target.GetBattler().ActiveSlotId.GetSide()
 				!= Request.UserSlotId.GetSide();
@@ -457,110 +684,22 @@ namespace BattleEffectExecutorPrivate
 				if (Definition->Kind == EBattleConditionKind::MajorStatus
 					&& FBattleMajorStatusRules::IsCanonical(Effect.ConditionId))
 				{
-					const FBattleSpeciesFormDefinition* Species = State.Catalog.FindSpeciesForm(
-						Battler->SpeciesFormId);
-					if (Species == nullptr)
+					EBattleEffectExecutionOutcome StatusOutcome =
+						EBattleEffectExecutionOutcome::Invalid;
+					if (!TryEvaluateMajorStatusEligibility(
+							Effect.ConditionId, Target,
+							Request.UserSlotId.GetSide(),
+							EnumHasAllFlags(Request.Move->Flags,
+								EBattleMoveFlags::BypassesSideProtection),
+							ShouldIgnoreLevitateForCurrentMove(*Battler),
+							StatusOutcome))
 					{
+						SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
 						return Outcome(EBattleEffectExecutionOutcome::Failed);
 					}
-					FBattleMajorStatusApplicationFacts Facts;
-					Facts.RequestedStatusId = Effect.ConditionId;
-					Facts.ExistingMajorStatusId = Battler->MajorStatusId;
-					Facts.PrimaryType = Species->PrimaryType;
-					Facts.SecondaryType = Species->SecondaryType;
-					bool bTargetGrounded = false;
-					bool bLevitateMadeAirborne = false;
-					if (!TryIsGrounded(
-						*Battler,
-						bTargetGrounded,
-						ShouldIgnoreLevitateForCurrentMove(*Battler),
-						&bLevitateMadeAirborne))
+					if (StatusOutcome != EBattleEffectExecutionOutcome::Applied)
 					{
-						return Outcome(EBattleEffectExecutionOutcome::Failed);
-					}
-					const bool bAppliedByOpponent =
-						Target.GetBattler().ActiveSlotId.GetSide()
-						!= Request.UserSlotId.GetSide();
-					const FConditionId WeatherId = GetWeatherId();
-					bool bWeatherTriggerActive = false;
-					if (FBattleFieldSideConditionRules::IsCanonical(WeatherId)
-						&& !TryIsFieldSideConditionActiveForPhase(
-							WeatherId,
-							TOptional<EBattleSide>(),
-							EBattleTriggerPhase::BeforeHit,
-							Target.GetBattler().ActiveSlotId,
-							bWeatherTriggerActive))
-					{
-						return Outcome(EBattleEffectExecutionOutcome::Failed);
-					}
-					Facts.Prevention.bSunActive =
-						bWeatherTriggerActive
-						&& FBattleFieldSideConditionRules::ShouldSunPreventFreeze(WeatherId);
-					const FConditionId TerrainId = GetTerrainId();
-					bool bTerrainTriggerActive = false;
-					if (FBattleFieldSideConditionRules::IsCanonical(TerrainId)
-						&& !TryIsFieldSideConditionActiveForPhase(
-							TerrainId,
-							TOptional<EBattleSide>(),
-							EBattleTriggerPhase::BeforeHit,
-							Target.GetBattler().ActiveSlotId,
-							bTerrainTriggerActive))
-					{
-						return Outcome(EBattleEffectExecutionOutcome::Failed);
-					}
-					Facts.Prevention.bTerrainPrevents =
-						bTerrainTriggerActive
-						&& FBattleFieldSideConditionRules::ShouldTerrainPreventMajorStatus(
-							TerrainId,
-							Effect.ConditionId,
-							bTargetGrounded);
-					bool bSafeguardTriggerActive = false;
-					if (!TryIsFieldSideConditionActiveForPhase(
-							FBattleFieldSideConditionRules::GetSafeguardId(),
-							Target.GetBattler().ActiveSlotId.GetSide(),
-							EBattleTriggerPhase::BeforeHit,
-							Target.GetBattler().ActiveSlotId,
-							bSafeguardTriggerActive))
-					{
-						return Outcome(EBattleEffectExecutionOutcome::Failed);
-					}
-					Facts.Prevention.bSafeguardPrevents =
-						FBattleFieldSideConditionRules::ShouldSafeguardPrevent(
-							bSafeguardTriggerActive,
-							bAppliedByOpponent,
-							EnumHasAllFlags(
-								Request.Move->Flags,
-								EBattleMoveFlags::BypassesSideProtection));
-					FBattleMajorStatusApplicationResult Application;
-					if (!FBattleMajorStatusRules::TryEvaluateApplication(Facts, Application))
-					{
-						return Outcome(EBattleEffectExecutionOutcome::Failed);
-					}
-					if (Application.Outcome == EBattleMajorStatusApplicationOutcome::TypeImmune)
-					{
-						return Outcome(EBattleEffectExecutionOutcome::Immune);
-					}
-					if (Application.Outcome == EBattleMajorStatusApplicationOutcome::Prevented)
-					{
-						return Outcome(EBattleEffectExecutionOutcome::Prevented);
-					}
-					if (Application.Outcome
-						!= EBattleMajorStatusApplicationOutcome::CanApply)
-					{
-						return Outcome(EBattleEffectExecutionOutcome::Failed);
-					}
-					if (bLevitateMadeAirborne
-						&& bTerrainTriggerActive
-						&& FBattleFieldSideConditionRules::ShouldTerrainPreventMajorStatus(
-							TerrainId,
-							Effect.ConditionId,
-							true)
-						&& !TryRecordLevitateGroundedActivation(
-							*Battler,
-							EBattleTriggerPhase::BeforeHit,
-							EBattleAbilityItemHookPoint::TypeImmunity))
-					{
-						return Outcome(EBattleEffectExecutionOutcome::Failed);
+						return Outcome(StatusOutcome);
 					}
 				}
 				if ((Definition->Kind == EBattleConditionKind::MajorStatus
@@ -573,6 +712,24 @@ namespace BattleEffectExecutorPrivate
 							})))
 				{
 					return Outcome(EBattleEffectExecutionOutcome::Failed);
+				}
+				if (Effect.ChanceNumerator == 1
+					&& Effect.ChanceDenominator == 1)
+				{
+					bool bPrevented = false;
+					if (!TryPreventStatusAbilityEffect(
+							Effect, Target, true, bPrevented))
+					{
+						SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
+						return Outcome(EBattleEffectExecutionOutcome::Failed);
+					}
+					if (bPrevented)
+					{
+						FBattleEffectHookResult Result = Outcome(
+							EBattleEffectExecutionOutcome::Prevented);
+						Result.RuleId = Battler->AbilityId.GetDefinitionId();
+						return Result;
+					}
 				}
 			}
 			if (Effect.Kind == EBattleMoveEffectKind::ModifyStatStage)
@@ -614,6 +771,56 @@ namespace BattleEffectExecutorPrivate
 					Result.NumericDelta = 0;
 					Result.bCapped = true;
 					return Result;
+				}
+				if (Effect.ChanceNumerator == 1
+					&& Effect.ChanceDenominator == 1
+					&& Effect.Stat == EBattleStat::Accuracy
+					&& Battler->AbilityId == FBattleAbilityRules::GetKeenEyeId())
+				{
+					const FBattleBattlerState* User = FindBattler(Request.UserBattlerId);
+					const FBattleActivePositionState* Active =
+						FindActiveForBattler(Battler->BattlerId);
+					TArray<FBattleAbilityItemHookDefinition> Hooks;
+					if (User == nullptr || Active == nullptr || !Active->bAvailable
+						|| Active->ActiveSlotId != Target.GetBattler().ActiveSlotId
+						|| !FBattleAbilityRules::TryGetHookDefinitionsForPhase(
+							Battler->AbilityId, EBattleTriggerPhase::AfterHit, Hooks))
+					{
+						SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
+						return Outcome(EBattleEffectExecutionOutcome::Failed);
+					}
+					const FBattleAbilityItemHookDefinition* Hook = Hooks.FindByPredicate(
+						[](const FBattleAbilityItemHookDefinition& Candidate)
+						{
+							return Candidate.HookPoint
+								== EBattleAbilityItemHookPoint::EffectApplication;
+						});
+					if (Hook == nullptr)
+					{
+						SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
+						return Outcome(EBattleEffectExecutionOutcome::Failed);
+					}
+					const bool bIgnored =
+						FBattleAbilityRules::ShouldMoldBreakerIgnoreDefenderHookForMove(
+							User->AbilityId, User->bAbilitySuppressed,
+							Battler->AbilityId, *Hook);
+					if (FBattleAbilityRules::ShouldKeenEyePreventDrop(
+							Battler->AbilityId, Battler->bAbilitySuppressed,
+							bIgnored, bAppliedByOpponent, Effect.MagnitudeNumerator))
+					{
+						FBattleAbilityItemEffectRequest AbilityRequest;
+						if (!TryGetAbilityEffectRequest(*Battler,
+								EBattleTriggerPhase::AfterHit,
+								EBattleAbilityItemHookPoint::EffectApplication,
+								AbilityRequest)
+							|| !TryRecordAbilityActivation(AbilityRequest,
+								EBattleAbilityItemActivationOutcome::Applied, *Battler))
+						{
+							SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
+							return Outcome(EBattleEffectExecutionOutcome::Failed);
+						}
+						return Outcome(EBattleEffectExecutionOutcome::Prevented);
+					}
 				}
 			}
 			if (Effect.Kind == EBattleMoveEffectKind::RemoveCondition)

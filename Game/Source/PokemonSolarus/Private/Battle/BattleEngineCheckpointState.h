@@ -29,6 +29,7 @@ namespace BattleEngineCheckpointStatePrivate
 		bool bFaintTransitionPending = false;
 		bool bEgg = false;
 		bool bAbilitySuppressed = false;
+		bool bFlashFireCharged = false;
 	};
 
 	struct FVoluntarySwitchActiveIdentity

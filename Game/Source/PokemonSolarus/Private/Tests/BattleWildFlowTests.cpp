@@ -729,8 +729,8 @@ bool FBattleC09BRunBoundaryCounterTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Second Run replay serializes"), SerializeReplay(*Second, SecondBytes));
 	TestTrue(TEXT("Identical Run histories replay equally"),
 		!FirstBytes.IsEmpty() && FirstBytes == SecondBytes);
-	TestEqual(TEXT("Run preserves replay schema 6"),
-		First->ExportReplayRecord().GetSchemaVersion(), 6U);
+	TestEqual(TEXT("Run preserves current replay schema"),
+		First->ExportReplayRecord().GetSchemaVersion(), FBattleReplayRecord::CurrentSchemaVersion);
 	return true;
 }
 
@@ -953,8 +953,8 @@ bool FBattleC09BWildFleePolicyTest::RunTest(const FString& Parameters)
 		SerializeReplay(*SecondChance, SecondChanceBytes));
 	TestTrue(TEXT("Identical WildFlee histories replay equally"),
 		!FirstChanceBytes.IsEmpty() && FirstChanceBytes == SecondChanceBytes);
-	TestEqual(TEXT("WildFlee preserves replay schema 6"),
-		FirstChance->ExportReplayRecord().GetSchemaVersion(), 6U);
+	TestEqual(TEXT("WildFlee preserves current replay schema"),
+		FirstChance->ExportReplayRecord().GetSchemaVersion(), FBattleReplayRecord::CurrentSchemaVersion);
 	return true;
 }
 

@@ -219,8 +219,8 @@ bool FBattleADR00023E6DeterministicCompletedAtomicTest::RunTest(
 		Random != nullptr && Random->IsExact() && Random->GetTrace().IsEmpty());
 	bValid &= TestTrue(TEXT("Accepted resolution is appended exactly once"),
 		IsReturnedResolutionAppendedExactlyOnce(*Engine, Resolution));
-	bValid &= TestEqual(TEXT("Replay schema remains 6"),
-		Engine->ExportReplayRecord().GetSchemaVersion(), static_cast<uint32>(6));
+	bValid &= TestEqual(TEXT("Replay uses the current schema"),
+		Engine->ExportReplayRecord().GetSchemaVersion(), FBattleReplayRecord::CurrentSchemaVersion);
 	return bValid;
 }
 

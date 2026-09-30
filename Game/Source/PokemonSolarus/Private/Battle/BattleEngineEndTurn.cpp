@@ -887,6 +887,26 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 						check(bRecorded);
 						continue;
 					}
+					if (Result.EffectKind == EBattleFieldResidualEffectKind::Damage
+						&& Result.Amount > 0
+						&& FBattleAbilityRules::ShouldSandVeilPreventResidual(
+							FieldBattler->AbilityId,
+							FieldBattler->bAbilitySuppressed,
+							RequestConditionId == FBattleFieldSideConditionRules::GetSandstormId()))
+					{
+						FBattleEventTarget Target;
+						Target.TrainerId = FieldBattler->TrainerId;
+						Target.BattlerId = FieldBattler->BattlerId;
+						Target.ActiveSlotId = FieldActive->ActiveSlotId;
+						const bool bRecorded = TryAppendAbilityActivationForPhase(
+							*State, FieldBattler->BattlerId,
+							EBattleTriggerPhase::EndTurn,
+							EBattleAbilityItemActivationOutcome::Applied,
+							ResolutionId, FActionId(), EBattleActionKind::Residual,
+							Events, &Target);
+						check(bRecorded);
+						continue;
+					}
 					if (Result.EffectKind == EBattleFieldResidualEffectKind::Damage)
 					{
 						if (!ApplyVolatileResidual(

@@ -887,7 +887,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 bool FBattleC08BCanonicalHooksTest::RunTest(const FString& Parameters)
 {
 	const TArray<FAbilityId> AbilityIds = FBattleAbilityRules::GetCanonicalIds();
-	TestEqual(TEXT("C08B owns exactly eight canonical Ability IDs"), AbilityIds.Num(), 8);
+	TestEqual(TEXT("Thirty-eight canonical Ability IDs"), AbilityIds.Num(), 38);
 	for (int32 LeftIndex = 0; LeftIndex < AbilityIds.Num(); ++LeftIndex)
 	{
 		TestTrue(TEXT("Every listed Ability ID is valid and canonical"),
@@ -904,14 +904,26 @@ bool FBattleC08BCanonicalHooksTest::RunTest(const FString& Parameters)
 			FBattleAbilityRules::TryBuildHookDefinitions(
 				AbilityIds[LeftIndex],
 				Definitions));
-		const int32 ExpectedHookCount =
-			AbilityIds[LeftIndex] == FBattleAbilityRules::GetMagicGuardId()
-				? 4
-				: (AbilityIds[LeftIndex] == FBattleAbilityRules::GetLevitateId()
-					? 3
-					: (AbilityIds[LeftIndex] == FBattleAbilityRules::GetMoldBreakerId()
-					? 2
-					: 1));
+		int32 ExpectedHookCount = 1;
+		if (AbilityIds[LeftIndex] == FBattleAbilityRules::GetMagicGuardId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetLimberId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetVitalSpiritId())
+		{
+			ExpectedHookCount = 4;
+		}
+		else if (AbilityIds[LeftIndex] == FBattleAbilityRules::GetLevitateId())
+		{
+			ExpectedHookCount = 3;
+		}
+		else if (AbilityIds[LeftIndex] == FBattleAbilityRules::GetMoldBreakerId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetKeenEyeId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetSandVeilId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetFlashFireId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetCompetitiveId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetArenaTrapId())
+		{
+			ExpectedHookCount = 2;
+		}
 		TestEqual(TEXT("Each Ability exposes only its authored hooks"),
 			Definitions.Num(),
 			ExpectedHookCount);

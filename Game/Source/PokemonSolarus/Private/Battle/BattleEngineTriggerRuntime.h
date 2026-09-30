@@ -204,6 +204,20 @@ namespace BattleEngineTriggerRuntimePrivate
 			return false;
 		}
 		DrainTriggerOutputs(State);
+		if (Reason == EBattleTriggerCleanupReason::Switch
+			|| Reason == EBattleTriggerCleanupReason::Faint
+			|| Reason == EBattleTriggerCleanupReason::BattleEnd
+			|| (AbilityId == FBattleAbilityRules::GetFlashFireId()
+				&& State.FindBattler(BattlerId) != nullptr
+				&& State.FindBattler(BattlerId)->AbilityId != AbilityId))
+		{
+			FBattleBattlerState* Battler = State.FindMutableBattler(BattlerId);
+			if (Battler == nullptr)
+			{
+				return false;
+			}
+			Battler->FlashFireCharge.bCharged = false;
+		}
 		return true;
 	}
 
@@ -955,6 +969,43 @@ namespace BattleEngineTriggerRuntimePrivate
 			}
 		}
 
+		const bool bChlorophyll = Battler.AbilityId
+			== FBattleAbilityRules::GetChlorophyllId();
+		const bool bSwiftSwim = Battler.AbilityId
+			== FBattleAbilityRules::GetSwiftSwimId();
+		if (bChlorophyll || bSwiftSwim)
+		{
+			const FConditionId RequiredWeather = bChlorophyll
+				? FBattleFieldSideConditionRules::GetSunId()
+				: FBattleFieldSideConditionRules::GetRainId();
+			bool bWeatherEffective = false;
+			if (State.Field.Weather.IsSet()
+				&& State.Field.Weather.GetValue().ConditionId
+					== RequiredWeather
+				&& !TryIsFieldSideConditionActiveForPhase(
+					State,
+					RequiredWeather,
+					TOptional<EBattleSide>(),
+					EBattleTriggerPhase::BeforeDamage,
+					ActiveSlotId,
+					bWeatherEffective))
+			{
+				return false;
+			}
+			FBattleAbilitySpeedFacts Facts;
+			Facts.AbilityId = Battler.AbilityId;
+			Facts.CurrentSpeed = OutEffectiveSpeed;
+			Facts.bSunEffective = bChlorophyll && bWeatherEffective;
+			Facts.bRainEffective = bSwiftSwim && bWeatherEffective;
+			Facts.bSuppressed = Battler.bAbilitySuppressed;
+			if (!(bChlorophyll
+				? FBattleAbilityRules::TryApplyChlorophyllSpeed(Facts, OutEffectiveSpeed)
+				: FBattleAbilityRules::TryApplySwiftSwimSpeed(Facts, OutEffectiveSpeed)))
+			{
+				return false;
+			}
+		}
+
 		bool bTailwindTriggerActive = false;
 		return TryIsFieldSideConditionActiveForPhase(
 				State,
@@ -1249,6 +1300,10 @@ namespace BattleEngineTriggerRuntimePrivate
 			return false;
 		}
 		DrainTriggerOutputs(State);
+		for (FBattleBattlerState& Battler : State.Battlers)
+		{
+			Battler.FlashFireCharge.bCharged = false;
+		}
 		return true;
 	}
 
@@ -1335,18 +1390,26 @@ namespace BattleEngineTriggerRuntimePrivate
 		FBattleTriggerFramework TriggerFramework;
 		uint64 NextTriggerReentrancyToken = 0;
 		TArray<FWildActionStagedVolatiles> BattlerVolatiles;
+		TArray<FBattleFlashFireCleanupEntry> FlashFireChargeCleanup;
 
 		void Capture(const FBattleEngineState& State)
 		{
 			TriggerFramework = State.TriggerFramework;
 			NextTriggerReentrancyToken = State.NextTriggerReentrancyToken;
 			BattlerVolatiles.Reset();
+			FlashFireChargeCleanup.Reset();
 			BattlerVolatiles.Reserve(State.Battlers.Num());
 			for (const FBattleBattlerState& Battler : State.Battlers)
 			{
 				FWildActionStagedVolatiles& Staged = BattlerVolatiles.AddDefaulted_GetRef();
 				Staged.BattlerId = Battler.BattlerId;
 				Staged.Volatiles = Battler.Volatiles;
+				if (Battler.FlashFireCharge.bCharged)
+				{
+					FBattleFlashFireCleanupEntry& Entry =
+						FlashFireChargeCleanup.AddDefaulted_GetRef();
+					Entry.BattlerId = Battler.BattlerId;
+				}
 			}
 		}
 

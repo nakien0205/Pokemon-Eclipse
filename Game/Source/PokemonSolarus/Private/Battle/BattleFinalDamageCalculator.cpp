@@ -68,12 +68,6 @@ namespace BattleFinalDamageCalculatorPrivate
 			|| ModifierQ12 == 6144;
 	}
 
-	bool IsKnownStabModifier(const int32 ModifierQ12)
-	{
-		return ModifierQ12 == FBattleFinalDamageCalculator::Q12Neutral
-			|| ModifierQ12 == 6144;
-	}
-
 	bool IsKnownTypeEffectiveness(const FBattleTypeEffectiveness& Effectiveness)
 	{
 		return (Effectiveness.Numerator == 0 && Effectiveness.Denominator == 1)
@@ -281,6 +275,38 @@ namespace BattleFinalDamageCalculatorPrivate
 	}
 }
 
+bool FBattleFinalDamageCalculator::IsSupportedStabModifierQ12(const int32 ModifierQ12)
+{
+	return ModifierQ12 == Q12Neutral || ModifierQ12 == 6144 || ModifierQ12 == 8192;
+}
+
+bool FBattleFinalDamageCalculator::TryCalculateEffectivePower(
+	const int32 MovePower,
+	const TArray<FBattleDamageModifier>& PowerModifierPrefix,
+	int32& OutEffectivePower)
+{
+	OutEffectivePower = 0;
+	using namespace BattleFinalDamageCalculatorPrivate;
+	if (MovePower <= 0 || !AreModifiersValid(PowerModifierPrefix, false))
+	{
+		return false;
+	}
+	FDamageTrace DiscardedTrace;
+	uint64 Chain = Q12Neutral;
+	uint64 Power = 0;
+	if (!TryBuildModifierChain(PowerModifierPrefix,
+			EBattleDamageTraceStep::PowerModifierChain, false, false,
+			DiscardedTrace, Chain)
+		|| !TryApplyPokeRoundQ12(static_cast<uint64>(MovePower), Chain,
+			static_cast<uint64>(TNumericLimits<int32>::Max()), Power)
+		|| Power == 0)
+	{
+		return false;
+	}
+	OutEffectivePower = static_cast<int32>(Power);
+	return true;
+}
+
 bool FBattleFinalDamageCalculator::TryResolvePreAccuracyNoEffect(
 	const FBattleFinalDamageInput& Input,
 	bool& bOutNoEffect,
@@ -326,7 +352,7 @@ bool FBattleFinalDamageCalculator::TryCalculateFinalDamage(
 		|| Input.MovePower <= 0
 		|| !IsKnownDamageCategory(Input.MoveCategory)
 		|| !IsKnownWeatherModifier(Input.WeatherModifierQ12)
-		|| !IsKnownStabModifier(Input.StabModifierQ12))
+		|| !IsSupportedStabModifierQ12(Input.StabModifierQ12))
 	{
 		return Fail(EBattleDamageCalculationError::InvalidInput);
 	}

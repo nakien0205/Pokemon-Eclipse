@@ -145,6 +145,15 @@ public:
 	static constexpr int32 MinimumFinalModifierQ12 = 41;
 	static constexpr int32 MaximumFinalModifierQ12 = 131072;
 
+	/** Shared supported STAB values for executor and calculator input validation. */
+	[[nodiscard]] static bool IsSupportedStabModifierQ12(int32 ModifierQ12);
+
+	/** Checked power after an ordered modifier prefix, with final-damage rounding. */
+	[[nodiscard]] static bool TryCalculateEffectivePower(
+		int32 MovePower,
+		const TArray<FBattleDamageModifier>& PowerModifierPrefix,
+		int32& OutEffectivePower);
+
 	/**
 	 * Classifies only the supplied type or named rule-hook immunity facts before accuracy.
 	 * Later damage fields must already come from validated action/content contracts.

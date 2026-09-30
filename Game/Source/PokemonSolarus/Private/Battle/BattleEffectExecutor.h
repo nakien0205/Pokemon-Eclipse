@@ -145,6 +145,12 @@ struct FBattleEffectExecutionPlan
  * Narrow future-rule seam used by the pure executor. The production adapter stages
  * mutable state and commits it only after the complete execution succeeds.
  */
+enum class EBattlePreTypeAbilityImmunityOutcome : uint8
+{
+	NotApplicable = 0,
+	Immune = 1
+};
+
 class IBattleEffectExecutionContext
 {
 public:
@@ -162,6 +168,17 @@ public:
 	virtual FBattleEffectHookResult CheckTryHit(
 		const FBattleMoveDefinition& Move,
 		const FBattleResolvedTarget& Target) = 0;
+	/** A reached Ability gate may stage a boost while consuming the hit. */
+	virtual bool TryApplyPreTypeAbilityImmunity(
+		const FBattleMoveDefinition& Move,
+		const FBattleResolvedTarget& Target,
+		EBattlePreTypeAbilityImmunityOutcome& OutOutcome)
+	{
+		(void)Move;
+		(void)Target;
+		OutOutcome = EBattlePreTypeAbilityImmunityOutcome::NotApplicable;
+		return true;
+	}
 	virtual FBattleEffectHookResult CheckMoveImmunity(
 		const FBattleMoveDefinition& Move,
 		const FBattleResolvedTarget& Target) = 0;
@@ -188,6 +205,56 @@ public:
 		const FBattleResolvedTarget& Target,
 		bool bSpreadAcrossMultipleTargets,
 		FBattleFinalDamageInput& OutInput) = 0;
+	virtual bool TryBuildActualCriticalDamageInput(
+		const FBattleMoveDefinition& Move,
+		const FBattleResolvedTarget& Target,
+		bool bSpreadAcrossMultipleTargets,
+		bool bActualCritical,
+		FBattleFinalDamageInput& OutInput)
+	{
+		(void)bActualCritical;
+		return TryBuildDamageInput(Move, Target, bSpreadAcrossMultipleTargets, OutInput);
+	}
+	virtual bool TryApplyReachedContactAbility(
+		const FBattleMoveDefinition& Move,
+		const FBattleResolvedTarget& Target,
+		int64 ActualRemoved,
+		bool bAffectsSubstitute,
+		uint16 HitIndex)
+	{
+		(void)Move;
+		(void)Target;
+		(void)ActualRemoved;
+		(void)bAffectsSubstitute;
+		(void)HitIndex;
+		return true;
+	}
+	virtual bool TryApplyCriticalAbilityReaction(
+		const FBattleResolvedTarget& Target,
+		bool bActualCritical,
+		int64 ActualRemoved,
+		bool bAffectsSubstitute,
+		uint16 HitIndex)
+	{
+		(void)Target;
+		(void)bActualCritical;
+		(void)ActualRemoved;
+		(void)bAffectsSubstitute;
+		(void)HitIndex;
+		return true;
+	}
+	virtual bool TryApplyStatDropAbilityReaction(
+		const FBattleMoveEffectDescriptor& Effect,
+		const FBattleResolvedTarget& Target,
+		int32 AppliedDelta,
+		uint16 HitIndex)
+	{
+		(void)Effect;
+		(void)Target;
+		(void)AppliedDelta;
+		(void)HitIndex;
+		return true;
+	}
 	/** Marks the narrow interval in which ApplyHpDelta represents one direct move hit. */
 	virtual void SetDirectMoveDamageHit(bool bActive)
 	{
@@ -208,6 +275,18 @@ public:
 	virtual FBattleEffectHookResult CheckEffectEligibility(
 		const FBattleMoveEffectDescriptor& Effect,
 		const FBattleResolvedTarget& Target) = 0;
+	virtual bool TrySilentlySkipTargetedEffect(
+		const FBattleMoveEffectDescriptor& Effect,
+		const FBattleResolvedTarget& Target,
+		bool bBeforeChance,
+		bool& OutSkip)
+	{
+		(void)Effect;
+		(void)Target;
+		(void)bBeforeChance;
+		OutSkip = false;
+		return true;
+	}
 	virtual bool TryGetHp(
 		const FBattleResolvedTarget& Target,
 		int32& OutCurrentHP,

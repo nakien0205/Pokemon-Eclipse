@@ -248,6 +248,17 @@ namespace BattleEngineWildActionsPrivate
 				check(Battler != nullptr);
 				Battler->Volatiles = Staged.Volatiles;
 			}
+			for (const FBattleFlashFireCleanupEntry& Entry :
+				Delta.CleanupStage.FlashFireChargeCleanup)
+			{
+				if (Delta.Phase != EBattlePhase::Terminal && Entry.BattlerId != Delta.RemovedBattlerId)
+				{
+					continue;
+				}
+				FBattleBattlerState* Battler = State.FindMutableBattler(Entry.BattlerId);
+				check(Battler != nullptr);
+				Battler->FlashFireCharge.bCharged = false;
+			}
 		}
 
 		if (Delta.bRemoveBattler)
@@ -263,6 +274,7 @@ namespace BattleEngineWildActionsPrivate
 			Battler->Volatiles.Reset();
 			Battler->LastMoveId = FMoveId();
 			Battler->bAbilitySuppressed = false;
+			Battler->FlashFireCharge.bCharged = false;
 			Battler->HeldItem.ChoiceLockedMoveId = FMoveId();
 			Battler->EnteredActiveOnTurnId = FTurnId();
 			Battler->bRemoved = true;
@@ -534,7 +546,13 @@ FBattleResolution FBattleEngine::ExecuteCurrentWildAction()
 		}
 
 		FBattleRunCalculationResult Result;
-		if (!FBattleRunRules::TryResolve(Input, *RandomTransaction, Result))
+		const bool bRunAway = FBattleAbilityRules::ShouldRunAwayGuaranteeEscape(
+			ActingBattler->AbilityId, ActingBattler->bAbilitySuppressed, true);
+		if (bRunAway)
+		{
+			Result.bSucceeded = true;
+		}
+		else if (!FBattleRunRules::TryResolve(Input, *RandomTransaction, Result))
 		{
 			return RejectPreparedCheckpoint(
 				EBattleRejectionReason::CheckpointRandomStageFailed);

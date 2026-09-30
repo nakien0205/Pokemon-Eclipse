@@ -897,7 +897,7 @@ namespace BattleEffectExecutorPrivate
 			|| (Input.WeatherModifierQ12 != 2048
 				&& Input.WeatherModifierQ12 != 4096
 				&& Input.WeatherModifierQ12 != 6144)
-			|| (Input.StabModifierQ12 != 4096 && Input.StabModifierQ12 != 6144)
+			|| !FBattleFinalDamageCalculator::IsSupportedStabModifierQ12(Input.StabModifierQ12)
 			|| Input.BlockingRuleId.IsValid())
 		{
 			return false;
@@ -1034,6 +1034,11 @@ namespace BattleEffectExecutorPrivate
 					? TOptional<FConditionId>(Effect.ConditionId)
 					: TOptional<FConditionId>();
 			const FBattleEffectHookResult Eligibility = Context.CheckEffectEligibility(Effect, Target);
+			if (!Context.IsRuntimeValid())
+			{
+				OutError = Context.GetRuntimeError();
+				return false;
+			}
 			if (!IsKnownOutcome(Eligibility.Outcome)
 				|| Eligibility.Outcome == EBattleEffectExecutionOutcome::ChanceFailed
 				|| (Eligibility.Outcome != EBattleEffectExecutionOutcome::Applied
@@ -1063,6 +1068,19 @@ namespace BattleEffectExecutorPrivate
 				}
 				continue;
 			}
+			bool bSilentlySkip = false;
+			if (!Context.TrySilentlySkipTargetedEffect(
+					Effect, Target, true, bSilentlySkip))
+			{
+				OutError = Context.IsRuntimeValid()
+					? EBattleEffectExecutorError::InvalidHookResult
+					: Context.GetRuntimeError();
+				return false;
+			}
+			if (bSilentlySkip)
+			{
+				continue;
+			}
 
 			bool bChancePassed = false;
 			if (!TryApplyChance(
@@ -1079,6 +1097,18 @@ namespace BattleEffectExecutorPrivate
 				return false;
 			}
 			if (!bChancePassed)
+			{
+				continue;
+			}
+			if (!Context.TrySilentlySkipTargetedEffect(
+					Effect, Target, false, bSilentlySkip))
+			{
+				OutError = Context.IsRuntimeValid()
+					? EBattleEffectExecutorError::InvalidHookResult
+					: Context.GetRuntimeError();
+				return false;
+			}
+			if (bSilentlySkip)
 			{
 				continue;
 			}
@@ -1242,10 +1272,11 @@ namespace BattleEffectExecutorPrivate
 			{
 				Result.bMoveDeferred = true;
 			}
+			const EBattleEventType EventType = MutationEventType(Effect, Target);
 			if (!TryAddTargetedEvent(
 				Context,
 				Result,
-				MutationEventType(Effect, Target),
+				EventType,
 				Applied.Outcome,
 				Target,
 				Applied.NumericBefore,
@@ -1253,9 +1284,22 @@ namespace BattleEffectExecutorPrivate
 				Applied.NumericDelta,
 				HitIndex,
 				AffectedStat,
-				AffectedConditionId))
+				EventType == EBattleEventType::FieldEffectChanged
+					? TOptional<FConditionId>() : AffectedConditionId))
 			{
 				OutError = EBattleEffectExecutorError::InvalidTarget;
+				return false;
+			}
+			if (Effect.Kind == EBattleMoveEffectKind::ModifyStatStage
+				&& !Context.TryApplyStatDropAbilityReaction(
+					Effect, Target,
+					Applied.NumericDelta.IsSet()
+						? static_cast<int32>(Applied.NumericDelta.GetValue()) : 0,
+					HitIndex.IsSet() ? HitIndex.GetValue() : 0))
+			{
+				OutError = Context.IsRuntimeValid()
+					? EBattleEffectExecutorError::InvalidHookResult
+					: Context.GetRuntimeError();
 				return false;
 			}
 			if (Applied.bCapped
@@ -1321,6 +1365,11 @@ namespace BattleEffectExecutorPrivate
 			return true;
 		}
 		const FBattleEffectHookResult Eligibility = Context.CheckEffectEligibility(Effect, Target);
+		if (!Context.IsRuntimeValid())
+		{
+			OutError = Context.GetRuntimeError();
+			return false;
+		}
 		if (!IsKnownOutcome(Eligibility.Outcome)
 			|| Eligibility.Outcome == EBattleEffectExecutionOutcome::ChanceFailed
 			|| (Eligibility.Outcome != EBattleEffectExecutionOutcome::Applied
@@ -1331,6 +1380,11 @@ namespace BattleEffectExecutorPrivate
 		}
 		if (Eligibility.Outcome != EBattleEffectExecutionOutcome::Applied)
 		{
+			if (Effect.Kind == EBattleMoveEffectKind::Recoil
+				&& Eligibility.Outcome == EBattleEffectExecutionOutcome::Prevented)
+			{
+				return true;
+			}
 			if (!TryAddHookOutcomeEvent(Context, Result, Target, Eligibility))
 			{
 				OutError = EBattleEffectExecutorError::InvalidTarget;
@@ -1642,6 +1696,32 @@ bool FBattleEffectExecutor::TryExecute(
 		}
 		if (!bContinue)
 		{
+			if (bDamagingMove)
+			{
+				OutResult.CompletedHitsPerDamageTarget.Add(0);
+			}
+			continue;
+		}
+
+		EBattlePreTypeAbilityImmunityOutcome PreTypeOutcome =
+			EBattlePreTypeAbilityImmunityOutcome::NotApplicable;
+		if (!Context.TryApplyPreTypeAbilityImmunity(
+				*Request.Move, Target, PreTypeOutcome))
+		{
+			OutError = Context.IsRuntimeValid()
+				? EBattleEffectExecutorError::InvalidHookResult
+				: Context.GetRuntimeError();
+			return false;
+		}
+		if (PreTypeOutcome == EBattlePreTypeAbilityImmunityOutcome::Immune)
+		{
+			if (!TryAddTargetedEvent(Context, OutResult,
+					EBattleEventType::Immunity,
+					EBattleEffectExecutionOutcome::Immune, Target))
+			{
+				OutError = EBattleEffectExecutorError::InvalidTarget;
+				return false;
+			}
 			if (bDamagingMove)
 			{
 				OutResult.CompletedHitsPerDamageTarget.Add(0);
@@ -2017,7 +2097,8 @@ bool FBattleEffectExecutor::TryExecute(
 			}
 
 			FBattleFinalDamageInput DamageInput;
-			if (!Context.TryBuildDamageInput(*Request.Move, Target, bSpread, DamageInput)
+			if (!Context.TryBuildActualCriticalDamageInput(
+					*Request.Move, Target, bSpread, bCritical, DamageInput)
 				|| !IsValidDamageInput(DamageInput))
 			{
 				OutError = EBattleEffectExecutorError::DamageResolutionFailure;
@@ -2140,6 +2221,26 @@ bool FBattleEffectExecutor::TryExecute(
 					static_cast<uint16>(HitIndex)))
 			{
 				OutError = EBattleEffectExecutorError::InvalidTarget;
+				return false;
+			}
+			if (!Context.TryApplyReachedContactAbility(
+					*Request.Move, Target, ActualRemoved,
+					AppliedDamage.bAffectsSubstitute,
+					static_cast<uint16>(HitIndex)))
+			{
+				OutError = Context.IsRuntimeValid()
+					? EBattleEffectExecutorError::InvalidHookResult
+					: Context.GetRuntimeError();
+				return false;
+			}
+			if (!Context.TryApplyCriticalAbilityReaction(
+					Target, bCritical, ActualRemoved,
+					AppliedDamage.bAffectsSubstitute,
+					static_cast<uint16>(HitIndex)))
+			{
+				OutError = Context.IsRuntimeValid()
+					? EBattleEffectExecutorError::InvalidHookResult
+					: Context.GetRuntimeError();
 				return false;
 			}
 			Context.RunImmediateUpdate(Target);

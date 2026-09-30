@@ -72,9 +72,9 @@ bool VerifyRejectedPreMoveCheckpoint(
 				}));
 		const FBattleReplayRecord Replay = Engine.ExportReplayRecord();
 		bValid &= Test.TestEqual(
-			TEXT("Rejected pre-move replay schema remains 6"),
+			TEXT("Rejected pre-move replay schema remains current"),
 			Replay.GetSchemaVersion(),
-			static_cast<uint32>(6));
+			FBattleReplayRecord::CurrentSchemaVersion);
 		bValid &= Test.TestTrue(
 			TEXT("Rejected pre-move replay contains the same rejection exactly once"),
 			!Replay.GetResolutions().IsEmpty()
@@ -136,8 +136,8 @@ bool FBattleADR00023E4OrdinaryMoveTest::RunTest(const FString& Parameters)
 		State.StateVersion, VersionBefore + 1);
 	TestTrue(TEXT("Accepted gate is returned and appended exactly once"),
 		IsReturnedResolutionAppendedExactlyOnce(*Engine, Resolution));
-	TestEqual(TEXT("Accepted gate replay schema remains 6"),
-		Engine->ExportReplayRecord().GetSchemaVersion(), static_cast<uint32>(6));
+	TestEqual(TEXT("Accepted gate replay schema remains current"),
+		Engine->ExportReplayRecord().GetSchemaVersion(), FBattleReplayRecord::CurrentSchemaVersion);
 	return true;
 }
 

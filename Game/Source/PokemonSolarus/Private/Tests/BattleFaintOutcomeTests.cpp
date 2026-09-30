@@ -1655,9 +1655,9 @@ namespace BattleFaintOutcomeTests
 				&& FailureCandidate->bRemoved);
 		bValid &= TestTrue(TEXT("Partner-recovery failure rolls back all staged draws"),
 			FailureRandomView != nullptr && FailureRandomView->GetTrace().IsEmpty());
-		bValid &= TestEqual(TEXT("Partner-recovery rejection replay remains schema 6"),
+		bValid &= TestEqual(TEXT("Partner-recovery rejection replay uses the current schema"),
 			FailureEngine->ExportReplayRecord().GetSchemaVersion(),
-			static_cast<uint32>(6));
+			FBattleReplayRecord::CurrentSchemaVersion);
 		return bValid;
 	}
 }

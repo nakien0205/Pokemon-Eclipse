@@ -1,0 +1,37 @@
+{
+  "Scope": "National Dex 001-151 Ability behavior Batch 2, USUM Singles",
+  "ApprovedDraftSha256": "3b2b132c6dfaff4ce97bd6687d06a30157ce8b29ea4efa2b7ceee68a4478ce1c",
+  "StartingHead": "d9d256d7fb5053e844be4b0abf01519468559588",
+  "StartingTrackedDiffSha256PowerShellCrLf": "4cf110d782653f884b78147a82ee21fb540c82523179f7d1a84dd68b229998af",
+  "ResearchSha256": "eb6aec354ad6f0bd245417410278e8def4d288b2304e90f51302238590bdffea",
+  "ShowdownCommit": "a5df8274e85b0889bf2a9b3422a08b39732374fc",
+  "ShowdownSources": [
+    {
+      "Url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/a5df8274e85b0889bf2a9b3422a08b39732374fc/data/abilities.ts",
+      "Sha256": "818edd100c8eb5bdf4d4ded8dd1b1ce9d394f87f40f7d9d53a5414276e84f82b"
+    },
+    {
+      "Url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/a5df8274e85b0889bf2a9b3422a08b39732374fc/data/mods/gen7/abilities.ts",
+      "Sha256": "484ab6c9f5f625086b120380195908c50bebbe77f33afa566483ddf8a359e769"
+    },
+    {
+      "Url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/a5df8274e85b0889bf2a9b3422a08b39732374fc/sim/battle-actions.ts",
+      "Sha256": "a30408e2f9a53a43333bf4a865366d6adbe26d3d91a836ba51042accce4d9437"
+    }
+  ],
+  "InitialSourceHashes": {
+    "abilities.json": "4fa501009acf964260f5aec119080187a6c6cf49f1c6f519a811d29b6f80e66a",
+    "species_forms.json": "fb6ed3ebe694a187f9e9891900651972dc56a9e7a17135325610b01bfc30884f",
+    "moves.json": "816404f200745c856e3cc481a940f48254bd8393e0927b56b6749669342d2a0b",
+    "move_learnsets.json": "42780cd36a035a909739c3e304c31f1b4c5cb369ec2cf9b6c5fb13f1362dfe56",
+    "runtime_scenario.json": "94365efb81591448b3690e072857d0e52bea037fe9e53279b075138a1e7d3a70"
+  },
+  "NewBehaviorIds": [
+    "Ability.Chlorophyll", "Ability.ShieldDust", "Ability.RunAway",
+    "Ability.CompoundEyes", "Ability.Sniper", "Ability.KeenEye",
+    "Ability.TangledFeet", "Ability.Static", "Ability.LightningRod",
+    "Ability.SandVeil"
+  ],
+  "DataImportExpected": false,
+  "Notes": "Audit-only provenance. No species, move, learnset, or scenario edits. Singles Lightning Rod does not redirect a different target."
+}

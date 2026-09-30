@@ -23,7 +23,9 @@ FSetupSpec MakeWildSpec(const uint64 BattleValue, const EBattleFormat Format = E
 	Spec.Trainers = {{1, EBattleSide::Player, EBattleTrainerRole::Player, EBattleDecisionController::Human, {{TEXT("Item.PokeBall"), 4}}},
 		{2, EBattleSide::Opponent, EBattleTrainerRole::Opponent, EBattleDecisionController::EnemyAI, {}}};
 	Spec.Battlers.Add({1, 11, 0, TEXT("Species.Clefable"), TEXT("Nature.Hardy"), TEXT("Ability.MagicGuard"), {TEXT("Move.SwordsDance"), TEXT("Move.Protect")}});
-	Spec.Battlers.Add({2, 21, 0, TEXT("Species.Clefable"), TEXT("Nature.Hardy"), TEXT("Ability.SpeedBoost"), {TEXT("Move.SwordsDance"), TEXT("Move.Protect")}});
+	Spec.Battlers.Add({2, 21, 0, TEXT("Species.Clefable"), TEXT("Nature.Hardy"), TEXT("Ability.MagicGuard"), {TEXT("Move.SwordsDance"), TEXT("Move.Protect")}});
+	// A legal one-point Speed difference avoids an unrelated turn-order tie draw.
+	Spec.Battlers[1].EffortValues.Speed = 4;
 	Spec.Active = {{EBattleSide::Player, EBattlePosition::Left, 1, 11}, {EBattleSide::Opponent, EBattlePosition::Left, 2, 21}};
 	if (Format == EBattleFormat::Double)
 	{
@@ -187,6 +189,8 @@ bool FC11AWildRun::RunTest(const FString& Parameters)
 	FString Error;
 	FBattleSetup WildSetup;
 	if (!TryBuildSetup(Fixture.Catalog, MakeWildSpec(11502), WildSetup, Error)) { AddError(Error); return false; }
+	TestEqual(TEXT("Run fixture player permanent Speed is 80"), WildSetup.GetPartyEntries()[0].Stats.Speed, 80);
+	TestEqual(TEXT("Run fixture wild permanent Speed is 81"), WildSetup.GetPartyEntries()[1].Stats.Speed, 81);
 	const FChoiceProvider Provider = [](const FBattleDecisionRequest& Request, FChoice& Choice, FString&)
 	{
 		Choice = Request.GetDecisionOwnerTrainerId().GetValue() == 1 ? FChoice{EChoiceKind::Run} : Fight(TEXT("Move.SwordsDance"));
@@ -198,13 +202,14 @@ bool FC11AWildRun::RunTest(const FString& Parameters)
 	};
 	const FDefinitionId RunPurpose = FBattleRunRules::GetRandomCheckPurpose();
 	FRunEvidence Failed;
-	const bool bFailedTwins = RunStrictTwins(*this, TEXT("wild Run failure boundary"), Fixture.Catalog, WildSetup, {{0, 255, 112, RunPurpose}}, Drive, &Failed);
+	// floor(80 * 32 / floor(81 / 4)) + 30 * attempt: 158, then 188.
+	const bool bFailedTwins = RunStrictTwins(*this, TEXT("wild Run failure boundary"), Fixture.Catalog, WildSetup, {{0, 255, 158, RunPurpose}}, Drive, &Failed);
 	TestEqual(TEXT("A legal failed Run persists counter two"), Failed.Replay.GetFinalSnapshot().GetEscapeAttemptCount(), 2U);
 	TestFalse(TEXT("Failure does not escape"), HasEvent(Failed.Replay, EBattleEventType::Escaped));
 	TestEqual(TEXT("Failure publishes one RunAttempted"), CountEvents(Failed.Replay, EBattleEventType::RunAttempted), 1);
 
 	FRunEvidence Succeeded;
-	const bool bSucceededTwins = RunStrictTwins(*this, TEXT("wild Run success boundary"), Fixture.Catalog, WildSetup, {{0, 255, 111, RunPurpose}}, Drive, &Succeeded);
+	const bool bSucceededTwins = RunStrictTwins(*this, TEXT("wild Run success boundary"), Fixture.Catalog, WildSetup, {{0, 255, 157, RunPurpose}}, Drive, &Succeeded);
 	TestTrue(TEXT("Success publishes Escaped"), HasEvent(Succeeded.Replay, EBattleEventType::Escaped));
 	TestEqual(TEXT("Success has the Escape outcome"), Succeeded.Replay.GetFinalSnapshot().GetOutcome(), EBattleOutcome::Escape);
 	TestEqual(TEXT("Player Run has the ordinary outcome cause"), Succeeded.Replay.GetFinalSnapshot().GetOutcomeCause(), EBattleOutcomeCause::Ordinary);
@@ -253,7 +258,7 @@ bool FC11AWildRun::RunTest(const FString& Parameters)
 	FRunEvidence Persistence;
 	const bool bPersistenceTwins = RunStrictTwins(*this, TEXT("Run counter across switch and ordinary action"),
 		Fixture.Catalog, PersistenceSetup,
-		{{0, 255, 112, RunPurpose}, {0, 255, 142, RunPurpose}}, PersistenceDrive, &Persistence);
+		{{0, 255, 158, RunPurpose}, {0, 255, 188, RunPurpose}}, PersistenceDrive, &Persistence);
 	TestEqual(TEXT("Two equal-boundary legal Run failures persist counter three"),
 		Persistence.Replay.GetFinalSnapshot().GetEscapeAttemptCount(), 3U);
 	TestEqual(TEXT("Persistence path publishes exactly two Run attempts"),

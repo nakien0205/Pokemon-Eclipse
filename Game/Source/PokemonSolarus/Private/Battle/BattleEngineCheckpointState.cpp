@@ -26,6 +26,7 @@ namespace BattleEngineCheckpointStatePrivate
 		Identity.bFaintTransitionPending = Battler.bFaintTransitionPending;
 		Identity.bEgg = Battler.bEgg;
 		Identity.bAbilitySuppressed = Battler.bAbilitySuppressed;
+		Identity.bFlashFireCharged = Battler.FlashFireCharge.bCharged;
 		return Identity;
 	}
 
@@ -50,7 +51,8 @@ namespace BattleEngineCheckpointStatePrivate
 			&& Battler.bRemoved == Identity.bRemoved
 			&& Battler.bFaintTransitionPending == Identity.bFaintTransitionPending
 			&& Battler.bEgg == Identity.bEgg
-			&& Battler.bAbilitySuppressed == Identity.bAbilitySuppressed;
+			&& Battler.bAbilitySuppressed == Identity.bAbilitySuppressed
+			&& Battler.FlashFireCharge.bCharged == Identity.bFlashFireCharged;
 	}
 
 	bool ArePivotDecisionsIdentical(

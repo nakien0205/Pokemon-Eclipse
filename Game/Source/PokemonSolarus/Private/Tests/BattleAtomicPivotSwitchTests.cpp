@@ -293,9 +293,9 @@ bool VerifyRejectedAtomicPivotSwitch(
 			After.Mechanics.RandomTraceCount,
 			ExpectedGameplay.Mechanics.RandomTraceCount);
 		const FBattleReplayRecord Replay = Engine.ExportReplayRecord();
-		bValid &= Test.TestEqual(TEXT("Rejected Pivot replay schema is exactly 6"),
+		bValid &= Test.TestEqual(TEXT("Rejected Pivot replay schema is current"),
 			Replay.GetSchemaVersion(),
-			static_cast<uint32>(6));
+			FBattleReplayRecord::CurrentSchemaVersion);
 		bValid &= Test.TestTrue(TEXT("Rejected Pivot replay keeps the submitted response input"),
 			Replay.GetInputs().Decisions.Num() == After.SubmittedDecisionCount
 				&& !Replay.GetInputs().Decisions.IsEmpty()
@@ -528,8 +528,8 @@ bool FBattleADR00023E3PivotSwitchFullEntryChainTest::RunTest(
 			&& After.bHasLastSubmittedDecision
 			&& ArePivotTestDecisionsIdentical(After.LastSubmittedDecision, Response));
 	const FBattleReplayRecord Replay = Engine->ExportReplayRecord();
-	TestTrue(TEXT("Successful Pivot replay keeps schema 6 and exact response"),
-		Replay.GetSchemaVersion() == 6
+	TestTrue(TEXT("Successful Pivot replay keeps current schema and exact response"),
+		Replay.GetSchemaVersion() == FBattleReplayRecord::CurrentSchemaVersion
 			&& Replay.GetInputs().Decisions.Num() == After.SubmittedDecisionCount
 			&& !Replay.GetInputs().Decisions.IsEmpty()
 			&& ArePivotTestDecisionsIdentical(

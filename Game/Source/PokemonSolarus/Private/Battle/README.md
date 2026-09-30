@@ -145,6 +145,23 @@ Do not load trigger runtime for an isolated condition-rule change unless lifecyc
 Start with the matching behavior family:
 
 * `BattleAbility*`
+  `BattleAbility.cpp` owns canonical IDs and hook registration;
+  `BattleAbilityDamage.cpp` owns pure Batch 1 damage and recoil rules;
+  `BattleAbilitySpeed.cpp`, `BattleAbilityAccuracy.cpp`,
+  `BattleAbilityMoveProtection.cpp`, `BattleAbilityCritical.cpp`,
+  `BattleAbilityEscape.cpp`, and `BattleAbilityContact.cpp` own the focused
+  pure Batch 2 rules. Batch 3 adds pure rules in `BattleAbilityContact.cpp`,
+  `BattleAbilitySpeed.cpp`, `BattleAbilityFlashFire.cpp`,
+  `BattleAbilityStatReaction.cpp`, `BattleAbilityStatus.cpp`,
+  `BattleAbilityArenaTrap.cpp`, and `BattleAbilityCriticalReaction.cpp`.
+  `BattleFlashFireState.h` owns the private charge value;
+  `BattleStatusAbilityCure*` coordinates staged status cures. The matching
+  `BattleEffectExecutorAbilityContact.cpp`,
+  `BattleEffectExecutorStatReaction.cpp`,
+  `BattleEffectExecutorStatusAbilities.cpp`, and
+  `BattleEffectExecutorCriticalAbility.cpp` apply those rules at the existing
+  transaction boundaries. `BattleEngineAbilityTrapping.cpp` answers voluntary
+  switch and wild Run eligibility without publishing an Ability reveal.
 * `BattleAbilityItemContracts*`
 * `BattleItem*`
 * `BattleBagItem*`

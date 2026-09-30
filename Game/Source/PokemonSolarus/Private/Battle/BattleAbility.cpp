@@ -26,6 +26,36 @@ namespace BattleAbilityPrivate
 		case EBattleAbilityKind::SpeedBoost: return TEXT("SpeedBoost");
 		case EBattleAbilityKind::MagicGuard: return TEXT("MagicGuard");
 		case EBattleAbilityKind::MoldBreaker: return TEXT("MoldBreaker");
+		case EBattleAbilityKind::Torrent: return TEXT("Torrent");
+		case EBattleAbilityKind::Swarm: return TEXT("Swarm");
+		case EBattleAbilityKind::Adaptability: return TEXT("Adaptability");
+		case EBattleAbilityKind::TintedLens: return TEXT("TintedLens");
+		case EBattleAbilityKind::Technician: return TEXT("Technician");
+		case EBattleAbilityKind::Guts: return TEXT("Guts");
+		case EBattleAbilityKind::ThickFat: return TEXT("ThickFat");
+		case EBattleAbilityKind::Filter: return TEXT("Filter");
+		case EBattleAbilityKind::Reckless: return TEXT("Reckless");
+		case EBattleAbilityKind::RockHead: return TEXT("RockHead");
+		case EBattleAbilityKind::Chlorophyll: return TEXT("Chlorophyll");
+		case EBattleAbilityKind::ShieldDust: return TEXT("ShieldDust");
+		case EBattleAbilityKind::RunAway: return TEXT("RunAway");
+		case EBattleAbilityKind::CompoundEyes: return TEXT("CompoundEyes");
+		case EBattleAbilityKind::Sniper: return TEXT("Sniper");
+		case EBattleAbilityKind::KeenEye: return TEXT("KeenEye");
+		case EBattleAbilityKind::TangledFeet: return TEXT("TangledFeet");
+		case EBattleAbilityKind::Static: return TEXT("Static");
+		case EBattleAbilityKind::LightningRod: return TEXT("LightningRod");
+		case EBattleAbilityKind::SandVeil: return TEXT("SandVeil");
+		case EBattleAbilityKind::PoisonPoint: return TEXT("PoisonPoint");
+		case EBattleAbilityKind::FlashFire: return TEXT("FlashFire");
+		case EBattleAbilityKind::Competitive: return TEXT("Competitive");
+		case EBattleAbilityKind::InnerFocus: return TEXT("InnerFocus");
+		case EBattleAbilityKind::EffectSpore: return TEXT("EffectSpore");
+		case EBattleAbilityKind::ArenaTrap: return TEXT("ArenaTrap");
+		case EBattleAbilityKind::Limber: return TEXT("Limber");
+		case EBattleAbilityKind::SwiftSwim: return TEXT("SwiftSwim");
+		case EBattleAbilityKind::VitalSpirit: return TEXT("VitalSpirit");
+		case EBattleAbilityKind::AngerPoint: return TEXT("AngerPoint");
 		default: return TEXT("Invalid");
 		}
 	}
@@ -127,6 +157,37 @@ FAbilityId FBattleAbilityRules::GetMoldBreakerId()
 	return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.MoldBreaker"));
 }
 
+FAbilityId FBattleAbilityRules::GetTorrentId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.Torrent")); }
+FAbilityId FBattleAbilityRules::GetSwarmId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.Swarm")); }
+FAbilityId FBattleAbilityRules::GetAdaptabilityId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.Adaptability")); }
+FAbilityId FBattleAbilityRules::GetTintedLensId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.TintedLens")); }
+FAbilityId FBattleAbilityRules::GetTechnicianId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.Technician")); }
+FAbilityId FBattleAbilityRules::GetGutsId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.Guts")); }
+FAbilityId FBattleAbilityRules::GetThickFatId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.ThickFat")); }
+FAbilityId FBattleAbilityRules::GetFilterId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.Filter")); }
+FAbilityId FBattleAbilityRules::GetRecklessId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.Reckless")); }
+FAbilityId FBattleAbilityRules::GetRockHeadId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.RockHead")); }
+FAbilityId FBattleAbilityRules::GetChlorophyllId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.Chlorophyll")); }
+FAbilityId FBattleAbilityRules::GetShieldDustId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.ShieldDust")); }
+FAbilityId FBattleAbilityRules::GetRunAwayId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.RunAway")); }
+FAbilityId FBattleAbilityRules::GetCompoundEyesId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.CompoundEyes")); }
+FAbilityId FBattleAbilityRules::GetSniperId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.Sniper")); }
+FAbilityId FBattleAbilityRules::GetKeenEyeId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.KeenEye")); }
+FAbilityId FBattleAbilityRules::GetTangledFeetId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.TangledFeet")); }
+FAbilityId FBattleAbilityRules::GetStaticId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.Static")); }
+FAbilityId FBattleAbilityRules::GetLightningRodId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.LightningRod")); }
+FAbilityId FBattleAbilityRules::GetSandVeilId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.SandVeil")); }
+FAbilityId FBattleAbilityRules::GetPoisonPointId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.PoisonPoint")); }
+FAbilityId FBattleAbilityRules::GetFlashFireId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.FlashFire")); }
+FAbilityId FBattleAbilityRules::GetCompetitiveId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.Competitive")); }
+FAbilityId FBattleAbilityRules::GetInnerFocusId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.InnerFocus")); }
+FAbilityId FBattleAbilityRules::GetEffectSporeId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.EffectSpore")); }
+FAbilityId FBattleAbilityRules::GetArenaTrapId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.ArenaTrap")); }
+FAbilityId FBattleAbilityRules::GetLimberId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.Limber")); }
+FAbilityId FBattleAbilityRules::GetSwiftSwimId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.SwiftSwim")); }
+FAbilityId FBattleAbilityRules::GetVitalSpiritId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.VitalSpirit")); }
+FAbilityId FBattleAbilityRules::GetAngerPointId() { return BattleAbilityPrivate::MakeNamedId<FAbilityId>(TEXT("Ability.AngerPoint")); }
+
 TArray<FAbilityId> FBattleAbilityRules::GetCanonicalIds()
 {
 	return {
@@ -137,7 +198,15 @@ TArray<FAbilityId> FBattleAbilityRules::GetCanonicalIds()
 		GetDrizzleId(),
 		GetSpeedBoostId(),
 		GetMagicGuardId(),
-		GetMoldBreakerId()
+		GetMoldBreakerId(),
+		GetTorrentId(), GetSwarmId(), GetAdaptabilityId(), GetTintedLensId(),
+		GetTechnicianId(), GetGutsId(), GetThickFatId(), GetFilterId(),
+		GetRecklessId(), GetRockHeadId(), GetChlorophyllId(), GetShieldDustId(),
+		GetRunAwayId(), GetCompoundEyesId(), GetSniperId(), GetKeenEyeId(),
+		GetTangledFeetId(), GetStaticId(), GetLightningRodId(), GetSandVeilId(),
+		GetPoisonPointId(), GetFlashFireId(), GetCompetitiveId(), GetInnerFocusId(),
+		GetEffectSporeId(), GetArenaTrapId(), GetLimberId(), GetSwiftSwimId(),
+		GetVitalSpiritId(), GetAngerPointId()
 	};
 }
 
@@ -152,6 +221,36 @@ EBattleAbilityKind FBattleAbilityRules::GetKind(const FAbilityId& AbilityId)
 	if (AbilityId == GetSpeedBoostId()) return EBattleAbilityKind::SpeedBoost;
 	if (AbilityId == GetMagicGuardId()) return EBattleAbilityKind::MagicGuard;
 	if (AbilityId == GetMoldBreakerId()) return EBattleAbilityKind::MoldBreaker;
+	if (AbilityId == GetTorrentId()) return EBattleAbilityKind::Torrent;
+	if (AbilityId == GetSwarmId()) return EBattleAbilityKind::Swarm;
+	if (AbilityId == GetAdaptabilityId()) return EBattleAbilityKind::Adaptability;
+	if (AbilityId == GetTintedLensId()) return EBattleAbilityKind::TintedLens;
+	if (AbilityId == GetTechnicianId()) return EBattleAbilityKind::Technician;
+	if (AbilityId == GetGutsId()) return EBattleAbilityKind::Guts;
+	if (AbilityId == GetThickFatId()) return EBattleAbilityKind::ThickFat;
+	if (AbilityId == GetFilterId()) return EBattleAbilityKind::Filter;
+	if (AbilityId == GetRecklessId()) return EBattleAbilityKind::Reckless;
+	if (AbilityId == GetRockHeadId()) return EBattleAbilityKind::RockHead;
+	if (AbilityId == GetChlorophyllId()) return EBattleAbilityKind::Chlorophyll;
+	if (AbilityId == GetShieldDustId()) return EBattleAbilityKind::ShieldDust;
+	if (AbilityId == GetRunAwayId()) return EBattleAbilityKind::RunAway;
+	if (AbilityId == GetCompoundEyesId()) return EBattleAbilityKind::CompoundEyes;
+	if (AbilityId == GetSniperId()) return EBattleAbilityKind::Sniper;
+	if (AbilityId == GetKeenEyeId()) return EBattleAbilityKind::KeenEye;
+	if (AbilityId == GetTangledFeetId()) return EBattleAbilityKind::TangledFeet;
+	if (AbilityId == GetStaticId()) return EBattleAbilityKind::Static;
+	if (AbilityId == GetLightningRodId()) return EBattleAbilityKind::LightningRod;
+	if (AbilityId == GetSandVeilId()) return EBattleAbilityKind::SandVeil;
+	if (AbilityId == GetPoisonPointId()) return EBattleAbilityKind::PoisonPoint;
+	if (AbilityId == GetFlashFireId()) return EBattleAbilityKind::FlashFire;
+	if (AbilityId == GetCompetitiveId()) return EBattleAbilityKind::Competitive;
+	if (AbilityId == GetInnerFocusId()) return EBattleAbilityKind::InnerFocus;
+	if (AbilityId == GetEffectSporeId()) return EBattleAbilityKind::EffectSpore;
+	if (AbilityId == GetArenaTrapId()) return EBattleAbilityKind::ArenaTrap;
+	if (AbilityId == GetLimberId()) return EBattleAbilityKind::Limber;
+	if (AbilityId == GetSwiftSwimId()) return EBattleAbilityKind::SwiftSwim;
+	if (AbilityId == GetVitalSpiritId()) return EBattleAbilityKind::VitalSpirit;
+	if (AbilityId == GetAngerPointId()) return EBattleAbilityKind::AngerPoint;
 	return EBattleAbilityKind::Invalid;
 }
 
@@ -252,6 +351,157 @@ bool FBattleAbilityRules::TryBuildHookDefinitions(
 		Add(TEXT("IgnoreBreakableDefenderHook"), EHook::EffectApplication,
 			EEffect::Ignore, EBattleTriggerPhase::BeforeHit,
 			EReveal::OnAppliedEffect, false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::Torrent:
+	case EBattleAbilityKind::Swarm:
+	case EBattleAbilityKind::Guts:
+		Add(TEXT("OffensiveStat"), EHook::OffensiveStat, EEffect::Modify,
+			EBattleTriggerPhase::BeforeDamage, EReveal::OnAppliedEffect,
+			false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::Adaptability:
+		Add(TEXT("STAB"), EHook::FinalDamage, EEffect::Modify,
+			EBattleTriggerPhase::BeforeDamage, EReveal::OnAppliedEffect,
+			false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::TintedLens:
+		Add(TEXT("ResistedDamage"), EHook::FinalDamage, EEffect::Modify,
+			EBattleTriggerPhase::BeforeDamage, EReveal::OnAppliedEffect,
+			false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::Technician:
+	case EBattleAbilityKind::Reckless:
+		Add(TEXT("BasePower"), EHook::Power, EEffect::Modify,
+			EBattleTriggerPhase::BeforeDamage, EReveal::OnAppliedEffect,
+			false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::ThickFat:
+		Add(TEXT("IncomingOffensiveStat"), EHook::OffensiveStat, EEffect::Modify,
+			EBattleTriggerPhase::BeforeDamage, EReveal::OnAppliedEffect,
+			true, 0, 0, true);
+		break;
+	case EBattleAbilityKind::Filter:
+		Add(TEXT("SuperEffectiveDamage"), EHook::FinalDamage, EEffect::Modify,
+			EBattleTriggerPhase::BeforeDamage, EReveal::OnAppliedEffect,
+			true, 0, 0, true);
+		break;
+	case EBattleAbilityKind::RockHead:
+		Add(TEXT("RecoilPrevention"), EHook::EffectApplication, EEffect::Prevent,
+			EBattleTriggerPhase::AfterDamage, EReveal::OnAppliedEffect,
+			false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::Chlorophyll:
+		Add(TEXT("SunSpeed"), EHook::Speed, EEffect::Modify,
+			EBattleTriggerPhase::ActionOrderCalculation, EReveal::Never,
+			false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::ShieldDust:
+		Add(TEXT("SecondaryFilter"), EHook::EffectApplication, EEffect::Prevent,
+			EBattleTriggerPhase::AfterHit, EReveal::Never, true, 0, 0, true);
+		break;
+	case EBattleAbilityKind::RunAway:
+		Add(TEXT("Escape"), EHook::EffectApplication, EEffect::Modify,
+			EBattleTriggerPhase::BeforeAction, EReveal::Never);
+		break;
+	case EBattleAbilityKind::CompoundEyes:
+		Add(TEXT("Accuracy"), EHook::Accuracy, EEffect::Modify,
+			EBattleTriggerPhase::BeforeAccuracy, EReveal::Never, false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::Sniper:
+		Add(TEXT("CriticalDamage"), EHook::FinalDamage, EEffect::Modify,
+			EBattleTriggerPhase::BeforeDamage, EReveal::OnAppliedEffect,
+			false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::KeenEye:
+		Add(TEXT("AccuracyDrop"), EHook::EffectApplication, EEffect::Prevent,
+			EBattleTriggerPhase::AfterHit, EReveal::OnAppliedEffect, true, 0, 0, true);
+		Add(TEXT("IgnoreEvasion"), EHook::Accuracy, EEffect::Modify,
+			EBattleTriggerPhase::BeforeAccuracy, EReveal::Never, false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::TangledFeet:
+	case EBattleAbilityKind::SandVeil:
+		Add(TEXT("Accuracy"), EHook::Accuracy, EEffect::Modify,
+			EBattleTriggerPhase::BeforeAccuracy, EReveal::Never, true, 0, 0, true);
+		if (Kind == EBattleAbilityKind::SandVeil)
+		{
+			Add(TEXT("SandstormResidual"), EHook::EndTurn, EEffect::Prevent,
+				EBattleTriggerPhase::EndTurn, EReveal::OnAppliedEffect,
+				false, 0, 0, true);
+		}
+		break;
+	case EBattleAbilityKind::Static:
+		Add(TEXT("ContactStatus"), EHook::AfterDamage, EEffect::Modify,
+			EBattleTriggerPhase::AfterDamage, EReveal::OnAppliedEffect,
+			false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::LightningRod:
+		Add(TEXT("ElectricImmunity"), EHook::TypeImmunity, EEffect::Prevent,
+			EBattleTriggerPhase::BeforeHit, EReveal::OnAppliedEffect,
+			true, 0, 0, true);
+		break;
+	case EBattleAbilityKind::PoisonPoint:
+		Add(TEXT("ContactPoison"), EHook::AfterDamage, EEffect::Modify,
+			EBattleTriggerPhase::AfterDamage, EReveal::OnAppliedEffect,
+			false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::FlashFire:
+		Add(TEXT("FireImmunity"), EHook::TypeImmunity, EEffect::Prevent,
+			EBattleTriggerPhase::BeforeHit, EReveal::OnAppliedEffect,
+			true, 0, 0, true);
+		Add(TEXT("ChargedFireStat"), EHook::OffensiveStat, EEffect::Modify,
+			EBattleTriggerPhase::BeforeDamage, EReveal::OnAppliedEffect,
+			false, 5, 0, true);
+		break;
+	case EBattleAbilityKind::Competitive:
+		Add(TEXT("AppliedStageDrop"), EHook::EffectApplication, EEffect::Modify,
+			EBattleTriggerPhase::AfterHit, EReveal::OnAppliedEffect,
+			false, 0, 0, true);
+		Add(TEXT("EntryStageDrop"), EHook::SwitchIn, EEffect::Modify,
+			EBattleTriggerPhase::SwitchIn, EReveal::OnAppliedEffect,
+			false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::InnerFocus:
+		Add(TEXT("PreventFlinch"), EHook::EffectApplication, EEffect::Prevent,
+			EBattleTriggerPhase::AfterHit, EReveal::OnAppliedEffect,
+			true, 0, 0, true);
+		break;
+	case EBattleAbilityKind::EffectSpore:
+		Add(TEXT("ContactSpore"), EHook::AfterDamage, EEffect::Modify,
+			EBattleTriggerPhase::AfterDamage, EReveal::OnAppliedEffect,
+			false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::ArenaTrap:
+		Add(TEXT("SwitchEligibility"), EHook::SelectionEligibility, EEffect::Prevent,
+			EBattleTriggerPhase::SelectionEligibility, EReveal::Never,
+			false, 0, 0, true);
+		Add(TEXT("RunEligibility"), EHook::ActionEligibility, EEffect::Prevent,
+			EBattleTriggerPhase::BeforeAction, EReveal::Never,
+			false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::Limber:
+	case EBattleAbilityKind::VitalSpirit:
+		Add(TEXT("PreventStatus"), EHook::StatusApplication, EEffect::Prevent,
+			EBattleTriggerPhase::AfterHit, EReveal::OnAppliedEffect,
+			true, 0, 0, true);
+		Add(TEXT("EntryStatusCure"), EHook::EffectApplication, EEffect::Modify,
+			EBattleTriggerPhase::SwitchIn, EReveal::OnAppliedEffect,
+			false, 0, 0, true);
+		Add(TEXT("ActionStatusCure"), EHook::EffectApplication, EEffect::Modify,
+			EBattleTriggerPhase::BeforeAction, EReveal::OnAppliedEffect,
+			false, 0, 0, true);
+		Add(TEXT("ImmediateStatusCure"), EHook::EffectApplication, EEffect::Modify,
+			EBattleTriggerPhase::AfterHit, EReveal::OnAppliedEffect,
+			false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::SwiftSwim:
+		Add(TEXT("RainSpeed"), EHook::Speed, EEffect::Modify,
+			EBattleTriggerPhase::ActionOrderCalculation, EReveal::Never,
+			false, 0, 0, true);
+		break;
+	case EBattleAbilityKind::AngerPoint:
+		Add(TEXT("CriticalHitAttack"), EHook::AfterDamage, EEffect::Modify,
+			EBattleTriggerPhase::AfterDamage, EReveal::OnAppliedEffect,
+			false, 0, 0, true);
 		break;
 	default:
 		return false;
@@ -452,8 +702,12 @@ bool FBattleAbilityRules::TryEvaluateOffensiveStatModifier(
 {
 	OutResult = FBattleAbilityOffensiveStatResult();
 	const EBattleAbilityKind Kind = GetKind(Facts.AbilityId);
-	if ((Kind != EBattleAbilityKind::Blaze && Kind != EBattleAbilityKind::Overgrow)
-		|| !FBattleTypeChart::IsKnownType(Facts.MoveType)
+	const bool bValidMoveType = Facts.bBuiltInStruggle
+		? Facts.bTypelessDamage && Facts.MoveType == EPokemonType::Invalid
+		: !Facts.bTypelessDamage && FBattleTypeChart::IsKnownType(Facts.MoveType);
+	if ((Kind != EBattleAbilityKind::Blaze && Kind != EBattleAbilityKind::Overgrow
+			&& Kind != EBattleAbilityKind::Torrent && Kind != EBattleAbilityKind::Swarm)
+		|| !bValidMoveType
 		|| Facts.BaseMaximumHP <= 0
 		|| Facts.CurrentHP < 0
 		|| Facts.CurrentHP > Facts.BaseMaximumHP)
@@ -470,7 +724,11 @@ bool FBattleAbilityRules::TryEvaluateOffensiveStatModifier(
 	}
 	const EPokemonType RequiredType = Kind == EBattleAbilityKind::Blaze
 		? EPokemonType::Fire
-		: EPokemonType::Grass;
+		: Kind == EBattleAbilityKind::Overgrow
+			? EPokemonType::Grass
+			: Kind == EBattleAbilityKind::Torrent
+				? EPokemonType::Water
+				: EPokemonType::Bug;
 	const bool bAtOrBelowThreshold = Facts.CurrentHP > 0
 		&& static_cast<int64>(Facts.CurrentHP) * 3
 			<= static_cast<int64>(Facts.BaseMaximumHP);
