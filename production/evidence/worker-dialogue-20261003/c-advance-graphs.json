@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "graphs": {
+    "/Game/Blueprints/Overworld/Dialogue/BP_PlayerConversationComponent": {
+      "Interact": "(fn Interact ()\n  (if (not (Class|BPTextboxDebugComponent|GetMenuOpen (Variables|ConversationState|GetTextboxDebug)))\n    (if (Variables|ConversationState|GetConversationActive)\n      (if (Class|WBPNPCDialogue|GetIsRevealing (Variables|ConversationState|GetDialogueWidget))\n        (Class|WBPNPCDialogue|RevealAll (Variables|ConversationState|GetDialogueWidget))\n        (Class|BPNPCDialogueComponent|SetMouthMoving (Variables|ConversationState|GetActiveNPC))\n        (else\n          (CallFunction|AdvanceMessage)))\n      (else\n        (CallFunction|FindFacingNPC)\n        (Utilities|IsValid (Variables|ConversationState|GetCandidateNPC)\n          (:\"Is Valid\"\n            (Conversation|StartConversation)))))))\n"
+    }
+  }
+}

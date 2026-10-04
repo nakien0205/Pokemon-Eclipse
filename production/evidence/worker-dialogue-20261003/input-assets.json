@@ -1,0 +1,11 @@
+{
+  "mapping": "/Game/Input/Overworld/Dialogue/IMC_OverworldDialogue.IMC_OverworldDialogue",
+  "actions": {
+    "IA_NPCInteract": "/Game/Input/Overworld/Dialogue/IA_NPCInteract.IA_NPCInteract",
+    "IA_NPCAdvance": "/Game/Input/Overworld/Dialogue/IA_NPCAdvance.IA_NPCAdvance",
+    "IA_TextboxDebug": "/Game/Input/Overworld/Dialogue/IA_TextboxDebug.IA_TextboxDebug",
+    "IA_TextboxPrevious": "/Game/Input/Overworld/Dialogue/IA_TextboxPrevious.IA_TextboxPrevious",
+    "IA_TextboxNext": "/Game/Input/Overworld/Dialogue/IA_TextboxNext.IA_TextboxNext",
+    "IA_TextboxClose": "/Game/Input/Overworld/Dialogue/IA_TextboxClose.IA_TextboxClose"
+  }
+}

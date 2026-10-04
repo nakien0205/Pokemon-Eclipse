@@ -1,0 +1,26 @@
+{
+  "templates": {
+    "/Game/Blueprints/Overworld/NPCs/BP_Worker_NPC.BP_Worker_NPC_C:WorkerSprite_GEN_VARIABLE": {
+      "relative_location": "<Struct 'Vector' (0x000001927DC65980) {x: 0.000000, y: 0.000000, z: -104.000000}>",
+      "relative_rotation": "<Struct 'Rotator' (0x000001927DC65998) {pitch: 0.000000, yaw: 90.000000, roll: 0.000000}>",
+      "relative_scale3d": "<Struct 'Vector' (0x000001927DC659B0) {x: 3.200000, y: 3.200000, z: 3.200000}>",
+      "source_flipbook": "<Object '/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Neutral.FB_OfficeWorker_Front_Neutral' (0x0000019186FF0FC0) Class 'PaperFlipbook'>"
+    }
+  },
+  "actors": {
+    "/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.BP_Worker_NPC_C_0": {
+      "/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.BP_Worker_NPC_C_0.WorkerSprite": {
+        "relative_location": "<Struct 'Vector' (0x00000193FD66B180) {x: 0.000000, y: 0.000000, z: 0.000000}>",
+        "relative_rotation": "<Struct 'Rotator' (0x00000193FD66B198) {pitch: 0.000000, yaw: 0.000000, roll: 0.000000}>",
+        "relative_scale3d": "<Struct 'Vector' (0x00000193FD66B1B0) {x: 1.000000, y: 1.000000, z: 1.000000}>",
+        "source_flipbook": "<Object '/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Neutral.FB_OfficeWorker_Front_Neutral' (0x0000019186FF0FC0) Class 'PaperFlipbook'>"
+      }
+    }
+  },
+  "render": {
+    "source_texture": "<Object '/Game/Art/Characters/OfficeWorker/Textures/T_OfficeWorker_Front_Neutral.T_OfficeWorker_Front_Neutral' (0x00000193B77DC600) Class 'Texture2D'>",
+    "source_uv": "<Struct 'Vector2D' (0x0000019343CA6E78) {x: 0.000000, y: 0.000000}>",
+    "source_dimension": "<Struct 'Vector2D' (0x0000019343CA6E88) {x: 64.000000, y: 64.000000}>",
+    "render_geometry": "<Struct 'SpriteGeometryCollection' (0x0000019343CA6F90) {}>"
+  }
+}

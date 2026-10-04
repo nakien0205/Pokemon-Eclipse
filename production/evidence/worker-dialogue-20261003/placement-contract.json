@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"returnValue\":\"{\\\"SlotasVerticalBoxSlot\\\": [\\\"Slot|SlotasVerticalBoxSlot\\\"], \\\"VerticalBoxSlot|SetPadding\\\": [\\\"Layout|VerticalBoxSlot|SetPadding\\\", \\\"Class|VerticalBoxSlot|SetPadding\\\"], \\\"GetWorldLocation\\\": [\\\"Transformation|GetWorldLocation\\\"], \\\"GetComponentsByTag\\\": [\\\"Actor|GetComponentsbyTag\\\"], \\\"SetRenderTranslation\\\": [\\\"Widget|Transform|SetRenderTranslation\\\"], \\\"MakeMargin\\\": [\\\"Utilities|Struct|MakeMargin\\\"]}\"}"
+    }
+  ]
+}

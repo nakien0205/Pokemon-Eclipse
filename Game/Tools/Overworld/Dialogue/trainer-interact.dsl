@@ -1,0 +1,5 @@
+(fn HandleNPCInteractInput ()
+  (bind debug (Variables|Default|GetTextboxDebug))
+  (if (Debug|GetMenuOpen :self debug)
+    (Debug|ApplyPreview :self debug)
+    (else (PlayerConversation|Interact :self (Variables|Default|GetPlayerConversation)))))

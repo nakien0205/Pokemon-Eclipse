@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"returnValue\":\"{\\\"functions\\\": {\\\"HandleNPCInteractInput\\\": {\\\"refPath\\\": \\\"/Game/Art/trainer/idle/BP_Trainer.BP_Trainer:HandleNPCInteractInput\\\"}, \\\"HandleNPCAdvancePressed\\\": {\\\"refPath\\\": \\\"/Game/Art/trainer/idle/BP_Trainer.BP_Trainer:HandleNPCAdvancePressed\\\"}, \\\"HandleNPCAdvanceReleased\\\": {\\\"refPath\\\": \\\"/Game/Art/trainer/idle/BP_Trainer.BP_Trainer:HandleNPCAdvanceReleased\\\"}, \\\"HandleTextboxDebugToggle\\\": {\\\"refPath\\\": \\\"/Game/Art/trainer/idle/BP_Trainer.BP_Trainer:HandleTextboxDebugToggle\\\"}, \\\"HandleTextboxDebugPrevious\\\": {\\\"refPath\\\": \\\"/Game/Art/trainer/idle/BP_Trainer.BP_Trainer:HandleTextboxDebugPrevious\\\"}, \\\"HandleTextboxDebugNext\\\": {\\\"refPath\\\": \\\"/Game/Art/trainer/idle/BP_Trainer.BP_Trainer:HandleTextboxDebugNext\\\"}, \\\"HandleTextboxDebugClose\\\": {\\\"refPath\\\": \\\"/Game/Art/trainer/idle/BP_Trainer.BP_Trainer:HandleTextboxDebugClose\\\"}}, \\\"input_nodes\\\": [\\\"Input|EnhancedActionEvents|IA_NPCInteract\\\", \\\"Input|EnhancedActionEvents|IA_NPCAdvance\\\", \\\"Input|EnhancedActionValues|IA_NPCInteract\\\", \\\"Input|EnhancedActionValues|IA_NPCAdvance\\\"]}\"}"
+    }
+  ]
+}

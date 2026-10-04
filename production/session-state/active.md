@@ -3,22 +3,22 @@
 Mode: PLAYABLE
 Epic: Battle System and First Playable Area
 Roadmap: Fast reusable Battle roadmap through strategic opponent AI; StartTown first playable area
-Milestone: Step 10 planning and visual blockout — First Playable Area (StartTown)
-State: Step 7 remains complete. The StartTown planning draft and owner sketch exist. The owner authorized a placeholder blockout in the existing StartTown map; that blockout is saved. Gameplay implementation and PIE acceptance have not begun.
+Milestone: Step 10 StartTown exterior — owner accepted
+State: Owner explicitly reported "PIE pass" for the corrected exterior on 2026-09-30. Original POV restored, player-house physics disabled, roof and overlap corrections saved, and native Unreal ocean and Epic sand applied. Codex verified saved/reopened editor views and 30 focused collision checks; the owner performed PIE acceptance. Interiors and opening-story gameplay remain deferred. Step 7 remains complete.
 
 <!-- /STATUS -->
 
 # Active Project State
 
-**Updated:** 2026-09-23
+**Updated:** 2026-10-03
 
 ## Current Scope
 
-Step 10 planning is active. The goal is to define the first playable StartTown
-area and its opening sequence. The owner separately authorized an editor-only
-visual placeholder blockout on 2026-09-23; this does not authorize the
-remaining gameplay implementation. Step 7 is complete and must not be expanded
-into future AI work.
+The owner authorized completing the StartTown exterior first, delegated the
+remaining exterior visual decisions, and required image inspection throughout.
+The direction is pixel-like 2.5D: characters including Pokemon stay 2D; the
+environment is 2.5D/3D, including a real 3D sea. This task-specific delegation
+does not authorize interiors or opening-story gameplay. Step 7 remains complete.
 
 The Step 10 planning brief is
 `design/gdd/step-10-first-playable-area-starttown.md`.
@@ -27,7 +27,160 @@ The user owns visual design, UI/UX, art, materials, VFX appearance, SFX
 treatment, and related assets. Codex may handle mechanics, code-behind,
 bindings, data, validation, and tests when authorized.
 
+## Character sprite source art
+
+The owner approved the first NPC sprite on 2026-10-03: the office worker's
+three 64x64 static views and corrected v2 SleepyClose, Yawn and Talk source
+animations. This source-art package is complete at
+`C:/Users/phong/Downloads/Solaris/characters/office_workder/`.
+
+All future character sprite source assets belong under
+`C:/Users/phong/Downloads/Solaris/characters/<character>/`. Preserve
+`office_workder` as this NPC's exact folder name. The folder policy and
+accepted pixel-anchor rule are in `docs/asset-pipeline/character-sprites.md`.
+Walking, Unreal import and dialogue wiring are separate work; this record
+does not expand the accepted StartTown exterior scope.
+
+On 2026-10-03, the owner separately authorized the worker's StartTown idle
+integration and specified mostly eye-closing with occasional yawning. The
+already placed `Worker_NPC` Character was converted to
+`/Game/Blueprints/Overworld/NPCs/BP_Worker_NPC`, preserving its label and
+transform (150, -1400, 378; zero rotation). `WorkerSprite` has an authored
+neutral preview and editable transform. The approved v2 idle assets for all
+three views are saved under `/Game/Art/Characters/OfficeWorker`. Blueprint
+Graph plays three eye-closing actions per yawn, with editable neutral pauses.
+Focused saved/reopened editor checks passed. On 2026-10-03, the owner reported
+"okay, PIE approve", accepting the worker idle integration in PIE.
+Walking remains deferred; the later dialogue authorization is recorded below. The owner
+test and edit locations are in `Game/Tools/Characters/OfficeWorker/README.md`;
+evidence is in `production/evidence/worker-idle-20261003/`. Codex performed no
+PIE or Git publication; PIE execution and acceptance belonged to the owner.
+
+## Textbox source variants
+
+On 2026-10-03, the owner selected all three dialogue-box visual directions and
+requested blank assets with transparent backgrounds. Source PNGs are saved at
+`C:/Users/phong/Downloads/Solaris/Textbox/1.png`, `2.png` and `3.png`: paper frame,
+dark bubble and warm pixel frame respectively. Each is 1672x941 RGBA, with a
+blank filled interior, preserved decorations and tail, and transparent exterior.
+
+The owner selected a speaker-following box with a tail and word-boundary
+wrapping based on maximum rendered width. Full-message layout determines box
+size before text reveal; that size remains fixed during reveal. There is no
+hard line limit; five lines is a provisional soft guideline.
+
+The owner authorized implementation on 2026-10-03: import the worker's Talk
+clips, shared NPC interaction/facing rules, the speaker-following dialogue box,
+and an F9 textbox debug carousel with blurred side previews and Apply. C starts
+talking, completes an unfinished reveal, or advances a finished message; X
+advances and held X repeatedly skips. Movement pauses during dialogue; final X,
+or C on the fully revealed final message, closes and restores movement.
+Mouth animation stops when text finishes revealing. NPCs keep facing the player
+afterward. The test sample is two messages. These rules apply to all
+interactable NPCs and are recorded in `docs/editor-guides/overworld/npc-dialogue.md`.
+
+Variant 2 was regenerated, then all three source PNGs were normalized with the
+owner's explicit permission. At alpha > 8, each visible frame and tail is
+1499x646 at (87, 162), on the shared 1672x941 canvas. The talking and textbox
+integration is authored and saved. The owner accepted its corrected textbox
+result and the later C-to-advance adjustment in PIE on 2026-10-03.
+
+Eight scoped Blueprints compile with warnings treated as errors. Focused
+non-PIE checks cover C/X sequencing, four facing cases, mouth gating, frozen
+full-message layout, array-length carousel wrapping, Apply callbacks, placed
+worker defaults and preservation of the existing movement wiring. Both WBPs
+were inspected as rendered Designer previews with real resources. All scoped
+packages and StartTown were saved and report clean. Evidence is in
+`production/evidence/worker-dialogue-20261003/`.
+
+The worker's messages and four facing clip slots are authored in
+`BP_WorkerDialogueComponent` Class Defaults, inheriting the shared
+`BP_NPCDialogueComponent` behavior. This avoids the observed empty animation
+arrays on the placed base component after actor recompilation. The worker's
+current owner-edited transform (150, -1400, 348; uniform scale 0.7775) was
+preserved. The separate dialogue Enhanced Input context leaves movement and
+Battle bindings intact. No C++, BattleEngine, camera or map geometry changed.
+No PIE or Git publication was performed.
+
+The owner rejected the first dialogue-box result on 2026-10-03: its tail did
+not match the selected source image, and its placement was too far above the
+worker. The correction preserves each complete source neck/tail at a uniform
+scale matching the frame border and prevents the body's original tail opening
+from stretching with the box. Source PNGs remain unchanged. `BP_Worker_NPC`
+now has a separately selectable, editable `TextboxAnchor` Scene Component at
+local (0, 0, 100); the box follows its location without inheriting UI scale or
+rotation. The owner's worker actor transform remains unchanged. Both changed
+Blueprints compile with warnings treated as errors, focused correction checks
+pass, the warm frame and anchor were inspected in editor authoring views, and
+all ten changed packages are saved clean. The owner reported "PIE pass" for
+the corrected result on 2026-10-03.
+
+After that pass, the owner requested C to advance when the current message is
+already fully revealed. The shared `BP_PlayerConversationComponent.Interact`
+Graph now chooses reveal or the existing `AdvanceMessage` operation based on
+the widget's reveal state. One unfinished-message C cannot also advance; the
+next press advances, and C on a finished final message closes normally. X and
+held-X skipping remain unchanged. The changed Blueprint compiles with warnings
+treated as errors and is saved clean; focused connected-pin checks passed.
+The owner reported "PIE pass" for this final input adjustment on 2026-10-03.
+Held-X speed remains owner-editable in `BP_Trainer`'s `PlayerConversation`
+component under Advance Input: `HoldRepeatSeconds` controls repeat spacing,
+and `HoldInitialDelaySeconds` controls the first repeat delay. The owner asked
+for the editing location and will tune these values personally; no speed values
+or gameplay assets were changed for that request, and no new PIE check is needed.
+
 ## Step 10 Progress and Handoff
+
+### Current exterior delivery — 2026-09-30
+
+- Owner rejected the first pass for flashing surfaces, exposed observatory roof
+  and insufficient sea motion, then reported a top-down camera and rising/tipping
+  player house. The original camera is restored from the pre-authoring map:
+  Perspective, 90-degree FOV, -25-degree pitch and original player-relative offset.
+  The player house had physics enabled; both village houses now verify Static
+  with simulation disabled after saving/reopening. No camera/movement Graph edits.
+- Repaired local house meshes have outward normals and duplicate porch parts
+  removed. The observatory roof winding is corrected. Cliff/grass and path surfaces
+  are separated. Invisible collision blocks no longer render or occlude.
+- The owner changed the sea direction: native `ST_UnrealOcean` and
+  `ST_OceanWaterZone` now use Epic's ocean material and Gerstner wave asset.
+  The Blender sea, foam and wet-sand actors were removed. The beach supplies
+  water depth through WaterTerrainComponent. Water is enabled in the uproject.
+  The replacement map was saved and reopened; no engine plugin asset edits.
+- The owner also requested Unreal sand. The beach now uses the project-owned
+  `MI_StartTown_UnrealSand`, derived from Epic Landmass's SandMesh. Existing beach
+  geometry is retained. Close and wide editor views were inspected; the material
+  and map report clean after saving/reopening. All 30 focused editor collision
+  checks passed with the native ocean. The owner subsequently confirmed acceptance
+  on 2026-09-30 and explicitly reported "PIE pass". Codex did not perform PIE testing.
+- Repair evidence: `production/evidence/starttown-visual-repair-20260930/`.
+  Player spawn is now Z=374, above the home lane at Z=284. Original first-pass
+  evidence below remains historical; it does not establish acceptance of repairs.
+
+### First exterior pass — historical, owner rejected
+
+- Saved `Game/Content/Maps/Overworld/StartTown.umap`: two village houses and a
+  larger beach observatory with separate dome/telescope parts, raised village,
+  thirteen stair treads, paths, vegetation, perimeter fences and two closed gates.
+- Replaced the flat sea with a tessellated surface and a wave material. Beach,
+  foam, wet sand and water are independently editable. Old `Step10_` stand-ins
+  are removed; story characters are deferred, not replaced with 3D stand-ins.
+- Source blends, exports, previews and editing instructions are in
+  `Game/SourceAssets/Environment/StartTown/`. New Unreal assets are scoped to
+  `/Game/Environment/StartTown`; existing shared environment assets were reused.
+- Reopened the saved map and verified 21 floor traces (including every stair),
+  six boundary traces and three clear walking segments. This is editor-world
+  line-trace evidence, not capsule movement or PIE verification. The player
+  starts at Z=371 above the path's Z=281 with its existing 88cm half-height.
+- All 63 task packages, including the map, saved successfully and report clean.
+  Reviewed overall, observatory and orthographic camera editor images. Evidence:
+  `production/evidence/starttown-exterior-20260930/`.
+- Owner visual review and PIE acceptance are pending. The exact owner test is
+  in `Game/SourceAssets/Environment/StartTown/README.md`. No PIE or Git publication
+  was performed. No Battle or player/camera Blueprint logic was changed.
+- `production/StartTown-exterior-work.md` records scope and the completion audit.
+
+### Historical planning/blockout — superseded visually by the exterior above
 
 - The planning draft records the agreed opening sequence, automatic
   Rockruff/Buizel battle, Rowlet/Litten/Popplio starter choice, required rival
@@ -129,10 +282,16 @@ reports, gates, and evidence are not default context.
 
 ## Next
 
-1. Have the owner review the visual blockout and settle the remaining layout,
-   rival dialogue, and route-blocking decisions in the StartTown brief.
-2. Scope and authorize the gameplay implementation separately. Keep the
-   placeholder actors editable and replace them only with owner-approved art.
-3. The owner performs any PIE verification and reports its result.
+The worker idle integration is saved and owner-accepted in PIE on 2026-10-03.
+The owner accepted the corrected NPC talking/textbox result and subsequent
+C-to-advance adjustment in PIE on 2026-10-03. This bounded integration is
+complete; held-X timing is now owner-directed tuning in `PlayerConversation`
+component settings. Existing exterior and worker-idle acceptance remain intact.
+
+1. Exterior acceptance is recorded from the owner's 2026-09-30 confirmation.
+   Address additional exterior corrections only when specifically reported.
+2. Scope and authorize interiors and opening-story gameplay separately; rival
+   dialogue remains open. The exterior gates do not implement route transitions.
+3. Full Step 10 acceptance remains separate from this exterior-only result.
 4. Keep the unrelated Fainted-texture test failure outside the completed Step
    7 result; address it only under its own scope.

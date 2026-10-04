@@ -1,0 +1,63 @@
+{
+  "blender": "5.2.0 LTS",
+  "reopened": true,
+  "source_mesh_count": 3,
+  "exports": [
+    {
+      "name": "SM_StartTown_BackdropNorth",
+      "parts": 1,
+      "vertices": 4,
+      "triangles": 2,
+      "uv_meshes": 1,
+      "zero_area_faces": 0
+    },
+    {
+      "name": "SM_StartTown_BackdropWest",
+      "parts": 1,
+      "vertices": 4,
+      "triangles": 2,
+      "uv_meshes": 1,
+      "zero_area_faces": 0
+    },
+    {
+      "name": "SM_StartTown_BackdropEast",
+      "parts": 1,
+      "vertices": 4,
+      "triangles": 2,
+      "uv_meshes": 1,
+      "zero_area_faces": 0
+    }
+  ],
+  "fbx_roundtrip": [
+    {
+      "name": "SM_StartTown_BackdropNorth",
+      "parts": 1,
+      "uv_meshes": 1,
+      "dimensions_m": [
+        100.0,
+        200.0,
+        0.0
+      ]
+    },
+    {
+      "name": "SM_StartTown_BackdropWest",
+      "parts": 1,
+      "uv_meshes": 1,
+      "dimensions_m": [
+        44.0,
+        60.0,
+        0.0
+      ]
+    },
+    {
+      "name": "SM_StartTown_BackdropEast",
+      "parts": 1,
+      "uv_meshes": 1,
+      "dimensions_m": [
+        44.0,
+        60.0,
+        0.0
+      ]
+    }
+  ]
+}

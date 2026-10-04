@@ -34,6 +34,10 @@
 		{
 			"Name": "SVGImporter",
 			"Enabled": true
+		},
+		{
+			"Name": "Water",
+			"Enabled": true
 		}
 	]
 }

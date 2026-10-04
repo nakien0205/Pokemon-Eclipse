@@ -1,0 +1,81 @@
+{
+  "blender": "5.2.0 LTS",
+  "reopened": true,
+  "source_mesh_count": 4,
+  "exports": [
+    {
+      "name": "SM_StartTown_Beach",
+      "parts": 1,
+      "vertices": 645,
+      "triangles": 1286,
+      "uv_meshes": 1,
+      "zero_area_faces": 0
+    },
+    {
+      "name": "SM_StartTown_Sea3D",
+      "parts": 1,
+      "vertices": 31073,
+      "triangles": 61440,
+      "uv_meshes": 1,
+      "zero_area_faces": 0
+    },
+    {
+      "name": "SM_StartTown_ShoreFoam",
+      "parts": 1,
+      "vertices": 258,
+      "triangles": 256,
+      "uv_meshes": 1,
+      "zero_area_faces": 0
+    },
+    {
+      "name": "SM_StartTown_WetSand",
+      "parts": 1,
+      "vertices": 258,
+      "triangles": 256,
+      "uv_meshes": 1,
+      "zero_area_faces": 0
+    }
+  ],
+  "fbx_roundtrip": [
+    {
+      "name": "SM_StartTown_Beach",
+      "parts": 1,
+      "uv_meshes": 1,
+      "dimensions_m": [
+        30.4688,
+        200.0,
+        1.6
+      ]
+    },
+    {
+      "name": "SM_StartTown_Sea3D",
+      "parts": 1,
+      "uv_meshes": 1,
+      "dimensions_m": [
+        163.1446,
+        320.0,
+        0.33
+      ]
+    },
+    {
+      "name": "SM_StartTown_ShoreFoam",
+      "parts": 1,
+      "uv_meshes": 1,
+      "dimensions_m": [
+        1.8176,
+        200.0,
+        0.0
+      ]
+    },
+    {
+      "name": "SM_StartTown_WetSand",
+      "parts": 1,
+      "uv_meshes": 1,
+      "dimensions_m": [
+        2.5876,
+        200.0,
+        0.0
+      ]
+    }
+  ]
+}

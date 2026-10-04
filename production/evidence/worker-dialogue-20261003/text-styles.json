@@ -1,0 +1,10 @@
+{
+  "tables": [
+    "/Game/UI/Overworld/Dialogue/Styles/DT_TextboxText_1.DT_TextboxText_1",
+    "/Game/UI/Overworld/Dialogue/Styles/DT_TextboxText_2.DT_TextboxText_2",
+    "/Game/UI/Overworld/Dialogue/Styles/DT_TextboxText_3.DT_TextboxText_3"
+  ],
+  "font": "DroidSansMono",
+  "size": 22,
+  "hidden_font_metrics_match_default": true
+}

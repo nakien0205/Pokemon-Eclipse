@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "graphs": {
+    "/Game/UI/Overworld/Dialogue/WBP_NPCDialogue": {
+      "EventGraph": "(event UserInterface|EventPreConstruct (IsDesignTime))\n\n(event UserInterface|EventConstruct\n  (UserInterface|Viewport|SetAlignmentInViewport self (Math|Vector2D|MakeVector2D 0.5 1.0)))\n\n(event UserInterface|EventTick (MyGeometry InDeltaTime)\n  (CallFunction|FollowSpeaker)\n  (if (Variables|RevealState|GetIsRevealing)\n    (Variables|RevealState|SetRevealElapsedSeconds (+ (Variables|RevealState|GetRevealElapsedSeconds) InDeltaTime))\n    (Variables|RevealState|SetRevealedCharacters (Math|Integer|Min(Integer) (Utilities|String|Len (Variables|RevealState|GetFullMessage)) (Math|Float|Floor (* (Variables|RevealState|GetRevealElapsedSeconds) (Math|Float|Max(Float) 1.0 (Variables|TextReveal|GetCharactersPerSecond))))))\n    (CallFunction|RefreshRevealedText)\n    (if (>= (Variables|RevealState|GetRevealedCharacters) (Utilities|String|Len (Variables|RevealState|GetFullMessage)))\n      (Variables|RevealState|SetIsRevealing false))))\n"
+    }
+  }
+}

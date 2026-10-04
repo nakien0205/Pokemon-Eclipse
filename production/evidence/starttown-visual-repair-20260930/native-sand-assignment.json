@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"returnValue\":\"{\\\"beach\\\": {\\\"refPath\\\": \\\"/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.StaticMeshActor_20\\\"}, \\\"material\\\": {\\\"refPath\\\": \\\"/Game/Environment/StartTown/Beach/MI_StartTown_UnrealSand.MI_StartTown_UnrealSand\\\"}, \\\"properties\\\": {\\\"returnValue\\\": \\\"{\\\\\\\"parent\\\\\\\":{\\\\\\\"refPath\\\\\\\":\\\\\\\"/Landmass/Landscape/OldPrototype_BP/Mats/Preview/SandMesh.SandMesh\\\\\\\"},\\\\\\\"scalarParameterValues\\\\\\\":[],\\\\\\\"vectorParameterValues\\\\\\\":[]}\\\"}, \\\"editable_parameters\\\": {\\\"returnValue\\\": [{\\\"type\\\": \\\"Scalar\\\", \\\"name\\\": \\\"Sand Displacement XY Size\\\"}, {\\\"type\\\": \\\"Scalar\\\", \\\"name\\\": \\\"Sand XY Size\\\"}, {\\\"type\\\": \\\"Scalar\\\", \\\"name\\\": \\\"Sand Roughness\\\"}, {\\\"type\\\": \\\"Scalar\\\", \\\"name\\\": \\\"Sand Macro Normal XY Size\\\"}, {\\\"type\\\": \\\"Scalar\\\", \\\"name\\\": \\\"Sand Macro Normal Strength\\\"}, {\\\"type\\\": \\\"Vector\\\", \\\"name\\\": \\\"Sand Albedo\\\"}, {\\\"type\\\": \\\"Texture\\\", \\\"name\\\": \\\"Sand Displacement\\\"}, {\\\"type\\\": \\\"Texture\\\", \\\"name\\\": \\\"Sand Diffuse\\\"}, {\\\"type\\\": \\\"Texture\\\", \\\"name\\\": \\\"Sand Macro Normal\\\"}]}}\"}"
+    }
+  ]
+}

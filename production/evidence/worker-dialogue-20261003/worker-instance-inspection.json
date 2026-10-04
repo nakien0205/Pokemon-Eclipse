@@ -1,0 +1,12 @@
+{
+  "actor": "/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.BP_Worker_NPC_C_0",
+  "component": "/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.BP_Worker_NPC_C_0.NPCDialogue",
+  "values": {
+    "messages": [
+      "I was up late finishing some work. Now I can barely keep my eyes open.",
+      "I thought a walk around StartTown would help, but this sunshine just makes me want to take another nap."
+    ],
+    "neutralFlipbooks": [],
+    "talkFlipbooks": []
+  }
+}

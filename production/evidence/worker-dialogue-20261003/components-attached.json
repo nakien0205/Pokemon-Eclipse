@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"returnValue\":\"{\\\"/Game/Blueprints/Overworld/NPCs/BP_Worker_NPC.BP_Worker_NPC\\\": {\\\"NPCDialogue\\\": {\\\"refPath\\\": \\\"/Game/Blueprints/Overworld/NPCs/BP_Worker_NPC.BP_Worker_NPC_C:NPCDialogue_GEN_VARIABLE\\\"}}, \\\"/Game/Art/trainer/idle/BP_Trainer.BP_Trainer\\\": {\\\"PlayerConversation\\\": {\\\"refPath\\\": \\\"/Game/Art/trainer/idle/BP_Trainer.BP_Trainer_C:PlayerConversation_GEN_VARIABLE\\\"}, \\\"TextboxDebug\\\": {\\\"refPath\\\": \\\"/Game/Art/trainer/idle/BP_Trainer.BP_Trainer_C:TextboxDebug_GEN_VARIABLE\\\"}}}\"}"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "actor": "/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.BP_Worker_NPC_C_0",
+  "dialogue": {
+    "messages": [
+      "I was up late finishing some work. Now I can barely keep my eyes open.",
+      "I thought a walk around StartTown would help, but this sunshine just makes me want to take another nap."
+    ],
+    "neutralFlipbooks": [
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Neutral.FB_OfficeWorker_Front_Neutral"
+      },
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Back_Neutral.FB_OfficeWorker_Back_Neutral"
+      },
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Neutral.FB_OfficeWorker_Left_Neutral"
+      },
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Neutral.FB_OfficeWorker_Left_Neutral"
+      }
+    ],
+    "talkFlipbooks": [
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Talk.FB_OfficeWorker_Front_Talk"
+      },
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Back_Talk.FB_OfficeWorker_Back_Talk"
+      },
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Talk.FB_OfficeWorker_Left_Talk"
+      },
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Talk.FB_OfficeWorker_Left_Talk"
+      }
+    ]
+  },
+  "idle": {
+    "SleepyCloseByFacing": [
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_SleepyClose.FB_OfficeWorker_Front_SleepyClose"
+      },
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Back_SleepyClose.FB_OfficeWorker_Back_SleepyClose"
+      },
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_SleepyClose.FB_OfficeWorker_Left_SleepyClose"
+      },
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_SleepyClose.FB_OfficeWorker_Left_SleepyClose"
+      }
+    ],
+    "YawnByFacing": [
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Yawn.FB_OfficeWorker_Front_Yawn"
+      },
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Back_Yawn.FB_OfficeWorker_Back_Yawn"
+      },
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Yawn.FB_OfficeWorker_Left_Yawn"
+      },
+      {
+        "refPath": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Yawn.FB_OfficeWorker_Left_Yawn"
+      }
+    ],
+    "ConversationWasActive": false
+  },
+  "transform_preserved": "<Struct 'Transform' (0x00000129E56B3150) {rotation: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}, translation: {x: 150.000000, y: -1400.000014, z: 348.000008}, scale3d: {x: 0.777500, y: 0.777500, z: 0.777500}}>"
+}

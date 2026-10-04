@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "graphs": {
+    "/Game/UI/Overworld/Dialogue/WBP_NPCDialogue": {
+      "ShowMessage": "(fn ShowMessage (Message)\n  (bind _messagetext (Variables|WBP_NPCDialogue|GetMessageText))\n  (bind _returnvalue (Widget|GetDesiredSize _messagetext))\n  (bind _returnvalue_1 (Slot|SlotAsOverlaySlot _messagetext))\n  (bind _self self)\n  (bind _padding (Variables|Appearance|GetPadding _returnvalue_1))\n  (bind _minimumbodysize (Variables|Layout|GetMinimumBodySize))\n  (bind _measuredbody (Variables|WBP_NPCDialogue|GetMeasuredBody))\n  (Variables|RevealState|SetFullMessage Message)\n  (Variables|RevealState|SetRevealElapsedSeconds 0.0)\n  (Variables|RevealState|SetRevealedCharacters 0)\n  (Variables|RevealState|SetIsRevealing (> (Utilities|String|Len Message) 0))\n  (bind _escaped (CallFunction|EscapeRichText Message))\n  (Widget|SetText _messagetext (Utilities|Text|ToText(String) _escaped))\n  (Widget|ForceLayoutPrepass _self)\n  (Layout|SizeBox|SetWidthOverride _measuredbody (Math|Float|Max(Float) (Math|Vector2D|BreakVector2D _minimumbodysize) (+ (Math|Vector2D|BreakVector2D _returnvalue) (+ (Utilities|Struct|BreakMargin _padding) (Utilities|Struct|BreakMargin _padding)))))\n  (Layout|SizeBox|SetHeightOverride _measuredbody (Math|Float|Max(Float) (Math|Vector2D|BreakVector2D _minimumbodysize) (+ (Math|Vector2D|BreakVector2D _returnvalue) (+ (Utilities|Struct|BreakMargin _padding) (Utilities|Struct|BreakMargin _padding)))))\n  (Widget|ForceLayoutPrepass _self)\n  (UserInterface|Viewport|SetDesiredSizeInViewport _self (Widget|GetDesiredSize (Variables|WBP_NPCDialogue|GetDialogueStack)))\n  (CallFunction|RefreshRevealedText)\n  (CallFunction|FollowSpeaker))\n"
+    }
+  }
+}

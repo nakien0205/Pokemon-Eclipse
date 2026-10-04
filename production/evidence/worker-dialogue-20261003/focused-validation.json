@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "checks": [
+    "All eight scoped Blueprints compile with warnings treated as errors",
+    "Six separate Enhanced Input actions, X release paths, and original movement wiring are connected",
+    "C reveal, X advance/repeat, generic NPC targeting, mouth gating, four facing cases, and balanced movement cleanup exist",
+    "Authored frame/tail/styles, word wrapping, full-message measurement, and no per-tick resizing are saved",
+    "Array-length carousel wrapping, current-preview Apply, both callbacks, and independent real blur brushes are connected",
+    "Placed worker keeps the owner's transform, has two messages and four facing slots, and retains gated sleepy/yawn idle"
+  ],
+  "scope": "Editor structure only; owner PIE pending"
+}

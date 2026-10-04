@@ -1,0 +1,165 @@
+{
+  "assets": [
+    "/Game/Art/Characters/OfficeWorker/Textures/T_OfficeWorker_Front_Neutral.T_OfficeWorker_Front_Neutral",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_Neutral.S_OfficeWorker_Front_Neutral",
+    "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Neutral.FB_OfficeWorker_Front_Neutral",
+    "/Game/Art/Characters/OfficeWorker/Textures/T_OfficeWorker_Back_Neutral.T_OfficeWorker_Back_Neutral",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_Neutral.S_OfficeWorker_Back_Neutral",
+    "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Back_Neutral.FB_OfficeWorker_Back_Neutral",
+    "/Game/Art/Characters/OfficeWorker/Textures/T_OfficeWorker_Left_Neutral.T_OfficeWorker_Left_Neutral",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_Neutral.S_OfficeWorker_Left_Neutral",
+    "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Neutral.FB_OfficeWorker_Left_Neutral",
+    "/Game/Art/Characters/OfficeWorker/Textures/T_OfficeWorker_Front_SleepyClose.T_OfficeWorker_Front_SleepyClose",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_SleepyClose_00.S_OfficeWorker_Front_SleepyClose_00",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_SleepyClose_01.S_OfficeWorker_Front_SleepyClose_01",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_SleepyClose_02.S_OfficeWorker_Front_SleepyClose_02",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_SleepyClose_03.S_OfficeWorker_Front_SleepyClose_03",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_SleepyClose_04.S_OfficeWorker_Front_SleepyClose_04",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_SleepyClose_05.S_OfficeWorker_Front_SleepyClose_05",
+    "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_SleepyClose.FB_OfficeWorker_Front_SleepyClose",
+    "/Game/Art/Characters/OfficeWorker/Textures/T_OfficeWorker_Back_SleepyClose.T_OfficeWorker_Back_SleepyClose",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_SleepyClose_00.S_OfficeWorker_Back_SleepyClose_00",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_SleepyClose_01.S_OfficeWorker_Back_SleepyClose_01",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_SleepyClose_02.S_OfficeWorker_Back_SleepyClose_02",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_SleepyClose_03.S_OfficeWorker_Back_SleepyClose_03",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_SleepyClose_04.S_OfficeWorker_Back_SleepyClose_04",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_SleepyClose_05.S_OfficeWorker_Back_SleepyClose_05",
+    "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Back_SleepyClose.FB_OfficeWorker_Back_SleepyClose",
+    "/Game/Art/Characters/OfficeWorker/Textures/T_OfficeWorker_Left_SleepyClose.T_OfficeWorker_Left_SleepyClose",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_SleepyClose_00.S_OfficeWorker_Left_SleepyClose_00",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_SleepyClose_01.S_OfficeWorker_Left_SleepyClose_01",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_SleepyClose_02.S_OfficeWorker_Left_SleepyClose_02",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_SleepyClose_03.S_OfficeWorker_Left_SleepyClose_03",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_SleepyClose_04.S_OfficeWorker_Left_SleepyClose_04",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_SleepyClose_05.S_OfficeWorker_Left_SleepyClose_05",
+    "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_SleepyClose.FB_OfficeWorker_Left_SleepyClose",
+    "/Game/Art/Characters/OfficeWorker/Textures/T_OfficeWorker_Front_Yawn.T_OfficeWorker_Front_Yawn",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_Yawn_00.S_OfficeWorker_Front_Yawn_00",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_Yawn_01.S_OfficeWorker_Front_Yawn_01",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_Yawn_02.S_OfficeWorker_Front_Yawn_02",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_Yawn_03.S_OfficeWorker_Front_Yawn_03",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_Yawn_04.S_OfficeWorker_Front_Yawn_04",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_Yawn_05.S_OfficeWorker_Front_Yawn_05",
+    "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Yawn.FB_OfficeWorker_Front_Yawn",
+    "/Game/Art/Characters/OfficeWorker/Textures/T_OfficeWorker_Back_Yawn.T_OfficeWorker_Back_Yawn",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_Yawn_00.S_OfficeWorker_Back_Yawn_00",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_Yawn_01.S_OfficeWorker_Back_Yawn_01",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_Yawn_02.S_OfficeWorker_Back_Yawn_02",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_Yawn_03.S_OfficeWorker_Back_Yawn_03",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_Yawn_04.S_OfficeWorker_Back_Yawn_04",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_Yawn_05.S_OfficeWorker_Back_Yawn_05",
+    "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Back_Yawn.FB_OfficeWorker_Back_Yawn",
+    "/Game/Art/Characters/OfficeWorker/Textures/T_OfficeWorker_Left_Yawn.T_OfficeWorker_Left_Yawn",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_Yawn_00.S_OfficeWorker_Left_Yawn_00",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_Yawn_01.S_OfficeWorker_Left_Yawn_01",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_Yawn_02.S_OfficeWorker_Left_Yawn_02",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_Yawn_03.S_OfficeWorker_Left_Yawn_03",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_Yawn_04.S_OfficeWorker_Left_Yawn_04",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_Yawn_05.S_OfficeWorker_Left_Yawn_05",
+    "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Yawn.FB_OfficeWorker_Left_Yawn"
+  ],
+  "flipbooks": [
+    {
+      "view": "Front",
+      "action": "Neutral",
+      "path": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Neutral.FB_OfficeWorker_Front_Neutral",
+      "duration": 0.1
+    },
+    {
+      "view": "Back",
+      "action": "Neutral",
+      "path": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Back_Neutral.FB_OfficeWorker_Back_Neutral",
+      "duration": 0.1
+    },
+    {
+      "view": "Left",
+      "action": "Neutral",
+      "path": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Neutral.FB_OfficeWorker_Left_Neutral",
+      "duration": 0.1
+    },
+    {
+      "view": "Front",
+      "action": "SleepyClose",
+      "path": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_SleepyClose.FB_OfficeWorker_Front_SleepyClose",
+      "holds": [
+        8,
+        2,
+        2,
+        12,
+        2,
+        8
+      ],
+      "duration": 3.4000000953674316
+    },
+    {
+      "view": "Back",
+      "action": "SleepyClose",
+      "path": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Back_SleepyClose.FB_OfficeWorker_Back_SleepyClose",
+      "holds": [
+        8,
+        2,
+        2,
+        12,
+        2,
+        8
+      ],
+      "duration": 3.4000000953674316
+    },
+    {
+      "view": "Left",
+      "action": "SleepyClose",
+      "path": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_SleepyClose.FB_OfficeWorker_Left_SleepyClose",
+      "holds": [
+        8,
+        2,
+        2,
+        12,
+        2,
+        8
+      ],
+      "duration": 3.4000000953674316
+    },
+    {
+      "view": "Front",
+      "action": "Yawn",
+      "path": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Yawn.FB_OfficeWorker_Front_Yawn",
+      "holds": [
+        6,
+        2,
+        3,
+        9,
+        3,
+        6
+      ],
+      "duration": 2.9000000953674316
+    },
+    {
+      "view": "Back",
+      "action": "Yawn",
+      "path": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Back_Yawn.FB_OfficeWorker_Back_Yawn",
+      "holds": [
+        6,
+        2,
+        3,
+        9,
+        3,
+        6
+      ],
+      "duration": 2.9000000953674316
+    },
+    {
+      "view": "Left",
+      "action": "Yawn",
+      "path": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Yawn.FB_OfficeWorker_Left_Yawn",
+      "holds": [
+        6,
+        2,
+        3,
+        9,
+        3,
+        6
+      ],
+      "duration": 2.9000000953674316
+    }
+  ]
+}

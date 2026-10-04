@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"returnValue\":\"{\\\"blueprint\\\": {\\\"refPath\\\": \\\"/Game/Blueprints/Overworld/Dialogue/BP_TextboxDebugComponent.BP_TextboxDebugComponent\\\"}, \\\"functions\\\": {\\\"ToggleMenu\\\": {\\\"refPath\\\": \\\"/Game/Blueprints/Overworld/Dialogue/BP_TextboxDebugComponent.BP_TextboxDebugComponent:ToggleMenu\\\"}, \\\"OpenMenu\\\": {\\\"refPath\\\": \\\"/Game/Blueprints/Overworld/Dialogue/BP_TextboxDebugComponent.BP_TextboxDebugComponent:OpenMenu\\\"}, \\\"CloseMenu\\\": {\\\"refPath\\\": \\\"/Game/Blueprints/Overworld/Dialogue/BP_TextboxDebugComponent.BP_TextboxDebugComponent:CloseMenu\\\"}, \\\"ApplyVariant\\\": {\\\"refPath\\\": \\\"/Game/Blueprints/Overworld/Dialogue/BP_TextboxDebugComponent.BP_TextboxDebugComponent:ApplyVariant\\\"}}}\"}"
+    }
+  ]
+}

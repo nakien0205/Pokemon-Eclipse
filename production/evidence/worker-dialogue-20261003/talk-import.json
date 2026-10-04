@@ -1,0 +1,72 @@
+{
+  "assets": [
+    "/Game/Art/Characters/OfficeWorker/Textures/T_OfficeWorker_Front_Talk.T_OfficeWorker_Front_Talk",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_Talk_00.S_OfficeWorker_Front_Talk_00",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_Talk_01.S_OfficeWorker_Front_Talk_01",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_Talk_02.S_OfficeWorker_Front_Talk_02",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_Talk_03.S_OfficeWorker_Front_Talk_03",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_Talk_04.S_OfficeWorker_Front_Talk_04",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Front_Talk_05.S_OfficeWorker_Front_Talk_05",
+    "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Talk.FB_OfficeWorker_Front_Talk",
+    "/Game/Art/Characters/OfficeWorker/Textures/T_OfficeWorker_Back_Talk.T_OfficeWorker_Back_Talk",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_Talk_00.S_OfficeWorker_Back_Talk_00",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_Talk_01.S_OfficeWorker_Back_Talk_01",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_Talk_02.S_OfficeWorker_Back_Talk_02",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_Talk_03.S_OfficeWorker_Back_Talk_03",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_Talk_04.S_OfficeWorker_Back_Talk_04",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Back_Talk_05.S_OfficeWorker_Back_Talk_05",
+    "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Back_Talk.FB_OfficeWorker_Back_Talk",
+    "/Game/Art/Characters/OfficeWorker/Textures/T_OfficeWorker_Left_Talk.T_OfficeWorker_Left_Talk",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_Talk_00.S_OfficeWorker_Left_Talk_00",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_Talk_01.S_OfficeWorker_Left_Talk_01",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_Talk_02.S_OfficeWorker_Left_Talk_02",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_Talk_03.S_OfficeWorker_Left_Talk_03",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_Talk_04.S_OfficeWorker_Left_Talk_04",
+    "/Game/Art/Characters/OfficeWorker/Sprites/S_OfficeWorker_Left_Talk_05.S_OfficeWorker_Left_Talk_05",
+    "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Talk.FB_OfficeWorker_Left_Talk"
+  ],
+  "clips": [
+    {
+      "view": "Front",
+      "flipbook": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Talk.FB_OfficeWorker_Front_Talk",
+      "holds": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "fps": 10,
+      "duration_seconds": 0.6000000238418579
+    },
+    {
+      "view": "Back",
+      "flipbook": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Back_Talk.FB_OfficeWorker_Back_Talk",
+      "holds": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "fps": 10,
+      "duration_seconds": 0.6000000238418579
+    },
+    {
+      "view": "Left",
+      "flipbook": "/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Talk.FB_OfficeWorker_Left_Talk",
+      "holds": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "fps": 10,
+      "duration_seconds": 0.6000000238418579
+    }
+  ]
+}

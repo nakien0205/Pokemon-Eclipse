@@ -1,0 +1,13 @@
+(fn Interact ()
+  (bind debug (Variables|ConversationState|GetTextboxDebug))
+  (if (not (Debug|GetMenuOpen :self debug))
+    (if (Variables|ConversationState|GetConversationActive)
+      (if (Speech|GetIsRevealing :self (Variables|ConversationState|GetDialogueWidget))
+        (Speech|RevealAll :self (Variables|ConversationState|GetDialogueWidget))
+        (NPC|SetMouthMoving :self (Variables|ConversationState|GetActiveNPC) :Moving false)
+        (else (CallFunction|AdvanceMessage)))
+      (else
+        (CallFunction|FindFacingNPC)
+        (Utilities|IsValid (Variables|ConversationState|GetCandidateNPC)
+          (:"Is Valid" (CallFunction|StartConversation))
+          (:"Is Not Valid"))))))

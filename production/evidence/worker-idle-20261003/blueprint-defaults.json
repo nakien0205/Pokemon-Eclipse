@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"returnValue\":\"{\\\"defaults\\\": \\\"{\\\\\\\"IdlePauseSeconds\\\\\\\":3,\\\\\\\"EyeClosingsBetweenYawns\\\\\\\":3,\\\\\\\"EyeClosingsSinceYawn\\\\\\\":0,\\\\\\\"NeutralFlipbook\\\\\\\":{\\\\\\\"refPath\\\\\\\":\\\\\\\"/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Neutral.FB_OfficeWorker_Front_Neutral\\\\\\\"},\\\\\\\"SleepyCloseFlipbook\\\\\\\":{\\\\\\\"refPath\\\\\\\":\\\\\\\"/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_SleepyClose.FB_OfficeWorker_Front_SleepyClose\\\\\\\"},\\\\\\\"YawnFlipbook\\\\\\\":{\\\\\\\"refPath\\\\\\\":\\\\\\\"/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Yawn.FB_OfficeWorker_Front_Yawn\\\\\\\"}}\\\", \\\"sprite\\\": \\\"{\\\\\\\"sourceFlipbook\\\\\\\":{\\\\\\\"refPath\\\\\\\":\\\\\\\"/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Neutral.FB_OfficeWorker_Front_Neutral\\\\\\\"},\\\\\\\"relativeLocation\\\\\\\":{\\\\\\\"x\\\\\\\":0,\\\\\\\"y\\\\\\\":0,\\\\\\\"z\\\\\\\":-104},\\\\\\\"relativeRotation\\\\\\\":{\\\\\\\"pitch\\\\\\\":0,\\\\\\\"yaw\\\\\\\":90,\\\\\\\"roll\\\\\\\":0},\\\\\\\"relativeScale3D\\\\\\\":{\\\\\\\"x\\\\\\\":3.2000000000000002,\\\\\\\"y\\\\\\\":3.2000000000000002,\\\\\\\"z\\\\\\\":3.2000000000000002}}\\\"}\"}"
+    }
+  ]
+}

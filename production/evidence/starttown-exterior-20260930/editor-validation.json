@@ -1,0 +1,383 @@
+{
+  "pie_running": false,
+  "actor_count": 478,
+  "placeholders_remaining": [],
+  "houses": [
+    "ST_PlayerHouse",
+    "ST_RivalHouse",
+    "ST_Observatory"
+  ],
+  "floor": [
+    {
+      "name": "stair_0",
+      "expected_z": 20,
+      "actual_z": 20,
+      "passed": true
+    },
+    {
+      "name": "stair_1",
+      "expected_z": 40,
+      "actual_z": 40,
+      "passed": true
+    },
+    {
+      "name": "stair_2",
+      "expected_z": 60,
+      "actual_z": 60,
+      "passed": true
+    },
+    {
+      "name": "stair_3",
+      "expected_z": 80,
+      "actual_z": 80,
+      "passed": true
+    },
+    {
+      "name": "stair_4",
+      "expected_z": 100,
+      "actual_z": 100,
+      "passed": true
+    },
+    {
+      "name": "stair_5",
+      "expected_z": 120,
+      "actual_z": 120,
+      "passed": true
+    },
+    {
+      "name": "stair_6",
+      "expected_z": 140,
+      "actual_z": 139.99999237060547,
+      "passed": true
+    },
+    {
+      "name": "stair_7",
+      "expected_z": 160,
+      "actual_z": 160,
+      "passed": true
+    },
+    {
+      "name": "stair_8",
+      "expected_z": 180,
+      "actual_z": 179.99999237060547,
+      "passed": true
+    },
+    {
+      "name": "stair_9",
+      "expected_z": 200,
+      "actual_z": 200,
+      "passed": true
+    },
+    {
+      "name": "stair_10",
+      "expected_z": 220,
+      "actual_z": 220,
+      "passed": true
+    },
+    {
+      "name": "stair_11",
+      "expected_z": 240,
+      "actual_z": 240,
+      "passed": true
+    },
+    {
+      "name": "stair_12",
+      "expected_z": 260,
+      "actual_z": 259.99999237060547,
+      "passed": true
+    },
+    {
+      "name": "beach_landing",
+      "expected_z": 0,
+      "actual_z": 7.62939453125e-06,
+      "passed": true
+    },
+    {
+      "name": "upper_landing",
+      "expected_z": 280,
+      "actual_z": 281,
+      "passed": true
+    },
+    {
+      "name": "home_lane",
+      "expected_z": 281,
+      "actual_z": 281,
+      "passed": true
+    },
+    {
+      "name": "rival_lane",
+      "expected_z": 281,
+      "actual_z": 281,
+      "passed": true
+    },
+    {
+      "name": "central_lane",
+      "expected_z": 280,
+      "actual_z": 281,
+      "passed": true
+    },
+    {
+      "name": "route1",
+      "expected_z": 281,
+      "actual_z": 281,
+      "passed": true
+    },
+    {
+      "name": "route2",
+      "expected_z": 281,
+      "actual_z": 281,
+      "passed": true
+    },
+    {
+      "name": "beach_open",
+      "expected_z": 0,
+      "actual_z": 7.62939453125e-06,
+      "passed": true
+    }
+  ],
+  "walls": [
+    {
+      "name": "route1_gate",
+      "hit_distance": 125,
+      "passed": true
+    },
+    {
+      "name": "route2_gate",
+      "hit_distance": 125,
+      "passed": true
+    },
+    {
+      "name": "water_edge",
+      "hit_distance": 145,
+      "passed": true
+    },
+    {
+      "name": "terrace_drop",
+      "hit_distance": 90,
+      "passed": true
+    },
+    {
+      "name": "west_side",
+      "hit_distance": 155,
+      "passed": true
+    },
+    {
+      "name": "east_side",
+      "hit_distance": 155,
+      "passed": true
+    }
+  ],
+  "clear_walks": [
+    {
+      "name": "beach_walk",
+      "hit_distance": null,
+      "passed": true
+    },
+    {
+      "name": "central_walk",
+      "hit_distance": null,
+      "passed": true
+    },
+    {
+      "name": "home_lane_walk",
+      "hit_distance": null,
+      "passed": true
+    }
+  ],
+  "collision_checks_passed": true,
+  "player_transform": {
+    "location": {
+      "x": 150,
+      "y": -1550,
+      "z": 371
+    },
+    "rotation": {
+      "pitch": 0,
+      "yaw": 0,
+      "roll": 0
+    },
+    "scale": {
+      "x": 1,
+      "y": 1,
+      "z": 1
+    }
+  },
+  "player_components": {
+    "/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.BP_Trainer_C_1.CollisionCylinder": {
+      "relativeLocation": {
+        "x": 150,
+        "y": -1550,
+        "z": 371
+      },
+      "relativeRotation": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "relativeScale3D": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    },
+    "/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.BP_Trainer_C_1.Arrow": {
+      "relativeLocation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "relativeRotation": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "relativeScale3D": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    },
+    "/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.BP_Trainer_C_1.Sprite0": {
+      "relativeLocation": {
+        "x": 0,
+        "y": 0,
+        "z": -130
+      },
+      "relativeRotation": {
+        "pitch": 0,
+        "yaw": 90,
+        "roll": 0
+      },
+      "relativeScale3D": {
+        "x": 0.16,
+        "y": 0.16,
+        "z": 0.16
+      }
+    }
+  },
+  "camera_transform": {
+    "location": {
+      "x": -1850,
+      "y": -1550,
+      "z": 2300
+    },
+    "rotation": {
+      "pitch": -43,
+      "yaw": 0,
+      "roll": 0
+    },
+    "scale": {
+      "x": 1,
+      "y": 1,
+      "z": 1
+    }
+  },
+  "camera": {
+    "projectionMode": "Orthographic",
+    "orthoWidth": 2600
+  },
+  "sea": {
+    "bounds": {
+      "min": {
+        "x": -19000.001953125,
+        "y": -16000,
+        "z": -34.498291015625
+      },
+      "max": {
+        "x": -2685.545654296875,
+        "y": 16000.001953125,
+        "z": -1.5011368989944458
+      },
+      "isValid": true
+    },
+    "triangles": 61440,
+    "component": {
+      "overrideMaterials": [],
+      "bodyInstance": {
+        "positionSolverIterationCount": 8,
+        "velocitySolverIterationCount": 2,
+        "projectionSolverIterationCount": 1,
+        "objectType": "ECC_WorldStatic",
+        "collisionEnabled": "NoCollision",
+        "sleepFamily": "Normal",
+        "dOFMode": "Default",
+        "bUseCCD": false,
+        "bUseMACD": false,
+        "bAllowPartialIslandSleep": true,
+        "bIgnoreAnalyticCollisions": false,
+        "bNotifyRigidBodyCollision": false,
+        "bSmoothEdgeCollisions": false,
+        "bLockTranslation": true,
+        "bLockRotation": true,
+        "bLockXTranslation": false,
+        "bLockYTranslation": false,
+        "bLockZTranslation": false,
+        "bLockXRotation": false,
+        "bLockYRotation": false,
+        "bLockZRotation": false,
+        "bOverrideMaxAngularVelocity": false,
+        "bOverrideMaxDepenetrationVelocity": false,
+        "bOverrideWalkableSlopeOnInstance": false,
+        "bOverrideIterationCounts": false,
+        "bInterpolateWhenSubStepping": true,
+        "bInertiaConditioning": true,
+        "bOneWayInteraction": false,
+        "bOverrideSolverAsyncDeltaTime": false,
+        "solverAsyncDeltaTime": 0.01666666753590107,
+        "collisionProfileName": "NoCollision",
+        "collisionResponses": {
+          "responseArray": [
+            {
+              "channel": "Visibility",
+              "response": "ECR_Ignore"
+            },
+            {
+              "channel": "Camera",
+              "response": "ECR_Ignore"
+            }
+          ]
+        },
+        "maxDepenetrationVelocity": 0,
+        "massInKgOverride": 100,
+        "linearDamping": 0.009999999776482582,
+        "angularDamping": 0,
+        "customDOFPlaneNormal": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "cOMNudge": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "massScale": 1,
+        "gravityGroupIndex": 0,
+        "inertiaTensorScale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "walkableSlopeOverride": {
+          "walkableSlopeBehavior": "WalkableSlope_Default",
+          "walkableSlopeAngle": 0
+        },
+        "physMaterialOverride": "None",
+        "maxAngularVelocity": 3600,
+        "customSleepThresholdMultiplier": 1,
+        "stabilizationThresholdMultiplier": 1,
+        "physicsBlendWeight": 0,
+        "bSimulatePhysics": false,
+        "bOverrideMass": false,
+        "bEnableGravity": true,
+        "bUpdateKinematicFromSimulation": false,
+        "bGyroscopicTorqueEnabled": false,
+        "bAutoWeld": true,
+        "bStartAwake": true,
+        "bGenerateWakeEvents": false,
+        "bUpdateMassWhenScaleChanges": true
+      }
+    }
+  },
+  "limitation": "Editor line traces are not a player capsule movement or PIE test."
+}

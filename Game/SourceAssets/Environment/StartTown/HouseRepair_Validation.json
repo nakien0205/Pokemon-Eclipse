@@ -1,0 +1,28 @@
+{
+  "Proportional": {
+    "corrected_inward_parts": 230,
+    "removed_duplicate_parts": [
+      "Proportional_Porch_Side_-1.18_CapA",
+      "Proportional_Porch_Side_-1.18_PostA",
+      "Proportional_Porch_Side_1.18_CapA",
+      "Proportional_Porch_Side_1.18_PostA",
+      "Proportional_Right_DeckSide_CapA",
+      "Proportional_Right_DeckSide_PostA"
+    ],
+    "remaining_parts": 281,
+    "all_remaining_parts_positive_volume": true
+  },
+  "Compact": {
+    "corrected_inward_parts": 230,
+    "removed_duplicate_parts": [
+      "Compact_Porch_Side_-1.18_CapA",
+      "Compact_Porch_Side_-1.18_PostA",
+      "Compact_Porch_Side_1.18_CapA",
+      "Compact_Porch_Side_1.18_PostA",
+      "Compact_Right_DeckSide_CapA",
+      "Compact_Right_DeckSide_PostA"
+    ],
+    "remaining_parts": 281,
+    "all_remaining_parts_positive_volume": true
+  }
+}

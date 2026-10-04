@@ -1,0 +1,45 @@
+{
+  "blender": "5.2.0 LTS",
+  "reopened": true,
+  "source_mesh_count": 2,
+  "exports": [
+    {
+      "name": "SM_StartTown_SwashFoam",
+      "parts": 1,
+      "vertices": 1026,
+      "triangles": 1024,
+      "uv_meshes": 1,
+      "zero_area_faces": 0
+    },
+    {
+      "name": "SM_StartTown_DampSand",
+      "parts": 1,
+      "vertices": 1026,
+      "triangles": 1024,
+      "uv_meshes": 1,
+      "zero_area_faces": 0
+    }
+  ],
+  "fbx_roundtrip": [
+    {
+      "name": "SM_StartTown_SwashFoam",
+      "parts": 1,
+      "uv_meshes": 1,
+      "dimensions_m": [
+        1.9833,
+        200.0,
+        0.1014
+      ]
+    },
+    {
+      "name": "SM_StartTown_DampSand",
+      "parts": 1,
+      "uv_meshes": 1,
+      "dimensions_m": [
+        2.6876,
+        200.0,
+        0.2013
+      ]
+    }
+  ]
+}

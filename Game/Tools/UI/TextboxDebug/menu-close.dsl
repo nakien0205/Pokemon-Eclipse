@@ -1,0 +1,2 @@
+(fn RequestClose ()
+  (Default|CallOnCloseRequested))

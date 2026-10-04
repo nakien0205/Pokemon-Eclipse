@@ -56,6 +56,45 @@ transient diagnostics and are deleted when the session ends.
   coverage only; Part 2 situational feedback and full battle-use acceptance
   remain open.
 
+## StartTown exterior acceptance
+
+- **2026-09-30 — Step 10 exterior:** The owner confirmed the corrected town
+  exterior after the camera, fixed-house, roof, overlap, native ocean and Unreal
+  sand handoff, then explicitly reported "PIE pass". Codex validation was
+  editor-only; the owner performed PIE. This accepts the exterior slice;
+  interiors and opening-story gameplay remain deferred.
+
+## Character sprite acceptance
+
+- **2026-10-03 — First NPC sprite:** The owner approved the office worker's
+  Front, Back and Left 64x64 static sprites and corrected v2 SleepyClose, Yawn
+  and Talk source animations. The package contains nine clips and 54 native
+  frames; exact pixel continuity passed 54 frame checks and 306 comparisons.
+  The three static PNGs are its sole pixel anchors. Source art is complete at
+  `C:/Users/phong/Downloads/Solaris/characters/office_workder/`. This accepts
+  the sprite package; walking, Unreal import and dialogue wiring are separate.
+  All future character sprite source assets go under
+  `C:/Users/phong/Downloads/Solaris/characters/<character>/`, as recorded in
+  `docs/asset-pipeline/character-sprites.md`.
+
+- **2026-10-03 — StartTown worker idle:** The owner reported "okay, PIE
+  approve" for the placed `Worker_NPC` using `BP_Worker_NPC`. The accepted
+  behavior plays three eye-closing actions followed by one yawn, with editable
+  neutral pauses. Original actor placement and approved source art are preserved.
+  Codex verified saved/reopened editor assets and Blueprint compilation; the
+  owner performed PIE acceptance. Walking, dialogue and automatic direction
+  changes remain deferred.
+
+## NPC dialogue acceptance
+
+- **2026-10-03 — Worker talking and textbox corrections:** The owner reported
+  "PIE pass" after correcting the source-tail proportions and adding editable
+  `TextboxAnchor` placement. The shared NPC talking behavior and F9 textbox
+  testing remain bounded to the StartTown worker integration. Codex performed
+  editor validation only. The owner subsequently reported "PIE pass" for the
+  additional C-to-advance behavior: unfinished text is revealed first, and a
+  later C advances a fully revealed message. Held-X timing remains owner tuning.
+
 ## Scope boundary
 
 This record does not authorize new work. Use

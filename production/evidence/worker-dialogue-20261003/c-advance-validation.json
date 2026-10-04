@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "checks": [
+    "Unfinished C reveals and stops the mouth, then ends its execution path; finished C advances",
+    "C uses the existing advance operation for the next message and final-message close",
+    "C is still routed once per press; holding C does not repeat"
+  ],
+  "saved_package": "/Game/Blueprints/Overworld/Dialogue/BP_PlayerConversationComponent",
+  "scope": "Editor Graph structure only; adjusted C behavior awaits owner PIE"
+}

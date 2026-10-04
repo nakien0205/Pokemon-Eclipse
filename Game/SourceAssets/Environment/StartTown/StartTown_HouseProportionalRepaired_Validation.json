@@ -1,0 +1,27 @@
+{
+  "blender": "5.2.0 LTS",
+  "reopened": true,
+  "source_mesh_count": 281,
+  "exports": [
+    {
+      "name": "SM_StartTown_HouseProportionalRepaired",
+      "parts": 281,
+      "vertices": 2255,
+      "triangles": 3386,
+      "uv_meshes": 281,
+      "zero_area_faces": 0
+    }
+  ],
+  "fbx_roundtrip": [
+    {
+      "name": "SM_StartTown_HouseProportionalRepaired",
+      "parts": 281,
+      "uv_meshes": 281,
+      "dimensions_m": [
+        12.0879,
+        10.0575,
+        6.255
+      ]
+    }
+  ]
+}

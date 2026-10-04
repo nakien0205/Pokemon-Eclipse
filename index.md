@@ -95,6 +95,10 @@ Use `production/session-state/active.md` to identify the current milestone and a
 - `docs/architecture/` — accepted ADRs.
 - `docs/engineering/code-file-organization.md` — code/test organization rules.
 - `docs/asset-pipeline/asset-creation.md` — current Blender-source asset-creation contract.
+- `docs/asset-pipeline/character-sprites.md` — owner-approved character sprite
+  source folder and first NPC completion record.
+- `Game/Tools/Characters/OfficeWorker/README.md` — worker idle Blueprint,
+  editable settings, import tools and owner PIE expectation.
 - `docs/engineering/unreal/` — version-pinned Unreal references.
 - other `docs/*.md` — handoffs, detailed records, and historical evidence.
 

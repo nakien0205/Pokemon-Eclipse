@@ -1,0 +1,245 @@
+{
+  "preview": "variant 3 with first test message",
+  "wrap_width": 420,
+  "independent_widgets": [
+    "DialogueStack",
+    "MeasuredBody",
+    "BodyLayers",
+    "FrameBody",
+    "MessageText",
+    "TailSize",
+    "SpeakerTail"
+  ],
+  "frame_brushes": [
+    {
+      "tintColor": {
+        "specifiedColor": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1
+        },
+        "colorUseRule": "UseColor_Specified"
+      },
+      "drawAs": "Box",
+      "tiling": "NoTile",
+      "mirroring": "NoMirror",
+      "imageType": "NoImage",
+      "imageSize": {
+        "x": 450,
+        "y": 168.7124749833222
+      },
+      "margin": {
+        "left": 0.07004669779853236,
+        "right": 0.07004669779853236,
+        "top": 0.19572953736654805,
+        "bottom": 0.19572953736654805
+      },
+      "resourceObject": {
+        "refPath": "/Game/UI/Overworld/Dialogue/Materials/MI_Textbox_1_Body.MI_Textbox_1_Body"
+      },
+      "outlineSettings": {
+        "cornerRadii": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 0
+        },
+        "color": {
+          "specifiedColor": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0
+          },
+          "colorUseRule": "UseColor_Specified"
+        },
+        "width": 0,
+        "roundingType": "HalfHeightRadius",
+        "bUseBrushTransparency": false
+      },
+      "uVRegion": {
+        "min": {
+          "x": 0,
+          "y": 0
+        },
+        "max": {
+          "x": 0,
+          "y": 0
+        },
+        "bIsValid": false
+      },
+      "bIsDynamicallyLoaded": false,
+      "resourceName": "None"
+    },
+    {
+      "tintColor": {
+        "specifiedColor": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1
+        },
+        "colorUseRule": "UseColor_Specified"
+      },
+      "drawAs": "Box",
+      "tiling": "NoTile",
+      "mirroring": "NoMirror",
+      "imageType": "NoImage",
+      "imageSize": {
+        "x": 450,
+        "y": 160.30687124749832
+      },
+      "margin": {
+        "left": 0.05003335557038025,
+        "right": 0.05003335557038025,
+        "top": 0.11235955056179775,
+        "bottom": 0.11235955056179775
+      },
+      "resourceObject": {
+        "refPath": "/Game/UI/Overworld/Dialogue/Materials/MI_Textbox_2_Body.MI_Textbox_2_Body"
+      },
+      "outlineSettings": {
+        "cornerRadii": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 0
+        },
+        "color": {
+          "specifiedColor": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0
+          },
+          "colorUseRule": "UseColor_Specified"
+        },
+        "width": 0,
+        "roundingType": "HalfHeightRadius",
+        "bUseBrushTransparency": false
+      },
+      "uVRegion": {
+        "min": {
+          "x": 0,
+          "y": 0
+        },
+        "max": {
+          "x": 0,
+          "y": 0
+        },
+        "bIsValid": false
+      },
+      "bIsDynamicallyLoaded": false,
+      "resourceName": "None"
+    },
+    {
+      "tintColor": {
+        "specifiedColor": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1
+        },
+        "colorUseRule": "UseColor_Specified"
+      },
+      "drawAs": "Box",
+      "tiling": "NoTile",
+      "mirroring": "NoMirror",
+      "imageType": "NoImage",
+      "imageSize": {
+        "x": 450,
+        "y": 169.31287525016677
+      },
+      "margin": {
+        "left": 0.08338892595063375,
+        "right": 0.08338892595063375,
+        "top": 0.2127659574468085,
+        "bottom": 0.2127659574468085
+      },
+      "resourceObject": {
+        "refPath": "/Game/UI/Overworld/Dialogue/Materials/MI_Textbox_3_Body.MI_Textbox_3_Body"
+      },
+      "outlineSettings": {
+        "cornerRadii": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 0
+        },
+        "color": {
+          "specifiedColor": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0
+          },
+          "colorUseRule": "UseColor_Specified"
+        },
+        "width": 0,
+        "roundingType": "HalfHeightRadius",
+        "bUseBrushTransparency": false
+      },
+      "uVRegion": {
+        "min": {
+          "x": 0,
+          "y": 0
+        },
+        "max": {
+          "x": 0,
+          "y": 0
+        },
+        "bIsValid": false
+      },
+      "bIsDynamicallyLoaded": false,
+      "resourceName": "None"
+    }
+  ],
+  "tail_sizes": [
+    {
+      "x": 33.92261507671781,
+      "y": 33.62241494329553
+    },
+    {
+      "x": 37.52501667778519,
+      "y": 42.32821881254169
+    },
+    {
+      "x": 32.121414276184126,
+      "y": 33.32221480987325
+    }
+  ],
+  "tail_offsets": [
+    {
+      "x": -19.5130086724483,
+      "y": 0
+    },
+    {
+      "x": -15.010006671114077,
+      "y": 0
+    },
+    {
+      "x": -10.807204803202135,
+      "y": 0
+    }
+  ],
+  "tail_tip_offsets": [
+    {
+      "x": -33.92261507671781,
+      "y": 0
+    },
+    {
+      "x": -30.170113408939294,
+      "y": 0
+    },
+    {
+      "x": -20.563709139426283,
+      "y": 0
+    }
+  ],
+  "tail_overlaps": [
+    8.405603735823883,
+    8.705803869246164,
+    8.705803869246164
+  ]
+}

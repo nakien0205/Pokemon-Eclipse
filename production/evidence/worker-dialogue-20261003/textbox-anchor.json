@@ -1,0 +1,8 @@
+{
+  "actor": "/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.BP_Worker_NPC_C_0",
+  "anchor": "/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.BP_Worker_NPC_C_0.TextboxAnchor",
+  "relative_location": "<Struct 'Vector' (0x0000012A12AC5B80) {x: 0.000000, y: 0.000000, z: 100.000000}>",
+  "world_location": "<Struct 'Vector' (0x0000012A0C9DD910) {x: 150.000000, y: -1400.000014, z: 425.750006}>",
+  "actor_transform_preserved": "<Struct 'Transform' (0x0000012A0801A460) {rotation: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}, translation: {x: 150.000000, y: -1400.000014, z: 348.000008}, scale3d: {x: 0.777500, y: 0.777500, z: 0.777500}}>",
+  "tag": "TextboxAnchor"
+}

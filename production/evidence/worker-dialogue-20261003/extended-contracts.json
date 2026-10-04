@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"returnValue\":\"{\\\"extended\\\": [{\\\"refPath\\\": \\\"/Game/Blueprints/Overworld/Dialogue/BP_PlayerConversationComponent.BP_PlayerConversationComponent\\\"}, {\\\"refPath\\\": \\\"/Game/Blueprints/Overworld/NPCs/BP_Worker_NPC.BP_Worker_NPC\\\"}, {\\\"refPath\\\": \\\"/Game/Blueprints/Overworld/Dialogue/BP_TextboxDebugComponent.BP_TextboxDebugComponent\\\"}]}\"}"
+    }
+  ]
+}

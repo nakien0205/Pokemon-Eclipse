@@ -1,0 +1,7 @@
+(fn ConfigureCarousel (Textures AppliedIndex)
+  (Variables|CarouselInput|SetTextboxTextures Textures)
+  (Variables|CarouselInput|SetAppliedVariantIndex AppliedIndex)
+  (bind count (Utilities|Array|Length Textures))
+  (if (> count 0)
+    (Variables|CarouselState|SetPreviewIndex (% (+ (% AppliedIndex count) count) count))
+    (CallFunction|RefreshPreviews)))

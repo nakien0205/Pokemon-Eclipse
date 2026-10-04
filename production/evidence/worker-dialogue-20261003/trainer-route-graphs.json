@@ -1,0 +1,15 @@
+{
+  "success": true,
+  "graphs": {
+    "/Game/Art/trainer/idle/BP_Trainer": {
+      "HandleNPCInteractInput": "(fn HandleNPCInteractInput ()\n  (bind _textboxdebug (Variables|Default|GetTextboxDebug))\n  (if (Class|BPTextboxDebugComponent|GetMenuOpen _textboxdebug)\n    (Class|WBPTextboxDebugMenu|ApplyPreview _textboxdebug)\n    (else\n      (Class|BPPlayerConversationComponent|Interact (Variables|Default|GetPlayerConversation)))))\n",
+      "HandleNPCAdvancePressed": "(fn HandleNPCAdvancePressed ()\n  (Class|BPPlayerConversationComponent|AdvancePressed (Variables|Default|GetPlayerConversation)))\n",
+      "HandleNPCAdvanceReleased": "(fn HandleNPCAdvanceReleased ()\n  (Class|BPPlayerConversationComponent|AdvanceReleased (Variables|Default|GetPlayerConversation)))\n",
+      "HandleTextboxDebugToggle": "(fn HandleTextboxDebugToggle ()\n  (Class|BPTextboxDebugComponent|ToggleMenu (Variables|Default|GetTextboxDebug)))\n",
+      "HandleTextboxDebugPrevious": "(fn HandleTextboxDebugPrevious ()\n  (Class|WBPTextboxDebugMenu|SelectPrevious (Variables|Default|GetTextboxDebug)))\n",
+      "HandleTextboxDebugNext": "(fn HandleTextboxDebugNext ()\n  (Class|WBPTextboxDebugMenu|SelectNext (Variables|Default|GetTextboxDebug)))\n",
+      "HandleTextboxDebugClose": "(fn HandleTextboxDebugClose ()\n  (Class|BPTextboxDebugComponent|CloseMenu (Variables|Default|GetTextboxDebug)))\n",
+      "InitializeMovementInput": "(fn InitializeMovementInput ()\n  (bind _returnvalue (PlayerController|LocalPlayerSubsystems|GetEnhancedInputLocalPlayerSubsystem (Utilities|Casting|CastToPlayerController (Pawn|GetController))))\n  (bind _asplayer_controller (Utilities|Casting|CastToPlayerController (Pawn|GetController)))\n  (Variables|Default|SetMovementInputController _asplayer_controller)\n  (Utilities|IsValid _returnvalue\n    (:\"Is Valid\"\n      (Input|AddMappingContext _returnvalue \"/Game/Art/trainer/idle/IMC_Player.IMC_Player\")\n      (Class|BPPlayerConversationComponent|InitializeConversationInput (Variables|Default|GetPlayerConversation)))))\n"
+    }
+  }
+}

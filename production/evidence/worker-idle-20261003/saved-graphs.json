@@ -1,0 +1,12 @@
+{
+  "compile_warnings_as_errors_passed": true,
+  "saved_and_reopened": true,
+  "graphs": {
+    "EventGraph": "(event EventBeginPlay\n  (Variables|IdleState|SetEyeClosingsSinceYawn 0)\n  (CallFunction|RestoreNeutral))\n\n(event OnFinishedPlaying(WorkerSprite)\n  (CallFunction|RestoreNeutral))\n\n(event Collision|EventActorBeginOverlap (OtherActor))\n\n(event EventTick (DeltaSeconds))\n",
+    "RestoreNeutral": "(fn RestoreNeutral ()\n  (bind _workersprite (Variables|Default|GetWorkerSprite))\n  (Components|Flipbook|Stop _workersprite)\n  (Sprite|SetFlipbook _workersprite (Variables|IdleAnimation|GetNeutralFlipbook))\n  (Utilities|Time|SetTimerbyFunctionName self \"PlayNextIdle\" (Math|Float|Max(Float) 0.1 (Variables|IdleAnimation|GetIdlePauseSeconds))))\n",
+    "PlayNextIdle": "(fn PlayNextIdle ()\n  (bind _workersprite (Variables|Default|GetWorkerSprite))\n  (if (>= (Variables|IdleState|GetEyeClosingsSinceYawn) (Math|Integer|Max(Integer) 1 (Variables|IdleAnimation|GetEyeClosingsBetweenYawns)))\n    (Variables|IdleState|SetEyeClosingsSinceYawn 0)\n    (Sprite|SetFlipbook _workersprite (Variables|IdleAnimation|GetYawnFlipbook))\n    (else\n      (Variables|IdleState|SetEyeClosingsSinceYawn (+ (Variables|IdleState|GetEyeClosingsSinceYawn) 1))\n      (Sprite|SetFlipbook _workersprite (Variables|IdleAnimation|GetSleepyCloseFlipbook))))\n  (Components|Flipbook|SetLooping _workersprite)\n  (Components|Flipbook|PlayFromStart _workersprite))\n",
+    "UserConstructionScript": "(fn ConstructionScript ()\n  (bind _workersprite (Variables|Default|GetWorkerSprite))\n  (Components|Flipbook|Stop _workersprite)\n  (Sprite|SetFlipbook _workersprite (Variables|IdleAnimation|GetNeutralFlipbook)))\n"
+  },
+  "saved_imported_packages": 57,
+  "unsaved_imported_packages": 0
+}

@@ -1,0 +1,99 @@
+{
+  "blender": "5.2.0 LTS",
+  "reopened": true,
+  "source_mesh_count": 75,
+  "exports": [
+    {
+      "name": "SM_StartTown_Observatory",
+      "parts": 69,
+      "vertices": 550,
+      "triangles": 824,
+      "uv_meshes": 69,
+      "zero_area_faces": 0
+    },
+    {
+      "name": "SM_StartTown_ObservatoryDome",
+      "parts": 2,
+      "vertices": 201,
+      "triangles": 346,
+      "uv_meshes": 2,
+      "zero_area_faces": 0
+    },
+    {
+      "name": "SM_StartTown_TelescopeMount",
+      "parts": 1,
+      "vertices": 32,
+      "triangles": 60,
+      "uv_meshes": 1,
+      "zero_area_faces": 0
+    },
+    {
+      "name": "SM_StartTown_TelescopeTube",
+      "parts": 2,
+      "vertices": 64,
+      "triangles": 120,
+      "uv_meshes": 2,
+      "zero_area_faces": 0
+    },
+    {
+      "name": "SM_StartTown_TelescopeLens",
+      "parts": 1,
+      "vertices": 32,
+      "triangles": 60,
+      "uv_meshes": 1,
+      "zero_area_faces": 0
+    }
+  ],
+  "fbx_roundtrip": [
+    {
+      "name": "SM_StartTown_Observatory",
+      "parts": 69,
+      "uv_meshes": 69,
+      "dimensions_m": [
+        13.01,
+        15.0,
+        7.05
+      ]
+    },
+    {
+      "name": "SM_StartTown_ObservatoryDome",
+      "parts": 2,
+      "uv_meshes": 2,
+      "dimensions_m": [
+        4.3,
+        4.3,
+        3.07
+      ]
+    },
+    {
+      "name": "SM_StartTown_TelescopeMount",
+      "parts": 1,
+      "uv_meshes": 1,
+      "dimensions_m": [
+        0.8,
+        0.8,
+        1.4
+      ]
+    },
+    {
+      "name": "SM_StartTown_TelescopeTube",
+      "parts": 2,
+      "uv_meshes": 2,
+      "dimensions_m": [
+        2.6905,
+        0.92,
+        2.6905
+      ]
+    },
+    {
+      "name": "SM_StartTown_TelescopeLens",
+      "parts": 1,
+      "uv_meshes": 1,
+      "dimensions_m": [
+        0.5622,
+        0.74,
+        0.5622
+      ]
+    }
+  ]
+}

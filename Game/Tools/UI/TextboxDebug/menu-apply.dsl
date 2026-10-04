@@ -1,0 +1,5 @@
+(fn ApplyPreview ()
+  (if (Utilities|Array|IsValidIndex :TargetArray (Variables|CarouselInput|GetTextboxTextures)
+      :IndexToTest (Variables|CarouselState|GetPreviewIndex))
+    (Variables|CarouselInput|SetAppliedVariantIndex (Variables|CarouselState|GetPreviewIndex))
+    (Default|CallOnVariantApplied :VariantIndex (Variables|CarouselState|GetPreviewIndex))))

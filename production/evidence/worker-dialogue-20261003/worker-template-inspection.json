@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"returnValue\":\"{\\\"template\\\": \\\"{\\\\\\\"messages\\\\\\\":[\\\\\\\"I was up late finishing some work. Now I can barely keep my eyes open.\\\\\\\",\\\\\\\"I thought a walk around StartTown would help, but this sunshine just makes me want to take another nap.\\\\\\\"],\\\\\\\"neutralFlipbooks\\\\\\\":[{\\\\\\\"refPath\\\\\\\":\\\\\\\"/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Neutral.FB_OfficeWorker_Front_Neutral\\\\\\\"},{\\\\\\\"refPath\\\\\\\":\\\\\\\"/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Back_Neutral.FB_OfficeWorker_Back_Neutral\\\\\\\"},{\\\\\\\"refPath\\\\\\\":\\\\\\\"/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Neutral.FB_OfficeWorker_Left_Neutral\\\\\\\"},{\\\\\\\"refPath\\\\\\\":\\\\\\\"/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Neutral.FB_OfficeWorker_Left_Neutral\\\\\\\"}],\\\\\\\"talkFlipbooks\\\\\\\":[{\\\\\\\"refPath\\\\\\\":\\\\\\\"/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Front_Talk.FB_OfficeWorker_Front_Talk\\\\\\\"},{\\\\\\\"refPath\\\\\\\":\\\\\\\"/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Back_Talk.FB_OfficeWorker_Back_Talk\\\\\\\"},{\\\\\\\"refPath\\\\\\\":\\\\\\\"/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Talk.FB_OfficeWorker_Left_Talk\\\\\\\"},{\\\\\\\"refPath\\\\\\\":\\\\\\\"/Game/Art/Characters/OfficeWorker/Flipbooks/FB_OfficeWorker_Left_Talk.FB_OfficeWorker_Left_Talk\\\\\\\"}]}\\\"}\"}"
+    }
+  ]
+}

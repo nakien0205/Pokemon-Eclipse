@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"returnValue\":\"{\\\"blueprint\\\": {\\\"refPath\\\": \\\"/Game/Blueprints/Overworld/Dialogue/BP_NPCDialogueComponent.BP_NPCDialogueComponent\\\"}, \\\"functions\\\": {\\\"InitializeDialogueSprite\\\": {\\\"refPath\\\": \\\"/Game/Blueprints/Overworld/Dialogue/BP_NPCDialogueComponent.BP_NPCDialogueComponent:InitializeDialogueSprite\\\"}, \\\"SetConversationActive\\\": {\\\"refPath\\\": \\\"/Game/Blueprints/Overworld/Dialogue/BP_NPCDialogueComponent.BP_NPCDialogueComponent:SetConversationActive\\\"}, \\\"SetMouthMoving\\\": {\\\"refPath\\\": \\\"/Game/Blueprints/Overworld/Dialogue/BP_NPCDialogueComponent.BP_NPCDialogueComponent:SetMouthMoving\\\"}, \\\"FacePlayer\\\": {\\\"refPath\\\": \\\"/Game/Blueprints/Overworld/Dialogue/BP_NPCDialogueComponent.BP_NPCDialogueComponent:FacePlayer\\\"}, \\\"ApplyDialoguePose\\\": {\\\"refPath\\\": \\\"/Game/Blueprints/Overworld/Dialogue/BP_NPCDialogueComponent.BP_NPCDialogueComponent:ApplyDialoguePose\\\"}}}\"}"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "report_name": "c-advance-graphs.json",
+  "blueprints": {
+    "/Game/Blueprints/Overworld/Dialogue/BP_PlayerConversationComponent": {
+      "Interact": "(fn Interact ()\n  (bind debug (Variables|ConversationState|GetTextboxDebug))\n  (if (not (Debug|GetMenuOpen :self debug))\n    (if (Variables|ConversationState|GetConversationActive)\n      (if (Speech|GetIsRevealing :self (Variables|ConversationState|GetDialogueWidget))\n        (Speech|RevealAll :self (Variables|ConversationState|GetDialogueWidget))\n        (NPC|SetMouthMoving :self (Variables|ConversationState|GetActiveNPC) :Moving false)\n        (else (CallFunction|AdvanceMessage)))\n      (else\n        (CallFunction|FindFacingNPC)\n        (Utilities|IsValid (Variables|ConversationState|GetCandidateNPC)\n          (:\"Is Valid\" (CallFunction|StartConversation))\n          (:\"Is Not Valid\"))))))\n"
+    }
+  }
+}

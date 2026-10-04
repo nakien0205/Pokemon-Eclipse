@@ -1,0 +1,11 @@
+{
+  "success": true,
+  "checks": [
+    "Both changed Blueprints compile with warnings treated as errors",
+    "All three full original neck/tails use the same uniform scale as their frame borders",
+    "Only the body repairs its stretching tail opening; the tail samples unchanged source pixels",
+    "Worker has one tagged TextboxAnchor at local Z 100; the owner's actor transform is preserved",
+    "Placement follows the anchor and original tail tip; text reveal still does not resize the box"
+  ],
+  "scope": "Saved editor assets and Graph structure; owner PIE pending"
+}

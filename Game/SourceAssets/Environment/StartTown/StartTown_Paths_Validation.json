@@ -1,0 +1,81 @@
+{
+  "blender": "5.2.0 LTS",
+  "reopened": true,
+  "source_mesh_count": 4,
+  "exports": [
+    {
+      "name": "SM_StartTown_PathCentral",
+      "parts": 1,
+      "vertices": 20,
+      "triangles": 24,
+      "uv_meshes": 1,
+      "zero_area_faces": 0
+    },
+    {
+      "name": "SM_StartTown_PathHomeLane",
+      "parts": 1,
+      "vertices": 28,
+      "triangles": 36,
+      "uv_meshes": 1,
+      "zero_area_faces": 0
+    },
+    {
+      "name": "SM_StartTown_PathRoute1",
+      "parts": 1,
+      "vertices": 24,
+      "triangles": 30,
+      "uv_meshes": 1,
+      "zero_area_faces": 0
+    },
+    {
+      "name": "SM_StartTown_PathRoute2",
+      "parts": 1,
+      "vertices": 24,
+      "triangles": 30,
+      "uv_meshes": 1,
+      "zero_area_faces": 0
+    }
+  ],
+  "fbx_roundtrip": [
+    {
+      "name": "SM_StartTown_PathCentral",
+      "parts": 1,
+      "uv_meshes": 1,
+      "dimensions_m": [
+        26.0,
+        4.3,
+        0.01
+      ]
+    },
+    {
+      "name": "SM_StartTown_PathHomeLane",
+      "parts": 1,
+      "uv_meshes": 1,
+      "dimensions_m": [
+        4.3,
+        46.0,
+        0.01
+      ]
+    },
+    {
+      "name": "SM_StartTown_PathRoute1",
+      "parts": 1,
+      "uv_meshes": 1,
+      "dimensions_m": [
+        19.8436,
+        27.2562,
+        0.01
+      ]
+    },
+    {
+      "name": "SM_StartTown_PathRoute2",
+      "parts": 1,
+      "uv_meshes": 1,
+      "dimensions_m": [
+        19.8436,
+        27.2562,
+        0.01
+      ]
+    }
+  ]
+}

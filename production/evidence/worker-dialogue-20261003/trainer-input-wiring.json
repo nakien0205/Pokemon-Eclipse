@@ -1,0 +1,25 @@
+{
+  "actions": {
+    "IA_NPCInteract": {
+      "Started": "HandleNPCInteractInput"
+    },
+    "IA_NPCAdvance": {
+      "Started": "HandleNPCAdvancePressed",
+      "Completed": "HandleNPCAdvanceReleased",
+      "Canceled": "HandleNPCAdvanceReleased"
+    },
+    "IA_TextboxDebug": {
+      "Started": "HandleTextboxDebugToggle"
+    },
+    "IA_TextboxPrevious": {
+      "Started": "HandleTextboxDebugPrevious"
+    },
+    "IA_TextboxNext": {
+      "Started": "HandleTextboxDebugNext"
+    },
+    "IA_TextboxClose": {
+      "Started": "HandleTextboxDebugClose"
+    }
+  },
+  "existing_move_event_preserved": true
+}

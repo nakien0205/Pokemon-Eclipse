@@ -1,0 +1,71 @@
+{
+  "regions": [
+    {
+      "variant": 1,
+      "kind": "Body",
+      "bounds": [
+        87,
+        162,
+        1586,
+        724
+      ],
+      "material": "/Game/UI/Overworld/Dialogue/Materials/MI_Textbox_1_Body.MI_Textbox_1_Body"
+    },
+    {
+      "variant": 1,
+      "kind": "Tail",
+      "bounds": [
+        715,
+        696,
+        828,
+        808
+      ],
+      "material": "/Game/UI/Overworld/Dialogue/Materials/MI_Textbox_1_Tail.MI_Textbox_1_Tail"
+    },
+    {
+      "variant": 2,
+      "kind": "Body",
+      "bounds": [
+        87,
+        162,
+        1586,
+        696
+      ],
+      "material": "/Game/UI/Overworld/Dialogue/Materials/MI_Textbox_2_Body.MI_Textbox_2_Body"
+    },
+    {
+      "variant": 2,
+      "kind": "Tail",
+      "bounds": [
+        724,
+        667,
+        849,
+        808
+      ],
+      "material": "/Game/UI/Overworld/Dialogue/Materials/MI_Textbox_2_Tail.MI_Textbox_2_Tail"
+    },
+    {
+      "variant": 3,
+      "kind": "Body",
+      "bounds": [
+        87,
+        162,
+        1586,
+        726
+      ],
+      "material": "/Game/UI/Overworld/Dialogue/Materials/MI_Textbox_3_Body.MI_Textbox_3_Body"
+    },
+    {
+      "variant": 3,
+      "kind": "Tail",
+      "bounds": [
+        747,
+        697,
+        854,
+        808
+      ],
+      "material": "/Game/UI/Overworld/Dialogue/Materials/MI_Textbox_3_Tail.MI_Textbox_3_Tail"
+    }
+  ],
+  "source_images_unchanged": true
+}

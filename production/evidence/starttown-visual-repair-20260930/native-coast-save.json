@@ -1,0 +1,7 @@
+{
+  "beach": "{\"overrideMaterials\":[{\"refPath\":\"/Game/Environment/StartTown/Beach/MI_StartTown_UnrealSand.MI_StartTown_UnrealSand\"}],\"staticMesh\":{\"refPath\":\"/Game/Environment/StartTown/Beach/SM_StartTown_BeachExtended.SM_StartTown_BeachExtended\"}}",
+  "dirty": {
+    "/Game/Maps/Overworld/StartTown": false,
+    "/Game/Environment/StartTown/Beach/MI_StartTown_UnrealSand": false
+  }
+}

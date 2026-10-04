@@ -1,0 +1,18 @@
+{
+  "success": true,
+  "packages": [
+    "/Game/UI/Overworld/Dialogue/WBP_NPCDialogue",
+    "/Game/UI/Overworld/Dialogue/Materials/M_TextboxRegion",
+    "/Game/Blueprints/Overworld/NPCs/BP_Worker_NPC",
+    "/Game/Maps/Overworld/StartTown",
+    "/Game/UI/Overworld/Dialogue/Materials/MI_Textbox_1_Body",
+    "/Game/UI/Overworld/Dialogue/Materials/MI_Textbox_1_Tail",
+    "/Game/UI/Overworld/Dialogue/Materials/MI_Textbox_2_Body",
+    "/Game/UI/Overworld/Dialogue/Materials/MI_Textbox_2_Tail",
+    "/Game/UI/Overworld/Dialogue/Materials/MI_Textbox_3_Body",
+    "/Game/UI/Overworld/Dialogue/Materials/MI_Textbox_3_Tail"
+  ],
+  "dirty": [],
+  "save_all_used": false,
+  "PIE": "not run"
+}

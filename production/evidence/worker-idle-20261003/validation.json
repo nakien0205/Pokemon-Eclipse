@@ -1,0 +1,94 @@
+{
+  "passed": true,
+  "scope": "Saved editor assets and placed actor; no PIE or runtime scheduling test",
+  "source_anchors_unchanged": true,
+  "clips": [
+    {
+      "view": "Front",
+      "action": "SleepyClose",
+      "holds": [
+        8,
+        2,
+        2,
+        12,
+        2,
+        8
+      ],
+      "seconds": 3.4000000953674316
+    },
+    {
+      "view": "Back",
+      "action": "SleepyClose",
+      "holds": [
+        8,
+        2,
+        2,
+        12,
+        2,
+        8
+      ],
+      "seconds": 3.4000000953674316
+    },
+    {
+      "view": "Left",
+      "action": "SleepyClose",
+      "holds": [
+        8,
+        2,
+        2,
+        12,
+        2,
+        8
+      ],
+      "seconds": 3.4000000953674316
+    },
+    {
+      "view": "Front",
+      "action": "Yawn",
+      "holds": [
+        6,
+        2,
+        3,
+        9,
+        3,
+        6
+      ],
+      "seconds": 2.9000000953674316
+    },
+    {
+      "view": "Back",
+      "action": "Yawn",
+      "holds": [
+        6,
+        2,
+        3,
+        9,
+        3,
+        6
+      ],
+      "seconds": 2.9000000953674316
+    },
+    {
+      "view": "Left",
+      "action": "Yawn",
+      "holds": [
+        6,
+        2,
+        3,
+        9,
+        3,
+        6
+      ],
+      "seconds": 2.9000000953674316
+    }
+  ],
+  "actor": "/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.BP_Worker_NPC_C_0",
+  "position": {
+    "x": 150.0,
+    "y": -1400.000014337021,
+    "z": 378.0000078337549
+  },
+  "sprite_scale": 3.2,
+  "idle_pause_seconds": 3.0,
+  "eye_closings_between_yawns": 3
+}
