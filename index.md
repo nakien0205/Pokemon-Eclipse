@@ -4,11 +4,8 @@
 >
 > **Do not recursively read the repo.** Identify the subsystem here, then inspect only the files needed for the task.
 
-## Must read files
-
-1. `AGENTS.md` — Codex rules.
-2. `production/session-state/active.md` — current project state.
-3. This index.
+> Startup context is `AGENTS.md` (via `CLAUDE.md` for Claude) plus
+> `production/session-state/active.md`. Read this index only to locate things.
 
 ## Unreal project
 
@@ -52,6 +49,8 @@ For StartTown overworld work:
 - `docs/editor-guides/overworld/starttown-camera.md` — independent placed camera and its editor settings.
 - `docs/editor-guides/overworld/starttown-movement.md` — continuous ground movement, editable walk/run and flipbook settings, non-PIE checks, and owner PIE checklist.
 - `Game/Tools/Overworld/blueprints/` — bounded Blueprint graph source.
+- `Game/Content/Blueprints/Overworld/README.md` — index of overworld Blueprints (player, NPCs, dialogue, camera).
+- `Game/Tools/Characters/README.md` — index of per-character import and editing tools.
 
 Do not broadly scan `.uasset` or `.umap` files.
 
@@ -97,8 +96,8 @@ Use `production/session-state/active.md` to identify the current milestone and a
 - `docs/asset-pipeline/asset-creation.md` — current Blender-source asset-creation contract.
 - `docs/asset-pipeline/character-sprites.md` — owner-approved character sprite
   source folder and first NPC completion record.
-- `Game/Tools/Characters/OfficeWorker/README.md` — worker idle Blueprint,
-  editable settings, import tools and owner PIE expectation.
+- `docs/asset-pipeline/sprite-creation.md` — character sprite creation workflow,
+  owner-supplied view references and native 64x64 pixel consistency rules.
 - `docs/engineering/unreal/` — version-pinned Unreal references.
 - other `docs/*.md` — handoffs, detailed records, and historical evidence.
 
@@ -117,21 +116,14 @@ Only read QA, gate, or epic records when the task depends on them.
 
 ## Codex and workflow
 
+- `Game/Tools/Validation/Invoke-Validation.ps1` — one-command build + headless Automation + `index.json` summary.
+- `.claude/` — Claude settings and hooks (`hooks/claude-hooks.ps1`).
 - `.codex/` — Codex config, hooks, MCP setup, and skills.
-- `AGENTS.md` — Codex repository rules.
-- `workflow-guide.md` — workflow routing.
+- `AGENTS.md` — shared agent rules (Codex and Claude); detail in `workflow-guide.md`.
+- `workflow-guide.md` — detailed workflow rules behind `AGENTS.md`.
 - `README.md` — project overview.
-- `CLAUDE.md` — Claude-oriented guidance.
+- `CLAUDE.md` — imports `AGENTS.md` plus Claude-only notes.
 - `UE.md` — project-specific Unreal reference.
 
 Do not automatically load all root guidance or `.codex` files.
 
-## Agent routing rules
-
-1. Never recursively read the whole repository.
-2. Start with current state and this index.
-3. Search inside the owning subsystem before opening files.
-4. Read only relevant plans, design docs, ADRs, and tests.
-5. Prefer editable source data over generated/imported assets.
-6. Do not scan sprite trees, binary Unreal assets, historical gates, or unrelated docs by default.
-7. Expand context only when the current evidence is insufficient.

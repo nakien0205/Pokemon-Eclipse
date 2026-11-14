@@ -99,6 +99,10 @@ switch ($Mode) {
         if (Test-Path -LiteralPath $statePath) {
             $lineCount = @(Get-Content -LiteralPath $statePath -Encoding UTF8).Count
             Write-Output "Active state: production/session-state/active.md ($lineCount lines). Read it before continuing ongoing work."
+            $stateBytes = (Get-Item -LiteralPath $statePath).Length
+            if ($stateBytes -gt 5000) {
+                Write-Output "WARNING: active.md is $stateBytes bytes (target ~3-5 KB). Move finished detail to production/session-state/history/ before adding more."
+            }
             Write-Output "Preview:"
             Get-Content -LiteralPath $statePath -Encoding UTF8 -TotalCount 18
         }

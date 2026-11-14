@@ -1,0 +1,4 @@
+interface:
+  display_name: "Solarus Implementation Draft"
+  short_description: "Draft prototype or production Solarus implementations"
+  default_prompt: "Use $solarus-implementation-draft to create a bounded Pokemon Solarus implementation draft in the mode I specify."

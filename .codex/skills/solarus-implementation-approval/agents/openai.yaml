@@ -1,0 +1,4 @@
+interface:
+  display_name: "Solarus Implementation Approval"
+  short_description: "Independently audit prototype or production drafts"
+  default_prompt: "Use $solarus-implementation-approval in my selected mode to independently audit this draft and return APPROVE, REVISE, or BLOCK."

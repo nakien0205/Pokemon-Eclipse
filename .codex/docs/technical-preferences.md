@@ -1,19 +1,13 @@
 # Technical Preferences
 
-<!-- Populated by /setup-engine. Updated as the user makes decisions throughout development. -->
-<!-- All agents reference this file for project-specific standards and conventions. -->
-
 ## Engine & Language
 
 - **Engine**: Unreal Engine 5.8.1 (changelist 56057345)
-- **Language**: C++ (primary), Blueprint (gameplay prototyping)
+- **Language**: Blueprint Graph is the default for new behavior; C++ when Graph is insufficient. Existing C++ systems (BattleEngine) are stable libraries
 - **Rendering**: Use ordinary UE 5.8 defaults until measured needs justify changes; no advanced rendering architecture is approved for the first battle
 - **Physics**: No dedicated physics system is required for the first battle; use only basic engine collision if the design calls for it
 
 ## Input & Platform
-
-<!-- Written by /setup-engine. Read by /ux-design, /ux-review, /test-setup, /team-ui, and /dev-story -->
-<!-- to scope interaction specs, test helpers, and implementation to the correct input methods. -->
 
 - **Target Platforms**: Windows PC only
 - **Input Methods**: Keyboard only for the current prototype; no mouse or touch gameplay
@@ -40,54 +34,54 @@
 
 ## Testing
 
-- **Framework**: Unreal Automation Testing Framework after the real project is approved
+- **Framework**: Unreal Automation; native tests in `Game/Source/PokemonSolarus/Private/Tests/`, named `PokemonSolarus.<Area>.<Feature>...`
 - **Minimum Coverage**: [TO BE CONFIGURED after the battle architecture exists]
 - **Required Tests**: Battle formulas, turn order, accuracy, fainting, input resolution, and a complete two-Pokémon battle flow; networking is not applicable
 
 ## Forbidden Patterns
 
-<!-- Add patterns that should never appear in this project's codebase -->
 - [None configured yet — add as architectural decisions are made]
 
 ## Allowed Libraries / Addons
 
-<!-- Add approved third-party dependencies here -->
 - [None configured yet — add as dependencies are approved]
 
 ## Architecture Decisions Log
 
-<!-- Quick reference linking to full ADRs in docs/architecture/ -->
-- [No ADRs yet — use /architecture-decision-production to create one]
+Full ADRs in `docs/architecture/adr/`; create new ones with `/architecture-decision-prototype`.
 
-## First-Battle Scope Boundary
+- ADR-0001 — data-driven battle runtime and fail-closed HUD
+- ADR-0002 — battle encounter runtime authority and atomic resolution commit
+- ADR-0003 — bounded uniform singles opponent policy (partly superseded by ADR-0005)
+- ADR-0004 — four-move selector presentation composition
+- ADR-0005 — bounded strategic singles opponent policy
+
+## First-Battle Scope Boundary (historical)
+
+The first battle is built (Battle Steps 1–7 accepted). The current milestone and
+its scope are in `production/session-state/active.md`; the list below remains
+the default exclusion set unless the user expands scope.
 
 - Build one polished, single-player battle between two Pokémon.
 - Include a simple 3D arena, one fixed camera, two animated 2D Pokémon,
   four damaging moves per Pokemon, nature and Ability behavior, Fight, Bag,
   Pokemon, and Run flows, one Hyper Potion, one unavailable Revive, HP display,
   small reusable effects, and placeholder audio.
-- Do not introduce GAS, replication, multiplayer, full CommonUI architecture,
-  advanced rendering, overworld systems, a general Bag/Registered Items system,
+- Do not introduce GAS, replication/multiplayer (planned later), full CommonUI
+  architecture, advanced rendering, a general Bag/Registered Items system,
   saving, quests, or unrelated Unreal subsystems without separate approval.
-- Do not create the real `.uproject` without separate user approval.
+  Overworld work is limited to the StartTown scope in `active.md`.
 
 ## Engine Specialists
-
-<!-- Written by /setup-engine when engine is configured. -->
-<!-- Read by /code-review, /architecture-decision-production, /architecture-review-production, and team skills -->
-<!-- to know which specialist to spawn for engine-specific validation. -->
 
 - **Primary**: unreal-specialist
 - **Language/Code Specialist**: unreal-specialist (C++) or ue-blueprint-specialist (Blueprint graphs)
 - **Shader Specialist**: unreal-specialist (materials and shaders; no dedicated shader specialist)
 - **UI Specialist**: ue-umg-specialist (basic UMG for the first battle)
-- **Additional Specialists**: ue-gas-specialist and ue-replication-specialist exist but are outside the first-battle scope
-- **Routing Notes**: Read `UE.md` and the UE 5.8.1 reference before advice. Use the primary specialist for broad engine and C++ decisions, Blueprint specialist for the BP/C++ boundary, and UMG specialist for the battle UI. Do not route to GAS or replication unless the user separately expands scope.
+- **Additional Specialists**: ue-replication-specialist and network-programmer exist for future multiplayer but are outside the first-battle scope
+- **Routing Notes**: Read `UE.md` and the UE 5.8.1 reference before advice. Use the primary specialist for broad engine and C++ decisions, Blueprint specialist for the BP/C++ boundary, and UMG specialist for battle and overworld UI code-behind. Do not route to GAS or replication unless the user separately expands scope.
 
 ### File Extension Routing
-
-<!-- Skills use this table to select the right specialist per file type. -->
-<!-- If a row says [TO BE CONFIGURED], fall back to Primary for that file type. -->
 
 | File Extension / Type | Specialist to Spawn |
 |-----------------------|---------------------|

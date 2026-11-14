@@ -17,39 +17,9 @@ production/session-logs/
 
 expansions/
 
-# === Project-local tooling and generated folders ===
-.codex/
-
-# Keep the small, repository-owned Codex contract durable. The generic local
-# agent/skill library remains ignored.
-!.codex/
-.codex/*
-!.codex/config.toml
-!.codex/hooks.json
-!.codex/hooks/
-.codex/hooks/*
-!.codex/hooks/project-hooks.ps1
-!.codex/docs/
-.codex/docs/*
-!.codex/docs/hooks-reference.md
-!.codex/docs/hooks-reference/
-.codex/docs/hooks-reference/*
-!.codex/docs/hooks-reference/hook-input-schemas.md
-
-# Durable architecture-skill variants and their direct routing documents.
-!.codex/skills/
-.codex/skills/*
-!.codex/skills/architecture-decision-prototype/
-!.codex/skills/architecture-review-prototype/
-!.codex/skills/architecture-decision-production/
-!.codex/skills/architecture-review-production/
-!.codex/docs/workflow-catalog.yaml
-!.codex/docs/technical-preferences.md
-!.codex/docs/skills-reference.md
-!.codex/docs/director-gates.md
-!.codex/docs/quick-start.md
-!.codex/docs/coordination-rules.md
-CCGS Skill Testing Framework/
+# === Agent setup ===
+# .codex/ (Codex and Claude agents, skills, rules, docs, hooks) is
+# repository-owned and tracked.
 
 # === Python ===
 __pycache__/

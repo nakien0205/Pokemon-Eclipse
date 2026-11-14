@@ -2,8 +2,9 @@
 
 ## Purpose
 
-This file routes project work without turning every change into a production
-process.
+This is the detailed rulebook behind `AGENTS.md`. It routes project work
+without turning every change into a production process. Read only the section
+a task depends on.
 
 It does not authorize edits, assets, Git operations, or future roadmap work.
 
@@ -60,7 +61,9 @@ Do not begin by reading the entire repository.
 
 Start with:
 
-`AGENTS.md -> active.md -> index.md -> current authority -> relevant code/tests`
+`AGENTS.md -> active.md -> current authority -> relevant code/tests`
+
+Use `index.md` (and folder index READMEs) only to locate files.
 
 Search before opening broad directories.
 
@@ -68,6 +71,37 @@ Follow links only when they can materially affect the current task.
 
 Historical reports, old plans, evidence roots, unrelated GDDs, and unrelated
 Battle subsystems are not default reading.
+
+---
+
+# Universal Independence Rule
+
+Independence is the project default. Anything that can have its own
+responsibility, lifecycle, state, data, asset, transform, styling, timing,
+configuration, or owner without breaking a required contract must be kept
+independent. Do not bundle separate concerns merely for implementation
+convenience.
+
+This applies universally to code, data, assets, Unreal actors and components,
+Blueprints, widgets, materials, effects, audio, tests, tools, and documentation.
+Each independent concern must have a precise name, a clear owner, and an
+appropriate authoring or editing surface. Independent player-visible objects
+must be separately selectable, previewable, and editable, with their own
+assets and presentation settings.
+
+Orchestrators may reference and sequence independent concerns, but must not
+become the owner of their unrelated state or presentation. Runtime composition
+or temporary attachment is allowed when required by a functional relationship;
+it must preserve each concern's independent authoring, identity, scale,
+rotation, placement, lifecycle, and cleanup. Runtime coupling must not silently
+inherit unrelated values from the object it is attached to.
+
+Keep parts together only when they are genuinely inseparable: splitting them
+would break a required functional contract, atomic transaction, lifecycle
+guarantee, or authoring workflow. Before introducing such coupling, document
+the concrete dependency and obtain a task-specific owner exception when the
+coupling affects otherwise independent concerns. This rule does not authorize
+unrelated legacy refactoring outside the current task.
 
 ---
 
@@ -100,8 +134,8 @@ Do not run another design workflow to reconsider settled decisions.
 If one small behavior remains unclear, resolve only that behavior through a
 small decision or `/quick-design`.
 
-Use `/design-system` only when a genuinely new major system lacks an accepted
-design.
+Write a full GDD in `design/gdd/` only when a genuinely new major system lacks
+an accepted design.
 
 ## 3. Implement
 
@@ -128,7 +162,7 @@ Typical PLAYABLE validation is:
 * relevant focused automated tests;
 * one normal Editor build when C++ changed;
 * Blueprint/widget compilation when relevant;
-* actual PIE testing for player-facing behavior.
+* the exact PIE test expectation for the user (the agent never runs PIE).
 
 Do not automatically run the complete Battle suite.
 
@@ -136,7 +170,9 @@ Do not automatically run the complete Battle suite.
 
 A player-facing feature is not complete merely because native tests pass.
 
-Verify the intended interaction in Unreal.
+The user runs and accepts PIE. The agent never launches, controls, or
+inspects PIE; it hands over setup, actions, expected result, failure
+conditions, and evidence to report, then waits.
 
 The user owns visual judgment.
 
@@ -201,7 +237,7 @@ Production rigor is appropriate for examples such as:
 
 # Architecture Decisions
 
-Use `/architecture-decision` only when:
+Use `/architecture-decision-prototype` only when:
 
 1. the current accepted design explicitly requires an ADR; or
 2. the current task changes a fundamental architecture boundary.
@@ -352,11 +388,13 @@ For current Battle development:
 4. Treat the existing BattleEngine and completed mechanics as a stable
    foundation.
 5. Change shared Battle core only when the active milestone proves a concrete
-   gap.
+   gap, preserving authoritative state, transactional RNG ownership,
+   event/replay ordering, and stale-identity guarantees unless the approved
+   design changes them.
 6. Preserve generic runtime behavior; do not add species-, move-, or
    showcase-specific branches.
 7. Validate the changed path.
-8. Prove the result in PIE.
+8. Hand the PIE test expectation to the user.
 9. Stop when the active milestone is playable.
 
 Do not automatically:
@@ -380,8 +418,8 @@ unless the current task explicitly requires one of them.
 | -------------------------------------- | ----------------------------------------------- |
 | Approved playable feature              | Default PLAYABLE path                           |
 | One small unresolved behavior          | `/quick-design`                                 |
-| Large undesigned system                | `/design-system`                                |
-| Genuine architecture trigger           | `/architecture-decision`                        |
+| Large undesigned system                | Full GDD in `design/gdd/`                       |
+| Genuine architecture trigger           | `/architecture-decision-prototype`              |
 | Reproducible bug                       | `/bug-report` then minimal PLAYABLE fix         |
 | Live Unreal asset/Blueprint inspection | `/unreal-engine-mcp-codex`                      |
 | Major milestone review                 | One bounded review after the playable milestone |
@@ -485,7 +523,7 @@ A PLAYABLE task is complete when:
 1. the approved current outcome works;
 2. relevant focused tests pass;
 3. the necessary build succeeds;
-4. required PIE behavior is verified;
+4. the user has verified required PIE behavior;
 5. no concrete current blocker remains.
 
 Then stop.

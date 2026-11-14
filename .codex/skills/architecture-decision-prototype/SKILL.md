@@ -244,9 +244,8 @@ registry.
 Do not update GDDs, stories, session state, acceptance status, or Git state
 unless the user explicitly includes them.
 
-Recommended next step: run
-`/architecture-review-prototype single-adr [path]`. A fresh independent
-session is optional for ordinary playable work and required only when a current
+Recommended next step: ask the user to review the ADR. A fresh independent
+review session is optional for ordinary playable work and required only when a current
 authority or genuine production risk says so.
 
 Stop after the requested decision and its proportionate review are complete.
