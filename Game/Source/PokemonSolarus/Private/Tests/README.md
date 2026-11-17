@@ -66,7 +66,11 @@ Double battle to prove spread moves roll each target's secondary separately
 (`Turns`, for two-turn moves), resolve the last end of turn (`bResolveLastEndTurn`, for
 residual damage such as partial trapping), and seed the player's major status
 (`PlayerStatus`, with its triggers). Batch 14 rows live in `MoveBehavior.RecoilDrainTrap`,
-`MoveBehavior.ProtectAndSelfStats`, and `MoveBehavior.TwoTurnAndSpread`. On failure the
+`MoveBehavior.ProtectAndSelfStats`, and `MoveBehavior.TwoTurnAndSpread`. A single-battle
+row can also force several secondary draws in order (`Dice.SecondaryDraws`) and give the
+opponent a benched Snorlax for forced switches (`bOpponentReserve`). Batch 15 rows live in
+`MoveBehavior.SecondariesAndSelfDrops`, `MoveBehavior.ReachRechargeSwitch`, and
+`MoveBehavior.StatusStatsAndSpread`. On failure the
 test logs the run's event list. When a move batch lands, add rows here instead of asking the owner
 for a mechanics PIE check; the owner's PIE pass then only covers presentation.
 

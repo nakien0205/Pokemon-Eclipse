@@ -235,6 +235,28 @@ Project Pokémon refused automated retrieval (HTTP 403) on 2026-11-17, so the
 eight descriptions are the PokeAPI `move_flavor_text` rows for USUM, with line
 breaks stored as CRLF like earlier rows.
 
+### National Dex 051–150 Part 2, Batch 15
+
+Batch 15 adds 26 moves built only from shapes the runtime already executes; no engine
+change was needed. Two independent secondaries: Fire Fang, Ice Fang, Thunder Fang (10%
+status, then a separate 10% flinch). Secondaries: Flame Wheel (10% burn, `ThawsUser`),
+Nuzzle (100% paralysis), Low Sweep (100% Speed -1), Moonblast (30% Sp. Atk -1), and
+Hurricane (30% confusion). Certain self drops after the hit, like Close Combat:
+Superpower, Hammer Arm, Leaf Storm. All-opponent spread: Hyper Voice (sound), Powder
+Snow (10% freeze per target), String Shot (Speed -2). Airborne reach: Gust (Twister's
+reach and double-power pair), Sky Uppercut (reach only), Hurricane (Thunder's reach and
+rain/sun accuracy flags). Giga Impact appends Hyper Beam's `Recharge`; Whirlpool traps
+like Wrap (its Dive doubling waits for Dive). Status stat moves: Eerie Impulse, Play
+Nice (always hits, ignores Protect), Tickle, Hone Claws, Quiver Dance, Work Up, Shell
+Smash. Whirlwind copies Roar's `Switch` descriptor.
+
+Rows are pinned by canonical-JSON SHA-256 (`DEX_PART2_EXISTING_SHAPES`). The source
+now has 305 moves and 303 presentations. The 100 in-range learnsets reference 403 move
+IDs: 135 remain undefined (134 without Ally Switch); 158 IDs remain undefined across all
+learnsets. `dex_part2_existing_shapes` imports exactly `moves` and
+`move_presentations`; `dex_051_150_part2_batch15_provenance.json` records the PokeAPI
+pins, mapping rules, and every row.
+
 ### National Dex 051–150 Part 2, Batch 14
 
 Batch 14 adds 20 moves built only from descriptors the runtime already executes; no
@@ -387,8 +409,10 @@ Recoil 1/4 and 1/3, the trap ailment to a certain `Condition.PartialTrap`, freez
 `Condition.Freeze`, the `defrost` flag to `ThawsUser`, and all-opponent (target 11) and
 all-adjacent (target 9) spread moves with per-target secondaries, and skips field,
 multi-stat, spread drain, and unsupported moves with the reason. Protect clones and
-two-turn moves still need hand mapping. It writes nothing under `Initial/`; review the
-rows before appending them. Batches 11 to 14 were produced with it.
+two-turn moves still need hand mapping, as do certain self drops (PokeAPI stores them
+as 100% stat chances), airborne-reach flags, Recharge, and force-switch moves. It writes
+nothing under `Initial/`; review the rows before appending them. Batches 11 to 15 were
+produced with it.
 
 ### `Battle/import_initial_battle_data.py`
 
@@ -467,6 +491,10 @@ moves
 move_presentations
 
 National Dex 51-150 Part 2 descriptor-reuse import profile (`dex_part2_descriptor_reuse`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 existing-shapes import profile (`dex_part2_existing_shapes`):
 moves
 move_presentations
 

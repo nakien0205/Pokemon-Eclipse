@@ -46,7 +46,7 @@ class DexPart2DirectDamageTests(unittest.TestCase):
     def test_exact_rows_text_and_retained_baseline(self):
         result = self.validate()
         self.assertTrue(result.is_valid, result.diagnostics)
-        self.assertEqual((279, 277), (result.counts["moves"], result.counts["move_presentations"]))
+        self.assertEqual((305, 303), (result.counts["moves"], result.counts["move_presentations"]))
         self.assertEqual(("moves", "move_presentations"), result.import_families)
         self.assertEqual(result.import_families, tuple(self.provenance["import_families"]))
         ids = [entry["move_id"] for entry in self.provenance["moves"]]

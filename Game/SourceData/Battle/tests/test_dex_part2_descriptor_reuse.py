@@ -48,7 +48,7 @@ class DexPart2DescriptorReuseTests(unittest.TestCase):
             self.documents, self.raw, validation.DEX_PART2_DESCRIPTOR_REUSE_IMPORT_FAMILIES)
         self.assertTrue(result.is_valid, result.diagnostics)
         self.assertEqual(tuple(self.provenance["import_families"]), result.import_families)
-        self.assertEqual((279, 277), (result.counts["moves"], result.counts["move_presentations"]))
+        self.assertEqual((305, 303), (result.counts["moves"], result.counts["move_presentations"]))
         entries = self.provenance["moves"]
         ids = [entry["move_id"] for entry in entries]
         self.assertEqual(20, len(ids))
@@ -66,8 +66,10 @@ class DexPart2DescriptorReuseTests(unittest.TestCase):
             boundary = raw.index(b'  {\n    "Name": "Move.BraveBird"')
             self.assertEqual(self.provenance["retained_baseline_sha256"][family],
                              hashlib.sha256(raw[:boundary - 2] + b"\n]\n").hexdigest().upper())
-            self.assertEqual(self.provenance["result_source_sha256"][family],
-                             hashlib.sha256(raw).hexdigest().upper())
+            # Later batches append rows; Batch 14's result ends where Batch 15 begins.
+            next_batch = raw.index(b'  {\n    "Name": "Move.FireFang"')
+            self.assertEqual(self.provenance["result_source_sha256"][family], hashlib.sha256(
+                raw[:next_batch - 2] + b"\n]\n").hexdigest().upper())
 
     def test_recoil_drain_and_thaw(self):
         for move_id in ("Move.BraveBird", "Move.WoodHammer", "Move.FlareBlitz"):
@@ -138,7 +140,8 @@ class DexPart2DescriptorReuseTests(unittest.TestCase):
 
         learnsets = self.documents["move_learnsets"]
         in_range = referenced(row for row in learnsets if row["SpeciesFormId"] in dex_ids)
-        self.assertEqual((153, 184), (len(in_range - defined), len(referenced(learnsets) - defined)))
+        # Live gap after Batch 15; the provenance keeps the gap Batch 14 left.
+        self.assertEqual((135, 158), (len(in_range - defined), len(referenced(learnsets) - defined)))
         expected = self.provenance["expected_counts"]
         self.assertEqual((expected["range_undefined_move_ids"], expected["all_undefined_move_ids"]),
                          (153, 184))

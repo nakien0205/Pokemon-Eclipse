@@ -1,6 +1,6 @@
 # Handoff: Battle engine toward USUM — move batches
 
-**Written:** 2026-11-17, updated after Batch 14 for Batch 15. Read this, `active.md`,
+**Written:** 2026-11-17, updated after Batch 15 for Batch 16. Read this, `active.md`,
 and the memory notes, then continue from **Next**.
 
 ## Owner decisions (settled; do not reopen)
@@ -25,17 +25,18 @@ and the memory notes, then continue from **Next**.
 | 12 | 15 high-critical-hit moves + new `HighCriticalRatio` flag (stage +1, 1/8) | Owner-accepted (automated checks) |
 | 13 | 11 spread moves with per-target secondaries + Discharge fixed to all-adjacent (data only) | Owner-accepted (automated checks) |
 | 14 | 20 moves on existing descriptors: 1/3 recoil, 3/4 drain, trapping, Detect, self boosts, two-turn, spread (data only) | Owner-accepted (automated checks) |
+| 15 | 26 moves on existing shapes: Fang moves, self drops, spread, airborne reach, Giga Impact, Whirlpool, Whirlwind, status stat moves (data only, profile `dex_part2_existing_shapes`) | Owner-accepted (automated checks) |
 
-- Source catalog: 279 moves, 277 presentations. Undefined learnset moves:
-  153 of 403 in the Dex 051–150 range, 184 across all learnsets.
-- Battle Automation: 540 of 560 pass. The 20 failures predate this work (listed
-  in `active.md` → Known issues).
-- Python tooling tests: 116 of 118 pass. Two failures in
+- Source catalog: 305 moves, 303 presentations. Undefined learnset moves:
+  135 of 403 in the Dex 051–150 range, 158 across all learnsets.
+- Battle Automation: 543 of 563 pass (MoveBehavior 13/13). The 20 failures predate
+  this work (listed in `active.md` → Known issues).
+- Python tooling tests: 124 of 126 pass. Two failures in
   `tests/test_dex_part2_single_stat_stages.py` predate this work (stale 132/80 pins).
 - Batches 9-11 are committed on `battle/usum-moves-batch9-11` (main checkout);
-  Batches 12-13 are committed on `claude/battle-usum-moves-next-ba50e9` (worktree
-  `.claude/worktrees/battle-usum-moves-next-ba50e9`), and Batch 14 is committed on the
-  same branch. Continue on that branch.
+  Batches 12-14 are committed on `claude/battle-usum-moves-next-ba50e9` (worktree
+  `.claude/worktrees/battle-usum-moves-next-ba50e9`). Batch 15 is in that worktree,
+  **uncommitted** (commit only when the owner asks). Continue on that branch.
   The main checkout also holds unrelated owner/Codex changes (UI feedback files,
   overworld assets); leave them alone.
 
@@ -105,53 +106,72 @@ and the memory notes, then continue from **Next**.
 - Battle text has no "Hit N times!" message for multi-hit moves (a presentation gap).
 - The opponent AI scores direct-damage moves with stand-in power (see
   `GetDirectDamageScoringPower` in `BattleOpponentStrategicSelector.cpp`).
+- `Initial/moves.json` is not one `json.dumps` format: older rows differ. Append new
+  rows per row (2-space indent, scalar lists such as `Flags` inline as `["A", "B"]`)
+  after the final `}`; first assert the last batch's rows re-serialize byte for byte.
+- The default `MoveBehavior` opponent move is Harden, which raises Defense: a scenario
+  checking the target's Defense, or physical damage after a slower user, must give the
+  opponent a stage-neutral move (Tackle).
+- Doubled power is not doubled damage (the formula's +2 and modifier rounding do not
+  double): Gust against Bounce lands at 1.75x-2x of plain damage, not 2x +/-1.
+- `MoveBehavior` single rows can force several secondary draws in order
+  (`Dice.SecondaryDraws`) and bench a Snorlax for the opponent (`bOpponentReserve`).
+- `BattleMoveBehaviorScenarioTests.cpp` is at 1,793 lines (organization decision for
+  Batch 15: one behavior family sharing one harness, kept whole under the 2,000-line
+  guardrail). Before adding Batch 16 rows, move the harness (`FScenario`, `TryRun`,
+  `Check`, the spread helpers) into a private support header/source and put new rows in
+  their own test file, per `docs/engineering/code-file-organization.md`.
+- Recharge does not change the decision request: the recharging user still picks its
+  move, and the action is denied at action start, so a two-turn scenario covers it.
 
-## Next: Batch 15
+## Next: Batch 16
 
-Batch 14 is accepted. Batch 15 is not chosen yet: propose it to the owner with a
-recommendation and multiple-choice options before building.
+Batch 15 is accepted. Batch 16 is not chosen yet: propose it to the owner with
+a recommendation and multiple-choice options before building.
 
-**Recommended Batch 15: one more data-only batch (26 moves).** 184 learnset moves are
-undefined (153 in the Dex 051–150 range). A classification of all 184 by PokeAPI meta
-category found these 26 buildable from descriptors and flags already in the catalog. The
-generator produced rows for all 26 with no skips; the hand mapping listed is still needed.
+**Batch 15 facts checked (USUM):** Gust doubles and Sky Uppercut and Hurricane reach
+against Fly and Bounce users (both use `Condition.FlySemiInvulnerable`); Whirlpool's
+Dive doubling and Hurricane/Gust against Sky Drop wait for those moves (recorded as
+`deferred` in the provenance); `RainAlwaysHitsSunAccuracyFifty` accepts Hurricane
+(accuracy 70, proven in rain and sun). Whirlwind and Play Nice ignore Protect.
 
-| Group | Moves | Shape to reuse / hand mapping |
+**Recommended Batch 16: the last data-only sweep (8 moves), each with a behavior row.**
+A reclassification of the 158 undefined moves by PokeAPI effect found only these that
+may need no engine change. Every one must be proven by a `MoveBehavior` row; if a row
+fails because the engine lacks the path, drop that move to the engine list instead of
+patching the engine inside a data batch.
+
+| Moves (learnsets) | Shape to reuse | Check |
 |---|---|---|
-| Two secondaries | Fire Fang, Ice Fang, Thunder Fang (10% status + 10% flinch) | Generator output as is; add a MoveBehavior row proving the two rolls are independent |
-| Status secondary | Flame Wheel (10% burn, `ThawsUser`), Nuzzle (100% paralysis) | Generator output as is |
-| Target stat secondary | Low Sweep (100% Speed -1), Moonblast (30% Sp. Atk -1) | Generator output as is (Mud Shot shape) |
-| Certain self drop | Superpower (Atk/Def -1), Hammer Arm (Speed -1), Leaf Storm (Sp. Atk -2) | Generator writes 100/100 chances; hand-map to certain 1/1 like Close Combat (not a secondary in Gen VII) |
-| Spread | Hyper Voice (sound), Powder Snow (10% freeze), String Shot (status, Speed -2) | Generator output as is (Batch 13/14 shape) |
-| Airborne reach | Gust (+ doubling pair, like Twister), Sky Uppercut (reach only), Hurricane (Thunder's reach + weather-accuracy flags, 30% confusion) | Add the flags by hand |
-| Recharge | Giga Impact | Append Hyper Beam's `Recharge` descriptor |
-| Trap | Whirlpool | Generator output as is (Batch 14 trap shape) |
-| Status moves | Eerie Impulse, Play Nice (always hits, ignores Protect), Tickle | Generator output as is |
-| Self boosts | Hone Claws, Quiver Dance, Work Up, Shell Smash (-1 Def/Sp. Def, +2 Atk/Sp. Atk/Speed) | Generator output as is |
-| Force switch | Whirlwind | Copy Roar's `Switch` descriptor (generator leaves it empty); not a sound move |
+| Petal Blizzard (3) | All-adjacent spread damage (Bulldoze target class, no secondary) | Hits ally and both opponents in a Double |
+| Block (1) | Mean Look's `Condition.Trap` | Target cannot switch |
+| Feint (8) | `BreaksProtection` flag (implemented in `CheckProtection`/`ApplyProtectionBreaking`, used by no move yet); priority +2 | Hits through Protect and lifts it |
+| Heal Pulse (4) | `Heal` 1/2 on `ResolvedTarget` (the validator allows it; no move uses it yet) | Heals the target by half its max HP |
+| Swagger (5), Flatter (4) | Certain target `ModifyStatStage` (+2 Attack / +1 Sp. Atk) then certain `Condition.Confusion` | Both apply; Gen VII confuses even at +6 |
+| Dragon Tail (3), Circle Throw (2) | Damage, then Roar's `Switch` on `ResolvedTarget` (U-turn proves damage + Switch on the user only); priority -6 | Forced switch after the hit; no switch without a reserve |
 
-Before building, check the Gen VII facts the classification did not: Gust/Hurricane
-power against Bounce users, Whirlpool versus Dive (Dive is undefined, so no doubling
-yet), and that `RainAlwaysHitsSunAccuracyFifty` accepts Hurricane (accuracy 70).
+Options to offer: (A) the 8-move sweep above (recommended: cheap, and it proves three
+unused engine paths); (B) Focus Energy (23 learnsets, the most-learned undefined move)
+plus Laser Focus, a new critical-stage volatile; (C) self-KO and locking moves
+(Explosion, Self-Destruct, Outrage, Thrash, Petal Dance) or Dig and Dive (new
+semi-invulnerable conditions hit by Earthquake/Surf); (D) Hail (confirm the reading
+under Owner decisions first), then Blizzard's hail accuracy.
 
-**The rest of the 184 need engine work.** Largest groups: 63 single-target damage moves
-with special rules (variable power such as Gyro Ball, Low Kick, Flail; conditional power
-such as Hex, Brine, Payback; Fake Out, Sucker Punch, Pursuit, Counter, Focus Punch, Dig,
-Dive, crash damage for Jump Kick), 25 unique self moves (Focus Energy has 23 learnsets,
-Rest, Endure, Baton Pass, Belly Drum, Stockpile), 22 unique target moves (Spite,
-Transform, Soak, Psych Up), field moves (Haze, Hail, Mud Sport, Water Sport, Gravity),
-heal-by-weather (Moonlight, Synthesis), Roost, Dream Eater, Sheer Cold (Gen VII Ice
-immunity), Freeze-Dry, Psyshock, Twineedle (poison per hit).
+**The rest of the 158 need engine work.** Largest groups: about 60 single-target damage
+moves with special rules (variable power: Gyro Ball, Low Kick, Flail, Reversal, Electro
+Ball, Heavy Slam; conditional power: Hex, Brine, Payback, Assurance, Venoshock, Wake-Up
+Slap, Acrobatics; Fake Out, Sucker Punch, Pursuit, Counter, Mirror Coat, Focus Punch,
+Rollout, Fury Cutter, crash damage for Jump Kick and High Jump Kick, Psyshock and
+Psystrike, Freeze-Dry, Twineedle, Tri Attack); about 45 unique moves (Focus Energy,
+Rest, Endure, Baton Pass, Belly Drum, Stockpile/Spit Up/Swallow, Curse, Substitute-like
+and copy moves, Transform, Soak, Psych Up, Spite); heal moves (Roost, Moonlight,
+Synthesis); field moves (Haze, Hail, Mud Sport, Water Sport, Gravity, Wide Guard, Quick
+Guard); Dream Eater; Sheer Cold (Gen VII Ice immunity); multi-stat secondaries (Ancient
+Power, Silver Wind, Ominous Wind roll once for all stats).
 
-**Later batches (new engine work), in suggested order:**
-
-- **Self-KO / locking / two-turn underground or underwater moves**: Explosion,
-  Self-Destruct (user faints), Outrage, Thrash, Petal Dance (2-3 turn lock, then
-  confusion), Dig and Dive (new semi-invulnerable conditions, hit by Earthquake/Surf
-  for double damage).
-- **Hail** (after the owner confirms the reading above); then Blizzard's hail accuracy.
-- **Multi-stat secondaries** (Ancient Power, Silver Wind, Ominous Wind): one roll for
-  all stats.
+**Later batches (new engine work), in suggested order:** Focus Energy; self-KO and
+locking moves; Dig and Dive; Hail; multi-stat secondaries; then the variable- and
+conditional-power families.
 
 Separately, fixing the 20 stale failing Battle tests would give a clean regression
 baseline before larger engine changes.

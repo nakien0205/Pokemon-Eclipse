@@ -103,6 +103,18 @@ transient diagnostics and are deleted when the session ends.
   suite kept its 20 earlier failures (540 of 560 pass). No engine change;
   Blizzard's Hail accuracy waits for Hail. This accepts Batch 14 only; Part 2
   remains incomplete.
+- **2026-11-17 — National Dex 051–150 Part 2, Batch 15 (data-only moves on
+  existing shapes):** 26 moves (Fire Fang, Ice Fang, Thunder Fang, Flame Wheel,
+  Nuzzle, Low Sweep, Moonblast, Superpower, Hammer Arm, Leaf Storm, Hyper Voice,
+  Powder Snow, String Shot, Gust, Sky Uppercut, Hurricane, Giga Impact,
+  Whirlpool, Eerie Impulse, Play Nice, Tickle, Hone Claws, Quiver Dance, Work Up,
+  Shell Smash, Whirlwind) were owner-accepted on the automated checks:
+  `PokemonSolarus.Battle.MoveBehavior.*` 13/13 including the new
+  `SecondariesAndSelfDrops`, `ReachRechargeSwitch`, and `StatusStatsAndSpread`,
+  the DataTable import verified (305 moves, 303 presentations), and the Battle
+  suite kept its 20 earlier failures (543 of 563 pass). No engine change;
+  Whirlpool's Dive doubling and Sky Drop reach wait for those moves. This
+  accepts Batch 15 only; Part 2 remains incomplete.
 
 ## StartTown exterior acceptance
 

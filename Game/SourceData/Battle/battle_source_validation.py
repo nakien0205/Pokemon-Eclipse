@@ -69,6 +69,7 @@ DEX_PART2_SECONDARY_STATUS_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_HIGH_CRITICAL_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_SPREAD_SECONDARY_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_DESCRIPTOR_REUSE_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_EXISTING_SHAPES_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES = ("move_presentations",)
 DEX_PART1_IMPORT_FAMILIES = ("species_forms", "abilities", "display_names")
 DEBUG_LEARNSETS_IMPORT_FAMILIES = ("move_learnsets",)
@@ -93,6 +94,7 @@ APPROVED_IMPORT_PROFILES = (
     DEX_PART2_HIGH_CRITICAL_IMPORT_FAMILIES,
     DEX_PART2_SPREAD_SECONDARY_IMPORT_FAMILIES,
     DEX_PART2_DESCRIPTOR_REUSE_IMPORT_FAMILIES,
+    DEX_PART2_EXISTING_SHAPES_IMPORT_FAMILIES,
     DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES,
     DEX_PART1_IMPORT_FAMILIES,
     DEBUG_LEARNSETS_IMPORT_FAMILIES,
@@ -101,13 +103,13 @@ EXPECTED_COUNTS = MappingProxyType(
     {
         "species_forms": 153,
         "natures": 25,
-        "moves": 279,
+        "moves": 305,
         "abilities": 79,
         "items": 14,
         "conditions": 41,
         "type_chart": 18,
         "display_names": 153,
-        "move_presentations": 277,
+        "move_presentations": 303,
         "item_presentations": 3,
         "runtime_scenario": 1,
         "move_learnsets": 153,
@@ -255,6 +257,12 @@ ACCEPTED_DEX_PART2_DESCRIPTOR_REUSE_HASHES = MappingProxyType(
         "move_presentations": "CCA553BF22027C95D8B118E7E959BA943E4C8AEE5AE9AC3C092A8A2879EC63CC",
     }
 )
+ACCEPTED_DEX_PART2_EXISTING_SHAPES_HASHES = MappingProxyType(
+    {
+        "moves": "C5646CF5E88392DB595B4316A0D432AB85F9D159FF63187E5A9685AEBCCC25D8",
+        "move_presentations": "30F372D422A68F9FADC7BDAFB7B2B59D4E75D8E9C8A5104EA5E61EC54FBECA23",
+    }
+)
 
 DEFINED_MOVE_PRESENTATIONS = MappingProxyType(
     {
@@ -334,6 +342,7 @@ ACCEPTED_SOURCE_HASHES = MappingProxyType(
         **ACCEPTED_DEX_PART2_HIGH_CRITICAL_HASHES,
         **ACCEPTED_DEX_PART2_SPREAD_SECONDARY_HASHES,
         **ACCEPTED_DEX_PART2_DESCRIPTOR_REUSE_HASHES,
+        **ACCEPTED_DEX_PART2_EXISTING_SHAPES_HASHES,
     }
 )
 ACCEPTED_PINNED_MANIFEST_SHA256 = (
@@ -741,6 +750,66 @@ DEX_PART2_DESCRIPTOR_REUSE = MappingProxyType({
         "Disarming Voice", "027fbe2b57646d0ec65521b662c1840304075dd35f9427885911814d4cc64890"),
     "Move.Blizzard": ("15b0aec534634472dc0337ed392286478e919310c179aad6b3424b830be87788",
         "Blizzard", "1bf65362a96a0c041813c5350ee93d25c8f4af6fc03189142634856ef4484b24"),
+})
+# Batch 15 moves built only from shapes the runtime already proves: two independent
+# secondaries (Fang moves), status and target-stat secondaries, certain self drops
+# (Close Combat shape), spread damage and status, airborne reach (with Twister's
+# doubling, or Thunder's weather accuracy), Recharge (Hyper Beam), partial trapping,
+# target and self stat moves, and Roar's Switch. Each row is pinned by the SHA-256 of
+# its canonical JSON, with its display name and USUM description hash.
+DEX_PART2_EXISTING_SHAPES = MappingProxyType({
+    "Move.FireFang": ("782c9be9a94bc0c877840ecd93d26f04eaacc5694456b983e637a0267023d66e",
+        "Fire Fang", "778852ac3a0fc961adfc5300f71d710230d0c0cc5313a9a211184b3d6e5fb116"),
+    "Move.IceFang": ("8d708d834739943ac3ae9ffe520563bfdffdab4f63dea6be474669c8b46ad817",
+        "Ice Fang", "ad4ddd52bb0f8c1b38be9209062280d8729ab939811b3c5252ad792fb5aaf3b8"),
+    "Move.ThunderFang": ("1a0d957065dc6a7f588a660f8fd3cf0029d285c4e5045609db2073b53da08e03",
+        "Thunder Fang", "7cf36baae7c548e2d59498403c2f4ffa1646adc1bc3a709445608114f1fe1590"),
+    "Move.FlameWheel": ("1bc1bcf5fb96b04036af4ef7a0d21837ad09f5a13aa09ce163f54dbecebd6319",
+        "Flame Wheel", "04197d0c9b089cefe2a19942366013b01c658713790f5b9c9487b9a4d23dcbe7"),
+    "Move.Nuzzle": ("933c28018e29de6fc625f475f8c3e61496eaa4928ff92a8302bb131d8b200c71",
+        "Nuzzle", "7abdfbdfba48b78e585a5aff943f3e86fa244bbd89282d6abd11c056406ae866"),
+    "Move.LowSweep": ("a689193b3212cf0c228dfe154311daca797f5cd76b5ad28b4df4b61ae0340047",
+        "Low Sweep", "d31e818303961686d54eb1fef4780dd00deccbb53a7770838269ee6b61083f33"),
+    "Move.Moonblast": ("6343436771a59ee671de39834bb27426053697c06846fc6d76a97a550531c694",
+        "Moonblast", "039ad91b037b93950259b0da708996cb917bc9d082a952d86f054d457e944e9a"),
+    "Move.Superpower": ("b13b7ef6883eed7c285bc2c4c795bc8a521707f7a56a60f09eba8078545ede78",
+        "Superpower", "8f4eddd478df9bfd1e08a014f12649e458f2b5669a8b7c39120883c6f5e02b18"),
+    "Move.HammerArm": ("9656343d8c596e7c44a2240a3c0d96507df682a8b8a217a8a6df71a24367ec17",
+        "Hammer Arm", "66be4e5231833fceeb516b709525449fcc92b44251def010f32e3e4fb756fbc2"),
+    "Move.LeafStorm": ("6a2d1222a07314e97cf48bd50b2aa83df1f54dcd4d1510bc57a4819001a7fa9c",
+        "Leaf Storm", "09b121b542c2a75701a430f9b7cceab96488af4cfd9e6f156eef4346510c0127"),
+    "Move.HyperVoice": ("0c060f8e01a05b92071ab14d2e07341e982b4009c2eb893bce81c9cf1a3f7c08",
+        "Hyper Voice", "601c49b23a74095bf37ef8f679362950771c6b0cbb693ddb31310b5d1907888e"),
+    "Move.PowderSnow": ("b88e10263c830553065ac4a58f1bbd7f516454ed4893bd3afc2f66c123246bda",
+        "Powder Snow", "8128250bbe810edd135f4f9f692561d457e3f050fd94a88c0ff46ff3ded5497e"),
+    "Move.StringShot": ("30e947f04ecb0edc04cb2ae4ab5d116823caa446208a5ce3b28206a4bc08679e",
+        "String Shot", "2296b48da3317a44f00dc28ccaad888d03a732c445ec927337cde91ccb223a68"),
+    "Move.Gust": ("d62995045e3d788bc46a8b2e00cc5c5d993d3c38420af8e95543fec6764d3b77",
+        "Gust", "74366ac488425dfdc29bf0ce58bffc686918d23fab67b38d05b2fe3cf4a8aca5"),
+    "Move.SkyUppercut": ("d8f0e25b8a99e92594861e39f453d5bcd886dba2a11f7c5c763266f0775a4319",
+        "Sky Uppercut", "20791a318e8b1837be904aa7edb8e024b6ee81a3b421eba2b9db10d07a31f4d1"),
+    "Move.Hurricane": ("704d7eb29d2b08105cb4fed744e6ae4ae7348de2ae4ca40748397b3a03dffa14",
+        "Hurricane", "8d736931d2da5c2d577f45c9031f2265c3f73e4b5bd7a38cc8573409c505337d"),
+    "Move.GigaImpact": ("70d3aff4fdd8adced678fdf3e5cd76fbe94d4933358acd03cad05eed961e3f56",
+        "Giga Impact", "328f9b3b55b5794ae004a5160d01c61217aac5f90a34f26a30e9c248c75ff2f4"),
+    "Move.Whirlpool": ("0a4eb69b7e8f76a6957ec7599b71efb7d99241a2df657938264418b93227ccc6",
+        "Whirlpool", "05684b4babd5217e30fa105e78390ac06bf8f5618a93b3b71769204bcca90911"),
+    "Move.EerieImpulse": ("9529e440a4c6b8a3a61a1e524140ba88366cd911a5959c0909b436db0c9ce3d9",
+        "Eerie Impulse", "516a9f2c4744c43ec648de78567222634cc7c7a98f7c17ad2d0042838b13c32d"),
+    "Move.PlayNice": ("9ee98cb7016aefd44a22025f2a2a0a162b8afaed8088d0a0883f9894fec41b38",
+        "Play Nice", "18244de6715d01f150a4bad4a25ec564ee97da65e883d0733fc66e602a112f97"),
+    "Move.Tickle": ("8b3d3277c35f2844524279f91ce556df350c2919dcd226fe887e816dce287733",
+        "Tickle", "f00087025ed5ac7e0a7ecd6a8cec41f722027e2b83dff2bf6ea803f8f165d367"),
+    "Move.HoneClaws": ("705d18d5acd4741bd822204d5c26b1e6728c2aa597e4755b480b03a57b40f2fe",
+        "Hone Claws", "b639010bf3d31c6c471a4d41facdbd7c7a352c79c3d6ba5615f501cf60e20af3"),
+    "Move.QuiverDance": ("25e81ff0901b6e6968fdfbf07a454a3e62f5617d3066231c4c60eecf55961cc6",
+        "Quiver Dance", "8e5d0a11c6437869d4957e6aa9765daa73e3016f3ad2161641295eb547cc53ca"),
+    "Move.WorkUp": ("d8f60752cce1cdcb00d27754a0963e29baaaa4bc0992c6e24e369819a167edaf",
+        "Work Up", "0453fb389dc240013a87f514a203f96ced415a03352d1c4bc3a659c86c078eb5"),
+    "Move.ShellSmash": ("2babfabd97d3b34f13ae14834615f93f08957816c0e17d179f8330e40c16c628",
+        "Shell Smash", "66cc59fb45652d7dfeedcf8ce8f066327c3c527a953d01a2256ce2681b725fd0"),
+    "Move.Whirlwind": ("f277997a8e4a44d61462bec1cafae625cc2a1d60c7344d178a154e076b5805d6",
+        "Whirlwind", "8239b48ad9cadf55f3d6a610c9f28ed1f51eadf25dcb7d989bc3371feab48961"),
 })
 ALLY_SWITCH_EXCLUSION_REASON = "Ally Switch is unavailable in Single Battle: it needs another active ally to switch places with."
 
@@ -1565,6 +1634,7 @@ def _validate_move_presentations(
         | {move_id.casefold() for move_id in DEX_PART2_HIGH_CRITICAL}
         | {move_id.casefold() for move_id in DEX_PART2_SPREAD_SECONDARY}
         | {move_id.casefold() for move_id in DEX_PART2_DESCRIPTOR_REUSE}
+        | {move_id.casefold() for move_id in DEX_PART2_EXISTING_SHAPES}
         | set(DEFINED_MOVE_PRESENTATIONS)
     ):
         _diag(
@@ -2112,6 +2182,24 @@ def _validate_dex_part2_descriptor_reuse(
                   "Pinned USUM description bytes differ.")
 
 
+def _validate_dex_part2_existing_shapes(
+    items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]]
+) -> None:
+    for move_id, (row_sha256, display_name, description_sha256) in DEX_PART2_EXISTING_SHAPES.items():
+        move = indexes["moves"].get(move_id.casefold())
+        if move is None or move.get("Name") != move_id or _canonical_row_sha256(move) != row_sha256:
+            _diag(items, "moves", move_id, "document", "source.mismatch",
+                  "Move differs from the approved Batch 15 row.")
+        presentation = indexes["move_presentations"].get(move_id.casefold())
+        if presentation is None or presentation.get("Name") != move_id or presentation.get("DisplayName") != display_name:
+            _diag(items, "move_presentations", move_id, "DisplayName", "text.mismatch",
+                  "Approved Batch 15 presentation is missing or renamed.")
+        description = presentation.get("ShortDescription") if presentation else None
+        if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
+            _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
+                  "Pinned USUM description bytes differ.")
+
+
 def _validate_single_battle_exclusions(
     items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]],
     learnsets: list[dict[str, Any]],
@@ -2607,6 +2695,7 @@ def validate_documents(
     _validate_dex_part2_high_critical(items, indexes)
     _validate_dex_part2_spread_secondary(items, indexes)
     _validate_dex_part2_descriptor_reuse(items, indexes)
+    _validate_dex_part2_existing_shapes(items, indexes)
     _validate_single_battle_exclusions(items, indexes, _rows_no_diag(docs.get("move_learnsets")))
     _validate_item_presentations(
         items,

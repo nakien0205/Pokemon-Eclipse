@@ -1383,5 +1383,135 @@
     "Name": "Move.Blizzard",
     "DisplayName": "Blizzard",
     "ShortDescription": "A howling blizzard is summoned to strike opposing\r\nPokémon. This may also leave the opposing\r\nPokémon frozen."
+  },
+  {
+    "Name": "Move.FireFang",
+    "DisplayName": "Fire Fang",
+    "ShortDescription": "The user bites with flame-cloaked fangs. This may\r\nalso make the target flinch or leave it with a burn."
+  },
+  {
+    "Name": "Move.IceFang",
+    "DisplayName": "Ice Fang",
+    "ShortDescription": "The user bites with cold-infused fangs. This may\r\nalso make the target flinch or leave it frozen."
+  },
+  {
+    "Name": "Move.ThunderFang",
+    "DisplayName": "Thunder Fang",
+    "ShortDescription": "The user bites with electrified fangs. This may also\r\nmake the target flinch or leave it with paralysis."
+  },
+  {
+    "Name": "Move.FlameWheel",
+    "DisplayName": "Flame Wheel",
+    "ShortDescription": "The user cloaks itself in fire and charges at the\r\ntarget. This may also leave the target with a burn."
+  },
+  {
+    "Name": "Move.Nuzzle",
+    "DisplayName": "Nuzzle",
+    "ShortDescription": "The user attacks by nuzzling its electrified cheeks\r\nagainst the target. This also leaves the target\r\nwith paralysis."
+  },
+  {
+    "Name": "Move.LowSweep",
+    "DisplayName": "Low Sweep",
+    "ShortDescription": "The user makes a swift attack on the target’s legs,\r\nwhich lowers the target’s Speed stat."
+  },
+  {
+    "Name": "Move.Moonblast",
+    "DisplayName": "Moonblast",
+    "ShortDescription": "Borrowing the power of the moon, the user attacks\r\nthe target. This may also lower the target’s\r\nSp. Atk stat."
+  },
+  {
+    "Name": "Move.Superpower",
+    "DisplayName": "Superpower",
+    "ShortDescription": "The user attacks the target with great power.\r\nHowever, this also lowers the user’s Attack and\r\nDefense stats."
+  },
+  {
+    "Name": "Move.HammerArm",
+    "DisplayName": "Hammer Arm",
+    "ShortDescription": "The user swings and hits with its strong, heavy fist.\r\nIt lowers the user’s Speed, however."
+  },
+  {
+    "Name": "Move.LeafStorm",
+    "DisplayName": "Leaf Storm",
+    "ShortDescription": "The user whips up a storm of leaves around the\r\ntarget. The attack’s recoil harshly lowers the user’s\r\nSp. Atk stat."
+  },
+  {
+    "Name": "Move.HyperVoice",
+    "DisplayName": "Hyper Voice",
+    "ShortDescription": "The user lets loose a horribly echoing shout with\r\nthe power to inflict damage."
+  },
+  {
+    "Name": "Move.PowderSnow",
+    "DisplayName": "Powder Snow",
+    "ShortDescription": "The user attacks with a chilling gust of powdery\r\nsnow. This may also freeze the opposing Pokémon."
+  },
+  {
+    "Name": "Move.StringShot",
+    "DisplayName": "String Shot",
+    "ShortDescription": "The opposing Pokémon are bound with silk blown\r\nfrom the user’s mouth that harshly lowers the\r\nSpeed stat."
+  },
+  {
+    "Name": "Move.Gust",
+    "DisplayName": "Gust",
+    "ShortDescription": "A gust of wind is whipped up by wings and launched\r\nat the target to inflict damage."
+  },
+  {
+    "Name": "Move.SkyUppercut",
+    "DisplayName": "Sky Uppercut",
+    "ShortDescription": "The user attacks the target with an uppercut thrown\r\nskyward with force."
+  },
+  {
+    "Name": "Move.Hurricane",
+    "DisplayName": "Hurricane",
+    "ShortDescription": "The user attacks by wrapping its opponent in a\r\nfierce wind that flies up into the sky. This may also\r\nconfuse the target."
+  },
+  {
+    "Name": "Move.GigaImpact",
+    "DisplayName": "Giga Impact",
+    "ShortDescription": "The user charges at the target using every bit of its\r\npower. The user can’t move on the next turn."
+  },
+  {
+    "Name": "Move.Whirlpool",
+    "DisplayName": "Whirlpool",
+    "ShortDescription": "The user traps the target in a violent swirling\r\nwhirlpool for four to five turns."
+  },
+  {
+    "Name": "Move.EerieImpulse",
+    "DisplayName": "Eerie Impulse",
+    "ShortDescription": "The user’s body generates an eerie impulse.\r\nExposing the target to it harshly lowers the target’s\r\nSp. Atk stat."
+  },
+  {
+    "Name": "Move.PlayNice",
+    "DisplayName": "Play Nice",
+    "ShortDescription": "The user and the target become friends, and the\r\ntarget loses its will to fight. This lowers the target’s\r\nAttack stat."
+  },
+  {
+    "Name": "Move.Tickle",
+    "DisplayName": "Tickle",
+    "ShortDescription": "The user tickles the target into laughing, reducing its\r\nAttack and Defense stats."
+  },
+  {
+    "Name": "Move.HoneClaws",
+    "DisplayName": "Hone Claws",
+    "ShortDescription": "The user sharpens its claws to boost its Attack stat\r\nand accuracy."
+  },
+  {
+    "Name": "Move.QuiverDance",
+    "DisplayName": "Quiver Dance",
+    "ShortDescription": "The user lightly performs a beautiful, mystic dance.\r\nThis boosts the user’s Sp. Atk, Sp. Def, and\r\nSpeed stats."
+  },
+  {
+    "Name": "Move.WorkUp",
+    "DisplayName": "Work Up",
+    "ShortDescription": "The user is roused, and its Attack and Sp. Atk\r\nstats increase."
+  },
+  {
+    "Name": "Move.ShellSmash",
+    "DisplayName": "Shell Smash",
+    "ShortDescription": "The user breaks its shell, which lowers Defense and\r\nSp. Def stats but sharply raises its Attack, Sp. Atk,\r\nand Speed stats."
+  },
+  {
+    "Name": "Move.Whirlwind",
+    "DisplayName": "Whirlwind",
+    "ShortDescription": "The target is blown away, and a different Pokémon is\r\ndragged out. In the wild, this ends a battle against a\r\nsingle Pokémon."
   }
 ]
