@@ -1,6 +1,7 @@
 #include "Battle/BattleEffectExecutor.h"
 
 #include "Battle/BattleAbility.h"
+#include "Battle/BattleDirectDamage.h"
 #include "BattleEntryHazardPrevention.h"
 #include "Battle/BattleFieldSideConditions.h"
 #include "Battle/BattleItem.h"
@@ -48,7 +49,11 @@ namespace BattleEffectExecutorPrivate
 		| static_cast<uint32>(EBattleMoveEffectFlags::StopOnFaint)
 		| static_cast<uint32>(EBattleMoveEffectFlags::PerHit)
 		| static_cast<uint32>(EBattleMoveEffectFlags::OptionalIfAbsent)
-		| static_cast<uint32>(EBattleMoveEffectFlags::OptionalIfPresent);
+		| static_cast<uint32>(EBattleMoveEffectFlags::OptionalIfPresent)
+		| static_cast<uint32>(EBattleMoveEffectFlags::FixedDamageAmount)
+		| static_cast<uint32>(EBattleMoveEffectFlags::UserLevelDamage)
+		| static_cast<uint32>(EBattleMoveEffectFlags::TargetCurrentHPFractionDamage)
+		| static_cast<uint32>(EBattleMoveEffectFlags::OneHitKnockOut);
 
 	FDefinitionId MakeRuleId(const TCHAR* Name)
 	{
@@ -566,7 +571,11 @@ namespace BattleEffectExecutorPrivate
 			|| !FBattleHeldItemMoveEffects::TryValidateMoveDefinition(Move)
 			|| (!bTypeless && !FBattleTypeChart::IsKnownType(Move.Type))
 			|| (bTypeless && Move.Type != EPokemonType::Invalid)
-			|| (bDamaging && (Move.Power < 1 || Move.Power > 1000))
+			|| !FBattleDirectDamageRules::IsMoveDefinitionValid(Move)
+			|| (bDamaging
+				&& (FBattleDirectDamageRules::GetMoveKind(Move) != EBattleDirectDamageKind::None
+					? Move.Power != 0
+					: (Move.Power < 1 || Move.Power > 1000)))
 			|| (!bDamaging && Move.Power != 0)
 			|| (Move.bAlwaysHits ? Move.Accuracy != 0 : Move.Accuracy < 1 || Move.Accuracy > 100)
 			|| (Move.bUsesPP && (Move.BasePP < 1 || Move.BasePP > 64))
@@ -1633,6 +1642,9 @@ bool FBattleEffectExecutor::TryExecute(
 	}
 
 	const bool bDamagingMove = DamageEffect != nullptr;
+	const EBattleDirectDamageKind DirectDamageKind = bDamagingMove
+		? FBattleDirectDamageRules::GetKind(*DamageEffect)
+		: EBattleDirectDamageKind::None;
 	const bool bSpread = (Request.Move->TargetClass == EBattleTargetClass::FixedSpreadSet
 			|| Request.Move->TargetClass == EBattleTargetClass::FixedOpponentSpreadSet)
 		&& Request.Targets.Num() > 1;
@@ -1764,6 +1776,30 @@ bool FBattleEffectExecutor::TryExecute(
 				}
 				OutResult.CompletedHitsPerDamageTarget.Add(0);
 				continue;
+			}
+			if (DirectDamageKind == EBattleDirectDamageKind::OneHitKnockOut)
+			{
+				FBattleDirectDamageFacts LevelFacts;
+				if (!Context.TryGetDirectDamageFacts(Target, LevelFacts))
+				{
+					OutError = EBattleEffectExecutorError::DamageResolutionFailure;
+					return false;
+				}
+				if (FBattleDirectDamageRules::IsOneHitKnockOutBlockedByLevel(LevelFacts))
+				{
+					if (!TryAddTargetedEvent(
+						Context,
+						OutResult,
+						EBattleEventType::Immunity,
+						EBattleEffectExecutionOutcome::Immune,
+						Target))
+					{
+						OutError = EBattleEffectExecutorError::InvalidTarget;
+						return false;
+					}
+					OutResult.CompletedHitsPerDamageTarget.Add(0);
+					continue;
+				}
 			}
 		}
 
@@ -2059,98 +2095,117 @@ bool FBattleEffectExecutor::TryExecute(
 				}
 			}
 
-			FBattleCriticalCheckInput CriticalInput;
-			if (!Context.TryBuildCriticalInput(*Request.Move, Target, CriticalInput))
+			bool bCritical = false;
+			int32 HitDamage = 0;
+			if (DirectDamageKind != EBattleDirectDamageKind::None)
 			{
-				OutError = EBattleEffectExecutorError::HitResolutionFailure;
-				return false;
+				// Direct damage skips the critical roll, the damage calculator,
+				// and the effectiveness report.
+				FBattleDirectDamageFacts DirectFacts;
+				if (!Context.TryGetDirectDamageFacts(Target, DirectFacts)
+					|| !FBattleDirectDamageRules::TryResolveDamage(
+						*DamageEffect, DirectFacts, HitDamage))
+				{
+					OutError = EBattleEffectExecutorError::DamageResolutionFailure;
+					return false;
+				}
 			}
-			CriticalInput.RandomContext = MakeRandomContext(Request, GetCriticalRulePurpose());
-			FBattleCriticalCheckResult CriticalResult;
-			if (!FBattleHitResolver::TryResolveCritical(CriticalInput, Random, CriticalResult, HitError))
+			else
 			{
-				OutError = HitError == EBattleHitResolverError::RandomFailure
-					? EBattleEffectExecutorError::RandomFailure
-					: EBattleEffectExecutorError::HitResolutionFailure;
-				return false;
-			}
-			if (CriticalResult.bDrawConsumed
-				&& !TryAddRandomEvent(Context, OutResult, Target, CriticalResult.Draw, EBattleEffectExecutionOutcome::Applied))
-			{
-				OutError = EBattleEffectExecutorError::InvalidTarget;
-				return false;
-			}
-			const bool bCritical = CriticalResult.Outcome == EBattleCriticalCheckOutcome::Critical;
-			if (!TryAddTargetedEvent(
-				Context,
-				OutResult,
-				EBattleEventType::CriticalChecked,
-				bCritical ? EBattleEffectExecutionOutcome::Applied : EBattleEffectExecutionOutcome::Failed,
-				Target,
-				static_cast<int64>(CriticalResult.ResolvedStage),
-				static_cast<int64>(bCritical ? 1 : 0),
-				TOptional<int64>(),
-				static_cast<uint16>(HitIndex)))
-			{
-				OutError = EBattleEffectExecutorError::InvalidTarget;
-				return false;
-			}
+				FBattleCriticalCheckInput CriticalInput;
+				if (!Context.TryBuildCriticalInput(*Request.Move, Target, CriticalInput))
+				{
+					OutError = EBattleEffectExecutorError::HitResolutionFailure;
+					return false;
+				}
+				CriticalInput.RandomContext = MakeRandomContext(Request, GetCriticalRulePurpose());
+				FBattleCriticalCheckResult CriticalResult;
+				if (!FBattleHitResolver::TryResolveCritical(CriticalInput, Random, CriticalResult, HitError))
+				{
+					OutError = HitError == EBattleHitResolverError::RandomFailure
+						? EBattleEffectExecutorError::RandomFailure
+						: EBattleEffectExecutorError::HitResolutionFailure;
+					return false;
+				}
+				if (CriticalResult.bDrawConsumed
+					&& !TryAddRandomEvent(Context, OutResult, Target, CriticalResult.Draw, EBattleEffectExecutionOutcome::Applied))
+				{
+					OutError = EBattleEffectExecutorError::InvalidTarget;
+					return false;
+				}
+				bCritical = CriticalResult.Outcome == EBattleCriticalCheckOutcome::Critical;
+				if (!TryAddTargetedEvent(
+					Context,
+					OutResult,
+					EBattleEventType::CriticalChecked,
+					bCritical ? EBattleEffectExecutionOutcome::Applied : EBattleEffectExecutionOutcome::Failed,
+					Target,
+					static_cast<int64>(CriticalResult.ResolvedStage),
+					static_cast<int64>(bCritical ? 1 : 0),
+					TOptional<int64>(),
+					static_cast<uint16>(HitIndex)))
+				{
+					OutError = EBattleEffectExecutorError::InvalidTarget;
+					return false;
+				}
 
-			FBattleFinalDamageInput DamageInput;
-			if (!Context.TryBuildActualCriticalDamageInput(
-					*Request.Move, Target, bSpread, bCritical, DamageInput)
-				|| !IsValidDamageInput(DamageInput))
-			{
-				OutError = EBattleEffectExecutorError::DamageResolutionFailure;
-				return false;
-			}
-			DamageInput.bCritical = bCritical;
-			DamageInput.RandomContext = MakeRandomContext(Request, GetDamageRandomRulePurpose());
-			FBattleFinalDamageResult DamageResult;
-			EBattleDamageCalculationError DamageError = EBattleDamageCalculationError::None;
-			if (!FBattleFinalDamageCalculator::TryCalculateFinalDamage(
-				DamageInput,
-				Random,
-				DamageResult,
-				DamageError))
-			{
-				OutError = DamageError == EBattleDamageCalculationError::RandomFailure
-					? EBattleEffectExecutorError::RandomFailure
-					: DamageError == EBattleDamageCalculationError::ArithmeticOverflow
-						? EBattleEffectExecutorError::ArithmeticOverflow
-						: EBattleEffectExecutorError::DamageResolutionFailure;
-				return false;
-			}
-			if (DamageResult.Outcome != EBattleDamageOutcome::Damage)
-			{
-				OutError = EBattleEffectExecutorError::DamageResolutionFailure;
-				return false;
-			}
-			if (DamageResult.bRandomDrawConsumed
-				&& !TryAddRandomEvent(Context, OutResult, Target, DamageResult.RandomDraw, EBattleEffectExecutionOutcome::Applied))
-			{
-				OutError = EBattleEffectExecutorError::InvalidTarget;
-				return false;
-			}
+				FBattleFinalDamageInput DamageInput;
+				if (!Context.TryBuildActualCriticalDamageInput(
+						*Request.Move, Target, bSpread, bCritical, DamageInput)
+					|| !IsValidDamageInput(DamageInput))
+				{
+					OutError = EBattleEffectExecutorError::DamageResolutionFailure;
+					return false;
+				}
+				DamageInput.bCritical = bCritical;
+				DamageInput.RandomContext = MakeRandomContext(Request, GetDamageRandomRulePurpose());
+				FBattleFinalDamageResult DamageResult;
+				EBattleDamageCalculationError DamageError = EBattleDamageCalculationError::None;
+				if (!FBattleFinalDamageCalculator::TryCalculateFinalDamage(
+					DamageInput,
+					Random,
+					DamageResult,
+					DamageError))
+				{
+					OutError = DamageError == EBattleDamageCalculationError::RandomFailure
+						? EBattleEffectExecutorError::RandomFailure
+						: DamageError == EBattleDamageCalculationError::ArithmeticOverflow
+							? EBattleEffectExecutorError::ArithmeticOverflow
+							: EBattleEffectExecutorError::DamageResolutionFailure;
+					return false;
+				}
+				if (DamageResult.Outcome != EBattleDamageOutcome::Damage)
+				{
+					OutError = EBattleEffectExecutorError::DamageResolutionFailure;
+					return false;
+				}
+				if (DamageResult.bRandomDrawConsumed
+					&& !TryAddRandomEvent(Context, OutResult, Target, DamageResult.RandomDraw, EBattleEffectExecutionOutcome::Applied))
+				{
+					OutError = EBattleEffectExecutorError::InvalidTarget;
+					return false;
+				}
 
-			if (!TryAddTargetedEvent(
-				Context,
-				OutResult,
-				EBattleEventType::Effectiveness,
-				EBattleEffectExecutionOutcome::Applied,
-				Target,
-				static_cast<int64>(DamageInput.TypeEffectiveness.Numerator),
-				static_cast<int64>(DamageInput.TypeEffectiveness.Denominator),
-				TOptional<int64>(),
-				static_cast<uint16>(HitIndex)))
-			{
-				OutError = EBattleEffectExecutorError::InvalidTarget;
-				return false;
+				if (!TryAddTargetedEvent(
+					Context,
+					OutResult,
+					EBattleEventType::Effectiveness,
+					EBattleEffectExecutionOutcome::Applied,
+					Target,
+					static_cast<int64>(DamageInput.TypeEffectiveness.Numerator),
+					static_cast<int64>(DamageInput.TypeEffectiveness.Denominator),
+					TOptional<int64>(),
+					static_cast<uint16>(HitIndex)))
+				{
+					OutError = EBattleEffectExecutorError::InvalidTarget;
+					return false;
+				}
+				HitDamage = DamageResult.Damage;
 			}
 			Context.SetDirectMoveDamageHit(true);
 			const FBattleEffectHookResult AppliedDamage = Context.ApplyHpDelta(
 				Target,
-				-DamageResult.Damage);
+				-HitDamage);
 			Context.SetDirectMoveDamageHit(false);
 			if (!IsKnownOutcome(AppliedDamage.Outcome)
 				|| (AppliedDamage.Outcome != EBattleEffectExecutionOutcome::Applied

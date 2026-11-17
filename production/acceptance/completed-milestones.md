@@ -55,6 +55,26 @@ transient diagnostics and are deleted when the session ends.
   approval for the 50-row presentation check. This accepts presentation
   coverage only; Part 2 situational feedback and full battle-use acceptance
   remain open.
+- **2026-11-17 — National Dex 051–150 Part 2, Batch 9 (direct damage):**
+  Sonic Boom, Dragon Rage, Seismic Toss, Night Shade, Super Fang, Fissure,
+  Guillotine, and Horn Drill passed owner-run PIE. They use the new Gen VII
+  `BattleDirectDamage` rules (fixed, user-level, current-HP-fraction, and
+  one-hit-knockout damage). The Editor build, four DirectDamage Automation
+  tests, and the production move sweep passed; the Battle suite kept its 20
+  earlier failures. This accepts Batch 9 only; Part 2 remains incomplete.
+- **2026-11-17 — National Dex 051–150 Part 2, Batch 10 (flinch and
+  multi-hit):** 16 flinch moves and 14 multi-hit moves were owner-accepted on
+  the automated `PokemonSolarus.Battle.MoveBehavior.*` scenario checks (real
+  production-catalog turns with forced dice) instead of a manual PIE pass. The
+  Editor build, catalog-row test, and production move sweep passed; the Battle
+  suite kept its 20 earlier failures. Rock Slide and Twister are deferred.
+  This accepts Batch 10 only; Part 2 remains incomplete.
+- **2026-11-17 — National Dex 051–150 Part 2, Batch 11 (secondary effects,
+  status, drain, recoil):** 51 data-only moves were owner-accepted on the
+  automated `PokemonSolarus.Battle.MoveBehavior.*` checks (five scenario
+  groups passing). Nine spread moves with secondaries are deferred. The Battle
+  suite kept its 20 earlier failures. This accepts Batch 11 only; Part 2
+  remains incomplete.
 
 ## StartTown exterior acceptance
 
@@ -75,7 +95,7 @@ transient diagnostics and are deleted when the session ends.
   the sprite package; walking, Unreal import and dialogue wiring are separate.
   All future character sprite source assets go under
   `C:/Users/phong/Downloads/Solaris/characters/<character>/`, as recorded in
-  `docs/asset-pipeline/character-sprites.md`.
+  `docs/asset-pipeline/sprite-creation.md`.
 
 - **2026-10-03 — StartTown worker idle:** The owner reported "okay, PIE
   approve" for the placed `Worker_NPC` using `BP_Worker_NPC`. The accepted
@@ -94,6 +114,37 @@ transient diagnostics and are deleted when the session ends.
   editor validation only. The owner subsequently reported "PIE pass" for the
   additional C-to-advance behavior: unfinished text is revealed first, and a
   later C advances a fully revealed message. Held-X timing remains owner tuning.
+
+## Professor integration acceptance
+
+- **2026-10-04 — StartTown professor idle and dialogue:** The owner reported
+  "PIE pass" for the placed `Proffesor` using `BP_Professor_NPC`. This accepts
+  Whistle, ScrollSmile and ScrollOhReally, separate rainbow notes, directional
+  Talk and the shared welcome dialogue behavior. Back has Talk only; Right
+  mirrors Left. Codex verified saved/reopened editor assets and Blueprint
+  compilation; the owner performed PIE acceptance. Interiors and opening-story
+  gameplay remain deferred.
+
+## MC-house replacement acceptance
+
+- **2026-10-23 — Seabreeze MC-house exterior:** The owner reported "PIE pass"
+  for the replacement `ST_PlayerHouse`. The saved integration contains 665
+  independent mesh parts, sixteen materials/textures and eleven fitted collision
+  components. Codex checked imported bounds, pivots, triangle counts and texture
+  settings. Final Codex editor image and saved/reopened collision checks were
+  not completed after Computer Use was stopped; owner PIE acceptance is recorded
+  separately and does not imply those checks ran. Evidence is under
+  `production/evidence/player-house-import-20261023/`. Interiors and opening-story
+  gameplay remain deferred. Codex performed no PIE or Git publication.
+
+## Hand-pixel MC acceptance
+
+- **2026-11-13 — StartTown hand-pixel MC:** The owner reported "PIE pass"
+  for the hand-pixel `BP_MC` as the playable character in StartTown. The
+  accepted integration uses `BP_MCGameMode`, nine facing flipbooks and the
+  existing StartTown camera with `StartTownPlayer_MC` as its follow target.
+  The original placed trainer is retained for rollback. The owner performed
+  PIE and Codex verified the saved assets and map outside PIE.
 
 ## Scope boundary
 

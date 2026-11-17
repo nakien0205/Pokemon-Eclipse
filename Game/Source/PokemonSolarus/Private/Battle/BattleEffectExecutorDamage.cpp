@@ -4,6 +4,7 @@
 #include "BattleHeldItemMoveEffects.h"
 #include "Battle/BattleAbility.h"
 #include "Battle/BattleActionQueue.h"
+#include "Battle/BattleDirectDamage.h"
 #include "BattleEntryHazardPrevention.h"
 #include "Battle/BattleFieldSideConditions.h"
 #include "Battle/BattleItem.h"
@@ -309,6 +310,25 @@ namespace BattleEffectExecutorPrivate
 				OutInput.BaseAccuracy = 0;
 			}
 		}
+		if (!OutInput.bAlwaysHits
+			&& FBattleDirectDamageRules::GetMoveKind(Move)
+				== EBattleDirectDamageKind::OneHitKnockOut)
+		{
+			// One-hit knockouts use only the level advantage: accuracy and evasion
+			// stages and every accuracy modifier are ignored.
+			FBattleDirectDamageFacts Facts;
+			int32 LevelAccuracy = 0;
+			if (!TryGetDirectDamageFacts(Target, Facts)
+				|| !FBattleDirectDamageRules::TryResolveOneHitKnockOutAccuracy(
+					OutInput.BaseAccuracy, Facts, LevelAccuracy))
+			{
+				return false;
+			}
+			OutInput.BaseAccuracy = LevelAccuracy;
+			OutInput.AttackerStages = FBattleStatStages();
+			OutInput.DefenderStages = FBattleStatStages();
+			OutInput.AccuracyModifiersQ12.Reset();
+		}
 		return true;
 	}
 
@@ -411,7 +431,12 @@ namespace BattleEffectExecutorPrivate
 			}
 		}
 		OutInput.MoveCategory = Move.Category;
-		OutInput.MovePower = Move.Power;
+		// Direct-damage moves author no power and never reach the calculator, but
+		// their pre-accuracy type-immunity probe still needs a positive power.
+		OutInput.MovePower = FBattleDirectDamageRules::GetMoveKind(Move)
+				!= EBattleDirectDamageKind::None
+			? 1
+			: Move.Power;
 		const bool bBuiltInStruggle = Move.Id
 			== FBattleBuiltInMoveDefinitions::GetStruggleMoveId();
 		const bool bTypelessDamage = EnumHasAllFlags(
@@ -1135,6 +1160,25 @@ namespace BattleEffectExecutorPrivate
 		OutCurrentHP = Battler->CurrentHP;
 		OutMaximumHP = Battler->PermanentStats.MaxHP;
 		return OutMaximumHP > 0 && OutCurrentHP >= 0 && OutCurrentHP <= OutMaximumHP;
+	}
+
+	bool FStateExecutionContext::TryGetDirectDamageFacts(
+		const FBattleResolvedTarget& Target,
+		FBattleDirectDamageFacts& OutFacts) const
+	{
+		OutFacts = FBattleDirectDamageFacts();
+		const FBattleBattlerState* User = FindBattler(Request.UserBattlerId);
+		const FBattleBattlerState* TargetBattler =
+			Target.GetKind() == EBattleResolvedTargetKind::Battler
+				? FindBattler(Target.GetBattler().BattlerId)
+				: nullptr;
+		if (User == nullptr || TargetBattler == nullptr)
+		{
+			return false;
+		}
+		OutFacts.UserLevel = User->Level;
+		OutFacts.TargetLevel = TargetBattler->Level;
+		return TryGetHp(Target, OutFacts.TargetCurrentHP, OutFacts.TargetMaximumHP);
 	}
 
 	FBattleEffectHookResult FStateExecutionContext::ApplyHpDelta(

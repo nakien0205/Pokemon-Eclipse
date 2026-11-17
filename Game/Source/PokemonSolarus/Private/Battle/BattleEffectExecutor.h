@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Battle/BattleDefinitions.h"
+#include "Battle/BattleDirectDamage.h"
 #include "Battle/BattleEvent.h"
 #include "Battle/BattleFinalDamageCalculator.h"
 #include "Battle/BattleHitResolver.h"
@@ -291,6 +292,15 @@ public:
 		const FBattleResolvedTarget& Target,
 		int32& OutCurrentHP,
 		int32& OutMaximumHP) const = 0;
+	/** Reads the user and target facts needed by one direct-damage hit. */
+	virtual bool TryGetDirectDamageFacts(
+		const FBattleResolvedTarget& Target,
+		FBattleDirectDamageFacts& OutFacts) const
+	{
+		(void)Target;
+		OutFacts = FBattleDirectDamageFacts();
+		return false;
+	}
 	virtual FBattleEffectHookResult ApplyHpDelta(
 		const FBattleResolvedTarget& Target,
 		int32 RequestedDelta) = 0;

@@ -329,7 +329,8 @@ namespace
 		}
 		if (Facts.MoveId != Move.MoveId
 			|| !Facts.Text.IsValid()
-			|| (Facts.Category == EBattleMoveCategory::Status ? Facts.Power != 0 : Facts.Power <= 0)
+			// Damaging moves may carry zero power: direct-damage moves author none.
+			|| (Facts.Category == EBattleMoveCategory::Status ? Facts.Power != 0 : Facts.Power < 0)
 			|| Facts.BasePP <= 0
 			|| !Move.bPPVisible
 			|| Move.MaxPP != Facts.BasePP

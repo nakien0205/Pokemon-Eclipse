@@ -63,6 +63,9 @@ DEX_PART2_SINGLE_STAT_STAGES_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_MINIMIZE_PARALYSIS_IMPORT_FAMILIES = ("moves", "move_presentations", "conditions")
 DEX_PART2_EVASION_SPREAD_STAT_STAGES_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_SELF_HEAL_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_DIRECT_DAMAGE_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_FLINCH_MULTI_HIT_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_SECONDARY_STATUS_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES = ("move_presentations",)
 DEX_PART1_IMPORT_FAMILIES = ("species_forms", "abilities", "display_names")
 DEBUG_LEARNSETS_IMPORT_FAMILIES = ("move_learnsets",)
@@ -81,6 +84,9 @@ APPROVED_IMPORT_PROFILES = (
     DEX_PART2_MINIMIZE_PARALYSIS_IMPORT_FAMILIES,
     DEX_PART2_EVASION_SPREAD_STAT_STAGES_IMPORT_FAMILIES,
     DEX_PART2_SELF_HEAL_IMPORT_FAMILIES,
+    DEX_PART2_DIRECT_DAMAGE_IMPORT_FAMILIES,
+    DEX_PART2_FLINCH_MULTI_HIT_IMPORT_FAMILIES,
+    DEX_PART2_SECONDARY_STATUS_IMPORT_FAMILIES,
     DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES,
     DEX_PART1_IMPORT_FAMILIES,
     DEBUG_LEARNSETS_IMPORT_FAMILIES,
@@ -89,13 +95,13 @@ EXPECTED_COUNTS = MappingProxyType(
     {
         "species_forms": 153,
         "natures": 25,
-        "moves": 144,
+        "moves": 233,
         "abilities": 79,
         "items": 14,
         "conditions": 41,
         "type_chart": 18,
         "display_names": 153,
-        "move_presentations": 142,
+        "move_presentations": 231,
         "item_presentations": 3,
         "runtime_scenario": 1,
         "move_learnsets": 153,
@@ -207,6 +213,24 @@ ACCEPTED_DEX_PART2_SELF_HEAL_HASHES = MappingProxyType(
 ACCEPTED_DEFINED_MOVE_PRESENTATIONS_HASHES = MappingProxyType(
     {"move_presentations": "A6F49F402A13A070529C68DC65C658F41635A6ACBDCA9059254FD479C420A6C1"}
 )
+ACCEPTED_DEX_PART2_DIRECT_DAMAGE_HASHES = MappingProxyType(
+    {
+        "moves": "9F35D2C750703FB8A7934E7B41ABAD22E9444D74D113BA661685DE794FAAD3EB",
+        "move_presentations": "1C18345FBF4E4BBCFA9F79F8AB9B366202763882F18DC6BF0D2B9B575986371D",
+    }
+)
+ACCEPTED_DEX_PART2_FLINCH_MULTI_HIT_HASHES = MappingProxyType(
+    {
+        "moves": "929391FA399398FB4C46F029826DB5709B03B2E816D1D462EE8E057E1F2B7841",
+        "move_presentations": "4836AFF334C56865731980A842A9BA2E27568909A2D21FE7AAD3F64C42A78AF7",
+    }
+)
+ACCEPTED_DEX_PART2_SECONDARY_STATUS_HASHES = MappingProxyType(
+    {
+        "moves": "8F31FC7044E92B5B8B550BD7B8718C7C7EABDC60D216486045FE68BFFAED5887",
+        "move_presentations": "205BA09112878BC54456E8441F7D36C042EE55ECF1FBB62C28143964993AF6BF",
+    }
+)
 
 DEFINED_MOVE_PRESENTATIONS = MappingProxyType(
     {
@@ -280,6 +304,9 @@ ACCEPTED_SOURCE_HASHES = MappingProxyType(
         **ACCEPTED_DEX_PART2_EVASION_SPREAD_STAT_STAGES_HASHES,
         **ACCEPTED_DEX_PART2_SELF_HEAL_HASHES,
         **ACCEPTED_DEFINED_MOVE_PRESENTATIONS_HASHES,
+        **ACCEPTED_DEX_PART2_DIRECT_DAMAGE_HASHES,
+        **ACCEPTED_DEX_PART2_FLINCH_MULTI_HIT_HASHES,
+        **ACCEPTED_DEX_PART2_SECONDARY_STATUS_HASHES,
     }
 )
 ACCEPTED_PINNED_MANIFEST_SHA256 = (
@@ -382,6 +409,201 @@ DEX_PART2_SELF_HEAL = MappingProxyType({
     "Move.SoftBoiled": ("Soft-Boiled", "04183f3dcb992d934e684178ab45dc843f8289348b55446eb678cf7e511f9361"),
     "Move.SlackOff": ("Slack Off", "0ff00eef135f302d8db09d7e544157f017618a4fb3a010ae83fd005683491ac9"),
 })
+# Batch 9 direct-damage moves: type, category, accuracy, PP, contact, effect flag,
+# magnitude numerator/denominator, display name, and pinned USUM description hash.
+DIRECT_DAMAGE_EFFECT_FLAGS = frozenset({
+    "FixedDamageAmount", "UserLevelDamage", "TargetCurrentHPFractionDamage", "OneHitKnockOut",
+})
+DEX_PART2_DIRECT_DAMAGE = MappingProxyType({
+    "Move.SonicBoom": ("Normal", "Special", 90, 20, False, "FixedDamageAmount", 20, 1,
+                       "Sonic Boom", "1ac14759de3028b534a063ab47a25b01b601886b897747581c8ed17afc5e2eb7"),
+    "Move.DragonRage": ("Dragon", "Special", 100, 10, False, "FixedDamageAmount", 40, 1,
+                        "Dragon Rage", "e33d6f1aa6fbb3cd6b7e53a881c193d881b8a82a1388b97c3b31c3aea47865e1"),
+    "Move.SeismicToss": ("Fighting", "Physical", 100, 20, True, "UserLevelDamage", 0, 1,
+                         "Seismic Toss", "eb9b726c72c71468693a45d12de50e973494909b7bfae8c6278ed307baa0994f"),
+    "Move.NightShade": ("Ghost", "Special", 100, 15, False, "UserLevelDamage", 0, 1,
+                        "Night Shade", "95c3098679d9307e6ad652884e027f93f0587cbbceaed5e3f13ecf0ce0293200"),
+    "Move.SuperFang": ("Normal", "Physical", 90, 10, True, "TargetCurrentHPFractionDamage", 1, 2,
+                       "Super Fang", "fae0adcbb430ceb3797c8a85b4aba26fe315149e213be55b8449d5afb07202da"),
+    "Move.Fissure": ("Ground", "Physical", 30, 5, False, "OneHitKnockOut", 0, 1,
+                     "Fissure", "cc170cc5ba73a0c7cce0daa8bb8b4bdc6f4ff8dc8e682c719c028d06190828c1"),
+    "Move.Guillotine": ("Normal", "Physical", 30, 5, True, "OneHitKnockOut", 0, 1,
+                        "Guillotine", "40fbe968bb3fe9fb10c33a26494d55ca3ad6a3dc55dd74a3e93c87d516210572"),
+    "Move.HornDrill": ("Normal", "Physical", 30, 5, True, "OneHitKnockOut", 0, 1,
+                       "Horn Drill", "6cd7f1caeafe59241fad8dc8b0f7ab30bbdffec63005f5e0dfd42a3e6ca39f92"),
+})
+# Batch 10 flinch and multi-hit moves: type, category, power, accuracy, PP, move flags,
+# effect shape (("Flinch", chance%) or ("MultiHit", min, max)), display name, and
+# pinned USUM description hash.
+DEX_PART2_FLINCH_MULTI_HIT = MappingProxyType({
+    "Move.AirSlash": ("Flying", "Special", 75, 95, 15, ('BlockedByProtect',), ('Flinch', 30),
+        "Air Slash", "a74bc848a60373532bef787d522d1a819803bdc968d3032197844ef2f036dd8a"),
+    "Move.ZenHeadbutt": ("Psychic", "Physical", 80, 90, 15, ('MakesContact', 'BlockedByProtect'), ('Flinch', 20),
+        "Zen Headbutt", "035afd9d2e92c8f8e5202ece705854d6522f0059490de292508fd5a23e657e71"),
+    "Move.Headbutt": ("Normal", "Physical", 70, 100, 15, ('MakesContact', 'BlockedByProtect'), ('Flinch', 30),
+        "Headbutt", "363a52192f2b570b19c20df535384eaba9f3812661ad40fc03cd5d8bf19bf012"),
+    "Move.Astonish": ("Ghost", "Physical", 30, 100, 15, ('MakesContact', 'BlockedByProtect'), ('Flinch', 30),
+        "Astonish", "4cd03582601cdc4c302b6797967af7d6fd71143309f7cb87ade4b2a2b7dc9e41"),
+    "Move.DarkPulse": ("Dark", "Special", 80, 100, 15, ('BlockedByProtect',), ('Flinch', 20),
+        "Dark Pulse", "c4ecb65419ecf5bb41fa70cb4bdb01c98145f4504a5f1ed411c7663f1f2bf8dd"),
+    "Move.DragonRush": ("Dragon", "Physical", 100, 75, 10, ('MakesContact', 'BlockedByProtect', 'MinimizedTargetHitAndDamage'), ('Flinch', 20),
+        "Dragon Rush", "66eae472b686784ef13635c52de78d98cc5389fbe8db3a40ff15d143b23b47d6"),
+    "Move.HyperFang": ("Normal", "Physical", 80, 90, 15, ('MakesContact', 'BlockedByProtect'), ('Flinch', 10),
+        "Hyper Fang", "8cc4268f99c764e78c092d3af2feee572d402f436df5ac1a687f8c0d4d2bdbfa"),
+    "Move.Extrasensory": ("Psychic", "Special", 80, 100, 20, ('BlockedByProtect',), ('Flinch', 10),
+        "Extrasensory", "e23bad8a421765107e799681e6fb2cc0a6c7b74b822588aa954660ee40b420c5"),
+    "Move.BoneClub": ("Ground", "Physical", 65, 85, 20, ('BlockedByProtect',), ('Flinch', 10),
+        "Bone Club", "c8a3ea1a3e655d0dd5fb67795a9b57dbb6ecfed36c3c4777b2ceb2396effa933"),
+    "Move.Waterfall": ("Water", "Physical", 80, 100, 15, ('MakesContact', 'BlockedByProtect'), ('Flinch', 20),
+        "Waterfall", "2cd9ffb2fe8be7bd63d50575278a60faea741c53830cae2e35386f0fc38ba2f1"),
+    "Move.IcicleCrash": ("Ice", "Physical", 85, 90, 10, ('BlockedByProtect',), ('Flinch', 30),
+        "Icicle Crash", "2353120c9bf105d2e0d53e2594210f2b44a513cf88922aa4fe9e5d82a04b2685"),
+    "Move.RollingKick": ("Fighting", "Physical", 60, 85, 15, ('MakesContact', 'BlockedByProtect'), ('Flinch', 30),
+        "Rolling Kick", "3e2bc0aba6f44fe9fabdfc60cc9685af7615655973f30c3b19d0a580326d759d"),
+    "Move.HeartStamp": ("Psychic", "Physical", 60, 100, 25, ('MakesContact', 'BlockedByProtect'), ('Flinch', 30),
+        "Heart Stamp", "fab0cc4a42282c378069c5881b91116e039052fd62a6551bd74967a0e92fddb0"),
+    "Move.IronHead": ("Steel", "Physical", 80, 100, 15, ('MakesContact', 'BlockedByProtect'), ('Flinch', 30),
+        "Iron Head", "a7cbb8bb6dfda64febde5c5346def3ed5bd176f1914b8d1cbbc281e7d18f1188"),
+    "Move.Stomp": ("Normal", "Physical", 65, 100, 20, ('MakesContact', 'BlockedByProtect', 'MinimizedTargetHitAndDamage'), ('Flinch', 30),
+        "Stomp", "af498e870cd49d47a35f04d6cf54f259faab5ae788175917dbd48a8e5b788088"),
+    "Move.Steamroller": ("Bug", "Physical", 65, 100, 20, ('MakesContact', 'BlockedByProtect', 'MinimizedTargetHitAndDamage'), ('Flinch', 30),
+        "Steamroller", "2b0b754360f20a25c6ba56992920f42fc1f08a1c233cd01f8bdac3b8f01a6b4d"),
+    "Move.FuryAttack": ("Normal", "Physical", 15, 85, 20, ('MakesContact', 'BlockedByProtect'), ('MultiHit', 2, 5),
+        "Fury Attack", "f318ceb8c6cdbcc9cdac9b49e21087bcb5952fb0a3b3e05e3a84237718cf482d"),
+    "Move.FurySwipes": ("Normal", "Physical", 18, 80, 15, ('MakesContact', 'BlockedByProtect'), ('MultiHit', 2, 5),
+        "Fury Swipes", "01537b7579d1415548f8cb42b8f30e2df56ccd9fd9828ddbe11d028458555510"),
+    "Move.DoubleSlap": ("Normal", "Physical", 15, 85, 10, ('MakesContact', 'BlockedByProtect'), ('MultiHit', 2, 5),
+        "Double Slap", "39530b90c4893204e98370a7aa724983d2a5fed68b9bc28abda971175958b8d5"),
+    "Move.RockBlast": ("Rock", "Physical", 25, 90, 10, ('BlockedByProtect',), ('MultiHit', 2, 5),
+        "Rock Blast", "8e614c8f08745a999690a5d3dad7b500c9cd0f1eeb3ada3ceb6d1ca0a121b98b"),
+    "Move.SpikeCannon": ("Normal", "Physical", 20, 100, 15, ('BlockedByProtect',), ('MultiHit', 2, 5),
+        "Spike Cannon", "19eb993ea1b5da2552328e7f994d07c64253bb7884deca4009adc2c858e6ea19"),
+    "Move.CometPunch": ("Normal", "Physical", 18, 85, 15, ('MakesContact', 'BlockedByProtect'), ('MultiHit', 2, 5),
+        "Comet Punch", "a6a63c47334ec14d20a900e2d08eca71070e42eb2055427e4ec7773efe16d908"),
+    "Move.PinMissile": ("Bug", "Physical", 25, 95, 20, ('BlockedByProtect',), ('MultiHit', 2, 5),
+        "Pin Missile", "19eb993ea1b5da2552328e7f994d07c64253bb7884deca4009adc2c858e6ea19"),
+    "Move.Barrage": ("Normal", "Physical", 15, 85, 20, ('BlockedByProtect',), ('MultiHit', 2, 5),
+        "Barrage", "a18a43266a7e8ed2a1706c9c99a7776f9a30eda58a633c9b0415abd64be93fec"),
+    "Move.BoneRush": ("Ground", "Physical", 25, 90, 10, ('BlockedByProtect',), ('MultiHit', 2, 5),
+        "Bone Rush", "c859652c55ae875d6adedb20783775a815d681f88fb403fb6c46cab66209f9ed"),
+    "Move.IcicleSpear": ("Ice", "Physical", 25, 100, 30, ('BlockedByProtect',), ('MultiHit', 2, 5),
+        "Icicle Spear", "415ac098eb6ae2983c79cf692d828759a89d1211baa09cd4497b60f2da973f5f"),
+    "Move.DoubleKick": ("Fighting", "Physical", 30, 100, 30, ('MakesContact', 'BlockedByProtect'), ('MultiHit', 2, 2),
+        "Double Kick", "53a407066a1411373d318e72a75f9694cb57ea66a5511ebb2537e5f3740bfcc8"),
+    "Move.DoubleHit": ("Normal", "Physical", 35, 90, 10, ('MakesContact', 'BlockedByProtect'), ('MultiHit', 2, 2),
+        "Double Hit", "341e13613d647919083498511b872c4215fd9d5df5e0b9a5d683a2ad1a57cc7f"),
+    "Move.DualChop": ("Dragon", "Physical", 40, 90, 15, ('MakesContact', 'BlockedByProtect'), ('MultiHit', 2, 2),
+        "Dual Chop", "0e1ea45540ec1f8e53910155930b0181281d735d3dbf5c559225898c72d6b88e"),
+    "Move.Bonemerang": ("Ground", "Physical", 50, 90, 10, ('BlockedByProtect',), ('MultiHit', 2, 2),
+        "Bonemerang", "77f91dfc7f900e92d79d1cc4ef86580cc1bc920507a2c277ddffcda794e7ed72"),
+})
+# Batch 11 secondary-effect, status, drain, and recoil moves. Each row is pinned by
+# the SHA-256 of its canonical JSON (sort_keys, compact separators), with its display
+# name and pinned USUM description hash. The provenance file lists every fact.
+DEX_PART2_SECONDARY_STATUS = MappingProxyType({
+    "Move.BubbleBeam": ("2bcf2ae2087e9ec7bce797ab0695d7c7bb5cf86d446251b57fba393243385278",
+        "Bubble Beam", "ef6698aeb8e79ac0f12622420b3c809656f07d56e23334363758f37c4875cca9"),
+    "Move.MudShot": ("50087e89dec226728925be160b5da9db04ed8a46bf5933d03a40fe6e973a2ac6",
+        "Mud Shot", "e6a184e67cdb6d09a0ad281df9ae2d684691176f6ea8fd2cf2d833984e6d995c"),
+    "Move.Constrict": ("277000ca005613db6903d7a32e33dff8a007f3229ca753729dfffd1407f6b7b7",
+        "Constrict", "4dee10c8009553d9c0f81d82350da4439b9ea521f993d7fc3a611f8b52d9eed6"),
+    "Move.RockTomb": ("da4c73265df8d0f12a0eb25065a7899ce183205eb19613ae6006f35375bf2006",
+        "Rock Tomb", "96b942fa80b2d86c7161a2fd99b37aa23541369c9aac2a6477abdc9481c82aba"),
+    "Move.Psychic": ("fc42a3508b2d4c15f7c8942f28d9db9edc1d8974f9b036e4321d9a7fe71d5756",
+        "Psychic", "19182151c981ff3e10f5f888007bc3fe6d79b5ac484b1cfa435a04fb99d34540"),
+    "Move.EarthPower": ("86769bf2573a62f809f69263f50d32350432d5fd6a69821c5689357033404696",
+        "Earth Power", "89418cccf424e5422623f9c0b13ed4008730e9fbaf6fab1b3b3a6a7234310d6a"),
+    "Move.FlashCannon": ("ac5f6db23691e96a618eb25fc74ff8dd58edac81bec8c81a193ca95cb9982afb",
+        "Flash Cannon", "c9d64208de2dc6fe2297d84d69e28feb8257c34dd6fb316dafae1af2bf7df9ac"),
+    "Move.ShadowBall": ("dcf4155055e3feb4d5b23abba5ce6759aea6678080e8eeb598fb57095a7127e0",
+        "Shadow Ball", "f6bf22321336b86dfea747bb2b2f32d04250f0382ed8bdc549bdbe82cb8b4578"),
+    "Move.BugBuzz": ("4cedd55881fb9ea6ac512b3e13f159db58d8aff368438ec72f50819c77c06a7a",
+        "Bug Buzz", "5254e085314983ea3b31b37774a932737c630f1bc2bd3f54275fc83f6f9aa5f6"),
+    "Move.MudBomb": ("c766d0108bcaffb097d71a2b7c915b390b11e608b0ab756e53c1178f8cae968c",
+        "Mud Bomb", "965d2f4809e8c92865f8c38ab89d4de03c58eaba7276941c75c150e11f7a16fc"),
+    "Move.MudSlap": ("6d6b40bcf9a5ab89e556cd07da6a73d90c021777c7a7b1363052cf966abd9c1e",
+        "Mud-Slap", "13f7fc7d1cdffdf2c716b04fd31649dfbaa59115e846ae4f43a4dd3de98d0807"),
+    "Move.LeafTornado": ("b083d142b5430426b30d74080c66986d3a398ca7172f5408c148440327e0aff1",
+        "Leaf Tornado", "2b92636ec0c42a672cf66589b48a75d0daa88ae7a719d9e124ca5944d9c4edf9"),
+    "Move.MirrorShot": ("c124beb78c7af1fd2a3ea9ca2d8e1d0054f47354adae9d6eb78a708370d752bc",
+        "Mirror Shot", "245d7596105e1968781b2456b68a3ded869e4098ad2e9054978f2d983119a07a"),
+    "Move.AuroraBeam": ("390105f276e473bed3a5890fa96e51cb0717571830821deefc0dbd904a6b9802",
+        "Aurora Beam", "2ece77b7a15efbe8b5b36cb3b7b3921cc8047a67f313e5c1f99cabf68bb2a94b"),
+    "Move.PlayRough": ("921eef2da950418ab10b3e86911681b05ce7bfab439dd3ec8a33dbd6786547d9",
+        "Play Rough", "de9739152fcd81b47acfaf09e5b7fd379653ec7f6622dc6ffde390c9fddb85af"),
+    "Move.CrushClaw": ("4ee6103817436fe05d5ceb6566e86496c1e4d62eb4658e76762f3b14d35abe42",
+        "Crush Claw", "99989b280702057421418708a4f0c697db8b61ff988af19bd99a193d9128809b"),
+    "Move.RazorShell": ("018bceb5f05f6ff544d3baafa746faf7bf43108f452b709379f9387016fc5bc1",
+        "Razor Shell", "e557eff3548947feaa94e3a8f0d99a4dad94a268934d1ab11313c4078d87052b"),
+    "Move.IronTail": ("2eb4120c5d3e72b21921ca680f242d6a7abcf6fa372f72341783f7a4937d2cca",
+        "Iron Tail", "8c5bb6822ea5aeff23e814ec08358c629ee0989b9dd769d31db6d4b586fd78f9"),
+    "Move.AcidSpray": ("ad730dd9a6a5b3839a7cbe474939722af2dd23131385f5c42fa226a90c7d3470",
+        "Acid Spray", "321f6736bb9fd0d9f5d6b594ccbd72958880a7d5768914ff0f4f667daff2071f"),
+    "Move.Confusion": ("fc403f30b453e042e85ebebae13d91cee0c5007f77794907414402aca7a6d533",
+        "Confusion", "77123cefb5910ebd0231b2580c52f6e22320e195554ff82fd9c7ecf7b16fb2df"),
+    "Move.Psybeam": ("33c63f91494485b5521b6abbd12a298e50fcbba7d7836c6abaed320be910cf1c",
+        "Psybeam", "5bd948a8311683d28cd12681baad4d6bfe18c3fa7659dd884cd8fabe37ca3a2e"),
+    "Move.SignalBeam": ("4aa4340800fbc1f46117d22decae602a00e698a312ab52da0444dc509dd59223",
+        "Signal Beam", "e69c569f8cb8d9c533d9c3d5160c617107ee58db77744232d66e49e01bbef58d"),
+    "Move.DynamicPunch": ("556215a2e6a1a222e592a0d6d7acd121ba89ecb28899e2e361a04ed31a6a93dc",
+        "Dynamic Punch", "bbf36101a59f07523cb4d105398a2767ae0b3523df7baf324e1e564bc39a1064"),
+    "Move.DizzyPunch": ("9c67e505d0b3eb24d824e5a30f71a667c81d86681fb79d75578147e33d32d8b2",
+        "Dizzy Punch", "4b893760be374df392bedd8fcaf2eb659c6d9b8a12a44ecfe6316c50b23fc7ea"),
+    "Move.SludgeBomb": ("534df3bb1f62798d02d62ad8ec4354b1d776404e26f4e32722f3f329c6cba45b",
+        "Sludge Bomb", "00479f8c2de261f97fb24229bd4e62ebe46b4f373dd6c7735b6856f0d5134e19"),
+    "Move.Smog": ("a0fe1bdebf49f31c70c0bde9586b96239596e7202c4753856aa6e3bcefd6c4af",
+        "Smog", "963ae2e090e9fe27ee7ec44863a53f78e0f123b23f5b1b6db863ef575759dd57"),
+    "Move.Inferno": ("b2074c72094e7ed3bdca70aae1c08e82f64b2ed473a0bea45ae291115c9b7dd0",
+        "Inferno", "b75846b1ea1c7a5571682da54fd48742e61fe35b879703bccbcc7c33cbc1543c"),
+    "Move.PoisonFang": ("510a5b1815f2e01ce8daa19a141b505c0f7352b4b5a80ada01b7aaff5fc9f90f",
+        "Poison Fang", "e893106548de6700552309033727164c792bb7374c2d2855b8bc97290a5ef163"),
+    "Move.Hypnosis": ("1a673e0df04f2631d5d9eafda8efa25154cc44c771054fdb421eff3eb46a033a",
+        "Hypnosis", "8ebd617bfd8a68e5a663231714b6892ba044b586e32ea44e6cab6e951aeb7800"),
+    "Move.Sing": ("19f685e469c6a268d03be67c4affd3849fd9fff16b9d0d332c653d16d6d792bf",
+        "Sing", "899394349f1b7608ed93c0411d1234d792983ed3a4a491fac600467ffadf07c2"),
+    "Move.Spore": ("61ed62055a6f3f7c2822bb1c42dc286d8748035c162ed0fa53d00c75a5b8723d",
+        "Spore", "3a2736f9bbb0b8f010c6251cd00fd5d83c7f60c5b29debc683b8b99484f090a8"),
+    "Move.LovelyKiss": ("58ad83b3551cb348bcf0cfbfd6a4841099cca5cf289a7b61d3351079dc2f8fe2",
+        "Lovely Kiss", "959fc00bb22cf32084c04e55999d47f2f147a39416f8e42c818f83841be3d85a"),
+    "Move.StunSpore": ("bedbadd4ff4808f84685967ebf7a5c1d99090770ec43995bbb1a9c25bcd18287",
+        "Stun Spore", "748289fcde90b6bf827c05548438c785d13d030e7f9de19fe0c6ba7b3b56ac87"),
+    "Move.Glare": ("78a0a6af690a874212b1621275c30aa035ce6e08911c68119edf20cdc53d936a",
+        "Glare", "000e4065b44112d800911b13b934831395d92463cd7072a3127a97f38da7adcd"),
+    "Move.Supersonic": ("bae24af5f161b5a8c3585b780f8a2c8627b782347f62e24a4bbb0a8aa547bb98",
+        "Supersonic", "76fcd128c3e071e3963229aaf0af1556e60e7800489554839d53240f794b6870"),
+    "Move.SandAttack": ("bf9affa039eed440832acd5fa8c7dcbf69d7d165af9eadba70a9f6039c6b6094",
+        "Sand Attack", "6bb48c7f044ed1e3afd9fe54c4dcfda99f02008fbe1dea18dc769e9dcf1c3ab4"),
+    "Move.FeatherDance": ("5d860a27b9221b005c74963382a56578febcc6ec93726a98929feec7b24bc3a9",
+        "Feather Dance", "99887cfd501365018070373936be5c483616e378668b267cf4be8df8cbee7163"),
+    "Move.Charm": ("54e3e13e3b2e8bb6f5c184faca6892ddcd51f85a802397f75126d2547be98221",
+        "Charm", "e074b264786c5de0c1c11225fbb732e92e6935f1380039e5932dda1ff42d735c"),
+    "Move.MetalSound": ("10d48255d331ac9d40805345e3006fbb509cf8d3d66499f9cd31fe9aba49bf48",
+        "Metal Sound", "64e08b00ca6c35b44eb9729320a988b6c62ba0d23edfa64f54fb83414f18d65e"),
+    "Move.BabyDollEyes": ("609a240bfa2fc33df74a091149783ba643b054639f41ce8240e39c521f513d09",
+        "Baby-Doll Eyes", "5981aba29268170c5542a5b754e65792899881f6fb8cd89220eae494900ac0cc"),
+    "Move.Absorb": ("5510981cee5f070520175d191c5bba50e285d13ffb3e2cdbeddc16d29604a1dc",
+        "Absorb", "09ec3f7b6a0a9d7a2d58fde851406b3673dd7a5f97709cb1c5b9e04706f32a16"),
+    "Move.MegaDrain": ("ddb692e8eebb7c1db3483d7aad2853e2ff105744044ea73239366476a14eb3dd",
+        "Mega Drain", "09ec3f7b6a0a9d7a2d58fde851406b3673dd7a5f97709cb1c5b9e04706f32a16"),
+    "Move.LeechLife": ("89d05b0b7dcd3b74ce5cc170cdbb27950a8ccb8448de8d5029cc78ed833fd659",
+        "Leech Life", "c0c4ece2c2b6c4b212d1c641a2dd2d8b1232c798f9eb90e12e78784fd28efeb9"),
+    "Move.TakeDown": ("780af3db363ae8265bea6b51a82315488010aa5c86b85ecb8f4426cc39ae51dc",
+        "Take Down", "4f6ef94ebe1d3ded68461d58d50bb1d277c3dd8a44a7d4254f85f93ab049d42e"),
+    "Move.Submission": ("6d7e419b8cddaca971a7f35cac6d7ff84015cc859ea96cb836352189cd50757e",
+        "Submission", "1a5d4b5c4e395bf1fb5f9d418fb7a6ae0fe451cfebd1abd2ce2d5ded25191eb9"),
+    "Move.WildCharge": ("977eda1c716ce6870a617680c924992995cd73372db5c7f8e530eca772e1e677",
+        "Wild Charge", "7b352697f585853cd64df560f84432facae3752b87ec57b6babcc0f5bcfe5552"),
+    "Move.DefenseCurl": ("38d94dd6b61e315eb2a32ba30baabb387b581c4b96bac12192f13ad007a57ef4",
+        "Defense Curl", "fea724ca67a86dd3626d08910dc54ab08cc61c7f0b0ac13ff410c8d45c4613f0"),
+    "Move.DragonDance": ("9384f0f5272ef9fe53ff09d17921f6a1eec348093572f751c39ff4dc440079ed",
+        "Dragon Dance", "ccb371007eb4423cd196af3e9af4419a2a3e5cf88dde1ccde06f9b1051439e66"),
+    "Move.MetalClaw": ("c801450ad5ba8a38d5f13b7b5b05c4ae30fcece37943916e45db4c98ab525d87",
+        "Metal Claw", "c1aea07ede42660f940f1d602b8542ea7d018acbc9e0c08a4cfe218ba67af96a"),
+    "Move.MeteorMash": ("8a85a949b92b344b25411f6a1f575ebef58c76561a6f3b19d69b6efe5816a1de",
+        "Meteor Mash", "f06bb594eacfe7551ce4fa698246005e1798a05f2a961cf8455ada89b9205e1e"),
+    "Move.CloseCombat": ("6faec4b7b04565064b557692c11cb74d4ba48e3490d14358f5d582776f906e75",
+        "Close Combat", "ece1b6309e1716e5274c4f8b85d651f3fe5a38a482f7d47a4e23677b82428426"),
+})
 ALLY_SWITCH_EXCLUSION_REASON = "Ally Switch is unavailable in Single Battle: it needs another active ally to switch places with."
 
 TYPES = (
@@ -422,7 +644,7 @@ MOVE_FLAGS = {
     "SkipsChargeInSun", "HalvesPowerInRainSandstormOrSnow",
     "RainAlwaysHitsSunAccuracyFifty", "MinimizedTargetHitAndDamage",
 }
-EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent"}
+EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent"} | DIRECT_DAMAGE_EFFECT_FLAGS
 HELD_OPERATIONS = {"None", "RemoveCurrent", "ExchangeCurrent", "TransferCurrent", "RestoreLastConsumed"}
 ITEM_KINDS = {"Held", "Battle", "Capture"}
 CONDITION_KINDS = {"MajorStatus", "Volatile", "Weather", "Terrain", "Hazard", "Screen", "Room", "SideCondition"}
@@ -946,6 +1168,47 @@ def _validate_effect(items: list[Diagnostic], move: dict[str, Any], effect: obje
         _diag(items, "moves", name, f"{field}.Flags", "effect.incompatible", "PerHit requires a non-primary secondary effect on a damaging move.")
 
 
+def _direct_damage_flags(move: Mapping[str, Any]) -> list[tuple[dict[str, Any], set[str]]]:
+    """Return every (effect, direct-damage flags) pair authored on one move."""
+    effects = move.get("Effects")
+    found = []
+    for effect in effects if isinstance(effects, list) else []:
+        effect_flags = effect.get("Flags") if isinstance(effect, dict) else None
+        if not isinstance(effect_flags, list) or not all(isinstance(flag, str) for flag in effect_flags):
+            continue
+        direct = set(effect_flags) & DIRECT_DAMAGE_EFFECT_FLAGS
+        if direct:
+            found.append((effect, direct))
+    return found
+
+
+def _direct_damage_shape_is_valid(move: Mapping[str, Any], move_flags: set[str]) -> bool:
+    """Mirror FBattleDirectDamageRules::IsMoveDefinitionValid for authored source rows."""
+    found = _direct_damage_flags(move)
+    if not found:
+        return True
+    for effect, direct in found:
+        if effect.get("Kind") != "Damage" or len(direct) != 1:
+            return False
+        numerator, denominator = effect.get("MagnitudeNumerator"), effect.get("MagnitudeDenominator")
+        if not _is_int(numerator) or not _is_int(denominator):
+            return False
+        flag = next(iter(direct))
+        if flag == "FixedDamageAmount":
+            valid = numerator >= 1 and denominator == 1
+        elif flag == "TargetCurrentHPFractionDamage":
+            valid = 1 <= numerator < denominator
+        else:
+            valid = numerator == 0 and denominator == 1
+        if not valid:
+            return False
+    return (
+        move.get("Power") == 0
+        and not any(isinstance(effect, dict) and effect.get("Kind") == "MultiHit" for effect in move["Effects"])
+        and not move_flags & {"AlwaysCritical", "NeverCritical"}
+    )
+
+
 def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditions: Mapping[str, dict[str, Any]], item_ids: set[str]) -> None:
     for index, move in enumerate(rows):
         name = move.get("Name", index)
@@ -959,8 +1222,17 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
         accuracy_valid = _check_int(items, "moves", name, "Accuracy", move.get("Accuracy"), 0, 100)
         base_pp_valid = _check_int(items, "moves", name, "BasePP", move.get("BasePP"), 0, 64)
         _check_int(items, "moves", name, "Priority", move.get("Priority"), -7, 5)
-        if category_valid and power_valid and ((move.get("Category") == "Status" and move.get("Power") != 0) or (move.get("Category") in {"Physical", "Special"} and move["Power"] < 1)):
-            _diag(items, "moves", name, "Power", "range.invalid", "Status power must be zero; damaging power must be positive.")
+        direct_damage = _direct_damage_flags(move)
+        if category_valid and power_valid and (
+            (move.get("Category") == "Status" and move.get("Power") != 0)
+            or (move.get("Category") in {"Physical", "Special"}
+                and (move["Power"] != 0 if direct_damage else move["Power"] < 1))
+        ):
+            _diag(items, "moves", name, "Power", "range.invalid",
+                  "Status and direct-damage power must be zero; other damaging power must be positive.")
+        if not _direct_damage_shape_is_valid(move, flags):
+            _diag(items, "moves", name, "Effects.DirectDamage", "effect.incompatible",
+                  "Direct damage needs one flag on the Damage descriptor, a matching magnitude, no MultiHit, and no fixed critical rule.")
         if type(move.get("bAlwaysHits")) is bool and accuracy_valid and ((move["bAlwaysHits"] and move["Accuracy"] != 0) or (not move["bAlwaysHits"] and not 1 <= move["Accuracy"] <= 100)):
             _diag(items, "moves", name, "Accuracy", "range.invalid", "Always-hit moves use 0; other moves use 1 through 100.")
         if type(move.get("bUsesPP")) is bool and base_pp_valid and ((move["bUsesPP"] and not 1 <= move["BasePP"] <= 64) or (not move["bUsesPP"] and (move["BasePP"] != 0 or move.get("bAllowsPPBoosts") is not False))):
@@ -1138,6 +1410,9 @@ def _validate_move_presentations(
         | {move_id.casefold() for move_id in DEX_PART2_MINIMIZE_PARALYSIS}
         | {move_id.casefold() for move_id in DEX_PART2_EVASION_SPREAD_STAT_STAGES}
         | {move_id.casefold() for move_id in DEX_PART2_SELF_HEAL}
+        | {move_id.casefold() for move_id in DEX_PART2_DIRECT_DAMAGE}
+        | {move_id.casefold() for move_id in DEX_PART2_FLINCH_MULTI_HIT}
+        | {move_id.casefold() for move_id in DEX_PART2_SECONDARY_STATUS}
         | set(DEFINED_MOVE_PRESENTATIONS)
     ):
         _diag(
@@ -1522,6 +1797,108 @@ def _validate_dex_part2_self_heal(
         if presentation is None or presentation.get("Name") != move_id or presentation.get("DisplayName") != display_name:
             _diag(items, "move_presentations", move_id, "DisplayName", "text.mismatch",
                   "Approved Batch 8 presentation is missing or renamed.")
+        description = presentation.get("ShortDescription") if presentation else None
+        if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
+            _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
+                  "Pinned USUM description bytes differ.")
+
+
+def _validate_dex_part2_direct_damage(
+    items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]]
+) -> None:
+    for move_id, (move_type, category, accuracy, base_pp, contact, effect_flag,
+                  numerator, denominator, display_name, description_sha256) in DEX_PART2_DIRECT_DAMAGE.items():
+        expected = {
+            "Name": move_id, "Type": move_type, "Category": category,
+            "Power": 0, "bAlwaysHits": False, "Accuracy": accuracy,
+            "bUsesPP": True, "BasePP": base_pp, "bAllowsPPBoosts": True,
+            "Priority": 0, "TargetClass": "SelectedOpponent",
+            "Flags": (["MakesContact"] if contact else []) + ["BlockedByProtect"],
+            "Effects": [{
+                "Order": 0, "Kind": "Damage", "Target": "ResolvedTarget",
+                "ConditionId": "None", "ItemId": "None", "HeldItemOperation": "None",
+                "Stat": "None", "ChanceNumerator": 1, "ChanceDenominator": 1,
+                "MagnitudeNumerator": numerator, "MagnitudeDenominator": denominator,
+                "MinimumCount": 0, "MaximumCount": 0, "DurationTurns": 0,
+                "LayerCount": 0, "Flags": [effect_flag],
+            }],
+        }
+        move = indexes["moves"].get(move_id.casefold())
+        if move != expected:
+            _diag(items, "moves", move_id, "document", "source.mismatch",
+                  "Move differs from the approved Batch 9 direct-damage descriptor.")
+        presentation = indexes["move_presentations"].get(move_id.casefold())
+        if presentation is None or presentation.get("Name") != move_id or presentation.get("DisplayName") != display_name:
+            _diag(items, "move_presentations", move_id, "DisplayName", "text.mismatch",
+                  "Approved Batch 9 presentation is missing or renamed.")
+        description = presentation.get("ShortDescription") if presentation else None
+        if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
+            _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
+                  "Pinned USUM description bytes differ.")
+
+
+def _batch_descriptor(order: int, kind: str, condition: str = "None", chance: int = 1,
+                      denominator: int = 1, minimum: int = 0, maximum: int = 0) -> dict[str, Any]:
+    """Build one single-target descriptor with every unused payload at its default."""
+    return {
+        "Order": order, "Kind": kind, "Target": "ResolvedTarget", "ConditionId": condition,
+        "ItemId": "None", "HeldItemOperation": "None", "Stat": "None",
+        "ChanceNumerator": chance, "ChanceDenominator": denominator,
+        "MagnitudeNumerator": 0, "MagnitudeDenominator": 1,
+        "MinimumCount": minimum, "MaximumCount": maximum, "DurationTurns": 0,
+        "LayerCount": 0, "Flags": [],
+    }
+
+
+def _validate_dex_part2_flinch_multi_hit(
+    items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]]
+) -> None:
+    for move_id, (move_type, category, power, accuracy, base_pp, flags, shape,
+                  display_name, description_sha256) in DEX_PART2_FLINCH_MULTI_HIT.items():
+        if shape[0] == "Flinch":
+            effects = [_batch_descriptor(0, "Damage"),
+                       _batch_descriptor(1, "ApplyCondition", "Condition.Flinch", shape[1], 100)]
+        else:
+            effects = [_batch_descriptor(0, "MultiHit", minimum=shape[1], maximum=shape[2]),
+                       _batch_descriptor(1, "Damage")]
+        expected = {
+            "Name": move_id, "Type": move_type, "Category": category,
+            "Power": power, "bAlwaysHits": False, "Accuracy": accuracy,
+            "bUsesPP": True, "BasePP": base_pp, "bAllowsPPBoosts": True,
+            "Priority": 0, "TargetClass": "SelectedOpponent", "Flags": list(flags),
+            "Effects": effects,
+        }
+        move = indexes["moves"].get(move_id.casefold())
+        if move != expected:
+            _diag(items, "moves", move_id, "document", "source.mismatch",
+                  "Move differs from the approved Batch 10 flinch or multi-hit descriptor.")
+        presentation = indexes["move_presentations"].get(move_id.casefold())
+        if presentation is None or presentation.get("Name") != move_id or presentation.get("DisplayName") != display_name:
+            _diag(items, "move_presentations", move_id, "DisplayName", "text.mismatch",
+                  "Approved Batch 10 presentation is missing or renamed.")
+        description = presentation.get("ShortDescription") if presentation else None
+        if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
+            _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
+                  "Pinned USUM description bytes differ.")
+
+
+def _canonical_row_sha256(row: Mapping[str, Any]) -> str:
+    """Hash one source row independently of key order and whitespace."""
+    return hashlib.sha256(json.dumps(row, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def _validate_dex_part2_secondary_status(
+    items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]]
+) -> None:
+    for move_id, (row_sha256, display_name, description_sha256) in DEX_PART2_SECONDARY_STATUS.items():
+        move = indexes["moves"].get(move_id.casefold())
+        if move is None or move.get("Name") != move_id or _canonical_row_sha256(move) != row_sha256:
+            _diag(items, "moves", move_id, "document", "source.mismatch",
+                  "Move differs from the approved Batch 11 row.")
+        presentation = indexes["move_presentations"].get(move_id.casefold())
+        if presentation is None or presentation.get("Name") != move_id or presentation.get("DisplayName") != display_name:
+            _diag(items, "move_presentations", move_id, "DisplayName", "text.mismatch",
+                  "Approved Batch 11 presentation is missing or renamed.")
         description = presentation.get("ShortDescription") if presentation else None
         if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
             _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
@@ -2017,6 +2394,9 @@ def validate_documents(
     _validate_dex_part2_minimize_paralysis(items, indexes)
     _validate_dex_part2_evasion_spread_stat_stages(items, indexes)
     _validate_dex_part2_self_heal(items, indexes)
+    _validate_dex_part2_direct_damage(items, indexes)
+    _validate_dex_part2_flinch_multi_hit(items, indexes)
+    _validate_dex_part2_secondary_status(items, indexes)
     _validate_single_battle_exclusions(items, indexes, _rows_no_diag(docs.get("move_learnsets")))
     _validate_item_presentations(
         items,

@@ -35,12 +35,13 @@ Keep this file a short checkpoint (~3 KB). Move finished detail to
 | NPC dialogue + speaker-following textbox, C/X advance | 2026-10-03 | `docs/editor-guides/overworld/npc-dialogue.md` |
 | Professor idle, notes, welcome dialogue | 2026-10-04 | `Game/Tools/Characters/Professor/README.md` |
 | MC house replacement (Seabreeze) | 2026-10-23 | `Game/SourceAssets/Environment/StartTown/MC_House_Seabreeze_v3/README.md` |
-| Hand-pixel MC (`BP_MC`, 32x32 grid) as StartTown player | 2026-11-13 | `Game/Tools/Characters/Player/handpixel/README.md` |
+| Hand-pixel MC (`BP_MC`, 32x32 grid) as StartTown player; 13 edge pixels outlined and owner PIE pass 2026-11-15 | 2026-11-13 | `Game/Tools/Characters/Player/handpixel/README.md` |
 
 - Quiet Stargazer player art was rejected and undone on 2026-10-11.
-- Character sprite source art lives under
-  `C:/Users/phong/Downloads/Solaris/characters/<character>/`; grid size may
-  vary by character. Policy: `docs/asset-pipeline/character-sprites.md`.
+- Character sprites are hand-placed pixel grids; grid size varies by
+  character. Definitions live in `Game/Tools/Characters/<Character>/`, concept
+  and reference images under `C:/Users/phong/Downloads/Solaris/characters/`.
+  Pipeline: `docs/asset-pipeline/sprite-creation.md` and `sprite-animation.md`.
 - Held-X dialogue speed is owner-tuned in `BP_Trainer` → `PlayerConversation`
   → Advance Input.
 
@@ -52,6 +53,13 @@ Keep this file a short checkpoint (~3 KB). Move finished detail to
   slot swapping, and the Bag target flow, with event-derived feedback.
 - Steps 4, 5, 6A, and 7 (Strategic Opponent AI) are complete and
   owner-accepted. Acceptance facts: `production/acceptance/completed-milestones.md`.
+- Battle completion toward USUM (owner decision 2026-11-16): new content uses
+  Gen VII rules, existing Gen IX mechanics stay, no Mega/Z-Moves. Batches 9
+  (direct damage) and 10 (flinch, multi-hit) accepted 2026-11-17; Batch 11
+  (51 secondary/status/drain/recoil moves) accepted the same day on the
+  automated checks; 230 learnset moves remain undefined. Mechanics are proven by
+  `PokemonSolarus.Battle.MoveBehavior.*`; owner PIE only for presentation.
+  Continue from `production/session-state/handoff-battle-usum-moves.md`.
 
 ## Current Authorities
 
@@ -66,9 +74,12 @@ Keep this file a short checkpoint (~3 KB). Move finished detail to
 
 ## Known issues
 
-- One unrelated Step 4 switch-widget test fails: it expects
-  `/Game/UI/Battle/assets/fainted.fainted`, but the asset is at
-  `/Game/UI/Battle/assets/Others/fainted.fainted`. Fix only under its own scope.
+- The full Battle Automation suite has 20 failures unrelated to Batch 9
+  (2026-11-17): 10 tests still assert replay schema 6 (code is at 7), 4 C11A
+  setups use stale species/Ability combinations, 2 widget tests expect
+  `/Game/UI/Battle/assets/fainted.fainted` (asset moved to `Others/`), 2 faint
+  feedback tests get an extra "super effective" line, plus the debug-menu
+  designer and self-vs-self switch tests. Fix only under their own scope.
 
 ## Deferred
 

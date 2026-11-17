@@ -2,6 +2,7 @@
 
 #include "Battle/BattleActionQueue.h"
 #include "Battle/BattleDefinitionCatalog.h"
+#include "Battle/BattleDirectDamage.h"
 #include "Battle/BattleFieldSideConditions.h"
 #include "Battle/BattleMajorStatus.h"
 #include "Battle/BattleMoveHitRules.h"
@@ -109,6 +110,33 @@ namespace BattleOpponentStrategicSelectorPrivate
 				|| Category == EBattleMoveCategory::Special;
 		}
 
+		/**
+		 * Power the strategic score uses for a move that bypasses the damage formula.
+		 * Fixed amounts and the user's level stand in directly; a current-HP fraction
+		 * scales a 100-power baseline; a one-hit knockout uses the 250 ceiling.
+		 */
+		int32 GetDirectDamageScoringPower(
+			const FBattleMoveDefinition& Move,
+			const int32 ActorLevel)
+		{
+			const FBattleMoveEffectDescriptor* Effect =
+				FBattleDirectDamageRules::FindEffect(Move);
+			switch (FBattleDirectDamageRules::GetMoveKind(Move))
+			{
+			case EBattleDirectDamageKind::FixedAmount:
+				return Effect->MagnitudeNumerator;
+			case EBattleDirectDamageKind::UserLevel:
+				return ActorLevel;
+			case EBattleDirectDamageKind::TargetCurrentHPFraction:
+				return FMath::Max(
+					1, 100 * Effect->MagnitudeNumerator / Effect->MagnitudeDenominator);
+			case EBattleDirectDamageKind::OneHitKnockOut:
+				return 250;
+			default:
+				return Move.Power;
+			}
+		}
+
 		bool IsMoveShapeValid(const FBattleMoveDefinition& Move)
 		{
 			const bool bTypeless = EnumHasAllFlags(
@@ -129,7 +157,10 @@ namespace BattleOpponentStrategicSelectorPrivate
 			}
 			if (IsDamagingCategory(Move.Category))
 			{
-				return Move.Power > 0
+				const bool bDirectDamage = FBattleDirectDamageRules::GetMoveKind(Move)
+					!= EBattleDirectDamageKind::None;
+				return (bDirectDamage ? Move.Power == 0 : Move.Power > 0)
+					&& FBattleDirectDamageRules::IsMoveDefinitionValid(Move)
 					&& Move.Effects[0].Order == 0
 					&& Move.Effects[0].Kind == EBattleMoveEffectKind::Damage;
 			}
@@ -1019,12 +1050,32 @@ namespace BattleOpponentStrategicSelectorPrivate
 				FCheckedRational Accuracy;
 				FCheckedRational Stab;
 				FCheckedRational Product;
-				const bool bHasStab = !EnumHasAllFlags(
+				// Direct damage ignores STAB and type multipliers; only immunity matters.
+				const bool bDirectDamage = FBattleDirectDamageRules::GetMoveKind(Move)
+					!= EBattleDirectDamageKind::None;
+				if (bDirectDamage
+					&& !Entry.bDamageImmune
+					&& !FCheckedRational::TryCreate(1, 1, ExactEffectiveness))
+				{
+					OutError = MakeError(
+						Request,
+						EBattleSelectionErrorCode::OpponentPolicyInternalFailure,
+						TEXT("The direct-damage effectiveness is unrepresentable."),
+						Move.Id);
+					return false;
+				}
+				const bool bHasStab = !bDirectDamage
+					&& !EnumHasAllFlags(
 						Move.Flags,
 						EBattleMoveFlags::TypelessDamage)
 					&& (Move.Type == ActorSpecies->PrimaryType
 						|| Move.Type == ActorSpecies->SecondaryType);
-				if (!FCheckedRational::TryCreate(Move.Power, 1, Power)
+				if (!FCheckedRational::TryCreate(
+						bDirectDamage
+							? GetDirectDamageScoringPower(Move, Actor->Level)
+							: Move.Power,
+						1,
+						Power)
 					|| !TryResolveHitChance(
 						Observation,
 						Move,

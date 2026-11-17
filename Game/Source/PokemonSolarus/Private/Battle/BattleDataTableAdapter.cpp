@@ -474,6 +474,10 @@ namespace
 			else if (Name == FName(TEXT("PerHit"))) Flag = EBattleMoveEffectFlags::PerHit;
 			else if (Name == FName(TEXT("OptionalIfAbsent"))) Flag = EBattleMoveEffectFlags::OptionalIfAbsent;
 			else if (Name == FName(TEXT("OptionalIfPresent"))) Flag = EBattleMoveEffectFlags::OptionalIfPresent;
+			else if (Name == FName(TEXT("FixedDamageAmount"))) Flag = EBattleMoveEffectFlags::FixedDamageAmount;
+			else if (Name == FName(TEXT("UserLevelDamage"))) Flag = EBattleMoveEffectFlags::UserLevelDamage;
+			else if (Name == FName(TEXT("TargetCurrentHPFractionDamage"))) Flag = EBattleMoveEffectFlags::TargetCurrentHPFractionDamage;
+			else if (Name == FName(TEXT("OneHitKnockOut"))) Flag = EBattleMoveEffectFlags::OneHitKnockOut;
 			else return false;
 
 			if (EnumHasAnyFlags(OutFlags, Flag))

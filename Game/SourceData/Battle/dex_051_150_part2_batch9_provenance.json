@@ -1,0 +1,224 @@
+{
+  "batch": "National Dex 051-150 Part 2, Batch 9 (direct damage)",
+  "approved": "Owner go-ahead in session on 2026-11-17 ('Yes, add moves') for the eight fixed-damage and one-hit-knockout moves.",
+  "ruleset": "Gen VII (USUM) rules for new content per the 2026-11-16 owner decision; existing Gen IX mechanics unchanged.",
+  "source_repository": "https://github.com/PokeAPI/pokeapi",
+  "source_commit": "575291cdb197a7e3a320297be276c9de4ef8401a",
+  "version_group_id": 18,
+  "csv_sha256": {
+    "moves": "8aafd37bf78f19471495c05b201545180f50f0a08a2a2a844d69f9837dd39ac9",
+    "move_flags": "1ebc43dfcbc635afcf4d34913158dbfd4cccbca0a496055c4a03e7ee5b9bc4d4",
+    "move_flag_map": "399cf005933418f406b94729903bd1528e9088bddc3bc1966be6c442a625da1b",
+    "move_flavor_text": "43177df8d76dac477fc837aa19b2a50d74ee2c94e47fb827506768c58b360087"
+  },
+  "description_policy": "Project Pokemon returned HTTP 403 to automated retrieval on 2026-11-17, so descriptions are the PokeAPI move_flavor_text rows for version group 18, language 9 (the USUM in-game text). Interior LF line breaks are stored as CRLF to match earlier rows; hashes are UTF-8 without BOM.",
+  "rule_notes": {
+    "fixed": "Sonic Boom removes 20 HP and Dragon Rage 40 HP, ignoring stats, STAB, type multipliers, and critical hits; type immunity still applies.",
+    "level": "Seismic Toss and Night Shade remove HP equal to the user's level.",
+    "fraction": "Super Fang removes half of the target's current HP, rounded down, minimum 1.",
+    "one_hit_knockout": "Accuracy is 30 + (user level - target level), ignoring accuracy and evasion stages; no effect on a higher-level target. Sturdy is not implemented in the runtime."
+  },
+  "retained_baseline_sha256": {
+    "moves": "816404F200745C856E3CC481A940F48254BD8393E0927B56B6749669342D2A0B",
+    "move_presentations": "A6F49F402A13A070529C68DC65C658F41635A6ACBDCA9059254FD479C420A6C1"
+  },
+  "result_source_sha256": {
+    "moves": "9F35D2C750703FB8A7934E7B41ABAD22E9444D74D113BA661685DE794FAAD3EB",
+    "move_presentations": "1C18345FBF4E4BBCFA9F79F8AB9B366202763882F18DC6BF0D2B9B575986371D"
+  },
+  "expected_counts": {
+    "moves": 152,
+    "move_presentations": 150,
+    "range_referenced_move_ids": 403,
+    "range_undefined_move_ids": 266,
+    "range_undefined_unexcluded_move_ids": 265,
+    "all_undefined_move_ids": 311
+  },
+  "import_profile": "dex_part2_direct_damage",
+  "import_families": [
+    "moves",
+    "move_presentations"
+  ],
+  "moves": [
+    {
+      "move_id": "Move.SonicBoom",
+      "pokeapi_move_id": 49,
+      "pokeapi_effect_id": 131,
+      "pokeapi_target_id": 10,
+      "display_name": "Sonic Boom",
+      "description_sha256": "1ac14759de3028b534a063ab47a25b01b601886b897747581c8ed17afc5e2eb7",
+      "type": "Normal",
+      "category": "Special",
+      "power": 0,
+      "base_pp": 20,
+      "accuracy": 90,
+      "priority": 0,
+      "target_class": "SelectedOpponent",
+      "effect_kind": "Damage",
+      "effect_target": "ResolvedTarget",
+      "effect_flag": "FixedDamageAmount",
+      "effect_magnitude": "20/1",
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ]
+    },
+    {
+      "move_id": "Move.DragonRage",
+      "pokeapi_move_id": 82,
+      "pokeapi_effect_id": 42,
+      "pokeapi_target_id": 10,
+      "display_name": "Dragon Rage",
+      "description_sha256": "e33d6f1aa6fbb3cd6b7e53a881c193d881b8a82a1388b97c3b31c3aea47865e1",
+      "type": "Dragon",
+      "category": "Special",
+      "power": 0,
+      "base_pp": 10,
+      "accuracy": 100,
+      "priority": 0,
+      "target_class": "SelectedOpponent",
+      "effect_kind": "Damage",
+      "effect_target": "ResolvedTarget",
+      "effect_flag": "FixedDamageAmount",
+      "effect_magnitude": "40/1",
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ]
+    },
+    {
+      "move_id": "Move.SeismicToss",
+      "pokeapi_move_id": 69,
+      "pokeapi_effect_id": 88,
+      "pokeapi_target_id": 10,
+      "display_name": "Seismic Toss",
+      "description_sha256": "eb9b726c72c71468693a45d12de50e973494909b7bfae8c6278ed307baa0994f",
+      "type": "Fighting",
+      "category": "Physical",
+      "power": 0,
+      "base_pp": 20,
+      "accuracy": 100,
+      "priority": 0,
+      "target_class": "SelectedOpponent",
+      "effect_kind": "Damage",
+      "effect_target": "ResolvedTarget",
+      "effect_flag": "UserLevelDamage",
+      "effect_magnitude": "0/1",
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ]
+    },
+    {
+      "move_id": "Move.NightShade",
+      "pokeapi_move_id": 101,
+      "pokeapi_effect_id": 88,
+      "pokeapi_target_id": 10,
+      "display_name": "Night Shade",
+      "description_sha256": "95c3098679d9307e6ad652884e027f93f0587cbbceaed5e3f13ecf0ce0293200",
+      "type": "Ghost",
+      "category": "Special",
+      "power": 0,
+      "base_pp": 15,
+      "accuracy": 100,
+      "priority": 0,
+      "target_class": "SelectedOpponent",
+      "effect_kind": "Damage",
+      "effect_target": "ResolvedTarget",
+      "effect_flag": "UserLevelDamage",
+      "effect_magnitude": "0/1",
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ]
+    },
+    {
+      "move_id": "Move.SuperFang",
+      "pokeapi_move_id": 162,
+      "pokeapi_effect_id": 41,
+      "pokeapi_target_id": 10,
+      "display_name": "Super Fang",
+      "description_sha256": "fae0adcbb430ceb3797c8a85b4aba26fe315149e213be55b8449d5afb07202da",
+      "type": "Normal",
+      "category": "Physical",
+      "power": 0,
+      "base_pp": 10,
+      "accuracy": 90,
+      "priority": 0,
+      "target_class": "SelectedOpponent",
+      "effect_kind": "Damage",
+      "effect_target": "ResolvedTarget",
+      "effect_flag": "TargetCurrentHPFractionDamage",
+      "effect_magnitude": "1/2",
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ]
+    },
+    {
+      "move_id": "Move.Fissure",
+      "pokeapi_move_id": 90,
+      "pokeapi_effect_id": 39,
+      "pokeapi_target_id": 10,
+      "display_name": "Fissure",
+      "description_sha256": "cc170cc5ba73a0c7cce0daa8bb8b4bdc6f4ff8dc8e682c719c028d06190828c1",
+      "type": "Ground",
+      "category": "Physical",
+      "power": 0,
+      "base_pp": 5,
+      "accuracy": 30,
+      "priority": 0,
+      "target_class": "SelectedOpponent",
+      "effect_kind": "Damage",
+      "effect_target": "ResolvedTarget",
+      "effect_flag": "OneHitKnockOut",
+      "effect_magnitude": "0/1",
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ]
+    },
+    {
+      "move_id": "Move.Guillotine",
+      "pokeapi_move_id": 12,
+      "pokeapi_effect_id": 39,
+      "pokeapi_target_id": 10,
+      "display_name": "Guillotine",
+      "description_sha256": "40fbe968bb3fe9fb10c33a26494d55ca3ad6a3dc55dd74a3e93c87d516210572",
+      "type": "Normal",
+      "category": "Physical",
+      "power": 0,
+      "base_pp": 5,
+      "accuracy": 30,
+      "priority": 0,
+      "target_class": "SelectedOpponent",
+      "effect_kind": "Damage",
+      "effect_target": "ResolvedTarget",
+      "effect_flag": "OneHitKnockOut",
+      "effect_magnitude": "0/1",
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ]
+    },
+    {
+      "move_id": "Move.HornDrill",
+      "pokeapi_move_id": 32,
+      "pokeapi_effect_id": 39,
+      "pokeapi_target_id": 10,
+      "display_name": "Horn Drill",
+      "description_sha256": "6cd7f1caeafe59241fad8dc8b0f7ab30bbdffec63005f5e0dfd42a3e6ca39f92",
+      "type": "Normal",
+      "category": "Physical",
+      "power": 0,
+      "base_pp": 5,
+      "accuracy": 30,
+      "priority": 0,
+      "target_class": "SelectedOpponent",
+      "effect_kind": "Damage",
+      "effect_target": "ResolvedTarget",
+      "effect_flag": "OneHitKnockOut",
+      "effect_magnitude": "0/1",
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ]
+    }
+  ]
+}

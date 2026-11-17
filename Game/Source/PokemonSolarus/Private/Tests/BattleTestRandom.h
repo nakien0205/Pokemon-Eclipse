@@ -18,7 +18,9 @@ namespace BattleTest
 		enum class EScriptedBattleRandomMode : uint8
 		{
 			Sequence,
-			Strict
+			Strict,
+			/** Each rule purpose returns its scripted value (clamped); others return the minimum. */
+			ByPurpose
 		};
 
 		struct FScriptedBattleRandomState
@@ -89,7 +91,19 @@ namespace BattleTest
 			}
 
 			uint32 Result = 0;
-			if (State.Mode == EScriptedBattleRandomMode::Sequence)
+			if (State.Mode == EScriptedBattleRandomMode::ByPurpose)
+			{
+				Result = InclusiveMinimum;
+				for (const FBattleExpectedRandomDraw& Scripted : State.ExpectedDraws)
+				{
+					if (Scripted.RulePurpose == Context.RulePurpose)
+					{
+						Result = FMath::Clamp(Scripted.Result, InclusiveMinimum, InclusiveMaximum);
+						break;
+					}
+				}
+			}
+			else if (State.Mode == EScriptedBattleRandomMode::Sequence)
 			{
 				if (!State.Results.IsValidIndex(State.NextIndex))
 				{
@@ -213,6 +227,10 @@ namespace BattleTest
 
 		[[nodiscard]] bool IsExact() const
 		{
+			if (State.Mode == Private::EScriptedBattleRandomMode::ByPurpose)
+			{
+				return !State.bMismatch;
+			}
 			const int32 ExpectedCount =
 				State.Mode == Private::EScriptedBattleRandomMode::Sequence
 					? State.Results.Num()
@@ -236,6 +254,15 @@ namespace BattleTest
 		{
 			State.Mode = Private::EScriptedBattleRandomMode::Strict;
 			State.ExpectedDraws = MoveTemp(InExpectedDraws);
+		}
+
+		/** Purpose-keyed source: only RulePurpose and Result of each entry are read. */
+		FScriptedBattleRandomBase(
+			TArray<FBattleExpectedRandomDraw> InPurposeResults,
+			const Private::EScriptedBattleRandomMode InMode)
+		{
+			State.Mode = InMode;
+			State.ExpectedDraws = MoveTemp(InPurposeResults);
 		}
 
 	private:
@@ -535,6 +562,22 @@ namespace BattleTest
 	public:
 		explicit FSequenceBattleRandom(TArray<uint32> InResults)
 			: FScriptedBattleRandomBase(MoveTemp(InResults))
+		{
+		}
+	};
+
+	/**
+	 * Deterministic source that answers every draw by its rule purpose, so a test can
+	 * force one outcome (for example "accuracy hits, no critical, five hits") without
+	 * scripting the exact draw order. Unlisted purposes return their range minimum;
+	 * scripted values are clamped into the requested range.
+	 */
+	class FPurposeBattleRandom final : public FScriptedBattleRandomBase
+	{
+	public:
+		explicit FPurposeBattleRandom(TArray<FBattleExpectedRandomDraw> InPurposeResults)
+			: FScriptedBattleRandomBase(
+				MoveTemp(InPurposeResults), Private::EScriptedBattleRandomMode::ByPurpose)
 		{
 		}
 	};

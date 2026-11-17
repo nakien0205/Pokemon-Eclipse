@@ -1,4 +1,5 @@
 #include "Battle/BattleDefinitionCatalog.h"
+#include "Battle/BattleDirectDamage.h"
 #include "Battle/BattleMoveHitRules.h"
 #include "Battle/BattleMoveWeatherRules.h"
 #include "BattleAllyActionPowerModifier.h"
@@ -40,7 +41,11 @@ namespace
 		| static_cast<uint32>(EBattleMoveEffectFlags::StopOnFaint)
 		| static_cast<uint32>(EBattleMoveEffectFlags::PerHit)
 		| static_cast<uint32>(EBattleMoveEffectFlags::OptionalIfAbsent)
-		| static_cast<uint32>(EBattleMoveEffectFlags::OptionalIfPresent);
+		| static_cast<uint32>(EBattleMoveEffectFlags::OptionalIfPresent)
+		| static_cast<uint32>(EBattleMoveEffectFlags::FixedDamageAmount)
+		| static_cast<uint32>(EBattleMoveEffectFlags::UserLevelDamage)
+		| static_cast<uint32>(EBattleMoveEffectFlags::TargetCurrentHPFractionDamage)
+		| static_cast<uint32>(EBattleMoveEffectFlags::OneHitKnockOut);
 
 	FConditionId GetMinimizeConditionId()
 	{
@@ -630,10 +635,19 @@ namespace
 		else if (Move.Category == EBattleMoveCategory::Physical
 			|| Move.Category == EBattleMoveCategory::Special)
 		{
-			if (Move.Power < 1 || Move.Power > 1000)
+			// Direct-damage moves author no power; every other damaging move needs one.
+			const bool bDirectDamage = FBattleDirectDamageRules::GetMoveKind(Move)
+				!= EBattleDirectDamageKind::None;
+			if (bDirectDamage ? Move.Power != 0 : (Move.Power < 1 || Move.Power > 1000))
 			{
 				AddMoveDiagnostic(EBattleCatalogDiagnosticCode::InvalidRange, TEXT("Power"));
 			}
+		}
+		if (!FBattleDirectDamageRules::IsMoveDefinitionValid(Move))
+		{
+			AddMoveDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects.DirectDamage"));
 		}
 
 		if ((Move.bAlwaysHits && Move.Accuracy != 0)

@@ -211,9 +211,71 @@ Part 2 is incomplete. The new audit-only
 precedence, retained bytes, import profile, and the remaining gap. Snatch and
 out-of-battle field use are outside this battle-use scope.
 
+### National Dex 051–150 Part 2, Batch 9
+
+Batch 9 adds eight direct-damage moves: Sonic Boom, Dragon Rage, Seismic Toss,
+Night Shade, Super Fang, Fissure, Guillotine, and Horn Drill. Each is one
+`Damage` descriptor with zero move power and exactly one direct-damage effect
+flag: `FixedDamageAmount` (magnitude is the HP removed), `UserLevelDamage`,
+`TargetCurrentHPFractionDamage` (magnitude is the fraction), or
+`OneHitKnockOut`. The runtime rules live in `BattleDirectDamage.h`; they follow
+Gen VII and skip the critical roll, damage formula, and effectiveness report.
+Type immunity still applies. One-hit knockouts use accuracy 30 plus the level
+advantage and have no effect on a higher-level target. Sturdy, Sheer Cold, and
+Psywave are outside this batch.
+
+The source now has 152 moves and 150 presentations. The 100 in-range learnsets
+reference 403 move IDs: 266 remain undefined and 265 remain undefined without
+the Ally Switch exclusion. Across all 153 learnsets, 311 IDs remain undefined.
+
+`dex_part2_direct_damage` imports exactly `moves` and `move_presentations`.
+`dex_051_150_part2_batch9_provenance.json` pins the PokeAPI USUM facts and CSV
+hashes, the retained and result source hashes, and the description policy:
+Project Pokémon refused automated retrieval (HTTP 403) on 2026-11-17, so the
+eight descriptions are the PokeAPI `move_flavor_text` rows for USUM, with line
+breaks stored as CRLF like earlier rows.
+
+### National Dex 051–150 Part 2, Batch 11
+
+Batch 11 adds 51 data-only moves on existing descriptors: damaging moves with a
+secondary stat drop, ailment, Toxic (Poison Fang), or confusion; single-target
+sleep, paralysis, confusion, and stat-lowering status moves; Dragon Dance and
+Defense Curl; Absorb, Mega Drain, and Leech Life (Drain 1/2); Take Down,
+Submission, and Wild Charge (Recoil 1/4); Metal Claw and Meteor Mash (user
+Attack secondary); and Close Combat (certain user Defense and Sp. Def drop).
+Spread moves with secondaries and multi-stat secondaries are deferred; the
+provenance lists each skipped move and why.
+
+Rows are pinned by the SHA-256 of their canonical JSON (`DEX_PART2_SECONDARY_STATUS`).
+The source now has 233 moves and 231 presentations. The 100 in-range learnsets
+reference 403 move IDs: 195 remain undefined (194 without Ally Switch); 230 IDs
+remain undefined across all learnsets. `dex_part2_secondary_status` imports
+exactly `moves` and `move_presentations`; `dex_051_150_part2_batch11_provenance.json`
+records the PokeAPI pins, mapping rules, and every row.
+
+### National Dex 051–150 Part 2, Batch 10
+
+Batch 10 adds 30 data-only damaging moves that reuse existing descriptors. Sixteen
+add a secondary `Condition.Flinch` chance (Air Slash, Zen Headbutt, Headbutt,
+Astonish, Dark Pulse, Dragon Rush, Hyper Fang, Extrasensory, Bone Club, Waterfall,
+Icicle Crash, Rolling Kick, Heart Stamp, Iron Head, Stomp, Steamroller); Stomp,
+Steamroller, and Dragon Rush also carry `MinimizedTargetHitAndDamage`. Fourteen use
+`MultiHit`: ten hit two to five times and Double Kick, Double Hit, Dual Chop, and
+Bonemerang hit exactly twice. Rock Slide and Twister are deferred because they are
+spread moves with a secondary effect.
+
+The source now has 182 moves and 180 presentations. The 100 in-range learnsets
+reference 403 move IDs: 237 remain undefined and 236 remain undefined without the
+Ally Switch exclusion. Across all 153 learnsets, 281 IDs remain undefined.
+
+`dex_part2_flinch_multi_hit` imports exactly `moves` and `move_presentations`.
+`dex_051_150_part2_batch10_provenance.json` pins the PokeAPI Gen VII facts (with
+the changelog rule for later changes), CSV hashes, retained and result source
+hashes, and the same USUM flavor-text description policy as Batch 9.
+
 ### Defined move presentation gap
 
-The source contains 144 move definitions and 142 presentation rows. This
+Before Batch 9, the source contained 144 move definitions and 142 presentation rows. This
 bounded batch added text for 50 previously defined moves and retained all 92
 earlier presentation rows. Follow Me and Helping Hand remain defined but
 unpresented and unavailable in the current Single Battle debug chooser. Their
@@ -250,6 +312,13 @@ Start here for:
 * failures that occur before Unreal asset work begins.
 
 It has no Unreal dependency and is also exercised by host-side Python tests.
+
+### `Battle/generate_pokeapi_move_batch.py`
+
+Generates candidate move rows, presentations, and pin hashes from the pinned
+PokeAPI Gen VII CSVs for the descriptor families the runtime already supports.
+It skips spread and multi-stat moves and reports why. It writes nothing under
+`Initial/`; review the rows before appending them. Batch 11 was produced with it.
 
 ### `Battle/import_initial_battle_data.py`
 
@@ -316,6 +385,18 @@ moves
 move_presentations
 
 National Dex 51-150 Part 2 single stat-stage import profile (`dex_part2_single_stat_stages`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 secondary, status, drain, and recoil import profile (`dex_part2_secondary_status`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 flinch and multi-hit import profile (`dex_part2_flinch_multi_hit`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 direct-damage import profile (`dex_part2_direct_damage`):
 moves
 move_presentations
 

@@ -73,7 +73,7 @@ namespace BattleMoveDisplayResolverPrivate
 		return Move.bUsesPP && Move.BasePP > 0
 			&& ((Move.Category == EBattleMoveCategory::Status && Move.Power == 0)
 				|| ((Move.Category == EBattleMoveCategory::Physical
-					|| Move.Category == EBattleMoveCategory::Special) && Move.Power > 0));
+					|| Move.Category == EBattleMoveCategory::Special) && Move.Power >= 0));
 	}
 }
 

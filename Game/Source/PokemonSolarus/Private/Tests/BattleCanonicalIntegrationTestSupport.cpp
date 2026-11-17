@@ -24,7 +24,7 @@ const FName RuntimeRowName(TEXT("InitialBattle"));
 const FName CatalogSnapshotName(TEXT("Catalog.InitialBattle"));
 constexpr int32 ExpectedSpecies = 153;
 constexpr int32 ExpectedNatures = 25;
-constexpr int32 ExpectedMoves = 144;
+constexpr int32 ExpectedMoves = 233;
 constexpr int32 ExpectedAbilities = 79;
 constexpr int32 ExpectedItems = 14;
 constexpr int32 ExpectedConditions = 41;
@@ -351,7 +351,7 @@ bool TryLoadProductionFixture(FAutomationTestBase &Test, FCatalogFixture &OutFix
 	Tables = FBattleDataTableSet();
 	Test.TestEqual(TEXT("C11A production species count"), OutFixture.Catalog.GetSpeciesForms().Num(), 153);
 	Test.TestEqual(TEXT("C11A production nature count"), OutFixture.Catalog.GetNatures().Num(), 25);
-	Test.TestEqual(TEXT("C11A production move count"), OutFixture.Catalog.GetMoves().Num(), 144);
+	Test.TestEqual(TEXT("C11A production move count"), OutFixture.Catalog.GetMoves().Num(), 233);
 	Test.TestEqual(TEXT("C11A production Ability count"), OutFixture.Catalog.GetAbilities().Num(), 79);
 	Test.TestEqual(TEXT("C11A production item count"), OutFixture.Catalog.GetItems().Num(), 14);
 	Test.TestEqual(TEXT("C11A production condition count"), OutFixture.Catalog.GetConditions().Num(), 41);
@@ -1169,7 +1169,37 @@ bool ValidateCoverageManifest(FAutomationTestBase &Test, const FBattleDefinition
 		TEXT("Move.DragonBreath"), TEXT("Move.Lick"), TEXT("Move.Spark"),
 		TEXT("Move.ZapCannon"),
 		TEXT("Move.DoubleTeam"), TEXT("Move.Growl"), TEXT("Move.SweetScent"),
-		TEXT("Move.SoftBoiled"), TEXT("Move.SlackOff")});
+		TEXT("Move.SoftBoiled"), TEXT("Move.SlackOff"),
+		TEXT("Move.SonicBoom"), TEXT("Move.DragonRage"), TEXT("Move.SeismicToss"),
+		TEXT("Move.NightShade"), TEXT("Move.SuperFang"), TEXT("Move.Fissure"),
+		TEXT("Move.Guillotine"), TEXT("Move.HornDrill"),
+		TEXT("Move.AirSlash"), TEXT("Move.ZenHeadbutt"), TEXT("Move.Headbutt"),
+		TEXT("Move.Astonish"), TEXT("Move.DarkPulse"), TEXT("Move.DragonRush"),
+		TEXT("Move.HyperFang"), TEXT("Move.Extrasensory"), TEXT("Move.BoneClub"),
+		TEXT("Move.Waterfall"), TEXT("Move.IcicleCrash"), TEXT("Move.RollingKick"),
+		TEXT("Move.HeartStamp"), TEXT("Move.IronHead"), TEXT("Move.Stomp"),
+		TEXT("Move.Steamroller"), TEXT("Move.FuryAttack"), TEXT("Move.FurySwipes"),
+		TEXT("Move.DoubleSlap"), TEXT("Move.RockBlast"), TEXT("Move.SpikeCannon"),
+		TEXT("Move.CometPunch"), TEXT("Move.PinMissile"), TEXT("Move.Barrage"),
+		TEXT("Move.BoneRush"), TEXT("Move.IcicleSpear"), TEXT("Move.DoubleKick"),
+		TEXT("Move.DoubleHit"), TEXT("Move.DualChop"), TEXT("Move.Bonemerang"),
+		TEXT("Move.BubbleBeam"), TEXT("Move.MudShot"), TEXT("Move.Constrict"),
+		TEXT("Move.RockTomb"), TEXT("Move.Psychic"), TEXT("Move.EarthPower"),
+		TEXT("Move.FlashCannon"), TEXT("Move.ShadowBall"), TEXT("Move.BugBuzz"),
+		TEXT("Move.MudBomb"), TEXT("Move.MudSlap"), TEXT("Move.LeafTornado"),
+		TEXT("Move.MirrorShot"), TEXT("Move.AuroraBeam"), TEXT("Move.PlayRough"),
+		TEXT("Move.CrushClaw"), TEXT("Move.RazorShell"), TEXT("Move.IronTail"),
+		TEXT("Move.AcidSpray"), TEXT("Move.Confusion"), TEXT("Move.Psybeam"),
+		TEXT("Move.SignalBeam"), TEXT("Move.DynamicPunch"), TEXT("Move.DizzyPunch"),
+		TEXT("Move.SludgeBomb"), TEXT("Move.Smog"), TEXT("Move.Inferno"),
+		TEXT("Move.PoisonFang"), TEXT("Move.Hypnosis"), TEXT("Move.Sing"),
+		TEXT("Move.Spore"), TEXT("Move.LovelyKiss"), TEXT("Move.StunSpore"),
+		TEXT("Move.Glare"), TEXT("Move.Supersonic"), TEXT("Move.SandAttack"),
+		TEXT("Move.FeatherDance"), TEXT("Move.Charm"), TEXT("Move.MetalSound"),
+		TEXT("Move.BabyDollEyes"), TEXT("Move.Absorb"), TEXT("Move.MegaDrain"),
+		TEXT("Move.LeechLife"), TEXT("Move.TakeDown"), TEXT("Move.Submission"),
+		TEXT("Move.WildCharge"), TEXT("Move.DefenseCurl"), TEXT("Move.DragonDance"),
+		TEXT("Move.MetalClaw"), TEXT("Move.MeteorMash"), TEXT("Move.CloseCombat")});
 	const TArray<FName> Abilities = Names({
 		TEXT("Ability.Blaze"),
 		TEXT("Ability.Overgrow"),
@@ -1409,7 +1439,7 @@ bool ValidateCoverageManifest(FAutomationTestBase &Test, const FBattleDefinition
 	bValid &= ValidateDefinitionSet(Test, TEXT("Ability"), Catalog.GetAbilities(), Abilities, [](const FBattleAbilityDefinition &Value) { return Value.Id.GetDefinitionId().GetName(); });
 	bValid &= ValidateDefinitionSet(Test, TEXT("Item"), Catalog.GetItems(), Items, [](const FBattleItemDefinition &Value) { return Value.Id.GetDefinitionId().GetName(); });
 	bValid &= ValidateDefinitionSet(Test, TEXT("Condition"), Catalog.GetConditions(), Conditions, [](const FBattleConditionDefinition &Value) { return Value.Id.GetDefinitionId().GetName(); });
-	bValid &= Test.TestEqual(TEXT("Coverage manifest maps every catalog definition ID once"), Coverage.Num(), 456);
+	bValid &= Test.TestEqual(TEXT("Coverage manifest maps every catalog definition ID once"), Coverage.Num(), 545);
 	for (const TCHAR* NewMove : {TEXT("Move.Meditate"), TEXT("Move.Barrier"), TEXT("Move.RockPolish"),
 		TEXT("Move.Kinesis"), TEXT("Move.Smokescreen"), TEXT("Move.FakeTears"),
 		TEXT("Move.DoubleTeam"), TEXT("Move.Growl"), TEXT("Move.SweetScent"),

@@ -42,7 +42,7 @@ class DexPart2SelfHealTests(unittest.TestCase):
     def test_exact_rows_text_retained_bytes_and_live_gap(self):
         result = self.validate()
         self.assertTrue(result.is_valid, result.diagnostics)
-        self.assertEqual((144, 92, 41), tuple(result.counts[family] for family in
+        self.assertEqual((233, 231, 41), tuple(result.counts[family] for family in
                          ("moves", "move_presentations", "conditions")))
         self.assertEqual(("moves", "move_presentations"), result.import_families)
         self.assertEqual(result.import_families, tuple(self.provenance["import_families"]))
@@ -75,8 +75,11 @@ class DexPart2SelfHealTests(unittest.TestCase):
                              hashlib.sha256(retained).hexdigest().upper())
             self.assertEqual(self.documents[family][:142 if family == "moves" else 90],
                              json.loads(retained))
+            # Later batches append rows; Batch 8's result ends where the next batch begins.
+            next_batch = raw.index(b'  {\n    "Name": "Move.SonicBoom"' if family == "moves"
+                                   else b'  {\n    "Name": "Move.SwordsDance"')
             self.assertEqual(self.provenance["result_source_sha256"][family],
-                             hashlib.sha256(raw).hexdigest().upper())
+                             hashlib.sha256(raw[:next_batch - 2] + b"\n]\n").hexdigest().upper())
         for family in ("move_learnsets", "single_battle_move_exclusions", "conditions"):
             self.assertEqual(self.provenance["retained_baseline_sha256"][family],
                              hashlib.sha256(self.raw[family]).hexdigest().upper())
@@ -91,7 +94,7 @@ class DexPart2SelfHealTests(unittest.TestCase):
         defined = {row["Name"] for row in self.documents["moves"]}
         excluded = {row["Name"] for row in self.documents["single_battle_move_exclusions"]}
         self.assertEqual({"Move.AllySwitch"}, excluded)
-        self.assertEqual((100, 403, 130, 273, 272, 319),
+        self.assertEqual((100, 403, 208, 195, 194, 230),
                          (len(dex_ids), len(in_range), len(in_range & defined),
                           len(in_range - defined), len(in_range - defined - excluded),
                           len(all_refs - defined)))

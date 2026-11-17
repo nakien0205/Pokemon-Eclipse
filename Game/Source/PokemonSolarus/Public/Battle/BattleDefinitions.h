@@ -161,7 +161,15 @@ enum class EBattleMoveEffectFlags : uint32
 	PerHit = 1U << 4,
 	OptionalIfAbsent = 1U << 5,
 	/** Skips a certain self volatile application only when already present. */
-	OptionalIfPresent = 1U << 6
+	OptionalIfPresent = 1U << 6,
+	/** Damage descriptor removes exactly MagnitudeNumerator HP. */
+	FixedDamageAmount = 1U << 7,
+	/** Damage descriptor removes HP equal to the user's level. */
+	UserLevelDamage = 1U << 8,
+	/** Damage descriptor removes the authored fraction of the target's current HP. */
+	TargetCurrentHPFractionDamage = 1U << 9,
+	/** Damage descriptor removes all target HP using level-based accuracy. */
+	OneHitKnockOut = 1U << 10
 };
 ENUM_CLASS_FLAGS(EBattleMoveEffectFlags);
 

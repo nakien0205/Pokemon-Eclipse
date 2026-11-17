@@ -1,0 +1,160 @@
+"""Generate candidate move rows from pinned PokeAPI Gen VII (USUM) CSVs.
+
+Usage: python -I generate_pokeapi_move_batch.py <pokeapi_csv_dir> <out.json> <identifier> [...]
+
+<pokeapi_csv_dir> holds CSVs from PokeAPI commit 575291cdb197a7e3a320297be276c9de4ef8401a
+(data/v2/csv): moves, move_meta, move_meta_stat_changes, move_flags, move_flag_map,
+move_changelog, move_flavor_text, move_names. Identifiers are PokeAPI slugs such as
+"shadow-ball". The output lists generated rows, presentations, hashes, and the moves
+it skipped (spread targets, multi-stat secondaries, unsupported ailments). It maps only
+families the runtime already supports: Damage, secondary ApplyCondition and
+ModifyStatStage, Drain 1/2, Recoil 1/4, and single-target status or self stat moves.
+Review every row before appending it to Initial/*.json; flinch, multi-hit, direct-damage,
+and move-specific flags still need hand mapping (see the Batch 9 and 10 provenance).
+"""
+import collections
+import csv
+import hashlib
+import json
+import sys
+
+if len(sys.argv) < 4:
+    raise SystemExit(__doc__)
+P, OUT = sys.argv[1], sys.argv[2]
+
+
+def rows(n):
+    return list(csv.DictReader(open(f"{P}/{n}.csv", encoding='utf-8')))
+
+
+TYPES = {1: 'Normal', 2: 'Fighting', 3: 'Flying', 4: 'Poison', 5: 'Ground', 6: 'Rock', 7: 'Bug', 8: 'Ghost',
+         9: 'Steel', 10: 'Fire', 11: 'Water', 12: 'Grass', 13: 'Electric', 14: 'Psychic', 15: 'Ice',
+         16: 'Dragon', 17: 'Dark', 18: 'Fairy'}
+STATS = {2: 'Attack', 3: 'Defense', 4: 'SpecialAttack', 5: 'SpecialDefense', 6: 'Speed', 7: 'Accuracy', 8: 'Evasion'}
+AILMENT = {'1': 'Condition.Paralysis', '2': 'Condition.Sleep', '4': 'Condition.Burn', '5': 'Condition.Poison',
+           '6': 'Condition.Confusion'}
+CANDIDATES = sys.argv[3:]
+
+moves = {r['identifier']: r for r in rows('moves')}
+meta = {r['move_id']: r for r in rows('move_meta')}
+stat_changes = collections.defaultdict(list)
+for r in rows('move_meta_stat_changes'):
+    stat_changes[r['move_id']].append((int(r['stat_id']), int(r['change'])))
+flagname = {r['id']: r['identifier'] for r in rows('move_flags')}
+fmap = collections.defaultdict(set)
+for r in rows('move_flag_map'):
+    fmap[r['move_id']].add(flagname[r['move_flag_id']])
+chg = collections.defaultdict(list)
+for r in rows('move_changelog'):
+    if int(r['changed_in_version_group_id']) > 18:
+        chg[r['move_id']].append(r)
+
+
+def g7(m, f):
+    for r in sorted(chg[m['id']], key=lambda r: int(r['changed_in_version_group_id'])):
+        if r.get(f):
+            return r[f]
+    return m[f]
+
+
+flavor = {r['move_id']: r['flavor_text'] for r in rows('move_flavor_text')
+          if r['version_group_id'] == '18' and r['language_id'] == '9'}
+names = {r['move_id']: r['name'] for r in rows('move_names') if r['local_language_id'] == '9'}
+
+
+def camel(i):
+    return 'Move.' + ''.join(w.capitalize() for w in i.split('-'))
+
+
+def d(order, kind, target='ResolvedTarget', condition='None', stat='None', chance=1, den=1, num=0, mden=1, flags=()):
+    return {"Order": order, "Kind": kind, "Target": target, "ConditionId": condition, "ItemId": "None",
+            "HeldItemOperation": "None", "Stat": stat, "ChanceNumerator": chance, "ChanceDenominator": den,
+            "MagnitudeNumerator": num, "MagnitudeDenominator": mden, "MinimumCount": 0, "MaximumCount": 0,
+            "DurationTurns": 0, "LayerCount": 0, "Flags": list(flags)}
+
+
+out, skipped = [], {}
+for ident in CANDIDATES:
+    m = moves[ident]
+    mm = meta[m['id']]
+    flags_src = fmap[m['id']]
+    target = g7(m, 'target_id')
+    damaging = m['damage_class_id'] in ('2', '3')
+    stats = stat_changes[m['id']]
+    if target not in ('10', '7'):
+        skipped[ident] = f'target {target} (spread or field)'
+        continue
+    if len(stats) > 2 and damaging:
+        skipped[ident] = 'multi-stat secondary rolls once for all stats'
+        continue
+    flags = ['MakesContact'] if 'contact' in flags_src else []
+    if 'protect' in flags_src:
+        flags.append('BlockedByProtect')
+    if 'sound' in flags_src or 'authentic' in flags_src:
+        flags.append('BypassesSubstitute')
+    if 'powder' in flags_src:
+        flags.append('Powder')
+    effects = []
+    order = 0
+    if damaging:
+        effects.append(d(order, 'Damage'))
+        order += 1
+        drain = int(mm['drain'])
+        if drain > 0:
+            assert drain == 50
+            effects.append(d(order, 'Drain', 'User', num=1, mden=2, flags=['MinimumOne']))
+            order += 1
+        elif drain < 0:
+            assert drain == -25
+            effects.append(d(order, 'Recoil', 'User', num=1, mden=4, flags=['UsesActualDamage', 'MinimumOne']))
+            order += 1
+        if AILMENT.get(mm['meta_ailment_id']):
+            cond = 'Condition.Toxic' if ident == 'poison-fang' else AILMENT[mm['meta_ailment_id']]
+            effects.append(d(order, 'ApplyCondition', condition=cond, chance=int(mm['ailment_chance']), den=100))
+            order += 1
+        elif mm['meta_ailment_id'] != '0':
+            skipped[ident] = 'unsupported ailment'
+            continue
+        self_target = int(mm['meta_category_id']) == 7 or ident == 'close-combat'
+        for stat, change in stats:
+            if ident == 'close-combat':
+                # The user's own drop is a certain cost, not a secondary effect.
+                effects.append(d(order, 'ModifyStatStage', 'User', stat=STATS[stat], num=change))
+            else:
+                effects.append(d(order, 'ModifyStatStage', 'User' if self_target else 'ResolvedTarget',
+                                 stat=STATS[stat], chance=int(mm['stat_chance']), den=100, num=change))
+            order += 1
+    else:
+        if target == '7':
+            for stat, change in stats:
+                effects.append(d(order, 'ModifyStatStage', 'User', stat=STATS[stat], num=change))
+                order += 1
+        elif AILMENT.get(mm['meta_ailment_id']):
+            effects.append(d(order, 'ApplyCondition', condition=AILMENT[mm['meta_ailment_id']]))
+        else:
+            for stat, change in stats:
+                effects.append(d(order, 'ModifyStatStage', stat=STATS[stat], num=change))
+                order += 1
+    acc = g7(m, 'accuracy')
+    self_move = target == '7'
+    row = {"Name": camel(ident), "Type": TYPES[int(g7(m, 'type_id'))],
+           "Category": {'1': 'Status', '2': 'Physical', '3': 'Special'}[m['damage_class_id']],
+           "Power": int(g7(m, 'power')) if damaging else 0,
+           "bAlwaysHits": self_move or acc == '', "Accuracy": 0 if (self_move or acc == '') else int(acc),
+           "bUsesPP": True, "BasePP": int(g7(m, 'pp')), "bAllowsPPBoosts": True,
+           "Priority": int(g7(m, 'priority')),
+           "TargetClass": "Self" if self_move else "SelectedOpponent", "Flags": flags, "Effects": effects}
+    text = flavor[m['id']].replace('­', '').replace('\n', '\r\n')
+    pres = {"Name": row["Name"], "DisplayName": names[m['id']], "ShortDescription": text}
+    out.append({"row": row, "presentation": pres, "pokeapi_move_id": int(m['id']),
+                "pokeapi_effect_id": int(g7(m, 'effect_id')), "pokeapi_flags": sorted(flags_src),
+                "row_sha256": hashlib.sha256(json.dumps(row, sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
+                "description_sha256": hashlib.sha256(text.encode('utf-8')).hexdigest()})
+json.dump({"moves": out, "skipped": skipped}, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+print(len(out), 'skipped', skipped)
+for o in out:
+    r = o['row']
+    print(r['Name'], '|', o['presentation']['DisplayName'], r['Type'], r['Category'], r['Power'], r['Accuracy'],
+          r['BasePP'], r['Priority'], r['Flags'],
+          [(e['Kind'], e['Target'], e['ConditionId'], e['Stat'], e['ChanceNumerator'], e['ChanceDenominator'],
+            e['MagnitudeNumerator'], e['MagnitudeDenominator']) for e in r['Effects']])

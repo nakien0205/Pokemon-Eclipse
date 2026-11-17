@@ -48,7 +48,7 @@ class DexPart2EvasionSpreadStatStagesTests(unittest.TestCase):
     def test_exact_facts_text_retained_inputs_and_gap(self):
         result = self.validate()
         self.assertTrue(result.is_valid, result.diagnostics)
-        self.assertEqual((144, 92, 41), tuple(result.counts[family] for family in
+        self.assertEqual((233, 231, 41), tuple(result.counts[family] for family in
                          ("moves", "move_presentations", "conditions")))
         self.assertEqual(("moves", "move_presentations"), result.import_families)
         self.assertEqual(result.import_families,
@@ -105,7 +105,7 @@ class DexPart2EvasionSpreadStatStagesTests(unittest.TestCase):
         defined = {row["Name"] for row in self.documents["moves"]}
         excluded = {row["Name"] for row in self.documents["single_battle_move_exclusions"]}
         self.assertTrue(ids <= in_range)
-        self.assertEqual((100, 403, 130, 273, 272, 319),
+        self.assertEqual((100, 403, 208, 195, 194, 230),
                          (len(dex_ids), len(in_range), len(in_range & defined),
                           len(in_range - defined), len(in_range - defined - excluded),
                           len(all_refs - defined)))

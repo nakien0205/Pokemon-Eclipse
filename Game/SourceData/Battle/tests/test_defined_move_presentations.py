@@ -37,7 +37,7 @@ class DefinedMovePresentationTests(unittest.TestCase):
 
     def test_exact_gap_retains_existing_rows_and_other_families(self):
         rows = self.documents["move_presentations"]
-        new_rows = rows[92:]
+        new_rows = rows[92:142]
         original_digest = hashlib.sha256(
             json.dumps(rows[:92], ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         ).hexdigest().upper()
@@ -50,7 +50,7 @@ class DefinedMovePresentationTests(unittest.TestCase):
             "97A3C86F84782F875DF0127387DC252D0E8B78EA57368D512C2AF994DDDF0056",
             hashlib.sha256(original_bytes).hexdigest().upper(),
         )
-        self.assertEqual((144, 142, 50), (len(self.documents["moves"]), len(rows), len(new_rows)))
+        self.assertEqual((233, 231, 50), (len(self.documents["moves"]), len(rows), len(new_rows)))
         self.assertEqual(set(validation.DEFINED_MOVE_PRESENTATIONS), {
             row["Name"].casefold() for row in new_rows
         })
@@ -59,7 +59,7 @@ class DefinedMovePresentationTests(unittest.TestCase):
             {row["Name"] for row in self.documents["moves"]} - {row["Name"] for row in rows},
         )
         self.assertEqual(
-            "816404F200745C856E3CC481A940F48254BD8393E0927B56B6749669342D2A0B",
+            validation.ACCEPTED_SOURCE_HASHES["moves"],
             hashlib.sha256(self.raws["moves"]).hexdigest().upper(),
         )
         self.assertEqual(
@@ -72,7 +72,7 @@ class DefinedMovePresentationTests(unittest.TestCase):
         )
 
     def test_text_and_provenance_are_pinned(self):
-        rows = {row["Name"]: row for row in self.documents["move_presentations"][92:]}
+        rows = {row["Name"]: row for row in self.documents["move_presentations"][92:142]}
         entries = self.provenance["entries"]
         self.assertEqual(50, len(entries))
         self.assertEqual(set(rows), {entry["moveId"] for entry in entries})

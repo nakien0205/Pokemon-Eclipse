@@ -708,5 +708,450 @@
     "Name": "Move.Mist",
     "DisplayName": "Mist",
     "ShortDescription": "The user cloaks itself and its allies in a white mist\r\nthat prevents any of their stats from being lowered\r\nfor five turns."
+  },
+  {
+    "Name": "Move.SonicBoom",
+    "DisplayName": "Sonic Boom",
+    "ShortDescription": "The target is hit with a destructive shock wave that\r\nalways inflicts 20 HP damage."
+  },
+  {
+    "Name": "Move.DragonRage",
+    "DisplayName": "Dragon Rage",
+    "ShortDescription": "This attack hits the target with a shock wave of\r\npure rage. This attack always inflicts 40 HP damage."
+  },
+  {
+    "Name": "Move.SeismicToss",
+    "DisplayName": "Seismic Toss",
+    "ShortDescription": "The target is thrown using the power of gravity.\r\nIt inflicts damage equal to the user’s level."
+  },
+  {
+    "Name": "Move.NightShade",
+    "DisplayName": "Night Shade",
+    "ShortDescription": "The user makes the target see a frightening mirage.\r\nIt inflicts damage equal to the user’s level."
+  },
+  {
+    "Name": "Move.SuperFang",
+    "DisplayName": "Super Fang",
+    "ShortDescription": "The user chomps hard on the target with its sharp\r\nfront fangs. This cuts the target’s HP in half."
+  },
+  {
+    "Name": "Move.Fissure",
+    "DisplayName": "Fissure",
+    "ShortDescription": "The user opens up a fissure in the ground and drops\r\nthe target in. The target faints instantly if this\r\nattack hits."
+  },
+  {
+    "Name": "Move.Guillotine",
+    "DisplayName": "Guillotine",
+    "ShortDescription": "A vicious, tearing attack with big pincers. The target\r\nfaints instantly if this attack hits."
+  },
+  {
+    "Name": "Move.HornDrill",
+    "DisplayName": "Horn Drill",
+    "ShortDescription": "The user stabs the target with a horn that rotates\r\nlike a drill. The target faints instantly if this\r\nattack hits."
+  },
+  {
+    "Name": "Move.AirSlash",
+    "DisplayName": "Air Slash",
+    "ShortDescription": "The user attacks with a blade of air that slices even\r\nthe sky. This may also make the target flinch."
+  },
+  {
+    "Name": "Move.ZenHeadbutt",
+    "DisplayName": "Zen Headbutt",
+    "ShortDescription": "The user focuses its willpower to its head and\r\nattacks the target. This may also make the\r\ntarget flinch."
+  },
+  {
+    "Name": "Move.Headbutt",
+    "DisplayName": "Headbutt",
+    "ShortDescription": "The user sticks out its head and attacks by charging\r\nstraight into the target. This may also make the\r\ntarget flinch."
+  },
+  {
+    "Name": "Move.Astonish",
+    "DisplayName": "Astonish",
+    "ShortDescription": "The user attacks the target while shouting in a\r\nstartling fashion. This may also make the\r\ntarget flinch."
+  },
+  {
+    "Name": "Move.DarkPulse",
+    "DisplayName": "Dark Pulse",
+    "ShortDescription": "The user releases a horrible aura imbued with dark\r\nthoughts. This may also make the target flinch."
+  },
+  {
+    "Name": "Move.DragonRush",
+    "DisplayName": "Dragon Rush",
+    "ShortDescription": "The user tackles the target while exhibiting\r\noverwhelming menace. This may also make the\r\ntarget flinch."
+  },
+  {
+    "Name": "Move.HyperFang",
+    "DisplayName": "Hyper Fang",
+    "ShortDescription": "The user bites hard on the target with its sharp\r\nfront fangs. This may also make the target flinch."
+  },
+  {
+    "Name": "Move.Extrasensory",
+    "DisplayName": "Extrasensory",
+    "ShortDescription": "The user attacks with an odd, unseeable power.\r\nThis may also make the target flinch."
+  },
+  {
+    "Name": "Move.BoneClub",
+    "DisplayName": "Bone Club",
+    "ShortDescription": "The user clubs the target with a bone. This may also\r\nmake the target flinch."
+  },
+  {
+    "Name": "Move.Waterfall",
+    "DisplayName": "Waterfall",
+    "ShortDescription": "The user charges at the target and may make\r\nit flinch."
+  },
+  {
+    "Name": "Move.IcicleCrash",
+    "DisplayName": "Icicle Crash",
+    "ShortDescription": "The user attacks by harshly dropping large icicles\r\nonto the target. This may also make the target flinch."
+  },
+  {
+    "Name": "Move.RollingKick",
+    "DisplayName": "Rolling Kick",
+    "ShortDescription": "The user lashes out with a quick, spinning kick.\r\nThis may also make the target flinch."
+  },
+  {
+    "Name": "Move.HeartStamp",
+    "DisplayName": "Heart Stamp",
+    "ShortDescription": "The user unleashes a vicious blow after its cute act\r\nmakes the target less wary. This may also make the\r\ntarget flinch."
+  },
+  {
+    "Name": "Move.IronHead",
+    "DisplayName": "Iron Head",
+    "ShortDescription": "The user slams the target with its steel-hard head.\r\nThis may also make the target flinch."
+  },
+  {
+    "Name": "Move.Stomp",
+    "DisplayName": "Stomp",
+    "ShortDescription": "The target is stomped with a big foot. This may also\r\nmake the target flinch."
+  },
+  {
+    "Name": "Move.Steamroller",
+    "DisplayName": "Steamroller",
+    "ShortDescription": "The user crushes its target by rolling over the target\r\nwith its rolled-up body. This may also make the\r\ntarget flinch."
+  },
+  {
+    "Name": "Move.FuryAttack",
+    "DisplayName": "Fury Attack",
+    "ShortDescription": "The target is jabbed repeatedly with a horn or beak\r\ntwo to five times in a row."
+  },
+  {
+    "Name": "Move.FurySwipes",
+    "DisplayName": "Fury Swipes",
+    "ShortDescription": "The target is raked with sharp claws or scythes\r\nquickly two to five times in a row."
+  },
+  {
+    "Name": "Move.DoubleSlap",
+    "DisplayName": "Double Slap",
+    "ShortDescription": "The target is slapped repeatedly, back and forth,\r\ntwo to five times in a row."
+  },
+  {
+    "Name": "Move.RockBlast",
+    "DisplayName": "Rock Blast",
+    "ShortDescription": "The user hurls hard rocks at the target. Two to five\r\nrocks are launched in a row."
+  },
+  {
+    "Name": "Move.SpikeCannon",
+    "DisplayName": "Spike Cannon",
+    "ShortDescription": "Sharp spikes are shot at the target in rapid\r\nsuccession. They hit two to five times in a row."
+  },
+  {
+    "Name": "Move.CometPunch",
+    "DisplayName": "Comet Punch",
+    "ShortDescription": "The target is hit with a flurry of punches that strike\r\ntwo to five times in a row."
+  },
+  {
+    "Name": "Move.PinMissile",
+    "DisplayName": "Pin Missile",
+    "ShortDescription": "Sharp spikes are shot at the target in rapid\r\nsuccession. They hit two to five times in a row."
+  },
+  {
+    "Name": "Move.Barrage",
+    "DisplayName": "Barrage",
+    "ShortDescription": "Round objects are hurled at the target to strike two\r\nto five times in a row."
+  },
+  {
+    "Name": "Move.BoneRush",
+    "DisplayName": "Bone Rush",
+    "ShortDescription": "The user strikes the target with a hard bone two to\r\nfive times in a row."
+  },
+  {
+    "Name": "Move.IcicleSpear",
+    "DisplayName": "Icicle Spear",
+    "ShortDescription": "The user launches sharp icicles at the target two to\r\nfive times in a row."
+  },
+  {
+    "Name": "Move.DoubleKick",
+    "DisplayName": "Double Kick",
+    "ShortDescription": "The target is quickly kicked twice in succession\r\nusing both feet."
+  },
+  {
+    "Name": "Move.DoubleHit",
+    "DisplayName": "Double Hit",
+    "ShortDescription": "The user slams the target with a long tail, vines, or a\r\ntentacle. The target is hit twice in a row."
+  },
+  {
+    "Name": "Move.DualChop",
+    "DisplayName": "Dual Chop",
+    "ShortDescription": "The user attacks its target by hitting it with brutal\r\nstrikes. The target is hit twice in a row."
+  },
+  {
+    "Name": "Move.Bonemerang",
+    "DisplayName": "Bonemerang",
+    "ShortDescription": "The user throws the bone it holds. The bone loops\r\naround to hit the target twice—coming and going."
+  },
+  {
+    "Name": "Move.BubbleBeam",
+    "DisplayName": "Bubble Beam",
+    "ShortDescription": "A spray of bubbles is forcefully ejected at the\r\ntarget. This may also lower its Speed stat."
+  },
+  {
+    "Name": "Move.MudShot",
+    "DisplayName": "Mud Shot",
+    "ShortDescription": "The user attacks by hurling a blob of mud at the\r\ntarget. This also lowers the target’s Speed stat."
+  },
+  {
+    "Name": "Move.Constrict",
+    "DisplayName": "Constrict",
+    "ShortDescription": "The target is attacked with long, creeping tentacles,\r\nvines, or the like. This may also lower the target’s\r\nSpeed stat."
+  },
+  {
+    "Name": "Move.RockTomb",
+    "DisplayName": "Rock Tomb",
+    "ShortDescription": "Boulders are hurled at the target. This also lowers\r\nthe target’s Speed stat by preventing its movement."
+  },
+  {
+    "Name": "Move.Psychic",
+    "DisplayName": "Psychic",
+    "ShortDescription": "The target is hit by a strong telekinetic force.\r\nThis may also lower the target’s Sp. Def stat."
+  },
+  {
+    "Name": "Move.EarthPower",
+    "DisplayName": "Earth Power",
+    "ShortDescription": "The user makes the ground under the target erupt\r\nwith power. This may also lower the target’s\r\nSp. Def stat."
+  },
+  {
+    "Name": "Move.FlashCannon",
+    "DisplayName": "Flash Cannon",
+    "ShortDescription": "The user gathers all its light energy and releases it\r\nall at once. This may also lower the target’s\r\nSp. Def stat."
+  },
+  {
+    "Name": "Move.ShadowBall",
+    "DisplayName": "Shadow Ball",
+    "ShortDescription": "The user hurls a shadowy blob at the target.\r\nThis may also lower the target’s Sp. Def stat."
+  },
+  {
+    "Name": "Move.BugBuzz",
+    "DisplayName": "Bug Buzz",
+    "ShortDescription": "The user generates a damaging sound wave by\r\nvibration. This may also lower the target’s\r\nSp. Def stat."
+  },
+  {
+    "Name": "Move.MudBomb",
+    "DisplayName": "Mud Bomb",
+    "ShortDescription": "The user launches a hard-packed mud ball to attack.\r\nThis may also lower the target’s accuracy."
+  },
+  {
+    "Name": "Move.MudSlap",
+    "DisplayName": "Mud-Slap",
+    "ShortDescription": "The user hurls mud in the target’s face to inflict\r\ndamage and lower its accuracy."
+  },
+  {
+    "Name": "Move.LeafTornado",
+    "DisplayName": "Leaf Tornado",
+    "ShortDescription": "The user attacks its target by encircling it in sharp\r\nleaves. This attack may also lower the\r\ntarget’s accuracy."
+  },
+  {
+    "Name": "Move.MirrorShot",
+    "DisplayName": "Mirror Shot",
+    "ShortDescription": "The user lets loose a flash of energy at the target\r\nfrom its polished body. This may also lower the\r\ntarget’s accuracy."
+  },
+  {
+    "Name": "Move.AuroraBeam",
+    "DisplayName": "Aurora Beam",
+    "ShortDescription": "The target is hit with a rainbow-colored beam.\r\nThis may also lower the target’s Attack stat."
+  },
+  {
+    "Name": "Move.PlayRough",
+    "DisplayName": "Play Rough",
+    "ShortDescription": "The user plays rough with the target and attacks it.\r\nThis may also lower the target’s Attack stat."
+  },
+  {
+    "Name": "Move.CrushClaw",
+    "DisplayName": "Crush Claw",
+    "ShortDescription": "The user slashes the target with hard and sharp\r\nclaws. This may also lower the target’s Defense stat."
+  },
+  {
+    "Name": "Move.RazorShell",
+    "DisplayName": "Razor Shell",
+    "ShortDescription": "The user cuts its target with sharp shells. This may\r\nalso lower the target’s Defense stat."
+  },
+  {
+    "Name": "Move.IronTail",
+    "DisplayName": "Iron Tail",
+    "ShortDescription": "The target is slammed with a steel-hard tail.\r\nThis may also lower the target’s Defense stat."
+  },
+  {
+    "Name": "Move.AcidSpray",
+    "DisplayName": "Acid Spray",
+    "ShortDescription": "The user spits fluid that works to melt the target.\r\nThis harshly lowers the target’s Sp. Def stat."
+  },
+  {
+    "Name": "Move.Confusion",
+    "DisplayName": "Confusion",
+    "ShortDescription": "The target is hit by a weak telekinetic force.\r\nThis may also confuse the target."
+  },
+  {
+    "Name": "Move.Psybeam",
+    "DisplayName": "Psybeam",
+    "ShortDescription": "The target is attacked with a peculiar ray. This may\r\nalso leave the target confused."
+  },
+  {
+    "Name": "Move.SignalBeam",
+    "DisplayName": "Signal Beam",
+    "ShortDescription": "The user attacks with a sinister beam of light.\r\nThis may also confuse the target."
+  },
+  {
+    "Name": "Move.DynamicPunch",
+    "DisplayName": "Dynamic Punch",
+    "ShortDescription": "The user punches the target with full, concentrated\r\npower. This confuses the target if it hits."
+  },
+  {
+    "Name": "Move.DizzyPunch",
+    "DisplayName": "Dizzy Punch",
+    "ShortDescription": "The target is hit with rhythmically launched\r\npunches. This may also leave the target confused."
+  },
+  {
+    "Name": "Move.SludgeBomb",
+    "DisplayName": "Sludge Bomb",
+    "ShortDescription": "Unsanitary sludge is hurled at the target. This may\r\nalso poison the target."
+  },
+  {
+    "Name": "Move.Smog",
+    "DisplayName": "Smog",
+    "ShortDescription": "The target is attacked with a discharge of filthy\r\ngases. This may also poison the target."
+  },
+  {
+    "Name": "Move.Inferno",
+    "DisplayName": "Inferno",
+    "ShortDescription": "The user attacks by engulfing the target in an\r\nintense fire. This leaves the target with a burn."
+  },
+  {
+    "Name": "Move.PoisonFang",
+    "DisplayName": "Poison Fang",
+    "ShortDescription": "The user bites the target with toxic fangs. This may\r\nalso leave the target badly poisoned."
+  },
+  {
+    "Name": "Move.Hypnosis",
+    "DisplayName": "Hypnosis",
+    "ShortDescription": "The user employs hypnotic suggestion to make the\r\ntarget fall into a deep sleep."
+  },
+  {
+    "Name": "Move.Sing",
+    "DisplayName": "Sing",
+    "ShortDescription": "A soothing lullaby is sung in a calming voice that\r\nputs the target into a deep slumber."
+  },
+  {
+    "Name": "Move.Spore",
+    "DisplayName": "Spore",
+    "ShortDescription": "The user scatters bursts of spores that\r\ninduce sleep."
+  },
+  {
+    "Name": "Move.LovelyKiss",
+    "DisplayName": "Lovely Kiss",
+    "ShortDescription": "With a scary face, the user tries to force a kiss on\r\nthe target. If it succeeds, the target falls asleep."
+  },
+  {
+    "Name": "Move.StunSpore",
+    "DisplayName": "Stun Spore",
+    "ShortDescription": "The user scatters a cloud of numbing powder that\r\nparalyzes the target."
+  },
+  {
+    "Name": "Move.Glare",
+    "DisplayName": "Glare",
+    "ShortDescription": "The user intimidates the target with the pattern on\r\nits belly to cause paralysis."
+  },
+  {
+    "Name": "Move.Supersonic",
+    "DisplayName": "Supersonic",
+    "ShortDescription": "The user generates odd sound waves from its body\r\nthat confuse the target."
+  },
+  {
+    "Name": "Move.SandAttack",
+    "DisplayName": "Sand Attack",
+    "ShortDescription": "Sand is hurled in the target’s face, reducing the\r\ntarget’s accuracy."
+  },
+  {
+    "Name": "Move.FeatherDance",
+    "DisplayName": "Feather Dance",
+    "ShortDescription": "The user covers the target’s body with a mass of\r\ndown that harshly lowers its Attack stat."
+  },
+  {
+    "Name": "Move.Charm",
+    "DisplayName": "Charm",
+    "ShortDescription": "The user gazes at the target rather charmingly,\r\nmaking it less wary. This harshly lowers its\r\nAttack stat."
+  },
+  {
+    "Name": "Move.MetalSound",
+    "DisplayName": "Metal Sound",
+    "ShortDescription": "A horrible sound like scraping metal harshly lowers\r\nthe target’s Sp. Def stat."
+  },
+  {
+    "Name": "Move.BabyDollEyes",
+    "DisplayName": "Baby-Doll Eyes",
+    "ShortDescription": "The user stares at the target with its baby-doll\r\neyes, which lowers its Attack stat. This move always\r\ngoes first."
+  },
+  {
+    "Name": "Move.Absorb",
+    "DisplayName": "Absorb",
+    "ShortDescription": "A nutrient-draining attack. The user’s HP is restored\r\nby half the damage taken by the target."
+  },
+  {
+    "Name": "Move.MegaDrain",
+    "DisplayName": "Mega Drain",
+    "ShortDescription": "A nutrient-draining attack. The user’s HP is restored\r\nby half the damage taken by the target."
+  },
+  {
+    "Name": "Move.LeechLife",
+    "DisplayName": "Leech Life",
+    "ShortDescription": "The user drains the target’s blood. The user’s HP is\r\nrestored by half the damage taken by the target."
+  },
+  {
+    "Name": "Move.TakeDown",
+    "DisplayName": "Take Down",
+    "ShortDescription": "A reckless, full-body charge attack for slamming into\r\nthe target. This also damages the user a little."
+  },
+  {
+    "Name": "Move.Submission",
+    "DisplayName": "Submission",
+    "ShortDescription": "The user grabs the target and recklessly dives for\r\nthe ground. This also damages the user a little."
+  },
+  {
+    "Name": "Move.WildCharge",
+    "DisplayName": "Wild Charge",
+    "ShortDescription": "The user shrouds itself in electricity and smashes\r\ninto its target. This also damages the user a little."
+  },
+  {
+    "Name": "Move.DefenseCurl",
+    "DisplayName": "Defense Curl",
+    "ShortDescription": "The user curls up to conceal weak spots and raise\r\nits Defense stat."
+  },
+  {
+    "Name": "Move.DragonDance",
+    "DisplayName": "Dragon Dance",
+    "ShortDescription": "The user vigorously performs a mystic, powerful\r\ndance that raises its Attack and Speed stats."
+  },
+  {
+    "Name": "Move.MetalClaw",
+    "DisplayName": "Metal Claw",
+    "ShortDescription": "The target is raked with steel claws. This may also\r\nraise the user’s Attack stat."
+  },
+  {
+    "Name": "Move.MeteorMash",
+    "DisplayName": "Meteor Mash",
+    "ShortDescription": "The target is hit with a hard punch fired like a\r\nmeteor. This may also raise the user’s Attack stat."
+  },
+  {
+    "Name": "Move.CloseCombat",
+    "DisplayName": "Close Combat",
+    "ShortDescription": "The user fights the target up close without guarding\r\nitself. This also lowers the user’s Defense and\r\nSp. Def stats."
   }
 ]

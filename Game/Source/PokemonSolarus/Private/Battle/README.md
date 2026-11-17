@@ -120,6 +120,7 @@ Start with the narrowest matching implementation:
 * `BattleTypeChart.cpp`
 * `BattleMoveHitRules.cpp`
 * `BattleMoveWeatherRules.cpp`
+* `BattleDirectDamage.cpp` — pure direct-damage rules (fixed amount, user level, current-HP fraction, one-hit knockout). The executor hit loop calls them instead of the calculator; focused tests are `Private/Tests/BattleDirectDamageTests.cpp`.
 
 For a basic damage-formula bug, do not begin in `BattleEngine*`.
 

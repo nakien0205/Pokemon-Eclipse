@@ -58,7 +58,7 @@ namespace BattleMoveSelectorWidgetPrivate
 			&& Slot.Type != EBattleMoveDisplayType::None
 			&& ((Slot.Category == EBattleMoveDisplayCategory::Status && Slot.Power == 0)
 				|| ((Slot.Category == EBattleMoveDisplayCategory::Physical
-					|| Slot.Category == EBattleMoveDisplayCategory::Special) && Slot.Power > 0))
+					|| Slot.Category == EBattleMoveDisplayCategory::Special) && Slot.Power >= 0))
 			&& IsAccuracyValid(Slot.Accuracy)
 			&& Slot.PP.Kind == EBattleMoveDisplayPPKind::Numeric
 			&& Slot.PP.MaxPP > 0

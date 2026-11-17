@@ -132,6 +132,10 @@ namespace BattleEffectExecutorPrivate
 			int32& OutCurrentHP,
 			int32& OutMaximumHP) const override;
 
+		virtual bool TryGetDirectDamageFacts(
+			const FBattleResolvedTarget& Target,
+			FBattleDirectDamageFacts& OutFacts) const override;
+
 		virtual FBattleEffectHookResult ApplyHpDelta(
 			const FBattleResolvedTarget& Target,
 			const int32 RequestedDelta) override;

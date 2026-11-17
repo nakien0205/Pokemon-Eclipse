@@ -1,0 +1,858 @@
+{
+  "batch": "National Dex 051-150 Part 2, Batch 10 (flinch and multi-hit)",
+  "approved": "Owner go-ahead in session on 2026-11-17 (\"Next move batch\"); chosen as the data-only family that uses the existing Damage, ApplyCondition(Flinch), and MultiHit descriptors.",
+  "ruleset": "Gen VII (USUM) facts for new content per the 2026-11-16 owner decision; existing Gen IX mechanics unchanged.",
+  "source_repository": "https://github.com/PokeAPI/pokeapi",
+  "source_commit": "575291cdb197a7e3a320297be276c9de4ef8401a",
+  "version_group_id": 18,
+  "gen7_value_rule": "Each fact is the moves.csv value unless move_changelog.csv records a change after version group 18; then the earliest such changelog value (the pre-change Gen VII value) is used.",
+  "csv_sha256": {
+    "moves": "8aafd37bf78f19471495c05b201545180f50f0a08a2a2a844d69f9837dd39ac9",
+    "move_meta": "93b92d5bddf4fc1536ca0a647c20453bf92e6389010f33ca6fc4c5e9c54363be",
+    "move_flags": "1ebc43dfcbc635afcf4d34913158dbfd4cccbca0a496055c4a03e7ee5b9bc4d4",
+    "move_flag_map": "399cf005933418f406b94729903bd1528e9088bddc3bc1966be6c442a625da1b",
+    "move_changelog": "86c1511f6a0e29dcc5a885c5b8f125ffd502afbec9f69c7f2b85a3e0e8b001f8",
+    "move_flavor_text": "43177df8d76dac477fc837aa19b2a50d74ee2c94e47fb827506768c58b360087"
+  },
+  "description_policy": "PokeAPI move_flavor_text rows for version group 18, language 9 (USUM in-game text), soft hyphens removed and line breaks stored as CRLF like earlier rows; hashes are UTF-8 without BOM. Project Pokemon refuses automated retrieval (HTTP 403).",
+  "rule_notes": {
+    "flinch": "Flinch chance comes from move_meta.flinch_chance and uses the existing Condition.Flinch secondary path.",
+    "multi_hit": "Two-to-five-hit moves use the existing 35/35/15/15 distribution; fixed two-hit moves use MultiHit 2..2. Skill Link is not implemented.",
+    "minimize": "Stomp, Steamroller, and Dragon Rush reuse MinimizedTargetHitAndDamage (Gen VI+ rule).",
+    "deferred": "Rock Slide and Twister (spread moves with a secondary flinch) are deferred to a spread-secondary batch, matching the earlier single-target authoring of Discharge."
+  },
+  "retained_baseline_sha256": {
+    "moves": "9F35D2C750703FB8A7934E7B41ABAD22E9444D74D113BA661685DE794FAAD3EB",
+    "move_presentations": "1C18345FBF4E4BBCFA9F79F8AB9B366202763882F18DC6BF0D2B9B575986371D"
+  },
+  "result_source_sha256": {
+    "moves": "929391FA399398FB4C46F029826DB5709B03B2E816D1D462EE8E057E1F2B7841",
+    "move_presentations": "4836AFF334C56865731980A842A9BA2E27568909A2D21FE7AAD3F64C42A78AF7"
+  },
+  "expected_counts": {
+    "moves": 182,
+    "move_presentations": 180,
+    "range_referenced_move_ids": 403,
+    "range_undefined_move_ids": 237,
+    "range_undefined_unexcluded_move_ids": 236,
+    "all_undefined_move_ids": 281
+  },
+  "import_profile": "dex_part2_flinch_multi_hit",
+  "import_families": [
+    "moves",
+    "move_presentations"
+  ],
+  "moves": [
+    {
+      "move_id": "Move.AirSlash",
+      "pokeapi_move_id": 403,
+      "pokeapi_effect_id": 32,
+      "pokeapi_target_id": 10,
+      "display_name": "Air Slash",
+      "description_sha256": "a74bc848a60373532bef787d522d1a819803bdc968d3032197844ef2f036dd8a",
+      "type": "Flying",
+      "category": "Special",
+      "power": 75,
+      "accuracy": 95,
+      "base_pp": 15,
+      "priority": 0,
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "Flinch",
+        30
+      ],
+      "pokeapi_flags": [
+        "distance",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.ZenHeadbutt",
+      "pokeapi_move_id": 428,
+      "pokeapi_effect_id": 32,
+      "pokeapi_target_id": 10,
+      "display_name": "Zen Headbutt",
+      "description_sha256": "035afd9d2e92c8f8e5202ece705854d6522f0059490de292508fd5a23e657e71",
+      "type": "Psychic",
+      "category": "Physical",
+      "power": 80,
+      "accuracy": 90,
+      "base_pp": 15,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "Flinch",
+        20
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.Headbutt",
+      "pokeapi_move_id": 29,
+      "pokeapi_effect_id": 32,
+      "pokeapi_target_id": 10,
+      "display_name": "Headbutt",
+      "description_sha256": "363a52192f2b570b19c20df535384eaba9f3812661ad40fc03cd5d8bf19bf012",
+      "type": "Normal",
+      "category": "Physical",
+      "power": 70,
+      "accuracy": 100,
+      "base_pp": 15,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "Flinch",
+        30
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.Astonish",
+      "pokeapi_move_id": 310,
+      "pokeapi_effect_id": 32,
+      "pokeapi_target_id": 10,
+      "display_name": "Astonish",
+      "description_sha256": "4cd03582601cdc4c302b6797967af7d6fd71143309f7cb87ade4b2a2b7dc9e41",
+      "type": "Ghost",
+      "category": "Physical",
+      "power": 30,
+      "accuracy": 100,
+      "base_pp": 15,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "Flinch",
+        30
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.DarkPulse",
+      "pokeapi_move_id": 399,
+      "pokeapi_effect_id": 32,
+      "pokeapi_target_id": 10,
+      "display_name": "Dark Pulse",
+      "description_sha256": "c4ecb65419ecf5bb41fa70cb4bdb01c98145f4504a5f1ed411c7663f1f2bf8dd",
+      "type": "Dark",
+      "category": "Special",
+      "power": 80,
+      "accuracy": 100,
+      "base_pp": 15,
+      "priority": 0,
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "Flinch",
+        20
+      ],
+      "pokeapi_flags": [
+        "distance",
+        "mirror",
+        "protect",
+        "pulse"
+      ]
+    },
+    {
+      "move_id": "Move.DragonRush",
+      "pokeapi_move_id": 407,
+      "pokeapi_effect_id": 32,
+      "pokeapi_target_id": 10,
+      "display_name": "Dragon Rush",
+      "description_sha256": "66eae472b686784ef13635c52de78d98cc5389fbe8db3a40ff15d143b23b47d6",
+      "type": "Dragon",
+      "category": "Physical",
+      "power": 100,
+      "accuracy": 75,
+      "base_pp": 10,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect",
+        "MinimizedTargetHitAndDamage"
+      ],
+      "effect_shape": [
+        "Flinch",
+        20
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.HyperFang",
+      "pokeapi_move_id": 158,
+      "pokeapi_effect_id": 32,
+      "pokeapi_target_id": 10,
+      "display_name": "Hyper Fang",
+      "description_sha256": "8cc4268f99c764e78c092d3af2feee572d402f436df5ac1a687f8c0d4d2bdbfa",
+      "type": "Normal",
+      "category": "Physical",
+      "power": 80,
+      "accuracy": 90,
+      "base_pp": 15,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "Flinch",
+        10
+      ],
+      "pokeapi_flags": [
+        "bite",
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.Extrasensory",
+      "pokeapi_move_id": 326,
+      "pokeapi_effect_id": 32,
+      "pokeapi_target_id": 10,
+      "display_name": "Extrasensory",
+      "description_sha256": "e23bad8a421765107e799681e6fb2cc0a6c7b74b822588aa954660ee40b420c5",
+      "type": "Psychic",
+      "category": "Special",
+      "power": 80,
+      "accuracy": 100,
+      "base_pp": 20,
+      "priority": 0,
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "Flinch",
+        10
+      ],
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.BoneClub",
+      "pokeapi_move_id": 125,
+      "pokeapi_effect_id": 32,
+      "pokeapi_target_id": 10,
+      "display_name": "Bone Club",
+      "description_sha256": "c8a3ea1a3e655d0dd5fb67795a9b57dbb6ecfed36c3c4777b2ceb2396effa933",
+      "type": "Ground",
+      "category": "Physical",
+      "power": 65,
+      "accuracy": 85,
+      "base_pp": 20,
+      "priority": 0,
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "Flinch",
+        10
+      ],
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.Waterfall",
+      "pokeapi_move_id": 127,
+      "pokeapi_effect_id": 32,
+      "pokeapi_target_id": 10,
+      "display_name": "Waterfall",
+      "description_sha256": "2cd9ffb2fe8be7bd63d50575278a60faea741c53830cae2e35386f0fc38ba2f1",
+      "type": "Water",
+      "category": "Physical",
+      "power": 80,
+      "accuracy": 100,
+      "base_pp": 15,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "Flinch",
+        20
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.IcicleCrash",
+      "pokeapi_move_id": 556,
+      "pokeapi_effect_id": 32,
+      "pokeapi_target_id": 10,
+      "display_name": "Icicle Crash",
+      "description_sha256": "2353120c9bf105d2e0d53e2594210f2b44a513cf88922aa4fe9e5d82a04b2685",
+      "type": "Ice",
+      "category": "Physical",
+      "power": 85,
+      "accuracy": 90,
+      "base_pp": 10,
+      "priority": 0,
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "Flinch",
+        30
+      ],
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.RollingKick",
+      "pokeapi_move_id": 27,
+      "pokeapi_effect_id": 32,
+      "pokeapi_target_id": 10,
+      "display_name": "Rolling Kick",
+      "description_sha256": "3e2bc0aba6f44fe9fabdfc60cc9685af7615655973f30c3b19d0a580326d759d",
+      "type": "Fighting",
+      "category": "Physical",
+      "power": 60,
+      "accuracy": 85,
+      "base_pp": 15,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "Flinch",
+        30
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.HeartStamp",
+      "pokeapi_move_id": 531,
+      "pokeapi_effect_id": 32,
+      "pokeapi_target_id": 10,
+      "display_name": "Heart Stamp",
+      "description_sha256": "fab0cc4a42282c378069c5881b91116e039052fd62a6551bd74967a0e92fddb0",
+      "type": "Psychic",
+      "category": "Physical",
+      "power": 60,
+      "accuracy": 100,
+      "base_pp": 25,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "Flinch",
+        30
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.IronHead",
+      "pokeapi_move_id": 442,
+      "pokeapi_effect_id": 32,
+      "pokeapi_target_id": 10,
+      "display_name": "Iron Head",
+      "description_sha256": "a7cbb8bb6dfda64febde5c5346def3ed5bd176f1914b8d1cbbc281e7d18f1188",
+      "type": "Steel",
+      "category": "Physical",
+      "power": 80,
+      "accuracy": 100,
+      "base_pp": 15,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "Flinch",
+        30
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.Stomp",
+      "pokeapi_move_id": 23,
+      "pokeapi_effect_id": 151,
+      "pokeapi_target_id": 10,
+      "display_name": "Stomp",
+      "description_sha256": "af498e870cd49d47a35f04d6cf54f259faab5ae788175917dbd48a8e5b788088",
+      "type": "Normal",
+      "category": "Physical",
+      "power": 65,
+      "accuracy": 100,
+      "base_pp": 20,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect",
+        "MinimizedTargetHitAndDamage"
+      ],
+      "effect_shape": [
+        "Flinch",
+        30
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "non-sky-battle",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.Steamroller",
+      "pokeapi_move_id": 537,
+      "pokeapi_effect_id": 151,
+      "pokeapi_target_id": 10,
+      "display_name": "Steamroller",
+      "description_sha256": "2b0b754360f20a25c6ba56992920f42fc1f08a1c233cd01f8bdac3b8f01a6b4d",
+      "type": "Bug",
+      "category": "Physical",
+      "power": 65,
+      "accuracy": 100,
+      "base_pp": 20,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect",
+        "MinimizedTargetHitAndDamage"
+      ],
+      "effect_shape": [
+        "Flinch",
+        30
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.FuryAttack",
+      "pokeapi_move_id": 31,
+      "pokeapi_effect_id": 30,
+      "pokeapi_target_id": 10,
+      "display_name": "Fury Attack",
+      "description_sha256": "f318ceb8c6cdbcc9cdac9b49e21087bcb5952fb0a3b3e05e3a84237718cf482d",
+      "type": "Normal",
+      "category": "Physical",
+      "power": 15,
+      "accuracy": 85,
+      "base_pp": 20,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "MultiHit",
+        2,
+        5
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.FurySwipes",
+      "pokeapi_move_id": 154,
+      "pokeapi_effect_id": 30,
+      "pokeapi_target_id": 10,
+      "display_name": "Fury Swipes",
+      "description_sha256": "01537b7579d1415548f8cb42b8f30e2df56ccd9fd9828ddbe11d028458555510",
+      "type": "Normal",
+      "category": "Physical",
+      "power": 18,
+      "accuracy": 80,
+      "base_pp": 15,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "MultiHit",
+        2,
+        5
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.DoubleSlap",
+      "pokeapi_move_id": 3,
+      "pokeapi_effect_id": 30,
+      "pokeapi_target_id": 10,
+      "display_name": "Double Slap",
+      "description_sha256": "39530b90c4893204e98370a7aa724983d2a5fed68b9bc28abda971175958b8d5",
+      "type": "Normal",
+      "category": "Physical",
+      "power": 15,
+      "accuracy": 85,
+      "base_pp": 10,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "MultiHit",
+        2,
+        5
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.RockBlast",
+      "pokeapi_move_id": 350,
+      "pokeapi_effect_id": 30,
+      "pokeapi_target_id": 10,
+      "display_name": "Rock Blast",
+      "description_sha256": "8e614c8f08745a999690a5d3dad7b500c9cd0f1eeb3ada3ceb6d1ca0a121b98b",
+      "type": "Rock",
+      "category": "Physical",
+      "power": 25,
+      "accuracy": 90,
+      "base_pp": 10,
+      "priority": 0,
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "MultiHit",
+        2,
+        5
+      ],
+      "pokeapi_flags": [
+        "ballistics",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.SpikeCannon",
+      "pokeapi_move_id": 131,
+      "pokeapi_effect_id": 30,
+      "pokeapi_target_id": 10,
+      "display_name": "Spike Cannon",
+      "description_sha256": "19eb993ea1b5da2552328e7f994d07c64253bb7884deca4009adc2c858e6ea19",
+      "type": "Normal",
+      "category": "Physical",
+      "power": 20,
+      "accuracy": 100,
+      "base_pp": 15,
+      "priority": 0,
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "MultiHit",
+        2,
+        5
+      ],
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.CometPunch",
+      "pokeapi_move_id": 4,
+      "pokeapi_effect_id": 30,
+      "pokeapi_target_id": 10,
+      "display_name": "Comet Punch",
+      "description_sha256": "a6a63c47334ec14d20a900e2d08eca71070e42eb2055427e4ec7773efe16d908",
+      "type": "Normal",
+      "category": "Physical",
+      "power": 18,
+      "accuracy": 85,
+      "base_pp": 15,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "MultiHit",
+        2,
+        5
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect",
+        "punch"
+      ]
+    },
+    {
+      "move_id": "Move.PinMissile",
+      "pokeapi_move_id": 42,
+      "pokeapi_effect_id": 30,
+      "pokeapi_target_id": 10,
+      "display_name": "Pin Missile",
+      "description_sha256": "19eb993ea1b5da2552328e7f994d07c64253bb7884deca4009adc2c858e6ea19",
+      "type": "Bug",
+      "category": "Physical",
+      "power": 25,
+      "accuracy": 95,
+      "base_pp": 20,
+      "priority": 0,
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "MultiHit",
+        2,
+        5
+      ],
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.Barrage",
+      "pokeapi_move_id": 140,
+      "pokeapi_effect_id": 30,
+      "pokeapi_target_id": 10,
+      "display_name": "Barrage",
+      "description_sha256": "a18a43266a7e8ed2a1706c9c99a7776f9a30eda58a633c9b0415abd64be93fec",
+      "type": "Normal",
+      "category": "Physical",
+      "power": 15,
+      "accuracy": 85,
+      "base_pp": 20,
+      "priority": 0,
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "MultiHit",
+        2,
+        5
+      ],
+      "pokeapi_flags": [
+        "ballistics",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.BoneRush",
+      "pokeapi_move_id": 198,
+      "pokeapi_effect_id": 30,
+      "pokeapi_target_id": 10,
+      "display_name": "Bone Rush",
+      "description_sha256": "c859652c55ae875d6adedb20783775a815d681f88fb403fb6c46cab66209f9ed",
+      "type": "Ground",
+      "category": "Physical",
+      "power": 25,
+      "accuracy": 90,
+      "base_pp": 10,
+      "priority": 0,
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "MultiHit",
+        2,
+        5
+      ],
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.IcicleSpear",
+      "pokeapi_move_id": 333,
+      "pokeapi_effect_id": 30,
+      "pokeapi_target_id": 10,
+      "display_name": "Icicle Spear",
+      "description_sha256": "415ac098eb6ae2983c79cf692d828759a89d1211baa09cd4497b60f2da973f5f",
+      "type": "Ice",
+      "category": "Physical",
+      "power": 25,
+      "accuracy": 100,
+      "base_pp": 30,
+      "priority": 0,
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "MultiHit",
+        2,
+        5
+      ],
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.DoubleKick",
+      "pokeapi_move_id": 24,
+      "pokeapi_effect_id": 45,
+      "pokeapi_target_id": 10,
+      "display_name": "Double Kick",
+      "description_sha256": "53a407066a1411373d318e72a75f9694cb57ea66a5511ebb2537e5f3740bfcc8",
+      "type": "Fighting",
+      "category": "Physical",
+      "power": 30,
+      "accuracy": 100,
+      "base_pp": 30,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "MultiHit",
+        2,
+        2
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.DoubleHit",
+      "pokeapi_move_id": 458,
+      "pokeapi_effect_id": 45,
+      "pokeapi_target_id": 10,
+      "display_name": "Double Hit",
+      "description_sha256": "341e13613d647919083498511b872c4215fd9d5df5e0b9a5d683a2ad1a57cc7f",
+      "type": "Normal",
+      "category": "Physical",
+      "power": 35,
+      "accuracy": 90,
+      "base_pp": 10,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "MultiHit",
+        2,
+        2
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.DualChop",
+      "pokeapi_move_id": 530,
+      "pokeapi_effect_id": 45,
+      "pokeapi_target_id": 10,
+      "display_name": "Dual Chop",
+      "description_sha256": "0e1ea45540ec1f8e53910155930b0181281d735d3dbf5c559225898c72d6b88e",
+      "type": "Dragon",
+      "category": "Physical",
+      "power": 40,
+      "accuracy": 90,
+      "base_pp": 15,
+      "priority": 0,
+      "mapped_move_flags": [
+        "MakesContact",
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "MultiHit",
+        2,
+        2
+      ],
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ]
+    },
+    {
+      "move_id": "Move.Bonemerang",
+      "pokeapi_move_id": 155,
+      "pokeapi_effect_id": 45,
+      "pokeapi_target_id": 10,
+      "display_name": "Bonemerang",
+      "description_sha256": "77f91dfc7f900e92d79d1cc4ef86580cc1bc920507a2c277ddffcda794e7ed72",
+      "type": "Ground",
+      "category": "Physical",
+      "power": 50,
+      "accuracy": 90,
+      "base_pp": 10,
+      "priority": 0,
+      "mapped_move_flags": [
+        "BlockedByProtect"
+      ],
+      "effect_shape": [
+        "MultiHit",
+        2,
+        2
+      ],
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ]
+    }
+  ]
+}
