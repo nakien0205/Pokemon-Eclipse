@@ -1,7 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 // Scripted production-catalog battles that check the observable behavior a
-// move batch promises (damage amount, hit count, flinch, immunity, miss),
+// move batch promises (damage amount, hit count, flinch, immunity, miss, critical rate),
 // replacing the mechanics part of a manual PIE check. Each scenario is one
 // table row: matchup, forced dice rolls by rule purpose, and expected result.
 // Presentation (HUD text, timing, visuals) still needs the owner's PIE pass.
@@ -61,6 +61,11 @@ namespace BattleMoveBehaviorScenarioPrivate
 		bool bTargetConfused = false;
 		FBattleStatStages PlayerStages;
 		FBattleStatStages TargetStages;
+		/** Highest critical stage the player's move checked against the target; -1 when unchecked. */
+		int32 CriticalStage = -1;
+		bool bCritical = false;
+		/** Inclusive maximum of the critical draw (23 = 1/24, 7 = 1/8); -1 when nothing was drawn. */
+		int64 CriticalDrawMaximum = -1;
 		FString EventLog;
 	};
 
@@ -155,7 +160,9 @@ namespace BattleMoveBehaviorScenarioPrivate
 		}
 		TUniquePtr<FBattleEngine> Engine;
 		FBattleRejection Rejection;
-		if (!FBattleEngine::TryCreate(Setup, Catalog, MakeDice(Scenario.Dice), Engine, Rejection))
+		TUniquePtr<IBattleRandom> Dice = MakeDice(Scenario.Dice);
+		const IBattleRandom* DiceView = Dice.Get(); // Owned by the engine from here on.
+		if (!FBattleEngine::TryCreate(Setup, Catalog, MoveTemp(Dice), Engine, Rejection))
 		{
 			OutError = FString::Printf(TEXT("Engine creation rejected (%u)."),
 				static_cast<uint8>(Rejection.Reason));
@@ -244,6 +251,22 @@ namespace BattleMoveBehaviorScenarioPrivate
 				&& Event.GetSource().BattlerId == OpponentId)
 			{
 				OutOutcome.bTargetFlinched = true;
+			}
+			// CriticalChecked carries the resolved stage before and the result (0 or 1) after.
+			if (bFromPlayerMove && bTargetsOpponent
+				&& Event.GetType() == EBattleEventType::CriticalChecked)
+			{
+				OutOutcome.CriticalStage = FMath::Max(OutOutcome.CriticalStage,
+					static_cast<int32>(Event.GetNumericBefore().Get(-1)));
+				OutOutcome.bCritical |= Event.GetNumericAfter().Get(0) == 1;
+			}
+		}
+		for (const FBattleRandomDraw& Draw : DiceView->GetTrace())
+		{
+			if (Draw.RulePurpose == FBattleEffectExecutor::GetCriticalRulePurpose())
+			{
+				OutOutcome.CriticalDrawMaximum = FMath::Max<int64>(
+					OutOutcome.CriticalDrawMaximum, Draw.InclusiveMaximum);
 			}
 		}
 		const FBattleBattlerState* OpponentAfter = After.FindBattler(OpponentId);
@@ -653,6 +676,96 @@ bool FBattleMoveBehaviorSecondaryStatusTest::RunTest(const FString& Parameters)
 				return T.TestTrue(FString::Printf(TEXT("%s recoil is a quarter of the damage (%d of %d)"),
 					Move, Lost, O.TargetHPLost),
 					O.TargetHPLost > 0 && Lost >= FMath::Max(1, Quarter) && Lost <= Quarter + 1);
+			});
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBattleMoveBehaviorHighCriticalTest,
+	"PokemonSolarus.Battle.MoveBehavior.HighCritical",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FBattleMoveBehaviorHighCriticalTest::RunTest(const FString& Parameters)
+{
+	using namespace BattleMoveBehaviorScenarioPrivate;
+	FCatalogFixture Fixture;
+	if (!LoadCatalog(*this, Fixture)) return false;
+	const FBattleDefinitionCatalog& Catalog = Fixture.Catalog;
+
+	// Control: an ordinary move checks stage 1, a 1/24 draw.
+	FScenario Ordinary{TEXT("Slam ordinary critical rate"), TEXT("Move.Slam")};
+	Check(*this, Catalog, Ordinary, [](FAutomationTestBase& T, const FOutcome& O)
+		{
+			return T.TestEqual(TEXT("An ordinary move checks critical stage 1"), O.CriticalStage, 1)
+				&& T.TestEqual(TEXT("Stage 1 draws from 0..23 (1/24)"), O.CriticalDrawMaximum, 23LL);
+		});
+
+	// Every high-critical move checks stage 2 (a 1/8 draw) and still lands its hit.
+	for (const TCHAR* Move : {TEXT("Move.Slash"), TEXT("Move.NightSlash"), TEXT("Move.StoneEdge"),
+		TEXT("Move.CrossChop"), TEXT("Move.KarateChop"), TEXT("Move.DrillRun"),
+		TEXT("Move.PsychoCut"), TEXT("Move.Crabhammer"), TEXT("Move.ShadowClaw"),
+		TEXT("Move.LeafBlade"), TEXT("Move.RazorLeaf"), TEXT("Move.AirCutter"),
+		TEXT("Move.CrossPoison"), TEXT("Move.BlazeKick")})
+	{
+		FScenario Scenario{Move, Move};
+		Scenario.Dice.Secondary = 99;
+		Check(*this, Catalog, Scenario, [Move](FAutomationTestBase& T, const FOutcome& O)
+			{
+				return T.TestEqual(FString(Move) + TEXT(": the hit lands once"), O.DamageEvents, 1)
+					&& T.TestEqual(FString(Move) + TEXT(": checks critical stage 2"), O.CriticalStage, 2)
+					&& T.TestEqual(FString(Move) + TEXT(": draws from 0..7 (1/8)"), O.CriticalDrawMaximum, 7LL)
+					&& T.TestFalse(FString(Move) + TEXT(": a non-zero draw is not critical"), O.bCritical);
+			});
+	}
+
+	// A zero critical draw crits and raises damage by half.
+	FScenario Plain{TEXT("Slash without a critical"), TEXT("Move.Slash")};
+	Plain.Opponent = Bulky;
+	FOutcome PlainOutcome;
+	FString Error;
+	if (TestTrue(TEXT("Slash plain run"), TryRun(Catalog, Plain, PlainOutcome, Error)))
+	{
+		FScenario Crit = Plain;
+		Crit.Label = TEXT("Slash critical");
+		Crit.Dice.Critical = 0;
+		const int32 PlainLoss = PlainOutcome.TargetHPLost;
+		Check(*this, Catalog, Crit, [PlainLoss](FAutomationTestBase& T, const FOutcome& O)
+			{
+				return T.TestTrue(TEXT("Draw 0 is a critical hit"), O.bCritical)
+					&& T.TestTrue(FString::Printf(TEXT("A critical deals 1.5x damage (%d vs %d)"),
+						O.TargetHPLost, PlainLoss),
+						O.TargetHPLost * 2 >= PlainLoss * 3 - 2 && O.TargetHPLost * 2 <= PlainLoss * 3 + 2);
+			});
+	}
+	else
+	{
+		AddError(Error);
+	}
+
+	// Storm Throw always crits and needs no draw.
+	FScenario Storm{TEXT("Storm Throw"), TEXT("Move.StormThrow")};
+	Check(*this, Catalog, Storm, [](FAutomationTestBase& T, const FOutcome& O)
+		{
+			return T.TestTrue(TEXT("Storm Throw always crits"), O.bCritical)
+				&& T.TestEqual(TEXT("Storm Throw makes no critical draw"), O.CriticalDrawMaximum, -1LL);
+		});
+
+	// Secondary ailments of the two high-critical moves that carry one.
+	struct FAilment { const TCHAR* Move; FConditionId Status; };
+	for (const FAilment& Ailment : {FAilment{TEXT("Move.CrossPoison"), FBattleMajorStatusRules::GetPoisonId()},
+		FAilment{TEXT("Move.BlazeKick"), FBattleMajorStatusRules::GetBurnId()}})
+	{
+		FScenario Hit{Ailment.Move, Ailment.Move};
+		Check(*this, Catalog, Hit, [Ailment](FAutomationTestBase& T, const FOutcome& O)
+			{
+				return T.TestEqual(FString(Ailment.Move) + TEXT(": secondary status applies"),
+					O.TargetMajorStatus, Ailment.Status);
+			});
+		FScenario Miss{Ailment.Move, Ailment.Move};
+		Miss.Dice.Secondary = 99;
+		Check(*this, Catalog, Miss, [Ailment](FAutomationTestBase& T, const FOutcome& O)
+			{
+				return T.TestFalse(FString(Ailment.Move) + TEXT(": a failed 10% roll leaves no status"),
+					O.TargetMajorStatus.IsValid());
 			});
 	}
 	return true;

@@ -686,7 +686,7 @@ bool FBattleRuntimeProductionCatalogEquivalenceTest::RunTest(const FString& Para
 
 	TestTrue(TEXT("The imported catalog is valid"), Catalog.IsValid());
 	TestEqual(TEXT("The approved catalog has 153 species"), Catalog.GetSpeciesForms().Num(), 153);
-	TestEqual(TEXT("The approved catalog has 233 moves"), Catalog.GetMoves().Num(), 233);
+	TestEqual(TEXT("The approved catalog has 248 moves"), Catalog.GetMoves().Num(), 248);
 	TestEqual(TEXT("The approved catalog has twenty-five natures"), Catalog.GetNatures().Num(), 25);
 	TestEqual(TEXT("The approved catalog has fourteen items"), Catalog.GetItems().Num(), 14);
 	TestEqual(TEXT("The approved catalog has forty-one conditions"), Catalog.GetConditions().Num(), 41);

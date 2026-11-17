@@ -350,7 +350,10 @@ namespace BattleEffectExecutorPrivate
 		else
 		{
 			OutInput.Mode = EBattleCriticalCheckMode::Standard;
-			OutInput.BaseStage = 1;
+			// Stage 1 is the ordinary 1/24 rate; a high critical-hit ratio move
+			// starts one stage higher (1/8).
+			OutInput.BaseStage =
+				EnumHasAllFlags(Move.Flags, EBattleMoveFlags::HighCriticalRatio) ? 2 : 1;
 		}
 		return true;
 	}

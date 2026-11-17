@@ -8,7 +8,9 @@ move_changelog, move_flavor_text, move_names. Identifiers are PokeAPI slugs such
 "shadow-ball". The output lists generated rows, presentations, hashes, and the moves
 it skipped (spread targets, multi-stat secondaries, unsupported ailments). It maps only
 families the runtime already supports: Damage, secondary ApplyCondition and
-ModifyStatStage, Drain 1/2, Recoil 1/4, and single-target status or self stat moves.
+ModifyStatStage, Drain 1/2, Recoil 1/4, single-target status or self stat moves,
+all-opponent spread damage without a secondary, and the HighCriticalRatio (crit_rate 1)
+and AlwaysCritical (crit_rate 6) flags.
 Review every row before appending it to Initial/*.json; flinch, multi-hit, direct-damage,
 and move-specific flags still need hand mapping (see the Batch 9 and 10 provenance).
 """
@@ -81,8 +83,16 @@ for ident in CANDIDATES:
     target = g7(m, 'target_id')
     damaging = m['damage_class_id'] in ('2', '3')
     stats = stat_changes[m['id']]
-    if target not in ('10', '7'):
+    spread = target == '11' and damaging
+    if target not in ('10', '7') and not spread:
         skipped[ident] = f'target {target} (spread or field)'
+        continue
+    if spread and (stats or mm['meta_ailment_id'] != '0' or int(mm['drain']) != 0
+                   or int(mm['flinch_chance']) != 0):
+        skipped[ident] = 'spread move with a secondary (unproven per-target secondaries)'
+        continue
+    if mm['crit_rate'] not in ('0', '1', '6'):
+        skipped[ident] = f"critical rate {mm['crit_rate']}"
         continue
     if len(stats) > 2 and damaging:
         skipped[ident] = 'multi-stat secondary rolls once for all stats'
@@ -94,10 +104,14 @@ for ident in CANDIDATES:
         flags.append('BypassesSubstitute')
     if 'powder' in flags_src:
         flags.append('Powder')
+    if mm['crit_rate'] == '1':
+        flags.append('HighCriticalRatio')
+    elif mm['crit_rate'] == '6':
+        flags.append('AlwaysCritical')
     effects = []
     order = 0
     if damaging:
-        effects.append(d(order, 'Damage'))
+        effects.append(d(order, 'Damage', 'AllResolvedTargets' if spread else 'ResolvedTarget'))
         order += 1
         drain = int(mm['drain'])
         if drain > 0:
@@ -143,7 +157,8 @@ for ident in CANDIDATES:
            "bAlwaysHits": self_move or acc == '', "Accuracy": 0 if (self_move or acc == '') else int(acc),
            "bUsesPP": True, "BasePP": int(g7(m, 'pp')), "bAllowsPPBoosts": True,
            "Priority": int(g7(m, 'priority')),
-           "TargetClass": "Self" if self_move else "SelectedOpponent", "Flags": flags, "Effects": effects}
+           "TargetClass": "Self" if self_move else ("FixedOpponentSpreadSet" if spread else "SelectedOpponent"),
+           "Flags": flags, "Effects": effects}
     text = flavor[m['id']].replace('­', '').replace('\n', '\r\n')
     pres = {"Name": row["Name"], "DisplayName": names[m['id']], "ShortDescription": text}
     out.append({"row": row, "presentation": pres, "pokeapi_move_id": int(m['id']),

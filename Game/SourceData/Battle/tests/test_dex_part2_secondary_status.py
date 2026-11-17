@@ -61,8 +61,10 @@ class DexPart2SecondaryStatusTests(unittest.TestCase):
             boundary = raw.index(b'  {\n    "Name": "Move.BubbleBeam"')
             self.assertEqual(self.provenance["retained_baseline_sha256"][family],
                              hashlib.sha256(raw[:boundary - 2] + b"\n]\n").hexdigest().upper())
+            # Later batches append rows; Batch 11's result ends where Batch 12 begins.
+            next_batch = raw.index(b'  {\n    "Name": "Move.Slash"')
             self.assertEqual(self.provenance["result_source_sha256"][family],
-                             hashlib.sha256(raw).hexdigest().upper())
+                             hashlib.sha256(raw[:next_batch - 2] + b"\n]\n").hexdigest().upper())
 
     def test_deferred_moves_stay_undefined(self):
         defined = {row["Name"].casefold() for row in self.documents["moves"]}

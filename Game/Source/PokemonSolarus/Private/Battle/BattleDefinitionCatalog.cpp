@@ -32,7 +32,8 @@ namespace
 		| static_cast<uint32>(EBattleMoveFlags::SkipsChargeInSun)
 		| static_cast<uint32>(EBattleMoveFlags::HalvesPowerInRainSandstormOrSnow)
 		| static_cast<uint32>(EBattleMoveFlags::RainAlwaysHitsSunAccuracyFifty)
-		| static_cast<uint32>(EBattleMoveFlags::MinimizedTargetHitAndDamage);
+		| static_cast<uint32>(EBattleMoveFlags::MinimizedTargetHitAndDamage)
+		| static_cast<uint32>(EBattleMoveFlags::HighCriticalRatio);
 
 	constexpr uint32 KnownEffectFlags =
 		static_cast<uint32>(EBattleMoveEffectFlags::BypassesSubstitute)
@@ -603,6 +604,14 @@ namespace
 		}
 		if (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::AlwaysCritical)
 			&& EnumHasAllFlags(Move.Flags, EBattleMoveFlags::NeverCritical))
+		{
+			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("Flags"));
+		}
+		if (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::HighCriticalRatio)
+			&& (Move.Category == EBattleMoveCategory::Status
+				|| EnumHasAnyFlags(
+					Move.Flags,
+					EBattleMoveFlags::AlwaysCritical | EBattleMoveFlags::NeverCritical)))
 		{
 			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("Flags"));
 		}

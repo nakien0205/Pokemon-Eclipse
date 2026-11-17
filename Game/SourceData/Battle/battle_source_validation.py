@@ -66,6 +66,7 @@ DEX_PART2_SELF_HEAL_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_DIRECT_DAMAGE_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_FLINCH_MULTI_HIT_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_SECONDARY_STATUS_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_HIGH_CRITICAL_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES = ("move_presentations",)
 DEX_PART1_IMPORT_FAMILIES = ("species_forms", "abilities", "display_names")
 DEBUG_LEARNSETS_IMPORT_FAMILIES = ("move_learnsets",)
@@ -87,6 +88,7 @@ APPROVED_IMPORT_PROFILES = (
     DEX_PART2_DIRECT_DAMAGE_IMPORT_FAMILIES,
     DEX_PART2_FLINCH_MULTI_HIT_IMPORT_FAMILIES,
     DEX_PART2_SECONDARY_STATUS_IMPORT_FAMILIES,
+    DEX_PART2_HIGH_CRITICAL_IMPORT_FAMILIES,
     DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES,
     DEX_PART1_IMPORT_FAMILIES,
     DEBUG_LEARNSETS_IMPORT_FAMILIES,
@@ -95,13 +97,13 @@ EXPECTED_COUNTS = MappingProxyType(
     {
         "species_forms": 153,
         "natures": 25,
-        "moves": 233,
+        "moves": 248,
         "abilities": 79,
         "items": 14,
         "conditions": 41,
         "type_chart": 18,
         "display_names": 153,
-        "move_presentations": 231,
+        "move_presentations": 246,
         "item_presentations": 3,
         "runtime_scenario": 1,
         "move_learnsets": 153,
@@ -231,6 +233,12 @@ ACCEPTED_DEX_PART2_SECONDARY_STATUS_HASHES = MappingProxyType(
         "move_presentations": "205BA09112878BC54456E8441F7D36C042EE55ECF1FBB62C28143964993AF6BF",
     }
 )
+ACCEPTED_DEX_PART2_HIGH_CRITICAL_HASHES = MappingProxyType(
+    {
+        "moves": "0EACDDD3FBADF261067C241CFE0D03C60E3B131AED80D6AB58015EF1FB9EDE7B",
+        "move_presentations": "145BC732CE4E9C7F3240BCFA84F6D08D20847D842139E30BCD99AA2E9EA10BD9",
+    }
+)
 
 DEFINED_MOVE_PRESENTATIONS = MappingProxyType(
     {
@@ -307,6 +315,7 @@ ACCEPTED_SOURCE_HASHES = MappingProxyType(
         **ACCEPTED_DEX_PART2_DIRECT_DAMAGE_HASHES,
         **ACCEPTED_DEX_PART2_FLINCH_MULTI_HIT_HASHES,
         **ACCEPTED_DEX_PART2_SECONDARY_STATUS_HASHES,
+        **ACCEPTED_DEX_PART2_HIGH_CRITICAL_HASHES,
     }
 )
 ACCEPTED_PINNED_MANIFEST_SHA256 = (
@@ -604,6 +613,41 @@ DEX_PART2_SECONDARY_STATUS = MappingProxyType({
     "Move.CloseCombat": ("6faec4b7b04565064b557692c11cb74d4ba48e3490d14358f5d582776f906e75",
         "Close Combat", "ece1b6309e1716e5274c4f8b85d651f3fe5a38a482f7d47a4e23677b82428426"),
 })
+# Batch 12 high-critical-hit moves (HighCriticalRatio) plus Storm Throw (AlwaysCritical).
+# Each row is pinned by the SHA-256 of its canonical JSON (sort_keys, compact separators),
+# with its display name and pinned USUM description hash. The provenance file lists every fact.
+DEX_PART2_HIGH_CRITICAL = MappingProxyType({
+    "Move.Slash": ("d8c13d5692d158a61e3ec37c80ba275beed179e43b4571b803eeb3e0938a2151",
+        "Slash", "e1b0c6274451f60b6966482b1fc13c9796301577378a3808da7daf3185b1d1c1"),
+    "Move.NightSlash": ("a7bc46dd846372121f1dccc1ffaaaf2ce0e32defcec31d4d5f3619b8448a4099",
+        "Night Slash", "c1c0ff3bd6b24efb8293b8bc175cff747e58bbe85a9e61b13fb6a21758442af3"),
+    "Move.StoneEdge": ("741aca0043acd0ef9ec2f7acf6563704f03ce3166b4973c9a2ae95813975a386",
+        "Stone Edge", "fd982f70df84c83b1c7834c71918b8b2c4f6055cb616ad78e8775d3f1917c5fb"),
+    "Move.CrossChop": ("dcc6943dbb5472647eba493d44d54de83904bf4449c7a19b3d133e3f1860136a",
+        "Cross Chop", "ecbbed575e12c2083af5a2e2e2bd61a05c316577e9d3702e2deabede7664f9b0"),
+    "Move.KarateChop": ("a4b4a3203626b6b7a46ab328f10f2484555b4b0c0ab495279251ae9b512ed6d9",
+        "Karate Chop", "a6f701687a0332cbbd8ea20a2da380b5a543d784dd2a97af4b39d647e8c5f1cd"),
+    "Move.DrillRun": ("09fdbef9aec8ba2d3a6726015cb46c308668e6968210decb8cc23dcb01a3dcbb",
+        "Drill Run", "f2537a312bcd985e91764d0c1e81a19ea69f32d6c452207c7e653e5f300ed67a"),
+    "Move.PsychoCut": ("6cf3067743169a0eed7703ed3098ee0c43455fc51c6be85c61d30bc17aa0a987",
+        "Psycho Cut", "7bfdcabb86f148ae48f6b185875e11d8839278a636af9521cc672fe24b2b696c"),
+    "Move.Crabhammer": ("b6475e85a6647965fc99ce5e4fcc02fcc2f7c4b43debb7fa0ef9db8b550791d2",
+        "Crabhammer", "d2ec89dd454e83f060f92562a18b2c00a589707088a8510a28b999f3317625af"),
+    "Move.ShadowClaw": ("8ad0b505ad3a537d02eaf1dcf0a31fdf8dc31e5be7dd9041ca71fd270bfa57e9",
+        "Shadow Claw", "802b2c36f93470ecf43968523659f8ddbcc9baa41a4d8e76d214e8b4316fc047"),
+    "Move.LeafBlade": ("bf0b38d97b458f003109534816aa931388da860e1fce67e1c2ff730aee27fe05",
+        "Leaf Blade", "be5838a3ebfa74f5636989dd725cde8505a7bd793153dbf06ae47419489d791a"),
+    "Move.RazorLeaf": ("baac60ca34c5c784f2aa71cb05bf9bec342613d9a3c08893be5729adf1838b2a",
+        "Razor Leaf", "9d2b10c5634f28174c6eefeecd163053f056b0cb98cf9d8e998487e41d55c505"),
+    "Move.AirCutter": ("38ecb18a451943037637c10d9d2e26d9a4333ac64196f260f395be7ec04c9858",
+        "Air Cutter", "f12004996d928a07746a952060dc0e7a6ce431631ba9e4806b693c5ddc6a5727"),
+    "Move.CrossPoison": ("bdea718976fec5667570c14a0789cbf6b309bbb1dc176fd1ee53d0f61b76d599",
+        "Cross Poison", "b9af3af3e3c28c12ebdfc700e802a4eb4bd7cfa8b7078f2686691214feeae9d2"),
+    "Move.BlazeKick": ("3b46fb015dba3645e2230ca5e5f6ab30eb7a6cbc4790fe159a59e3bf93e39cfa",
+        "Blaze Kick", "c4bcedc34af7770876dc439726219f48c566a71c24fd9a60622cca027b50f951"),
+    "Move.StormThrow": ("874c740c5bb99e6c51181960a40dd5e0c541f3bfb0772e4fb7e7c7ed8b7a2fe9",
+        "Storm Throw", "df8fef4cdcd6017ffb531bb79f5725cb7d8bd7aefd0151b08c4a7f3772c83fce"),
+})
 ALLY_SWITCH_EXCLUSION_REASON = "Ally Switch is unavailable in Single Battle: it needs another active ally to switch places with."
 
 TYPES = (
@@ -643,6 +687,7 @@ MOVE_FLAGS = {
     "Powder", "PoisonTypeUserBypassesSemiInvulnerabilityAndAccuracy",
     "SkipsChargeInSun", "HalvesPowerInRainSandstormOrSnow",
     "RainAlwaysHitsSunAccuracyFifty", "MinimizedTargetHitAndDamage",
+    "HighCriticalRatio",
 }
 EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent"} | DIRECT_DAMAGE_EFFECT_FLAGS
 HELD_OPERATIONS = {"None", "RemoveCurrent", "ExchangeCurrent", "TransferCurrent", "RestoreLastConsumed"}
@@ -1205,7 +1250,7 @@ def _direct_damage_shape_is_valid(move: Mapping[str, Any], move_flags: set[str])
     return (
         move.get("Power") == 0
         and not any(isinstance(effect, dict) and effect.get("Kind") == "MultiHit" for effect in move["Effects"])
-        and not move_flags & {"AlwaysCritical", "NeverCritical"}
+        and not move_flags & {"AlwaysCritical", "NeverCritical", "HighCriticalRatio"}
     )
 
 
@@ -1239,6 +1284,12 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
             _diag(items, "moves", name, "BasePP", "range.invalid", "PP fields are inconsistent.")
         if "AlwaysCritical" in flags and "NeverCritical" in flags:
             _diag(items, "moves", name, "Flags", "effect.incompatible", "AlwaysCritical and NeverCritical conflict.")
+        if "HighCriticalRatio" in flags and (
+            move.get("Category") not in {"Physical", "Special"}
+            or flags & {"AlwaysCritical", "NeverCritical"}
+        ):
+            _diag(items, "moves", name, "Flags", "effect.incompatible",
+                  "HighCriticalRatio needs a damaging move without a fixed critical rule.")
         if "TypelessDamage" in flags:
             _diag(items, "moves", name, "Flags", "effect.incompatible", "TypelessDamage is not approved for canonical content.")
         if "MinimizedTargetHitAndDamage" in flags and (
@@ -1413,6 +1464,7 @@ def _validate_move_presentations(
         | {move_id.casefold() for move_id in DEX_PART2_DIRECT_DAMAGE}
         | {move_id.casefold() for move_id in DEX_PART2_FLINCH_MULTI_HIT}
         | {move_id.casefold() for move_id in DEX_PART2_SECONDARY_STATUS}
+        | {move_id.casefold() for move_id in DEX_PART2_HIGH_CRITICAL}
         | set(DEFINED_MOVE_PRESENTATIONS)
     ):
         _diag(
@@ -1899,6 +1951,24 @@ def _validate_dex_part2_secondary_status(
         if presentation is None or presentation.get("Name") != move_id or presentation.get("DisplayName") != display_name:
             _diag(items, "move_presentations", move_id, "DisplayName", "text.mismatch",
                   "Approved Batch 11 presentation is missing or renamed.")
+        description = presentation.get("ShortDescription") if presentation else None
+        if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
+            _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
+                  "Pinned USUM description bytes differ.")
+
+
+def _validate_dex_part2_high_critical(
+    items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]]
+) -> None:
+    for move_id, (row_sha256, display_name, description_sha256) in DEX_PART2_HIGH_CRITICAL.items():
+        move = indexes["moves"].get(move_id.casefold())
+        if move is None or move.get("Name") != move_id or _canonical_row_sha256(move) != row_sha256:
+            _diag(items, "moves", move_id, "document", "source.mismatch",
+                  "Move differs from the approved Batch 12 row.")
+        presentation = indexes["move_presentations"].get(move_id.casefold())
+        if presentation is None or presentation.get("Name") != move_id or presentation.get("DisplayName") != display_name:
+            _diag(items, "move_presentations", move_id, "DisplayName", "text.mismatch",
+                  "Approved Batch 12 presentation is missing or renamed.")
         description = presentation.get("ShortDescription") if presentation else None
         if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
             _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
@@ -2397,6 +2467,7 @@ def validate_documents(
     _validate_dex_part2_direct_damage(items, indexes)
     _validate_dex_part2_flinch_multi_hit(items, indexes)
     _validate_dex_part2_secondary_status(items, indexes)
+    _validate_dex_part2_high_critical(items, indexes)
     _validate_single_battle_exclusions(items, indexes, _rows_no_diag(docs.get("move_learnsets")))
     _validate_item_presentations(
         items,

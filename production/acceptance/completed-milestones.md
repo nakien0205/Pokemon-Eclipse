@@ -75,6 +75,14 @@ transient diagnostics and are deleted when the session ends.
   groups passing). Nine spread moves with secondaries are deferred. The Battle
   suite kept its 20 earlier failures. This accepts Batch 11 only; Part 2
   remains incomplete.
+- **2026-11-17 — National Dex 051–150 Part 2, Batch 12 (high critical-hit
+  ratio):** 15 moves and the new `HighCriticalRatio` move flag (critical stage
+  +1, 1/24 to 1/8) were owner-accepted on the automated checks:
+  `PokemonSolarus.Battle.MoveBehavior.*` 6/6 including `HighCritical`, the
+  DataTable import verified (248 moves, 246 presentations), and the Battle
+  suite kept its 20 earlier failures (536 of 556 pass). Razor Wind and Sky
+  Attack are deferred as two-turn moves. This accepts Batch 12 only; Part 2
+  remains incomplete.
 
 ## StartTown exterior acceptance
 

@@ -1153,5 +1153,80 @@
     "Name": "Move.CloseCombat",
     "DisplayName": "Close Combat",
     "ShortDescription": "The user fights the target up close without guarding\r\nitself. This also lowers the user’s Defense and\r\nSp. Def stats."
+  },
+  {
+    "Name": "Move.Slash",
+    "DisplayName": "Slash",
+    "ShortDescription": "The target is attacked with a slash of claws or\r\nblades. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.NightSlash",
+    "DisplayName": "Night Slash",
+    "ShortDescription": "The user slashes the target the instant an\r\nopportunity arises. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.StoneEdge",
+    "DisplayName": "Stone Edge",
+    "ShortDescription": "The user stabs the target from below with\r\nsharpened stones. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.CrossChop",
+    "DisplayName": "Cross Chop",
+    "ShortDescription": "The user delivers a double chop with its forearms\r\ncrossed. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.KarateChop",
+    "DisplayName": "Karate Chop",
+    "ShortDescription": "The target is attacked with a sharp chop. Critical\r\nhits land more easily."
+  },
+  {
+    "Name": "Move.DrillRun",
+    "DisplayName": "Drill Run",
+    "ShortDescription": "The user crashes into its target while rotating its\r\nbody like a drill. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.PsychoCut",
+    "DisplayName": "Psycho Cut",
+    "ShortDescription": "The user tears at the target with blades formed by\r\npsychic power. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.Crabhammer",
+    "DisplayName": "Crabhammer",
+    "ShortDescription": "The target is hammered with a large pincer. Critical\r\nhits land more easily."
+  },
+  {
+    "Name": "Move.ShadowClaw",
+    "DisplayName": "Shadow Claw",
+    "ShortDescription": "The user slashes with a sharp claw made from\r\nshadows. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.LeafBlade",
+    "DisplayName": "Leaf Blade",
+    "ShortDescription": "The user handles a sharp leaf like a sword and\r\nattacks by cutting its target. Critical hits land\r\nmore easily."
+  },
+  {
+    "Name": "Move.RazorLeaf",
+    "DisplayName": "Razor Leaf",
+    "ShortDescription": "Sharp-edged leaves are launched to slash at the\r\nopposing Pokémon. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.AirCutter",
+    "DisplayName": "Air Cutter",
+    "ShortDescription": "The user launches razor-like wind to slash the\r\nopposing Pokémon. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.CrossPoison",
+    "DisplayName": "Cross Poison",
+    "ShortDescription": "A slashing attack with a poisonous blade that may\r\nalso poison the target. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.BlazeKick",
+    "DisplayName": "Blaze Kick",
+    "ShortDescription": "The user launches a kick that lands a critical hit\r\nmore easily. This may also leave the target with\r\na burn."
+  },
+  {
+    "Name": "Move.StormThrow",
+    "DisplayName": "Storm Throw",
+    "ShortDescription": "The user strikes the target with a fierce blow. This\r\nattack always results in a critical hit."
   }
 ]

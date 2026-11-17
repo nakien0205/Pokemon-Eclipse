@@ -55,7 +55,8 @@ Other focused families cover setup, identifiers, items, field/side conditions, m
 `BattleMoveBehaviorScenarioTests.cpp` (`PokemonSolarus.Battle.MoveBehavior.*`)
 plays one real turn on the production catalog for each scenario row and checks
 what a player would see happen: HP removed, hit count, flinch (target skips
-its move), immunity, and misses. `BattleTest::FPurposeBattleRandom` in
+its move), immunity, misses, and the critical stage and draw range
+(`MoveBehavior.HighCritical`: 1/24 vs 1/8, always-crit). `BattleTest::FPurposeBattleRandom` in
 `BattleTestRandom.h` forces dice by rule purpose (accuracy, critical, damage
 roll, secondary chance, multi-hit count), so a row can say "roll 30 misses" or
 "five hits" without scripting draw order. On failure the test logs the turn's

@@ -42,7 +42,7 @@ class DexPart2MinimizeParalysisTests(unittest.TestCase):
         self.assertEqual(ids, {row["Name"] for row in self.documents["move_presentations"][80:87]})
         self.assertEqual([{"Name": "Condition.Minimize", "Kind": "Volatile"}],
                          self.documents["conditions"][40:])
-        self.assertEqual((233, 231, 41), tuple(result.counts[f] for f in
+        self.assertEqual((248, 246, 41), tuple(result.counts[f] for f in
                          ("moves", "move_presentations", "conditions")))
         for family in ("moves", "move_presentations", "conditions"):
             raw = self.raw[family]
@@ -74,7 +74,7 @@ class DexPart2MinimizeParalysisTests(unittest.TestCase):
         all_refs = refs(self.documents["move_learnsets"])
         defined = {row["Name"] for row in self.documents["moves"]}
         excluded = {row["Name"] for row in self.documents["single_battle_move_exclusions"]}
-        self.assertEqual((403, 195, 194, 230),
+        self.assertEqual((403, 182, 181, 215),
                          (len(range_refs), len(range_refs - defined),
                           len(range_refs - defined - excluded), len(all_refs - defined)))
 

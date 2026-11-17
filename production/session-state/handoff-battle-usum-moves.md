@@ -22,10 +22,11 @@ the memory notes, then continue from **Next**.
 | 9 | 8 direct-damage moves + new `BattleDirectDamage` engine rules | Owner-accepted (PIE) |
 | 10 | 16 flinch + 14 multi-hit moves (data only) | Owner-accepted (automated checks) |
 | 11 | 51 secondary-effect, status, drain, recoil moves (data only) | Owner-accepted (automated checks) |
+| 12 | 15 high-critical-hit moves + new `HighCriticalRatio` flag (stage +1, 1/8) | Owner-accepted (automated checks) |
 
-- Source catalog: 233 moves, 231 presentations. Undefined learnset moves:
-  195 of 403 in the Dex 051–150 range, 230 across all learnsets.
-- Battle Automation: 535 of 555 pass. The 20 failures predate this work (listed
+- Source catalog: 248 moves, 246 presentations. Undefined learnset moves:
+  182 of 403 in the Dex 051–150 range, 215 across all learnsets.
+- Battle Automation: 536 of 556 pass. The 20 failures predate this work (listed
   in `active.md` → Known issues).
 - Python tooling tests: 95 of 97 pass. Two failures in
   `tests/test_dex_part2_single_stat_stages.py` predate this work (stale 132/80 pins).
@@ -68,6 +69,14 @@ the memory notes, then continue from **Next**.
 
 ## Gotchas
 
+- A fresh worktree checks the source out as CRLF (`core.autocrlf=true`), which breaks
+  every pinned hash. Convert `Game/SourceData/Battle/**` back to LF (the index is LF;
+  `git diff` stays empty) before running the Python tests or appending rows.
+- The `-run=pythonscript` commandlet writes `unreal.log` lines only to
+  `Game/Saved/Logs/PokemonSolarus.log`, not stdout; read results there.
+- Shell Armor and Battle Armor are in the data, but nothing sets
+  `bDefenderBlocksCritical`, so they do not block critical hits yet.
+
 - Bash heredocs containing backticks or some quote patterns get mangled by the
   tool; write scripts with the Write tool and run them with `python -I`.
 - Unreal Editor must be closed for the import and the build (Live Coding blocks it).
@@ -83,15 +92,13 @@ the memory notes, then continue from **Next**.
 
 ## Next
 
-1. Batch 11 is accepted; start the next batch.
+1. Batch 12 is accepted; start the next batch.
 2. Next batches, in suggested order:
-   - **High-critical-hit moves** (Slash, Night Slash, Stone Edge, Leaf Blade, Psycho Cut,
-     Cross Chop, Karate Chop, Crabhammer, Razor Leaf, Air Cutter, Shadow Claw, Crush…):
-     needs one small engine flag (critical stage +1 in `TryBuildCriticalInput`).
    - **Spread moves with secondaries** (list above): needs proof that
      `AllResolvedTargets` secondaries work per target.
    - **Self-KO / locking / two-turn moves** (Explosion, Self-Destruct, Outrage, Thrash,
      Petal Dance, Dig, Dive, Bounce): new engine work.
    - **Hail** (after confirming the reading above).
+   - Deferred from Batch 12: Razor Wind and Sky Attack (two-turn, high-crit).
 3. Separately, fixing the 20 stale failing Battle tests would give a clean regression
    baseline before larger engine changes.

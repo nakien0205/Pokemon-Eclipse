@@ -146,7 +146,9 @@ enum class EBattleMoveFlags : uint32
 	/** Uses literal always-hit in active Rain and numeric accuracy 50 in active Sun. */
 	RainAlwaysHitsSunAccuracyFifty = 1U << 21,
 	/** Bypasses accuracy and doubles final damage against a Minimize marker. */
-	MinimizedTargetHitAndDamage = 1U << 22
+	MinimizedTargetHitAndDamage = 1U << 22,
+	/** Raises the standard critical-hit stage by one (1/24 becomes 1/8). */
+	HighCriticalRatio = 1U << 23
 };
 ENUM_CLASS_FLAGS(EBattleMoveFlags);
 

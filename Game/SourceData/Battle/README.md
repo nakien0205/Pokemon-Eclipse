@@ -235,6 +235,25 @@ Project Pokémon refused automated retrieval (HTTP 403) on 2026-11-17, so the
 eight descriptions are the PokeAPI `move_flavor_text` rows for USUM, with line
 breaks stored as CRLF like earlier rows.
 
+### National Dex 051–150 Part 2, Batch 12
+
+Batch 12 adds 15 high-critical-hit moves. Twelve carry only the new
+`HighCriticalRatio` move flag, which raises the standard critical stage by one
+(1/24 becomes 1/8, the same in Gen VII and Gen IX): Slash, Night Slash, Stone Edge,
+Cross Chop, Karate Chop, Drill Run, Psycho Cut, Crabhammer, Shadow Claw, Leaf Blade,
+and the all-opponent spread moves Razor Leaf and Air Cutter (Swift shape). Cross Poison
+and Blaze Kick add a 10% poison or burn secondary. Storm Throw uses the existing
+`AlwaysCritical` flag. `HighCriticalRatio` requires a damaging move and conflicts with
+`AlwaysCritical`, `NeverCritical`, and direct damage. Razor Wind and Sky Attack are
+deferred as two-turn moves.
+
+Rows are pinned by canonical-JSON SHA-256 (`DEX_PART2_HIGH_CRITICAL`). The source now
+has 248 moves and 246 presentations. The 100 in-range learnsets reference 403 move IDs:
+182 remain undefined (181 without Ally Switch); 215 IDs remain undefined across all
+learnsets. `dex_part2_high_critical` imports exactly `moves` and `move_presentations`;
+`dex_051_150_part2_batch12_provenance.json` records the PokeAPI pins, mapping rules,
+and every row.
+
 ### National Dex 051–150 Part 2, Batch 11
 
 Batch 11 adds 51 data-only moves on existing descriptors: damaging moves with a
@@ -317,8 +336,10 @@ It has no Unreal dependency and is also exercised by host-side Python tests.
 
 Generates candidate move rows, presentations, and pin hashes from the pinned
 PokeAPI Gen VII CSVs for the descriptor families the runtime already supports.
-It skips spread and multi-stat moves and reports why. It writes nothing under
-`Initial/`; review the rows before appending them. Batch 11 was produced with it.
+It maps `crit_rate` 1 to `HighCriticalRatio` and 6 to `AlwaysCritical`, builds
+all-opponent spread damage without a secondary, and skips other spread, multi-stat,
+and unsupported moves with the reason. It writes nothing under `Initial/`; review
+the rows before appending them. Batches 11 and 12 were produced with it.
 
 ### `Battle/import_initial_battle_data.py`
 
@@ -385,6 +406,10 @@ moves
 move_presentations
 
 National Dex 51-150 Part 2 single stat-stage import profile (`dex_part2_single_stat_stages`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 high-critical-hit import profile (`dex_part2_high_critical`):
 moves
 move_presentations
 

@@ -111,7 +111,8 @@ bool FBattleDirectDamageRules::IsMoveDefinitionValid(const FBattleMoveDefinition
 		&& !bHasMultiHit
 		&& !EnumHasAnyFlags(
 			Move.Flags,
-			EBattleMoveFlags::AlwaysCritical | EBattleMoveFlags::NeverCritical);
+			EBattleMoveFlags::AlwaysCritical | EBattleMoveFlags::NeverCritical
+				| EBattleMoveFlags::HighCriticalRatio);
 }
 
 bool FBattleDirectDamageRules::IsOneHitKnockOutBlockedByLevel(

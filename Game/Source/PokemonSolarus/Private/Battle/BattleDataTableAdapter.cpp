@@ -450,6 +450,10 @@ namespace
 			{
 				Flag = EBattleMoveFlags::MinimizedTargetHitAndDamage;
 			}
+			else if (Name == FName(TEXT("HighCriticalRatio")))
+			{
+				Flag = EBattleMoveFlags::HighCriticalRatio;
+			}
 			else return false;
 
 			if (EnumHasAnyFlags(OutFlags, Flag))
