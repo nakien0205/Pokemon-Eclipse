@@ -14,6 +14,7 @@ BATTLE_SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BATTLE_SOURCE))
 import battle_source_validation as validation  # noqa: E402
 import import_initial_battle_data as importer  # noqa: E402
+from source_history import before_discharge_correction  # noqa: E402
 
 
 class DexPart2SecondaryStatusTests(unittest.TestCase):
@@ -57,7 +58,7 @@ class DexPart2SecondaryStatusTests(unittest.TestCase):
             self.assertEqual(entry["description_sha256"], hashlib.sha256(
                 presentation["ShortDescription"].encode("utf-8")).hexdigest())
         for family in ("moves", "move_presentations"):
-            raw = self.raw[family]
+            raw = before_discharge_correction(self.raw[family])
             boundary = raw.index(b'  {\n    "Name": "Move.BubbleBeam"')
             self.assertEqual(self.provenance["retained_baseline_sha256"][family],
                              hashlib.sha256(raw[:boundary - 2] + b"\n]\n").hexdigest().upper())
@@ -68,8 +69,12 @@ class DexPart2SecondaryStatusTests(unittest.TestCase):
 
     def test_deferred_moves_stay_undefined(self):
         defined = {row["Name"].casefold() for row in self.documents["moves"]}
+        # Batch 13 defined the spread moves Batch 11 skipped; anything else stays undefined.
+        batch13 = {move_id.casefold() for move_id in validation.DEX_PART2_SPREAD_SECONDARY}
         for identifier in self.provenance["skipped"]:
             move_id = "move." + identifier.replace("-", "")
+            if move_id in batch13:
+                continue
             self.assertNotIn(move_id, defined, identifier)
 
     def test_import_profile_selects_exactly_two_tables(self):

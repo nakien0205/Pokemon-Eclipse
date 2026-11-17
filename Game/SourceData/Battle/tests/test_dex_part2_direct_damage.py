@@ -14,6 +14,7 @@ BATTLE_SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BATTLE_SOURCE))
 import battle_source_validation as validation  # noqa: E402
 import import_initial_battle_data as importer  # noqa: E402
+from source_history import before_discharge_correction  # noqa: E402
 
 
 class DexPart2DirectDamageTests(unittest.TestCase):
@@ -45,7 +46,7 @@ class DexPart2DirectDamageTests(unittest.TestCase):
     def test_exact_rows_text_and_retained_baseline(self):
         result = self.validate()
         self.assertTrue(result.is_valid, result.diagnostics)
-        self.assertEqual((248, 246), (result.counts["moves"], result.counts["move_presentations"]))
+        self.assertEqual((259, 257), (result.counts["moves"], result.counts["move_presentations"]))
         self.assertEqual(("moves", "move_presentations"), result.import_families)
         self.assertEqual(result.import_families, tuple(self.provenance["import_families"]))
         ids = [entry["move_id"] for entry in self.provenance["moves"]]
@@ -70,7 +71,7 @@ class DexPart2DirectDamageTests(unittest.TestCase):
             self.assertEqual(entry["description_sha256"], hashlib.sha256(
                 presentation["ShortDescription"].encode("utf-8")).hexdigest())
         for family in ("moves", "move_presentations"):
-            raw = self.raw[family]
+            raw = before_discharge_correction(self.raw[family])
             boundary = raw.index(b'  {\n    "Name": "Move.SonicBoom"')
             self.assertEqual(self.provenance["retained_baseline_sha256"][family],
                              hashlib.sha256(raw[:boundary - 2] + b"\n]\n").hexdigest().upper())

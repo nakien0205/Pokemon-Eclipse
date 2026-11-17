@@ -1228,5 +1228,60 @@
     "Name": "Move.StormThrow",
     "DisplayName": "Storm Throw",
     "ShortDescription": "The user strikes the target with a fierce blow. This\r\nattack always results in a critical hit."
+  },
+  {
+    "Name": "Move.RockSlide",
+    "DisplayName": "Rock Slide",
+    "ShortDescription": "Large boulders are hurled at the opposing Pokémon\r\nto inflict damage. This may also make the opposing\r\nPokémon flinch."
+  },
+  {
+    "Name": "Move.Twister",
+    "DisplayName": "Twister",
+    "ShortDescription": "The user whips up a vicious tornado to tear at the\r\nopposing Pokémon. This may also make them flinch."
+  },
+  {
+    "Name": "Move.IcyWind",
+    "DisplayName": "Icy Wind",
+    "ShortDescription": "The user attacks with a gust of chilled air. This also\r\nlowers the opposing Pokémon’s Speed stats."
+  },
+  {
+    "Name": "Move.HeatWave",
+    "DisplayName": "Heat Wave",
+    "ShortDescription": "The user attacks by exhaling hot breath on the\r\nopposing Pokémon. This may also leave those\r\nPokémon with a burn."
+  },
+  {
+    "Name": "Move.Bulldoze",
+    "DisplayName": "Bulldoze",
+    "ShortDescription": "The user strikes everything around it by stomping\r\ndown on the ground. This lowers the Speed stat of\r\nthose hit."
+  },
+  {
+    "Name": "Move.MuddyWater",
+    "DisplayName": "Muddy Water",
+    "ShortDescription": "The user attacks by shooting muddy water at the\r\nopposing Pokémon. This may also lower\r\ntheir accuracy."
+  },
+  {
+    "Name": "Move.Acid",
+    "DisplayName": "Acid",
+    "ShortDescription": "The opposing Pokémon are attacked with a spray of\r\nharsh acid. This may also lower their Sp. Def stat."
+  },
+  {
+    "Name": "Move.Bubble",
+    "DisplayName": "Bubble",
+    "ShortDescription": "A spray of countless bubbles is jetted at the\r\nopposing Pokémon. This may also lower their\r\nSpeed stat."
+  },
+  {
+    "Name": "Move.LavaPlume",
+    "DisplayName": "Lava Plume",
+    "ShortDescription": "The user torches everything around it in an inferno\r\nof scarlet flames. This may also leave those it hits\r\nwith a burn."
+  },
+  {
+    "Name": "Move.SludgeWave",
+    "DisplayName": "Sludge Wave",
+    "ShortDescription": "The user strikes everything around it by swamping\r\nthe area with a giant sludge wave. This may also\r\npoison those hit."
+  },
+  {
+    "Name": "Move.PoisonGas",
+    "DisplayName": "Poison Gas",
+    "ShortDescription": "A cloud of poison gas is sprayed in the face of\r\nopposing Pokémon, poisoning those hit."
   }
 ]

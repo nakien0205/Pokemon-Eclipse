@@ -83,6 +83,15 @@ transient diagnostics and are deleted when the session ends.
   suite kept its 20 earlier failures (536 of 556 pass). Razor Wind and Sky
   Attack are deferred as two-turn moves. This accepts Batch 12 only; Part 2
   remains incomplete.
+- **2026-11-17 — National Dex 051–150 Part 2, Batch 13 (spread moves with
+  per-target secondaries):** 11 spread moves (Rock Slide, Twister, Icy Wind,
+  Heat Wave, Bulldoze, Muddy Water, Acid, Bubble, Lava Plume, Sludge Wave,
+  Poison Gas) plus Discharge corrected to all-adjacent were owner-accepted on
+  the automated checks: `PokemonSolarus.Battle.MoveBehavior.*` 7/7 including
+  `SpreadSecondary` (Double battle, different forced draws per target), the
+  DataTable import verified (259 moves, 257 presentations), and the Battle
+  suite kept its 20 earlier failures (537 of 557 pass). No engine change. This
+  accepts Batch 13 only; Part 2 remains incomplete.
 
 ## StartTown exterior acceptance
 

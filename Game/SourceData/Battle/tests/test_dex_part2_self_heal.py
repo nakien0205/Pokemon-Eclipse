@@ -13,6 +13,7 @@ from pathlib import Path
 BATTLE_SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BATTLE_SOURCE))
 import battle_source_validation as validation  # noqa: E402
+from source_history import before_discharge_correction  # noqa: E402
 
 
 class DexPart2SelfHealTests(unittest.TestCase):
@@ -42,7 +43,7 @@ class DexPart2SelfHealTests(unittest.TestCase):
     def test_exact_rows_text_retained_bytes_and_live_gap(self):
         result = self.validate()
         self.assertTrue(result.is_valid, result.diagnostics)
-        self.assertEqual((248, 246, 41), tuple(result.counts[family] for family in
+        self.assertEqual((259, 257, 41), tuple(result.counts[family] for family in
                          ("moves", "move_presentations", "conditions")))
         self.assertEqual(("moves", "move_presentations"), result.import_families)
         self.assertEqual(result.import_families, tuple(self.provenance["import_families"]))
@@ -68,12 +69,12 @@ class DexPart2SelfHealTests(unittest.TestCase):
             self.assertEqual(entry["description_sha256"], hashlib.sha256(
                 presentation["ShortDescription"].encode("utf-8")).hexdigest())
         for family in ("moves", "move_presentations"):
-            raw = self.raw[family]
+            raw = before_discharge_correction(self.raw[family])
             boundary = raw.index(b'  {\n    "Name": "Move.SoftBoiled"')
             retained = raw[:boundary - 2] + b"\n]\n"
             self.assertEqual(self.provenance["retained_baseline_sha256"][family],
                              hashlib.sha256(retained).hexdigest().upper())
-            self.assertEqual(self.documents[family][:142 if family == "moves" else 90],
+            self.assertEqual(json.loads(before_discharge_correction(self.raw[family]))[:142 if family == "moves" else 90],
                              json.loads(retained))
             # Later batches append rows; Batch 8's result ends where the next batch begins.
             next_batch = raw.index(b'  {\n    "Name": "Move.SonicBoom"' if family == "moves"
@@ -94,7 +95,7 @@ class DexPart2SelfHealTests(unittest.TestCase):
         defined = {row["Name"] for row in self.documents["moves"]}
         excluded = {row["Name"] for row in self.documents["single_battle_move_exclusions"]}
         self.assertEqual({"Move.AllySwitch"}, excluded)
-        self.assertEqual((100, 403, 221, 182, 181, 215),
+        self.assertEqual((100, 403, 232, 171, 170, 204),
                          (len(dex_ids), len(in_range), len(in_range & defined),
                           len(in_range - defined), len(in_range - defined - excluded),
                           len(all_refs - defined)))

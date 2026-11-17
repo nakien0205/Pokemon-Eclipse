@@ -91,8 +91,8 @@ class BattleSourceValidationTests(unittest.TestCase):
     def test_dex_part2_stat_stage_facts_text_and_exclusion_are_exact(self):
         result = self.validate(families=validation.DEX_PART2_STAT_STAGES_IMPORT_FAMILIES)
         self.assertTrue(result.is_valid, result.diagnostics)
-        self.assertEqual(248, result.counts["moves"])
-        self.assertEqual(246, result.counts["move_presentations"])
+        self.assertEqual(259, result.counts["moves"])
+        self.assertEqual(257, result.counts["move_presentations"])
         self.assertEqual(1, result.counts["single_battle_move_exclusions"])
         for move_id, facts in validation.DEX_PART2_STAT_STAGES.items():
             row = self.move(self.valid_documents, next(
@@ -143,8 +143,8 @@ class BattleSourceValidationTests(unittest.TestCase):
             (BATTLE_SOURCE / "dex_051_150_part2_batch3_provenance.json").read_text(encoding="utf-8")
         )
         self.assertEqual(10, len(provenance["moves"]))
-        self.assertEqual(248, result.counts["moves"])
-        self.assertEqual(246, result.counts["move_presentations"])
+        self.assertEqual(259, result.counts["moves"])
+        self.assertEqual(257, result.counts["move_presentations"])
         self.assertEqual(1, result.counts["single_battle_move_exclusions"])
         self.assertEqual(profile, tuple(provenance["import_families"]))
         self.assertEqual(
@@ -192,7 +192,7 @@ class BattleSourceValidationTests(unittest.TestCase):
         all_learned = {fact["MoveId"] for row in self.valid_documents["move_learnsets"]
                        for family in ("LevelUpMoves", "EvolutionMoves") for fact in row[family]}
         defined = {row["Name"] for row in self.valid_documents["moves"]}
-        self.assertEqual((100, 403, 182, 215),
+        self.assertEqual((100, 403, 171, 204),
                          (len(dex_ids), len(learned), len(learned - defined), len(all_learned - defined)))
         self.assertIn("allowlist.incomplete", self.codes(self.validate(
             families=("moves", "single_battle_move_exclusions"))))
@@ -231,7 +231,7 @@ class BattleSourceValidationTests(unittest.TestCase):
             {entry["move_id"] for entry in provenance["moves"]},
             set(validation.DEX_PART2_ALWAYS_HIT_PRIORITY),
         )
-        self.assertEqual((248, 246), (result.counts["moves"], result.counts["move_presentations"]))
+        self.assertEqual((259, 257), (result.counts["moves"], result.counts["move_presentations"]))
         for entry in provenance["moves"]:
             move = self.move(self.valid_documents, entry["move_id"])
             text = self.move({"moves": self.valid_documents["move_presentations"]}, entry["move_id"])
@@ -296,7 +296,7 @@ class BattleSourceValidationTests(unittest.TestCase):
         }
         defined = {row["Name"] for row in self.valid_documents["moves"]}
         excluded = {row["Name"] for row in self.valid_documents["single_battle_move_exclusions"]}
-        self.assertEqual((100, 403, 182, 215, 181), (
+        self.assertEqual((100, 403, 171, 204, 170), (
             len(dex_ids), len(range_refs), len(range_refs - defined),
             len(all_refs - defined), len(range_refs - defined - excluded),
         ))
@@ -462,7 +462,7 @@ class BattleSourceValidationTests(unittest.TestCase):
         self.assertTrue(result.is_valid, result.diagnostics)
         self.assertEqual(("species_forms", "moves", "display_names", "move_presentations", "runtime_scenario"), result.import_families)
         docs = self.valid_documents
-        self.assertEqual((153, 248, 246, 153), tuple(len(docs[f]) for f in ("species_forms", "moves", "move_presentations", "move_learnsets")))
+        self.assertEqual((153, 259, 257, 153), tuple(len(docs[f]) for f in ("species_forms", "moves", "move_presentations", "move_learnsets")))
         learnsets = docs["move_learnsets"]
         self.assertEqual(2380, sum(len(r["LevelUpMoves"]) for r in learnsets))
         self.assertEqual(40, sum(len(r["EvolutionMoves"]) for r in learnsets))
@@ -470,7 +470,7 @@ class BattleSourceValidationTests(unittest.TestCase):
         self.assertEqual(453, len(facts))
         original_moves = {r["Name"] for r in docs["moves"][:62]}
         self.assertEqual(401, len(facts - original_moves))
-        self.assertEqual(215, len(facts - {r["Name"] for r in docs["moves"]}))
+        self.assertEqual(204, len(facts - {r["Name"] for r in docs["moves"]}))
         for family in validation.ACCEPTED_SOURCE_HASHES:
             digest = validation.ACCEPTED_SOURCE_HASHES[family]
             self.assertEqual(digest, hashlib.sha256(self.valid_raw_documents[family]).hexdigest().upper())
@@ -598,7 +598,7 @@ class BattleSourceValidationTests(unittest.TestCase):
             for move in row[family]
         }
         self.assertEqual(
-            182,
+            171,
             len(referenced - {row["Name"] for row in self.valid_documents["moves"]}),
         )
         self.assertIn(
@@ -913,7 +913,7 @@ class BattleSourceValidationTests(unittest.TestCase):
         self.assertEqual(("move_presentations",), families)
         result = self.validate(families=families)
         self.assertTrue(result.is_valid, result.diagnostics)
-        self.assertEqual(246, result.counts["move_presentations"])
+        self.assertEqual(257, result.counts["move_presentations"])
         self.assertEqual(
             set(validation.DEFINED_MOVE_PRESENTATIONS),
             {row["Name"].casefold()

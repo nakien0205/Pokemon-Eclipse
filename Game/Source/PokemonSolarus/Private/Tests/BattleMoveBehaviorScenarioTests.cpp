@@ -771,4 +771,378 @@ bool FBattleMoveBehaviorHighCriticalTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+namespace BattleMoveBehaviorSpreadScenarioPrivate
+{
+	using namespace BattleMoveBehaviorScenarioPrivate;
+
+	constexpr uint64 AllyBattler = 12;
+	constexpr uint64 OpponentRightBattler = 22;
+	const uint64 OtherBattlers[] = {AllyBattler, OpponentBattler, OpponentRightBattler};
+
+	/** What the player's spread move did to one other active battler. */
+	struct FTargetOutcome
+	{
+		int32 HPLost = 0;
+		int32 DamageEvents = 0;
+		bool bFlinched = false;
+		FConditionId MajorStatus;
+		FBattleStatStages Stages;
+	};
+
+	/**
+	 * A Double battle: the player's left battler (fastest) uses Move, the other three use
+	 * Harden. Every other battler is a Blastoise, which none of the batch's effects skip.
+	 */
+	struct FSpreadScenario
+	{
+		const TCHAR* Label;
+		const TCHAR* Move;
+		/** Secondary-chance draws in the order the engine asks for them; the last repeats. */
+		TArray<uint32> SecondaryDraws = {0};
+	};
+
+	struct FSpreadOutcome
+	{
+		FTargetOutcome Ally;
+		FTargetOutcome OpponentLeft;
+		FTargetOutcome OpponentRight;
+		int32 SecondaryDraws = 0;
+		FString EventLog;
+
+		FTargetOutcome& For(const uint64 BattlerValue)
+		{
+			return BattlerValue == AllyBattler ? Ally
+				: BattlerValue == OpponentBattler ? OpponentLeft : OpponentRight;
+		}
+	};
+
+	FSetupSpec MakeSpreadSpec(const FSpreadScenario& Scenario)
+	{
+		FSetupSpec Spec;
+		Spec.BattleValue = 19300;
+		Spec.EncounterKind = EBattleEncounterKind::Trainer;
+		Spec.Format = EBattleFormat::Double;
+		Spec.Trainers = {
+			{PlayerTrainer, EBattleSide::Player, EBattleTrainerRole::Player,
+				EBattleDecisionController::Human, {}},
+			{OpponentTrainer, EBattleSide::Opponent, EBattleTrainerRole::Opponent,
+				EBattleDecisionController::EnemyAI, {}}};
+		auto MakeBattler = [](uint64 Trainer, uint64 Battler, int32 PartyIndex, const TCHAR* Species,
+			const TCHAR* Ability, const TCHAR* Move)
+		{
+			FBattlerSpec Spec;
+			Spec.TrainerValue = Trainer;
+			Spec.BattlerValue = Battler;
+			Spec.PartyIndex = PartyIndex;
+			Spec.SpeciesId = FName(Species);
+			Spec.AbilityId = FName(Ability);
+			Spec.MoveIds = {FName(Move)};
+			return Spec;
+		};
+		const TCHAR* Water = TEXT("Species.Blastoise");
+		const TCHAR* Torrent = TEXT("Ability.Torrent");
+		const TCHAR* Harden = TEXT("Move.Harden");
+		Spec.Battlers = {
+			MakeBattler(PlayerTrainer, PlayerBattler, 0, TEXT("Species.Charizard"), TEXT("Ability.Blaze"), Scenario.Move),
+			MakeBattler(PlayerTrainer, AllyBattler, 1, Water, Torrent, Harden),
+			MakeBattler(OpponentTrainer, OpponentBattler, 0, Water, Torrent, Harden),
+			MakeBattler(OpponentTrainer, OpponentRightBattler, 1, Water, Torrent, Harden)};
+		Spec.Active = {
+			{EBattleSide::Player, EBattlePosition::Left, PlayerTrainer, PlayerBattler},
+			{EBattleSide::Player, EBattlePosition::Right, PlayerTrainer, AllyBattler},
+			{EBattleSide::Opponent, EBattlePosition::Left, OpponentTrainer, OpponentBattler},
+			{EBattleSide::Opponent, EBattlePosition::Right, OpponentTrainer, OpponentRightBattler}};
+		return Spec;
+	}
+
+	/** Always hits, never crits, maximum damage roll; secondary draws follow the scenario. */
+	TUniquePtr<IBattleRandom> MakeSpreadDice(const TArray<uint32>& SecondaryDraws)
+	{
+		const FDice Fixed;
+		TArray<BattleTest::FBattleExpectedRandomDraw> Draws{
+			{0, 0, Fixed.Accuracy, FBattleEffectExecutor::GetAccuracyRulePurpose()},
+			{0, 0, Fixed.Critical, FBattleEffectExecutor::GetCriticalRulePurpose()},
+			{0, 0, Fixed.DamageRoll, FBattleEffectExecutor::GetDamageRandomRulePurpose()},
+			{0, 0, Fixed.MultiHit, FBattleEffectExecutor::GetMultiHitRulePurpose()}};
+		for (const uint32 Draw : SecondaryDraws)
+		{
+			Draws.Add({0, 0, Draw, FBattleEffectExecutor::GetSecondaryChanceRulePurpose()});
+		}
+		return MakeUnique<BattleTest::FPurposeBattleRandom>(MoveTemp(Draws));
+	}
+
+	/** Builds the Double battle, plays one turn, and reports what the spread move did. */
+	bool TryRunSpread(
+		const FBattleDefinitionCatalog& Catalog,
+		const FSpreadScenario& Scenario,
+		FSpreadOutcome& OutOutcome,
+		FString& OutError)
+	{
+		OutOutcome = FSpreadOutcome();
+		FBattleSetup Setup;
+		if (!TryBuildSetup(Catalog, MakeSpreadSpec(Scenario), Setup, OutError))
+		{
+			return false;
+		}
+		TUniquePtr<FBattleEngine> Engine;
+		FBattleRejection Rejection;
+		TUniquePtr<IBattleRandom> Dice = MakeSpreadDice(Scenario.SecondaryDraws);
+		const IBattleRandom* DiceView = Dice.Get(); // Owned by the engine from here on.
+		if (!FBattleEngine::TryCreate(Setup, Catalog, MoveTemp(Dice), Engine, Rejection))
+		{
+			OutError = FString::Printf(TEXT("Engine creation rejected (%u)."),
+				static_cast<uint8>(Rejection.Reason));
+			return false;
+		}
+		FBattleEngineState& State = FBattleC09BWildFlowEngineFixture::GetMutableState(*Engine);
+		FBattleBattlerState* User = State.FindMutableBattler(MakeNumericId<FBattlerId>(PlayerBattler));
+		if (User == nullptr)
+		{
+			OutError = TEXT("The spread user is missing.");
+			return false;
+		}
+		User->PermanentStats.Speed = 200;
+		TMap<uint64, int32> HPBefore;
+		for (const uint64 Value : OtherBattlers)
+		{
+			FBattleBattlerState* Battler = State.FindMutableBattler(MakeNumericId<FBattlerId>(Value));
+			if (Battler == nullptr)
+			{
+				OutError = TEXT("A scenario battler is missing.");
+				return false;
+			}
+			Battler->PermanentStats.Speed = 50;
+			HPBefore.Add(Value, Battler->CurrentHP);
+		}
+		const int32 EventStart = State.OrderedEvents.Num();
+
+		const FChoiceProvider Provider = [&Scenario](
+			const FBattleDecisionRequest& Request, FChoice& Choice, FString&)
+		{
+			const bool bUser = Request.GetActingBattlerId() == MakeNumericId<FBattlerId>(PlayerBattler);
+			Choice.Kind = EChoiceKind::Fight;
+			Choice.DefinitionId = FName(bUser ? Scenario.Move : TEXT("Move.Harden"));
+			return true;
+		};
+		FRunEvidence Evidence;
+		if (!LockTurn(*Engine, Provider, Evidence, OutError)
+			|| !ExecuteLockedQueue(*Engine, Evidence, OutError))
+		{
+			return false;
+		}
+
+		const FBattleEngineState& After = FBattleC09BWildFlowEngineFixture::GetState(*Engine);
+		const FBattlerId UserId = MakeNumericId<FBattlerId>(PlayerBattler);
+		const FName MoveName(Scenario.Move);
+		const FConditionId FlinchId = FBattleVolatileRules::GetFlinchId();
+		TSet<uint64> FlinchApplied;
+		for (int32 Index = EventStart; Index < After.OrderedEvents.Num(); ++Index)
+		{
+			const FBattleEvent& Event = After.OrderedEvents[Index];
+			OutOutcome.EventLog += DescribeEvent(Event) + TEXT("\n");
+			const bool bFromMove = Event.GetSource().BattlerId == UserId
+				&& Event.GetSource().DefinitionId.GetName() == MoveName;
+			for (const uint64 Value : OtherBattlers)
+			{
+				const FBattlerId Id = MakeNumericId<FBattlerId>(Value);
+				const bool bTargets = Event.GetTargets().ContainsByPredicate(
+					[&Id](const FBattleEventTarget& Target) { return Target.BattlerId == Id; });
+				FTargetOutcome& Target = OutOutcome.For(Value);
+				if (bFromMove && bTargets && Event.GetType() == EBattleEventType::Damage)
+				{
+					++Target.DamageEvents;
+				}
+				// A flinch is the move adding Flinch to this battler, then this battler's
+				// own action being cancelled before it uses its move.
+				if (bFromMove && bTargets
+					&& Event.GetType() == EBattleEventType::StatusChanged
+					&& Event.GetAffectedConditionId() == TOptional<FConditionId>(FlinchId)
+					&& Event.GetNumericDelta() == TOptional<int64>(1))
+				{
+					FlinchApplied.Add(Value);
+				}
+				if (FlinchApplied.Contains(Value)
+					&& Event.GetType() == EBattleEventType::ActionCanceled
+					&& Event.GetSource().BattlerId == Id)
+				{
+					Target.bFlinched = true;
+				}
+			}
+		}
+		for (const FBattleRandomDraw& Draw : DiceView->GetTrace())
+		{
+			OutOutcome.SecondaryDraws +=
+				Draw.RulePurpose == FBattleEffectExecutor::GetSecondaryChanceRulePurpose() ? 1 : 0;
+		}
+		for (const uint64 Value : OtherBattlers)
+		{
+			const FBattleBattlerState* Battler = After.FindBattler(MakeNumericId<FBattlerId>(Value));
+			if (Battler == nullptr)
+			{
+				OutError = TEXT("A scenario battler vanished.");
+				return false;
+			}
+			FTargetOutcome& Target = OutOutcome.For(Value);
+			Target.HPLost = HPBefore[Value] - Battler->CurrentHP;
+			Target.MajorStatus = Battler->MajorStatusId;
+			Target.Stages = Battler->Stages;
+		}
+		return true;
+	}
+
+	/** Runs one spread scenario and reports a failure with the event log when a check fails. */
+	bool CheckSpread(
+		FAutomationTestBase& Test,
+		const FBattleDefinitionCatalog& Catalog,
+		const FSpreadScenario& Scenario,
+		TFunctionRef<bool(FAutomationTestBase&, const FSpreadOutcome&)> Expect)
+	{
+		FSpreadOutcome Outcome;
+		FString Error;
+		if (!TryRunSpread(Catalog, Scenario, Outcome, Error))
+		{
+			Test.AddError(FString::Printf(TEXT("%s: %s"), Scenario.Label, *Error));
+			return false;
+		}
+		if (!Expect(Test, Outcome))
+		{
+			Test.AddInfo(FString::Printf(TEXT("%s events:\n%s"), Scenario.Label, *Outcome.EventLog));
+			return false;
+		}
+		return true;
+	}
+
+	enum class EEffect : uint8
+	{
+		Flinch,
+		Status,
+		Stage
+	};
+
+	/** One batch move: whether it hits the ally, and the effect each hit target may receive. */
+	struct FSpreadCase
+	{
+		const TCHAR* Move;
+		bool bHitsAlly;
+		EEffect Effect;
+		FConditionId Status;
+		EBattleStat Stat = EBattleStat::Speed;
+		int32 Delta = 0;
+		/** A 100% (or status-move) effect ignores the secondary draw. */
+		bool bCertain = false;
+		bool bDamaging = true;
+	};
+
+	bool HasEffect(const FSpreadCase& Case, const FTargetOutcome& Target)
+	{
+		switch (Case.Effect)
+		{
+		case EEffect::Flinch:
+			return Target.bFlinched;
+		case EEffect::Status:
+			return Target.MajorStatus == Case.Status;
+		case EEffect::Stage:
+			return Stage(Target.Stages, Case.Stat) == Case.Delta;
+		default:
+			return false;
+		}
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBattleMoveBehaviorSpreadSecondaryTest,
+	"PokemonSolarus.Battle.MoveBehavior.SpreadSecondary",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FBattleMoveBehaviorSpreadSecondaryTest::RunTest(const FString& Parameters)
+{
+	using namespace BattleMoveBehaviorSpreadScenarioPrivate;
+	FCatalogFixture Fixture;
+	if (!LoadCatalog(*this, Fixture)) return false;
+	const FBattleDefinitionCatalog& Catalog = Fixture.Catalog;
+	const FConditionId Burn = FBattleMajorStatusRules::GetBurnId();
+
+	// Each target rolls its own secondary chance: with draws 0 then 99, only the first
+	// target (the left opponent) is burned, and the reverse order burns only the right one.
+	FSpreadScenario LeftOnly{TEXT("Heat Wave draws 0 then 99"), TEXT("Move.HeatWave"), {0, 99}};
+	CheckSpread(*this, Catalog, LeftOnly, [Burn](FAutomationTestBase& T, const FSpreadOutcome& O)
+		{
+			return T.TestEqual(TEXT("Heat Wave makes one secondary draw per opponent"), O.SecondaryDraws, 2)
+				&& T.TestEqual(TEXT("Draw 0 burns the left opponent"), O.OpponentLeft.MajorStatus, Burn)
+				&& T.TestFalse(TEXT("Draw 99 leaves the right opponent unburned"),
+					O.OpponentRight.MajorStatus.IsValid())
+				&& T.TestEqual(TEXT("Heat Wave does not hit the ally"), O.Ally.DamageEvents, 0);
+		});
+	FSpreadScenario RightOnly{TEXT("Heat Wave draws 99 then 0"), TEXT("Move.HeatWave"), {99, 0}};
+	CheckSpread(*this, Catalog, RightOnly, [Burn](FAutomationTestBase& T, const FSpreadOutcome& O)
+		{
+			return T.TestFalse(TEXT("Draw 99 leaves the left opponent unburned"),
+					O.OpponentLeft.MajorStatus.IsValid())
+				&& T.TestEqual(TEXT("Draw 0 burns the right opponent"), O.OpponentRight.MajorStatus, Burn);
+		});
+	FSpreadScenario FlinchRight{TEXT("Rock Slide draws 99 then 0"), TEXT("Move.RockSlide"), {99, 0}};
+	CheckSpread(*this, Catalog, FlinchRight, [](FAutomationTestBase& T, const FSpreadOutcome& O)
+		{
+			return T.TestFalse(TEXT("Draw 99: the left opponent still moves"), O.OpponentLeft.bFlinched)
+				&& T.TestTrue(TEXT("Draw 0: the right opponent flinches"), O.OpponentRight.bFlinched);
+		});
+	// All-adjacent moves roll for the ally too, first in target order.
+	FSpreadScenario Plume{TEXT("Lava Plume draws 0, 99, 0"), TEXT("Move.LavaPlume"), {0, 99, 0}};
+	CheckSpread(*this, Catalog, Plume, [Burn](FAutomationTestBase& T, const FSpreadOutcome& O)
+		{
+			return T.TestEqual(TEXT("Lava Plume makes one secondary draw per adjacent battler"), O.SecondaryDraws, 3)
+				&& T.TestEqual(TEXT("Lava Plume hits the ally"), O.Ally.DamageEvents, 1)
+				&& T.TestEqual(TEXT("Draw 0 burns the ally"), O.Ally.MajorStatus, Burn)
+				&& T.TestFalse(TEXT("Draw 99 leaves the left opponent unburned"),
+					O.OpponentLeft.MajorStatus.IsValid())
+				&& T.TestEqual(TEXT("Draw 0 burns the right opponent"), O.OpponentRight.MajorStatus, Burn);
+		});
+
+	// Every batch move: draw 0 gives each hit target the effect; draw 99 gives none unless certain.
+	const FConditionId NoStatus;
+	const FConditionId Poison = FBattleMajorStatusRules::GetPoisonId();
+	const FConditionId Paralysis = FBattleMajorStatusRules::GetParalysisId();
+	const FSpreadCase Cases[] = {
+		{TEXT("Move.RockSlide"), false, EEffect::Flinch, NoStatus},
+		{TEXT("Move.Twister"), false, EEffect::Flinch, NoStatus},
+		{TEXT("Move.IcyWind"), false, EEffect::Stage, NoStatus, EBattleStat::Speed, -1, true},
+		{TEXT("Move.HeatWave"), false, EEffect::Status, Burn},
+		{TEXT("Move.MuddyWater"), false, EEffect::Stage, NoStatus, EBattleStat::Accuracy, -1},
+		{TEXT("Move.Acid"), false, EEffect::Stage, NoStatus, EBattleStat::SpecialDefense, -1},
+		{TEXT("Move.Bubble"), false, EEffect::Stage, NoStatus, EBattleStat::Speed, -1},
+		{TEXT("Move.PoisonGas"), false, EEffect::Status, Poison, EBattleStat::Speed, 0, true, false},
+		{TEXT("Move.Bulldoze"), true, EEffect::Stage, NoStatus, EBattleStat::Speed, -1, true},
+		{TEXT("Move.LavaPlume"), true, EEffect::Status, Burn},
+		{TEXT("Move.SludgeWave"), true, EEffect::Status, Poison},
+		{TEXT("Move.Discharge"), true, EEffect::Status, Paralysis}};
+	for (const FSpreadCase& Case : Cases)
+	{
+		FSpreadScenario Hit{Case.Move, Case.Move, {0}};
+		CheckSpread(*this, Catalog, Hit, [&Case](FAutomationTestBase& T, const FSpreadOutcome& O)
+			{
+				const FString Name(Case.Move);
+				const int32 Hits = Case.bDamaging ? 1 : 0;
+				return T.TestEqual(Name + TEXT(": the left opponent is hit"), O.OpponentLeft.DamageEvents, Hits)
+					&& T.TestEqual(Name + TEXT(": the right opponent is hit"), O.OpponentRight.DamageEvents, Hits)
+					&& T.TestEqual(Name + TEXT(": the ally is hit only by all-adjacent moves"),
+						O.Ally.DamageEvents, Case.bHitsAlly ? Hits : 0)
+					&& T.TestTrue(Name + TEXT(": the left opponent gets the effect"), HasEffect(Case, O.OpponentLeft))
+					&& T.TestTrue(Name + TEXT(": the right opponent gets the effect"), HasEffect(Case, O.OpponentRight))
+					&& T.TestTrue(Name + TEXT(": the ally gets the effect only from all-adjacent moves"),
+						HasEffect(Case, O.Ally) == Case.bHitsAlly);
+			});
+		if (Case.bCertain)
+		{
+			continue;
+		}
+		FSpreadScenario Miss{Case.Move, Case.Move, {99}};
+		CheckSpread(*this, Catalog, Miss, [&Case](FAutomationTestBase& T, const FSpreadOutcome& O)
+			{
+				const FString Name(Case.Move);
+				return T.TestFalse(Name + TEXT(": draw 99 spares the left opponent"), HasEffect(Case, O.OpponentLeft))
+					&& T.TestFalse(Name + TEXT(": draw 99 spares the right opponent"), HasEffect(Case, O.OpponentRight))
+					&& T.TestFalse(Name + TEXT(": draw 99 spares the ally"), HasEffect(Case, O.Ally));
+			});
+	}
+	return true;
+}
+
 #endif

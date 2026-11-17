@@ -6,13 +6,14 @@ Usage: python -I generate_pokeapi_move_batch.py <pokeapi_csv_dir> <out.json> <id
 (data/v2/csv): moves, move_meta, move_meta_stat_changes, move_flags, move_flag_map,
 move_changelog, move_flavor_text, move_names. Identifiers are PokeAPI slugs such as
 "shadow-ball". The output lists generated rows, presentations, hashes, and the moves
-it skipped (spread targets, multi-stat secondaries, unsupported ailments). It maps only
-families the runtime already supports: Damage, secondary ApplyCondition and
-ModifyStatStage, Drain 1/2, Recoil 1/4, single-target status or self stat moves,
-all-opponent spread damage without a secondary, and the HighCriticalRatio (crit_rate 1)
-and AlwaysCritical (crit_rate 6) flags.
-Review every row before appending it to Initial/*.json; flinch, multi-hit, direct-damage,
-and move-specific flags still need hand mapping (see the Batch 9 and 10 provenance).
+it skipped (field targets, multi-stat secondaries, unsupported ailments). It maps only
+families the runtime already supports: Damage, secondary ApplyCondition (flinch included)
+and ModifyStatStage, Drain 1/2, Recoil 1/4, single-target status or self stat moves,
+all-opponent (FixedOpponentSpreadSet) and all-adjacent (FixedSpreadSet) spread moves whose
+secondaries roll per target, and the HighCriticalRatio (crit_rate 1) and AlwaysCritical
+(crit_rate 6) flags.
+Review every row before appending it to Initial/*.json; multi-hit, direct-damage, and
+move-specific flags still need hand mapping (see the Batch 9, 10, and 13 provenance).
 """
 import collections
 import csv
@@ -83,14 +84,14 @@ for ident in CANDIDATES:
     target = g7(m, 'target_id')
     damaging = m['damage_class_id'] in ('2', '3')
     stats = stat_changes[m['id']]
-    spread = target == '11' and damaging
+    spread = target in ('11', '9') and (damaging or target == '11')
     if target not in ('10', '7') and not spread:
-        skipped[ident] = f'target {target} (spread or field)'
+        skipped[ident] = f'target {target} (field or unsupported spread)'
         continue
-    if spread and (stats or mm['meta_ailment_id'] != '0' or int(mm['drain']) != 0
-                   or int(mm['flinch_chance']) != 0):
-        skipped[ident] = 'spread move with a secondary (unproven per-target secondaries)'
+    if spread and int(mm['drain']) != 0:
+        skipped[ident] = 'spread drain or recoil'
         continue
+    hit = 'AllResolvedTargets' if spread else 'ResolvedTarget'
     if mm['crit_rate'] not in ('0', '1', '6'):
         skipped[ident] = f"critical rate {mm['crit_rate']}"
         continue
@@ -111,7 +112,7 @@ for ident in CANDIDATES:
     effects = []
     order = 0
     if damaging:
-        effects.append(d(order, 'Damage', 'AllResolvedTargets' if spread else 'ResolvedTarget'))
+        effects.append(d(order, 'Damage', hit))
         order += 1
         drain = int(mm['drain'])
         if drain > 0:
@@ -124,18 +125,22 @@ for ident in CANDIDATES:
             order += 1
         if AILMENT.get(mm['meta_ailment_id']):
             cond = 'Condition.Toxic' if ident == 'poison-fang' else AILMENT[mm['meta_ailment_id']]
-            effects.append(d(order, 'ApplyCondition', condition=cond, chance=int(mm['ailment_chance']), den=100))
+            effects.append(d(order, 'ApplyCondition', hit, condition=cond, chance=int(mm['ailment_chance']), den=100))
             order += 1
         elif mm['meta_ailment_id'] != '0':
             skipped[ident] = 'unsupported ailment'
             continue
+        if int(mm['flinch_chance']) != 0:
+            effects.append(d(order, 'ApplyCondition', hit, condition='Condition.Flinch',
+                             chance=int(mm['flinch_chance']), den=100))
+            order += 1
         self_target = int(mm['meta_category_id']) == 7 or ident == 'close-combat'
         for stat, change in stats:
             if ident == 'close-combat':
                 # The user's own drop is a certain cost, not a secondary effect.
                 effects.append(d(order, 'ModifyStatStage', 'User', stat=STATS[stat], num=change))
             else:
-                effects.append(d(order, 'ModifyStatStage', 'User' if self_target else 'ResolvedTarget',
+                effects.append(d(order, 'ModifyStatStage', 'User' if self_target else hit,
                                  stat=STATS[stat], chance=int(mm['stat_chance']), den=100, num=change))
             order += 1
     else:
@@ -144,10 +149,10 @@ for ident in CANDIDATES:
                 effects.append(d(order, 'ModifyStatStage', 'User', stat=STATS[stat], num=change))
                 order += 1
         elif AILMENT.get(mm['meta_ailment_id']):
-            effects.append(d(order, 'ApplyCondition', condition=AILMENT[mm['meta_ailment_id']]))
+            effects.append(d(order, 'ApplyCondition', hit, condition=AILMENT[mm['meta_ailment_id']]))
         else:
             for stat, change in stats:
-                effects.append(d(order, 'ModifyStatStage', stat=STATS[stat], num=change))
+                effects.append(d(order, 'ModifyStatStage', hit, stat=STATS[stat], num=change))
                 order += 1
     acc = g7(m, 'accuracy')
     self_move = target == '7'
@@ -157,7 +162,8 @@ for ident in CANDIDATES:
            "bAlwaysHits": self_move or acc == '', "Accuracy": 0 if (self_move or acc == '') else int(acc),
            "bUsesPP": True, "BasePP": int(g7(m, 'pp')), "bAllowsPPBoosts": True,
            "Priority": int(g7(m, 'priority')),
-           "TargetClass": "Self" if self_move else ("FixedOpponentSpreadSet" if spread else "SelectedOpponent"),
+           "TargetClass": "Self" if self_move else (
+               {'11': 'FixedOpponentSpreadSet', '9': 'FixedSpreadSet'}[target] if spread else "SelectedOpponent"),
            "Flags": flags, "Effects": effects}
     text = flavor[m['id']].replace('­', '').replace('\n', '\r\n')
     pres = {"Name": row["Name"], "DisplayName": names[m['id']], "ShortDescription": text}

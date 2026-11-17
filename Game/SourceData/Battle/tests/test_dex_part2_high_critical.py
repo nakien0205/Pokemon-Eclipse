@@ -14,6 +14,7 @@ BATTLE_SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BATTLE_SOURCE))
 import battle_source_validation as validation  # noqa: E402
 import import_initial_battle_data as importer  # noqa: E402
+from source_history import before_discharge_correction  # noqa: E402
 
 
 class DexPart2HighCriticalTests(unittest.TestCase):
@@ -44,7 +45,7 @@ class DexPart2HighCriticalTests(unittest.TestCase):
             self.documents, self.raw, validation.DEX_PART2_HIGH_CRITICAL_IMPORT_FAMILIES)
         self.assertTrue(result.is_valid, result.diagnostics)
         self.assertEqual(tuple(self.provenance["import_families"]), result.import_families)
-        self.assertEqual((248, 246), (result.counts["moves"], result.counts["move_presentations"]))
+        self.assertEqual((259, 257), (result.counts["moves"], result.counts["move_presentations"]))
         entries = self.provenance["moves"]
         ids = [entry["move_id"] for entry in entries]
         self.assertEqual(15, len(ids))
@@ -58,12 +59,14 @@ class DexPart2HighCriticalTests(unittest.TestCase):
             self.assertEqual(entry["description_sha256"], hashlib.sha256(
                 presentation["ShortDescription"].encode("utf-8")).hexdigest())
         for family in ("moves", "move_presentations"):
-            raw = self.raw[family]
+            raw = before_discharge_correction(self.raw[family])
             boundary = raw.index(b'  {\n    "Name": "Move.Slash"')
             self.assertEqual(self.provenance["retained_baseline_sha256"][family],
                              hashlib.sha256(raw[:boundary - 2] + b"\n]\n").hexdigest().upper())
+            # Later batches append rows; Batch 12's result ends where Batch 13 begins.
+            next_batch = raw.index(b'  {\n    "Name": "Move.RockSlide"')
             self.assertEqual(self.provenance["result_source_sha256"][family],
-                             hashlib.sha256(raw).hexdigest().upper())
+                             hashlib.sha256(raw[:next_batch - 2] + b"\n]\n").hexdigest().upper())
 
     def test_critical_flags_and_spread_shape(self):
         for move_id in validation.DEX_PART2_HIGH_CRITICAL:
@@ -86,7 +89,8 @@ class DexPart2HighCriticalTests(unittest.TestCase):
 
         learnsets = self.documents["move_learnsets"]
         in_range = referenced(row for row in learnsets if row["SpeciesFormId"] in dex_ids)
-        self.assertEqual((182, 215), (len(in_range - defined), len(referenced(learnsets) - defined)))
+        # Live gap after Batch 13; the provenance keeps the gap Batch 12 left.
+        self.assertEqual((171, 204), (len(in_range - defined), len(referenced(learnsets) - defined)))
         expected = self.provenance["expected_counts"]
         self.assertEqual((expected["range_undefined_move_ids"], expected["all_undefined_move_ids"]),
                          (182, 215))

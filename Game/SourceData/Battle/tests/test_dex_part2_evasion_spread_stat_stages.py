@@ -13,6 +13,7 @@ from pathlib import Path
 BATTLE_SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BATTLE_SOURCE))
 import battle_source_validation as validation  # noqa: E402
+from source_history import before_discharge_correction  # noqa: E402
 
 
 class DexPart2EvasionSpreadStatStagesTests(unittest.TestCase):
@@ -48,7 +49,7 @@ class DexPart2EvasionSpreadStatStagesTests(unittest.TestCase):
     def test_exact_facts_text_retained_inputs_and_gap(self):
         result = self.validate()
         self.assertTrue(result.is_valid, result.diagnostics)
-        self.assertEqual((248, 246, 41), tuple(result.counts[family] for family in
+        self.assertEqual((259, 257, 41), tuple(result.counts[family] for family in
                          ("moves", "move_presentations", "conditions")))
         self.assertEqual(("moves", "move_presentations"), result.import_families)
         self.assertEqual(result.import_families,
@@ -77,14 +78,14 @@ class DexPart2EvasionSpreadStatStagesTests(unittest.TestCase):
             self.assertEqual(validation.DEX_PART2_EVASION_SPREAD_STAT_STAGES[move_id][8],
                              text["DisplayName"])
         for family in ("moves", "move_presentations"):
-            raw = self.raw[family]
+            raw = before_discharge_correction(self.raw[family])
             batch8_boundary = raw.index(b'  {\n    "Name": "Move.SoftBoiled"')
             batch7_result = raw[:batch8_boundary - 2] + b"\n]\n"
             boundary = batch7_result.index(b'  {\n    "Name": "Move.DoubleTeam"')
             retained = batch7_result[:boundary - 2] + b"\n]\n"
             self.assertEqual(self.provenance["retained_baseline_sha256"][family],
                              hashlib.sha256(retained).hexdigest().upper())
-            self.assertEqual(self.documents[family][:139 if family == "moves" else 87],
+            self.assertEqual(json.loads(before_discharge_correction(self.raw[family]))[:139 if family == "moves" else 87],
                              json.loads(retained))
             self.assertEqual(self.provenance["result_source_sha256"][family],
                              hashlib.sha256(batch7_result).hexdigest().upper())
@@ -105,7 +106,7 @@ class DexPart2EvasionSpreadStatStagesTests(unittest.TestCase):
         defined = {row["Name"] for row in self.documents["moves"]}
         excluded = {row["Name"] for row in self.documents["single_battle_move_exclusions"]}
         self.assertTrue(ids <= in_range)
-        self.assertEqual((100, 403, 221, 182, 181, 215),
+        self.assertEqual((100, 403, 232, 171, 170, 204),
                          (len(dex_ids), len(in_range), len(in_range & defined),
                           len(in_range - defined), len(in_range - defined - excluded),
                           len(all_refs - defined)))

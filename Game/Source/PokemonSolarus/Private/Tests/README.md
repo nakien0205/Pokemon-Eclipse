@@ -59,7 +59,10 @@ its move), immunity, misses, and the critical stage and draw range
 (`MoveBehavior.HighCritical`: 1/24 vs 1/8, always-crit). `BattleTest::FPurposeBattleRandom` in
 `BattleTestRandom.h` forces dice by rule purpose (accuracy, critical, damage
 roll, secondary chance, multi-hit count), so a row can say "roll 30 misses" or
-"five hits" without scripting draw order. On failure the test logs the turn's
+"five hits" without scripting draw order; several entries for one purpose are
+used in order (the last repeats). `MoveBehavior.SpreadSecondary` uses that in a
+Double battle to prove spread moves roll each target's secondary separately
+(draws 0 then 99 affect only the first target). On failure the test logs the turn's
 event list. When a move batch lands, add rows here instead of asking the owner
 for a mechanics PIE check; the owner's PIE pass then only covers presentation.
 

@@ -235,6 +235,31 @@ Project Pokémon refused automated retrieval (HTTP 403) on 2026-11-17, so the
 eight descriptions are the PokeAPI `move_flavor_text` rows for USUM, with line
 breaks stored as CRLF like earlier rows.
 
+### National Dex 051–150 Part 2, Batch 13
+
+Batch 13 adds 11 spread moves whose secondaries roll separately for each target.
+All-opponent (`FixedOpponentSpreadSet`): Rock Slide and Twister (30%/20% flinch), Icy
+Wind (100% Speed -1), Heat Wave (10% burn), Muddy Water (30% accuracy -1), Acid (10%
+Sp. Def -1), Bubble (10% Speed -1), and the status move Poison Gas (poisons both foes).
+All adjacent, ally included (`FixedSpreadSet`): Bulldoze (100% Speed -1,
+`ReducedByGrassyTerrain`), Lava Plume (30% burn), and Sludge Wave (10% poison). Twister
+carries the Gust flag pair (`ReachesAirborneSemiInvulnerableTarget` +
+`DoublesPowerAgainstAirborneSemiInvulnerableTarget`); the validator now rejects the
+doubling flag without the reach flag. Every effect targets `AllResolvedTargets`; no
+engine change was needed.
+
+Batch 13 also corrects Discharge in place: Batch 6 authored it single-target, and Gen
+VII hits all adjacent battlers, so it is now `FixedSpreadSet` with both effects on
+`AllResolvedTargets` (facts and text unchanged). Earlier batch tests undo that one
+correction with `tests/source_history.py` before checking their historical bytes.
+
+Rows are pinned by canonical-JSON SHA-256 (`DEX_PART2_SPREAD_SECONDARY`, Discharge
+included). The source now has 259 moves and 257 presentations. The 100 in-range
+learnsets reference 403 move IDs: 171 remain undefined (170 without Ally Switch); 204
+IDs remain undefined across all learnsets. `dex_part2_spread_secondary` imports exactly
+`moves` and `move_presentations`; `dex_051_150_part2_batch13_provenance.json` records
+the PokeAPI pins, mapping rules, and every row.
+
 ### National Dex 051–150 Part 2, Batch 12
 
 Batch 12 adds 15 high-critical-hit moves. Twelve carry only the new
@@ -336,10 +361,11 @@ It has no Unreal dependency and is also exercised by host-side Python tests.
 
 Generates candidate move rows, presentations, and pin hashes from the pinned
 PokeAPI Gen VII CSVs for the descriptor families the runtime already supports.
-It maps `crit_rate` 1 to `HighCriticalRatio` and 6 to `AlwaysCritical`, builds
-all-opponent spread damage without a secondary, and skips other spread, multi-stat,
-and unsupported moves with the reason. It writes nothing under `Initial/`; review
-the rows before appending them. Batches 11 and 12 were produced with it.
+It maps `crit_rate` 1 to `HighCriticalRatio` and 6 to `AlwaysCritical`, flinch
+chances to `Condition.Flinch`, and all-opponent (target 11) and all-adjacent (target 9)
+spread moves with per-target secondaries, and skips field, multi-stat, spread drain,
+and unsupported moves with the reason. It writes nothing under `Initial/`; review the
+rows before appending them. Batches 11 to 13 were produced with it.
 
 ### `Battle/import_initial_battle_data.py`
 
@@ -410,6 +436,10 @@ moves
 move_presentations
 
 National Dex 51-150 Part 2 high-critical-hit import profile (`dex_part2_high_critical`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 spread-secondary import profile (`dex_part2_spread_secondary`):
 moves
 move_presentations
 

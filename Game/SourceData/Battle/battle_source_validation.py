@@ -67,6 +67,7 @@ DEX_PART2_DIRECT_DAMAGE_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_FLINCH_MULTI_HIT_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_SECONDARY_STATUS_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_HIGH_CRITICAL_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_SPREAD_SECONDARY_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES = ("move_presentations",)
 DEX_PART1_IMPORT_FAMILIES = ("species_forms", "abilities", "display_names")
 DEBUG_LEARNSETS_IMPORT_FAMILIES = ("move_learnsets",)
@@ -89,6 +90,7 @@ APPROVED_IMPORT_PROFILES = (
     DEX_PART2_FLINCH_MULTI_HIT_IMPORT_FAMILIES,
     DEX_PART2_SECONDARY_STATUS_IMPORT_FAMILIES,
     DEX_PART2_HIGH_CRITICAL_IMPORT_FAMILIES,
+    DEX_PART2_SPREAD_SECONDARY_IMPORT_FAMILIES,
     DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES,
     DEX_PART1_IMPORT_FAMILIES,
     DEBUG_LEARNSETS_IMPORT_FAMILIES,
@@ -97,13 +99,13 @@ EXPECTED_COUNTS = MappingProxyType(
     {
         "species_forms": 153,
         "natures": 25,
-        "moves": 248,
+        "moves": 259,
         "abilities": 79,
         "items": 14,
         "conditions": 41,
         "type_chart": 18,
         "display_names": 153,
-        "move_presentations": 246,
+        "move_presentations": 257,
         "item_presentations": 3,
         "runtime_scenario": 1,
         "move_learnsets": 153,
@@ -239,6 +241,12 @@ ACCEPTED_DEX_PART2_HIGH_CRITICAL_HASHES = MappingProxyType(
         "move_presentations": "145BC732CE4E9C7F3240BCFA84F6D08D20847D842139E30BCD99AA2E9EA10BD9",
     }
 )
+ACCEPTED_DEX_PART2_SPREAD_SECONDARY_HASHES = MappingProxyType(
+    {
+        "moves": "F6961240BA629B92B93DBB53C3EDAFD66A6C76306E277775CBA2FE7485FBCF81",
+        "move_presentations": "EF60C516CBFB3D89EA0F0D1BB0E41C6152CCCA60A72A134BB9926AE017F11A8E",
+    }
+)
 
 DEFINED_MOVE_PRESENTATIONS = MappingProxyType(
     {
@@ -316,6 +324,7 @@ ACCEPTED_SOURCE_HASHES = MappingProxyType(
         **ACCEPTED_DEX_PART2_FLINCH_MULTI_HIT_HASHES,
         **ACCEPTED_DEX_PART2_SECONDARY_STATUS_HASHES,
         **ACCEPTED_DEX_PART2_HIGH_CRITICAL_HASHES,
+        **ACCEPTED_DEX_PART2_SPREAD_SECONDARY_HASHES,
     }
 )
 ACCEPTED_PINNED_MANIFEST_SHA256 = (
@@ -647,6 +656,35 @@ DEX_PART2_HIGH_CRITICAL = MappingProxyType({
         "Blaze Kick", "c4bcedc34af7770876dc439726219f48c566a71c24fd9a60622cca027b50f951"),
     "Move.StormThrow": ("874c740c5bb99e6c51181960a40dd5e0c541f3bfb0772e4fb7e7c7ed8b7a2fe9",
         "Storm Throw", "df8fef4cdcd6017ffb531bb79f5725cb7d8bd7aefd0151b08c4a7f3772c83fce"),
+})
+# Batch 13 spread moves whose secondaries roll per target, plus the Discharge correction
+# (Batch 6 authored it single-target; Gen VII hits all adjacent battlers). Each row is pinned
+# by the SHA-256 of its canonical JSON, with its display name and USUM description hash.
+DEX_PART2_SPREAD_SECONDARY = MappingProxyType({
+    "Move.RockSlide": ("b857d35727da6e449d3eb57e5571e9c6594c1157cd10dd85a9d67f8bd16206b5",
+        "Rock Slide", "f10a8d092d14e4af712fa13d835a4892d3ba3f55b3fe56e3e5eedeef33737986"),
+    "Move.Twister": ("c87b192581a2baebc0c84b5fa0a2b915841ae3665e5747cd34f64b3c371de3bd",
+        "Twister", "8a0fa8b7c4ac4c1ef2eed681d82a6a4606f2a7d1cbc4763f42a63670c7862e66"),
+    "Move.IcyWind": ("46f8bc20a88a583d65b4a0c3606a08407a3003c57c878d32ea0eb66e7b761796",
+        "Icy Wind", "6480b985e055ad3e3cedb406aab5abdece8d3ebd75fdabb9da263199f6eff6c3"),
+    "Move.HeatWave": ("178bbbf04c21e06a1b05963ba5838876dabaf4d24b825e99fe1660919000af3e",
+        "Heat Wave", "1bcae31e59635b0a2a956865753482507557708d037c380a50b61128f49064ba"),
+    "Move.Bulldoze": ("c9e4fd7b8e2e314c3e5c766f219dad61be32cfb4d6d3bfd9a7b576199a9eef17",
+        "Bulldoze", "df86b32c6f6ad5347bb980ce6a8ae555f7645963b0e6947f4392287b3ba6e437"),
+    "Move.MuddyWater": ("373216d8522721336e1a4c2e7ef401b20d07916fdb371aeea7b9744cb080ab79",
+        "Muddy Water", "c3f21030fb44646ce06526ad10f65f44ad6d45a411f5c2256681673946736050"),
+    "Move.Acid": ("a8cacdf2a4915581fe2b192365754b0358f384df3245195139ea0fec374a1623",
+        "Acid", "7b7b9047b464d1710b907b02b492250a328666263089962a2b7cb56973fed28e"),
+    "Move.Bubble": ("28a1b381009cffe4402a9fcbe182a1cbc8d3e97184f96f2b3998b06c5004153f",
+        "Bubble", "0028681b3147b4aea0332e41927853211ba6ebda21ed4ada4855b94ca792ae88"),
+    "Move.LavaPlume": ("e942f1e6443c3701da5fef3fe25c1987e82d53c0fcdb789813a5db54689b9994",
+        "Lava Plume", "59cf229d544139ae9379892533b44b63c1c691d537405611e87f75455d848192"),
+    "Move.SludgeWave": ("1d7f2c8405245be229ba43c0658d4cae7cb88fd1e0a1d5e00f03f137ae373c1c",
+        "Sludge Wave", "c79fba4f07d1e318ab8a2ec38cf5724dff50e3dd026514f7358ee7b1296649a0"),
+    "Move.PoisonGas": ("c98910ad64b0a20b0c6b9d2bde14ee11a36b041391a59d1ef44cd7a74b7c0e48",
+        "Poison Gas", "65461b29a387bbac29ebca42ae2cc371a55e4ca6a397b59a8beb0e82a84d6e61"),
+    "Move.Discharge": ("ed1b69b85221601e2e79851fa599b009f646ad9577b051702497bee5e2ea9d18",
+        "Discharge", "887509de571206f5729a38a06775533abd62ee19d2a4bfbb50327a0f22ec9cdf"),
 })
 ALLY_SWITCH_EXCLUSION_REASON = "Ally Switch is unavailable in Single Battle: it needs another active ally to switch places with."
 
@@ -1282,6 +1320,10 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
             _diag(items, "moves", name, "Accuracy", "range.invalid", "Always-hit moves use 0; other moves use 1 through 100.")
         if type(move.get("bUsesPP")) is bool and base_pp_valid and ((move["bUsesPP"] and not 1 <= move["BasePP"] <= 64) or (not move["bUsesPP"] and (move["BasePP"] != 0 or move.get("bAllowsPPBoosts") is not False))):
             _diag(items, "moves", name, "BasePP", "range.invalid", "PP fields are inconsistent.")
+        if ("DoublesPowerAgainstAirborneSemiInvulnerableTarget" in flags
+                and "ReachesAirborneSemiInvulnerableTarget" not in flags):
+            _diag(items, "moves", name, "Flags", "effect.incompatible",
+                  "DoublesPowerAgainstAirborneSemiInvulnerableTarget needs ReachesAirborneSemiInvulnerableTarget.")
         if "AlwaysCritical" in flags and "NeverCritical" in flags:
             _diag(items, "moves", name, "Flags", "effect.incompatible", "AlwaysCritical and NeverCritical conflict.")
         if "HighCriticalRatio" in flags and (
@@ -1465,6 +1507,7 @@ def _validate_move_presentations(
         | {move_id.casefold() for move_id in DEX_PART2_FLINCH_MULTI_HIT}
         | {move_id.casefold() for move_id in DEX_PART2_SECONDARY_STATUS}
         | {move_id.casefold() for move_id in DEX_PART2_HIGH_CRITICAL}
+        | {move_id.casefold() for move_id in DEX_PART2_SPREAD_SECONDARY}
         | set(DEFINED_MOVE_PRESENTATIONS)
     ):
         _diag(
@@ -1765,7 +1808,8 @@ def _validate_dex_part2_minimize_paralysis(
                        chance=chance),
             ],
         }
-        if indexes["moves"].get(move_id.casefold()) != expected:
+        # Batch 13 owns Discharge's row (corrected to all-adjacent); its text stays pinned here.
+        if move_id not in DEX_PART2_SPREAD_SECONDARY and indexes["moves"].get(move_id.casefold()) != expected:
             _diag(items, "moves", move_id, "document", "source.mismatch",
                   "Move differs from the approved Batch 6 facts or effect order.")
         presentation = indexes["move_presentations"].get(move_id.casefold())
@@ -1969,6 +2013,24 @@ def _validate_dex_part2_high_critical(
         if presentation is None or presentation.get("Name") != move_id or presentation.get("DisplayName") != display_name:
             _diag(items, "move_presentations", move_id, "DisplayName", "text.mismatch",
                   "Approved Batch 12 presentation is missing or renamed.")
+        description = presentation.get("ShortDescription") if presentation else None
+        if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
+            _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
+                  "Pinned USUM description bytes differ.")
+
+
+def _validate_dex_part2_spread_secondary(
+    items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]]
+) -> None:
+    for move_id, (row_sha256, display_name, description_sha256) in DEX_PART2_SPREAD_SECONDARY.items():
+        move = indexes["moves"].get(move_id.casefold())
+        if move is None or move.get("Name") != move_id or _canonical_row_sha256(move) != row_sha256:
+            _diag(items, "moves", move_id, "document", "source.mismatch",
+                  "Move differs from the approved Batch 13 row.")
+        presentation = indexes["move_presentations"].get(move_id.casefold())
+        if presentation is None or presentation.get("Name") != move_id or presentation.get("DisplayName") != display_name:
+            _diag(items, "move_presentations", move_id, "DisplayName", "text.mismatch",
+                  "Approved Batch 13 presentation is missing or renamed.")
         description = presentation.get("ShortDescription") if presentation else None
         if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
             _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
@@ -2468,6 +2530,7 @@ def validate_documents(
     _validate_dex_part2_flinch_multi_hit(items, indexes)
     _validate_dex_part2_secondary_status(items, indexes)
     _validate_dex_part2_high_critical(items, indexes)
+    _validate_dex_part2_spread_secondary(items, indexes)
     _validate_single_battle_exclusions(items, indexes, _rows_no_diag(docs.get("move_learnsets")))
     _validate_item_presentations(
         items,

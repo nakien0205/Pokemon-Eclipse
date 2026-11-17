@@ -50,7 +50,7 @@ class DefinedMovePresentationTests(unittest.TestCase):
             "97A3C86F84782F875DF0127387DC252D0E8B78EA57368D512C2AF994DDDF0056",
             hashlib.sha256(original_bytes).hexdigest().upper(),
         )
-        self.assertEqual((248, 246, 50), (len(self.documents["moves"]), len(rows), len(new_rows)))
+        self.assertEqual((259, 257, 50), (len(self.documents["moves"]), len(rows), len(new_rows)))
         self.assertEqual(set(validation.DEFINED_MOVE_PRESENTATIONS), {
             row["Name"].casefold() for row in new_rows
         })

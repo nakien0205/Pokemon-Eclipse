@@ -1,7 +1,7 @@
 # Handoff: Battle engine toward USUM — move batches
 
-**Written:** 2026-11-17 at the end of a long session. Read this, `active.md`, and
-the memory notes, then continue from **Next**.
+**Written:** 2026-11-17, updated after Batch 13 for Batch 14. Read this, `active.md`,
+and the memory notes, then continue from **Next**.
 
 ## Owner decisions (settled; do not reopen)
 
@@ -23,15 +23,19 @@ the memory notes, then continue from **Next**.
 | 10 | 16 flinch + 14 multi-hit moves (data only) | Owner-accepted (automated checks) |
 | 11 | 51 secondary-effect, status, drain, recoil moves (data only) | Owner-accepted (automated checks) |
 | 12 | 15 high-critical-hit moves + new `HighCriticalRatio` flag (stage +1, 1/8) | Owner-accepted (automated checks) |
+| 13 | 11 spread moves with per-target secondaries + Discharge fixed to all-adjacent (data only) | Owner-accepted (automated checks) |
 
-- Source catalog: 248 moves, 246 presentations. Undefined learnset moves:
-  182 of 403 in the Dex 051–150 range, 215 across all learnsets.
-- Battle Automation: 536 of 556 pass. The 20 failures predate this work (listed
+- Source catalog: 259 moves, 257 presentations. Undefined learnset moves:
+  171 of 403 in the Dex 051–150 range, 204 across all learnsets.
+- Battle Automation: 537 of 557 pass. The 20 failures predate this work (listed
   in `active.md` → Known issues).
-- Python tooling tests: 95 of 97 pass. Two failures in
+- Python tooling tests: 109 of 111 pass. Two failures in
   `tests/test_dex_part2_single_stat_stages.py` predate this work (stale 132/80 pins).
-- Nothing is committed. The worktree also holds unrelated owner/Codex changes
-  (UI feedback files, overworld assets); leave them alone.
+- Batches 9-11 are committed on `battle/usum-moves-batch9-11` (main checkout);
+  Batches 12-13 are committed on `claude/battle-usum-moves-next-ba50e9` (worktree
+  `.claude/worktrees/battle-usum-moves-next-ba50e9`). Continue on the Batch 13 branch.
+  The main checkout also holds unrelated owner/Codex changes (UI feedback files,
+  overworld assets); leave them alone.
 
 ## How a move batch is done (recipe)
 
@@ -81,24 +85,55 @@ the memory notes, then continue from **Next**.
   tool; write scripts with the Write tool and run them with `python -I`.
 - Unreal Editor must be closed for the import and the build (Live Coding blocks it).
   Never close it yourself without the owner confirming work is saved.
-- Spread moves with a secondary (Rock Slide, Twister, Icy Wind, Heat Wave, Bulldoze,
-  Muddy Water, Acid, Bubble, Lava Plume, Sludge Wave, Poison Gas) are deferred: earlier
-  batches authored Discharge single-target, and spread-with-secondary support is unproven.
+- Spread secondaries roll per target (proven by `MoveBehavior.SpreadSecondary` in a
+  Double battle). `FPurposeBattleRandom` now uses several entries for one purpose in
+  order, so a scenario can force different draws for each target.
+- Changing a row that is already pinned (as Batch 13 did to Discharge) breaks every
+  later batch's historical byte check; `tests/source_history.py` undoes such a
+  correction before those checks.
+- `DoublesPowerAgainstAirborneSemiInvulnerableTarget` only works with
+  `ReachesAirborneSemiInvulnerableTarget` (the move fails otherwise); the validator
+  now enforces the pair.
 - Multi-stat secondaries (Ancient Power, Silver Wind, Ominous Wind) roll once for all
   stats; separate descriptors would roll separately, so they need engine support.
 - Battle text has no "Hit N times!" message for multi-hit moves (a presentation gap).
 - The opponent AI scores direct-damage moves with stand-in power (see
   `GetDirectDamageScoringPower` in `BattleOpponentStrategicSelector.cpp`).
 
-## Next
+## Next: Batch 14
 
-1. Batch 12 is accepted; start the next batch.
-2. Next batches, in suggested order:
-   - **Spread moves with secondaries** (list above): needs proof that
-     `AllResolvedTargets` secondaries work per target.
-   - **Self-KO / locking / two-turn moves** (Explosion, Self-Destruct, Outrage, Thrash,
-     Petal Dance, Dig, Dive, Bounce): new engine work.
-   - **Hail** (after confirming the reading above).
-   - Deferred from Batch 12: Razor Wind and Sky Attack (two-turn, high-crit).
-3. Separately, fixing the 20 stale failing Battle tests would give a clean regression
-   baseline before larger engine changes.
+Batch 13 is accepted. Batch 14 is not chosen yet: propose it to the owner with a
+recommendation and multiple-choice options before building.
+
+**Recommended Batch 14: more data-only moves on existing descriptors.** 204 learnset
+moves are undefined. These look buildable without engine work, because the needed
+descriptors, magnitudes, or conditions already exist in the catalog. Confirm each with
+the generator and a MoveBehavior row before committing to the list:
+
+| Group | Moves | Existing support to reuse |
+|---|---|---|
+| 1/3 recoil | Brave Bird, Wood Hammer, Flare Blitz (+10% burn, thaws user) | `Recoil` 1/3 is already used; `ThawsUser` flag |
+| 3/4 drain | Draining Kiss | `Drain` (only 1/2 used so far; check 3/4 passes the validator and executor) |
+| Partial trap | Bind, Clamp, Fire Spin, Sand Tomb | `Condition.PartialTrap` (check its Gen VII duration and damage, 4-5 turns, 1/8) |
+| Protect clone | Detect | `Protect` kind and `Condition.Protect` |
+| Self stat moves | Bulk Up, Calm Mind, Coil, Cosmic Power | Self `ModifyStatStage` (Dragon Dance shape); certain, so no single-roll issue |
+| Self-boost secondaries | Flame Charge (100% Speed +1), Charge Beam (70% Sp. Atk +1) | User-target `ModifyStatStage` with a chance (Metal Claw shape) |
+| Two-turn | Razor Wind (spread, high crit), Sky Attack (high crit, 30% flinch), Bounce (airborne, 30% paralysis) | `Charge` + `Condition.Charging` (Solar Beam); Bounce reuses `Condition.FlySemiInvulnerable` (Fly shape) |
+| Spread extras | Disarming Voice (always hits), Blizzard (10% freeze; Hail accuracy waits for Hail) | Batch 13 spread shape; `Condition.Freeze` |
+
+The generator does not map trapping, Protect, charge, or semi-invulnerable effects yet;
+hand-map them from the existing rows (Wrap if present, Protect, Solar Beam, Fly) and
+pin them in the provenance.
+
+**Later batches (new engine work), in suggested order:**
+
+- **Self-KO / locking / two-turn underground or underwater moves**: Explosion,
+  Self-Destruct (user faints), Outrage, Thrash, Petal Dance (2-3 turn lock, then
+  confusion), Dig and Dive (new semi-invulnerable conditions, hit by Earthquake/Surf
+  for double damage).
+- **Hail** (after the owner confirms the reading above); then Blizzard's hail accuracy.
+- **Multi-stat secondaries** (Ancient Power, Silver Wind, Ominous Wind): one roll for
+  all stats.
+
+Separately, fixing the 20 stale failing Battle tests would give a clean regression
+baseline before larger engine changes.

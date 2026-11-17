@@ -14,6 +14,7 @@ BATTLE_SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BATTLE_SOURCE))
 import battle_source_validation as validation  # noqa: E402
 import import_initial_battle_data as importer  # noqa: E402
+from source_history import before_discharge_correction  # noqa: E402
 
 
 class DexPart2FlinchMultiHitTests(unittest.TestCase):
@@ -72,7 +73,7 @@ class DexPart2FlinchMultiHitTests(unittest.TestCase):
             self.assertEqual(entry["description_sha256"], hashlib.sha256(
                 presentation["ShortDescription"].encode("utf-8")).hexdigest())
         for family in ("moves", "move_presentations"):
-            raw = self.raw[family]
+            raw = before_discharge_correction(self.raw[family])
             boundary = raw.index(b'  {\n    "Name": "Move.AirSlash"')
             self.assertEqual(self.provenance["retained_baseline_sha256"][family],
                              hashlib.sha256(raw[:boundary - 2] + b"\n]\n").hexdigest().upper())
