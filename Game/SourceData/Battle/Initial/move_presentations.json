@@ -1283,5 +1283,105 @@
     "Name": "Move.PoisonGas",
     "DisplayName": "Poison Gas",
     "ShortDescription": "A cloud of poison gas is sprayed in the face of\r\nopposing Pokémon, poisoning those hit."
+  },
+  {
+    "Name": "Move.BraveBird",
+    "DisplayName": "Brave Bird",
+    "ShortDescription": "The user tucks in its wings and charges from a low\r\naltitude. This also damages the user quite a lot."
+  },
+  {
+    "Name": "Move.WoodHammer",
+    "DisplayName": "Wood Hammer",
+    "ShortDescription": "The user slams its rugged body into the target to\r\nattack. This also damages the user quite a lot."
+  },
+  {
+    "Name": "Move.FlareBlitz",
+    "DisplayName": "Flare Blitz",
+    "ShortDescription": "The user cloaks itself in fire and charges the target.\r\nThis also damages the user quite a lot. This attack\r\nmay leave the target with a burn."
+  },
+  {
+    "Name": "Move.DrainingKiss",
+    "DisplayName": "Draining Kiss",
+    "ShortDescription": "The user steals the target’s HP with a kiss. The\r\nuser’s HP is restored by over half of the damage\r\ntaken by the target."
+  },
+  {
+    "Name": "Move.Bind",
+    "DisplayName": "Bind",
+    "ShortDescription": "Things such as long bodies or tentacles are used to\r\nbind and squeeze the target for four to five turns."
+  },
+  {
+    "Name": "Move.Clamp",
+    "DisplayName": "Clamp",
+    "ShortDescription": "The target is clamped and squeezed by the user’s\r\nvery thick and sturdy shell for four to five turns."
+  },
+  {
+    "Name": "Move.FireSpin",
+    "DisplayName": "Fire Spin",
+    "ShortDescription": "The target becomes trapped within a fierce vortex\r\nof fire that rages for four to five turns."
+  },
+  {
+    "Name": "Move.SandTomb",
+    "DisplayName": "Sand Tomb",
+    "ShortDescription": "The user traps the target inside a harshly raging\r\nsandstorm for four to five turns."
+  },
+  {
+    "Name": "Move.Detect",
+    "DisplayName": "Detect",
+    "ShortDescription": "Enables the user to evade all attacks. Its chance of\r\nfailing rises if it is used in succession."
+  },
+  {
+    "Name": "Move.BulkUp",
+    "DisplayName": "Bulk Up",
+    "ShortDescription": "The user tenses its muscles to bulk up its body,\r\nraising both its Attack and Defense stats."
+  },
+  {
+    "Name": "Move.CalmMind",
+    "DisplayName": "Calm Mind",
+    "ShortDescription": "The user quietly focuses its mind and calms its\r\nspirit to raise its Sp. Atk and Sp. Def stats."
+  },
+  {
+    "Name": "Move.Coil",
+    "DisplayName": "Coil",
+    "ShortDescription": "The user coils up and concentrates. This raises its\r\nAttack and Defense stats as well as its accuracy."
+  },
+  {
+    "Name": "Move.CosmicPower",
+    "DisplayName": "Cosmic Power",
+    "ShortDescription": "The user absorbs a mystical power from space to\r\nraise its Defense and Sp. Def stats."
+  },
+  {
+    "Name": "Move.FlameCharge",
+    "DisplayName": "Flame Charge",
+    "ShortDescription": "Cloaking itself in flame, the user attacks. Then,\r\nbuilding up more power, the user raises its\r\nSpeed stat."
+  },
+  {
+    "Name": "Move.ChargeBeam",
+    "DisplayName": "Charge Beam",
+    "ShortDescription": "The user attacks with an electric charge. The user\r\nmay use any remaining electricity to raise its\r\nSp. Atk stat."
+  },
+  {
+    "Name": "Move.RazorWind",
+    "DisplayName": "Razor Wind",
+    "ShortDescription": "In this two-turn attack, blades of wind hit opposing\r\nPokémon on the second turn. Critical hits land\r\nmore easily."
+  },
+  {
+    "Name": "Move.SkyAttack",
+    "DisplayName": "Sky Attack",
+    "ShortDescription": "A second-turn attack move where critical hits land\r\nmore easily. This may also make the target flinch."
+  },
+  {
+    "Name": "Move.Bounce",
+    "DisplayName": "Bounce",
+    "ShortDescription": "The user bounces up high, then drops on the target\r\non the second turn. This may also leave the target\r\nwith paralysis."
+  },
+  {
+    "Name": "Move.DisarmingVoice",
+    "DisplayName": "Disarming Voice",
+    "ShortDescription": "Letting out a charming cry, the user does emotional\r\ndamage to opposing Pokémon. This attack\r\nnever misses."
+  },
+  {
+    "Name": "Move.Blizzard",
+    "DisplayName": "Blizzard",
+    "ShortDescription": "A howling blizzard is summoned to strike opposing\r\nPokémon. This may also leave the opposing\r\nPokémon frozen."
   }
 ]

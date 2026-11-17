@@ -62,8 +62,12 @@ roll, secondary chance, multi-hit count), so a row can say "roll 30 misses" or
 "five hits" without scripting draw order; several entries for one purpose are
 used in order (the last repeats). `MoveBehavior.SpreadSecondary` uses that in a
 Double battle to prove spread moves roll each target's secondary separately
-(draws 0 then 99 affect only the first target). On failure the test logs the turn's
-event list. When a move batch lands, add rows here instead of asking the owner
+(draws 0 then 99 affect only the first target). A row can also play several turns
+(`Turns`, for two-turn moves), resolve the last end of turn (`bResolveLastEndTurn`, for
+residual damage such as partial trapping), and seed the player's major status
+(`PlayerStatus`, with its triggers). Batch 14 rows live in `MoveBehavior.RecoilDrainTrap`,
+`MoveBehavior.ProtectAndSelfStats`, and `MoveBehavior.TwoTurnAndSpread`. On failure the
+test logs the run's event list. When a move batch lands, add rows here instead of asking the owner
 for a mechanics PIE check; the owner's PIE pass then only covers presentation.
 
 ```text

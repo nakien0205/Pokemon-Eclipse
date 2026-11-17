@@ -235,6 +235,26 @@ Project Pokémon refused automated retrieval (HTTP 403) on 2026-11-17, so the
 eight descriptions are the PokeAPI `move_flavor_text` rows for USUM, with line
 breaks stored as CRLF like earlier rows.
 
+### National Dex 051–150 Part 2, Batch 14
+
+Batch 14 adds 20 moves built only from descriptors the runtime already executes; no
+engine change was needed. 1/3 recoil: Brave Bird, Wood Hammer, and Flare Blitz (10%
+burn, `ThawsUser`). 3/4 drain: Draining Kiss. Partial trapping (the Wrap shape): Bind,
+Clamp, Fire Spin, Sand Tomb. Detect copies Protect's descriptor at priority +4. Certain
+self boosts: Bulk Up, Calm Mind, Coil, Cosmic Power; self-boost secondaries: Flame
+Charge (100% Speed +1) and Charge Beam (70% Sp. Atk +1). Two-turn moves reuse Fly's
+`Charge` descriptor: Razor Wind (all opponents, high critical), Sky Attack (high
+critical, 30% flinch), and Bounce (also Fly's `SemiInvulnerability` and target class,
+30% paralysis). All-opponent spread: Disarming Voice (always hits, sound) and Blizzard
+(10% freeze per target; its Hail accuracy waits for Hail).
+
+Rows are pinned by canonical-JSON SHA-256 (`DEX_PART2_DESCRIPTOR_REUSE`). The source
+now has 279 moves and 277 presentations. The 100 in-range learnsets reference 403 move
+IDs: 153 remain undefined (152 without Ally Switch); 184 IDs remain undefined across all
+learnsets. `dex_part2_descriptor_reuse` imports exactly `moves` and
+`move_presentations`; `dex_051_150_part2_batch14_provenance.json` records the PokeAPI
+pins, mapping rules, and every row.
+
 ### National Dex 051–150 Part 2, Batch 13
 
 Batch 13 adds 11 spread moves whose secondaries roll separately for each target.
@@ -362,10 +382,13 @@ It has no Unreal dependency and is also exercised by host-side Python tests.
 Generates candidate move rows, presentations, and pin hashes from the pinned
 PokeAPI Gen VII CSVs for the descriptor families the runtime already supports.
 It maps `crit_rate` 1 to `HighCriticalRatio` and 6 to `AlwaysCritical`, flinch
-chances to `Condition.Flinch`, and all-opponent (target 11) and all-adjacent (target 9)
-spread moves with per-target secondaries, and skips field, multi-stat, spread drain,
-and unsupported moves with the reason. It writes nothing under `Initial/`; review the
-rows before appending them. Batches 11 to 13 were produced with it.
+chances to `Condition.Flinch`, drain 50/75 to Drain 1/2 and 3/4, recoil 25/33 to
+Recoil 1/4 and 1/3, the trap ailment to a certain `Condition.PartialTrap`, freeze to
+`Condition.Freeze`, the `defrost` flag to `ThawsUser`, and all-opponent (target 11) and
+all-adjacent (target 9) spread moves with per-target secondaries, and skips field,
+multi-stat, spread drain, and unsupported moves with the reason. Protect clones and
+two-turn moves still need hand mapping. It writes nothing under `Initial/`; review the
+rows before appending them. Batches 11 to 14 were produced with it.
 
 ### `Battle/import_initial_battle_data.py`
 
@@ -440,6 +463,10 @@ moves
 move_presentations
 
 National Dex 51-150 Part 2 spread-secondary import profile (`dex_part2_spread_secondary`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 descriptor-reuse import profile (`dex_part2_descriptor_reuse`):
 moves
 move_presentations
 

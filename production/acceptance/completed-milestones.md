@@ -92,6 +92,17 @@ transient diagnostics and are deleted when the session ends.
   DataTable import verified (259 moves, 257 presentations), and the Battle
   suite kept its 20 earlier failures (537 of 557 pass). No engine change. This
   accepts Batch 13 only; Part 2 remains incomplete.
+- **2026-11-17 — National Dex 051–150 Part 2, Batch 14 (data-only moves on
+  existing descriptors):** 20 moves (Brave Bird, Wood Hammer, Flare Blitz,
+  Draining Kiss, Bind, Clamp, Fire Spin, Sand Tomb, Detect, Bulk Up, Calm Mind,
+  Coil, Cosmic Power, Flame Charge, Charge Beam, Razor Wind, Sky Attack, Bounce,
+  Disarming Voice, Blizzard) were owner-accepted on the automated checks:
+  `PokemonSolarus.Battle.MoveBehavior.*` 10/10 including the new
+  `RecoilDrainTrap`, `ProtectAndSelfStats`, and `TwoTurnAndSpread`, the
+  DataTable import verified (279 moves, 277 presentations), and the Battle
+  suite kept its 20 earlier failures (540 of 560 pass). No engine change;
+  Blizzard's Hail accuracy waits for Hail. This accepts Batch 14 only; Part 2
+  remains incomplete.
 
 ## StartTown exterior acceptance
 

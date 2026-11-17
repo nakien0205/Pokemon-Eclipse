@@ -1,7 +1,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 // Scripted production-catalog battles that check the observable behavior a
-// move batch promises (damage amount, hit count, flinch, immunity, miss, critical rate),
+// move batch promises (damage amount, hit count, flinch, immunity, miss, critical rate,
+// recoil, drain, trapping, protection, two-turn charge),
 // replacing the mechanics part of a manual PIE check. Each scenario is one
 // table row: matchup, forced dice rolls by rule purpose, and expected result.
 // Presentation (HUD text, timing, visuals) still needs the owner's PIE pass.
@@ -42,6 +43,7 @@ namespace BattleMoveBehaviorScenarioPrivate
 		uint32 DamageRoll = Maximum;  // Maximum is the 100% roll.
 		uint32 Secondary = 0;         // 0 always triggers; 99 never does below 100%.
 		uint32 MultiHit = 0;          // 0 -> 2 hits, 7 -> 3, 14 -> 4, 19 -> 5.
+		uint32 FreezeThaw = Maximum;  // Only 0 thaws a frozen battler naturally.
 	};
 
 	/** Observable outcome of the player's move in its turn. */
@@ -66,6 +68,16 @@ namespace BattleMoveBehaviorScenarioPrivate
 		bool bCritical = false;
 		/** Inclusive maximum of the critical draw (23 = 1/24, 7 = 1/8); -1 when nothing was drawn. */
 		int64 CriticalDrawMaximum = -1;
+		/** Damage events from the player's move against the target, one entry per turn. */
+		TArray<int32> DamageEventsByTurn;
+		/** Player HP at the end of each turn's actions. */
+		TArray<int32> PlayerHPAfterTurn;
+		bool bTargetUsedMoveLastTurn = false;
+		/** Target HP after the last turn's actions, before any end-of-turn effects. */
+		int32 TargetHPBeforeEndTurn = 0;
+		int32 TargetMaxHP = 0;
+		bool bTargetPartiallyTrapped = false;
+		FConditionId PlayerMajorStatus;
 		FString EventLog;
 	};
 
@@ -84,6 +96,12 @@ namespace BattleMoveBehaviorScenarioPrivate
 		FSide Player;
 		FSide Opponent = {TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), 50, 50};
 		FDice Dice;
+		/** Turns played with the same moves; a two-turn move releases on turn 2. */
+		int32 Turns = 1;
+		/** Resolve the last turn's end-of-turn effects too (earlier turns always resolve). */
+		bool bResolveLastEndTurn = false;
+		/** Major status the player starts with, or none. */
+		FConditionId PlayerStatus;
 	};
 
 	FSetupSpec MakeSpec(const FScenario& Scenario)
@@ -125,7 +143,8 @@ namespace BattleMoveBehaviorScenarioPrivate
 			{0, 0, Dice.Critical, FBattleEffectExecutor::GetCriticalRulePurpose()},
 			{0, 0, Dice.DamageRoll, FBattleEffectExecutor::GetDamageRandomRulePurpose()},
 			{0, 0, Dice.Secondary, FBattleEffectExecutor::GetSecondaryChanceRulePurpose()},
-			{0, 0, Dice.MultiHit, FBattleEffectExecutor::GetMultiHitRulePurpose()}});
+			{0, 0, Dice.MultiHit, FBattleEffectExecutor::GetMultiHitRulePurpose()},
+			{0, 0, Dice.FreezeThaw, FBattleMajorStatusRules::GetFreezeNaturalThawPurpose()}});
 	}
 
 	FString DescribeEvent(const FBattleEvent& Event)
@@ -178,10 +197,31 @@ namespace BattleMoveBehaviorScenarioPrivate
 		}
 		Player->PermanentStats.Speed = Scenario.Player.Speed;
 		Opponent->PermanentStats.Speed = Scenario.Opponent.Speed;
+		if (Scenario.PlayerStatus.IsValid())
+		{
+			// A seeded status needs its trigger registrations, as if it had been applied in battle.
+			FBattleTriggerSubject Owner;
+			EBattleTriggerError TriggerError = EBattleTriggerError::None;
+			if (!FBattleTriggerSubject::TryCreateBattler(Player->BattlerId, Owner)
+				|| !FBattleMajorStatusRules::TryRegisterTriggers(State.TriggerFramework,
+					Scenario.PlayerStatus, Owner, TOptional<int32>(), TriggerError))
+			{
+				OutError = TEXT("The player's starting status could not be registered.");
+				return false;
+			}
+			TArray<FBattleTriggerEffectRequest> Requests;
+			TArray<FBattleTriggerLifecycleFact> Facts;
+			State.TriggerFramework.DrainEffectRequests(Requests);
+			State.TriggerFramework.DrainLifecycleFacts(Facts);
+			Player->MajorStatusId = Scenario.PlayerStatus;
+		}
 		const int32 HPBefore = Opponent->CurrentHP;
 		OutOutcome.PlayerHPBefore = Player->CurrentHP;
+		OutOutcome.TargetMaxHP = Opponent->PermanentStats.MaxHP;
 		bool bAnyMoveUsed = false;
 		const int32 EventStart = State.OrderedEvents.Num();
+		/** First event index of each turn after the first. */
+		TArray<int32> TurnStarts;
 
 		const FChoiceProvider Provider = [&Scenario](
 			const FBattleDecisionRequest& Request, FChoice& Choice, FString&)
@@ -194,21 +234,47 @@ namespace BattleMoveBehaviorScenarioPrivate
 				bPlayer ? EBattleSide::Opponent : EBattleSide::Player, EBattlePosition::Left);
 			return true;
 		};
+		const FBattlerId PlayerId = MakeNumericId<FBattlerId>(PlayerBattler);
+		const FBattlerId OpponentId = MakeNumericId<FBattlerId>(OpponentBattler);
 		FRunEvidence Evidence;
-		if (!LockTurn(*Engine, Provider, Evidence, OutError)
-			|| !ExecuteLockedQueue(*Engine, Evidence, OutError))
+		for (int32 Turn = 0; Turn < FMath::Max(1, Scenario.Turns); ++Turn)
 		{
-			return false;
+			if (Turn > 0)
+			{
+				TurnStarts.Add(FBattleC09BWildFlowEngineFixture::GetState(*Engine).OrderedEvents.Num());
+			}
+			if (!LockTurn(*Engine, Provider, Evidence, OutError)
+				|| !ExecuteLockedQueue(*Engine, Evidence, OutError))
+			{
+				return false;
+			}
+			const FBattleEngineState& Current = FBattleC09BWildFlowEngineFixture::GetState(*Engine);
+			const FBattleBattlerState* PlayerNow = Current.FindBattler(PlayerId);
+			const FBattleBattlerState* OpponentNow = Current.FindBattler(OpponentId);
+			OutOutcome.PlayerHPAfterTurn.Add(PlayerNow != nullptr ? PlayerNow->CurrentHP : INDEX_NONE);
+			OutOutcome.TargetHPBeforeEndTurn = OpponentNow != nullptr ? OpponentNow->CurrentHP : INDEX_NONE;
+			const bool bLastTurn = Turn + 1 >= FMath::Max(1, Scenario.Turns);
+			if ((!bLastTurn || Scenario.bResolveLastEndTurn)
+				&& Engine->GetSnapshot().GetPhase() == EBattlePhase::EndOfTurn
+				&& !ResolveEndTurn(*Engine, Evidence, OutError))
+			{
+				return false;
+			}
 		}
 
 		const FBattleEngineState& After = FBattleC09BWildFlowEngineFixture::GetState(*Engine);
-		const FBattlerId PlayerId = MakeNumericId<FBattlerId>(PlayerBattler);
-		const FBattlerId OpponentId = MakeNumericId<FBattlerId>(OpponentBattler);
 		const FName MoveName(Scenario.Move);
 		const FConditionId FlinchId = FBattleVolatileRules::GetFlinchId();
 		bool bFlinchApplied = false;
+		int32 Turn = 0;
+		OutOutcome.DamageEventsByTurn.Init(0, FMath::Max(1, Scenario.Turns));
 		for (int32 Index = EventStart; Index < After.OrderedEvents.Num(); ++Index)
 		{
+			while (TurnStarts.IsValidIndex(Turn) && Index >= TurnStarts[Turn])
+			{
+				++Turn;
+				OutOutcome.bTargetUsedMoveLastTurn = false;
+			}
 			const FBattleEvent& Event = After.OrderedEvents[Index];
 			OutOutcome.EventLog += DescribeEvent(Event) + TEXT("\n");
 			const bool bFromPlayerMove = Event.GetSource().BattlerId == PlayerId
@@ -219,6 +285,7 @@ namespace BattleMoveBehaviorScenarioPrivate
 			{
 			case EBattleEventType::Damage:
 				OutOutcome.DamageEvents += bFromPlayerMove && bTargetsOpponent ? 1 : 0;
+				OutOutcome.DamageEventsByTurn[Turn] += bFromPlayerMove && bTargetsOpponent ? 1 : 0;
 				break;
 			case EBattleEventType::Immunity:
 				OutOutcome.bImmune |= bFromPlayerMove;
@@ -228,6 +295,7 @@ namespace BattleMoveBehaviorScenarioPrivate
 				break;
 			case EBattleEventType::MoveUsed:
 				OutOutcome.bTargetUsedMove |= Event.GetSource().BattlerId == OpponentId;
+				OutOutcome.bTargetUsedMoveLastTurn |= Event.GetSource().BattlerId == OpponentId;
 				if (!bAnyMoveUsed)
 				{
 					OutOutcome.bPlayerMovedFirst = Event.GetSource().BattlerId == PlayerId;
@@ -279,9 +347,13 @@ namespace BattleMoveBehaviorScenarioPrivate
 		OutOutcome.TargetHPAfter = OpponentAfter->CurrentHP;
 		OutOutcome.PlayerHPAfter = PlayerAfter->CurrentHP;
 		OutOutcome.TargetMajorStatus = OpponentAfter->MajorStatusId;
+		OutOutcome.PlayerMajorStatus = PlayerAfter->MajorStatusId;
 		OutOutcome.bTargetConfused = OpponentAfter->Volatiles.ContainsByPredicate(
 			[](const FBattleConditionState& Condition)
 			{ return Condition.ConditionId == FBattleVolatileRules::GetConfusionId(); });
+		OutOutcome.bTargetPartiallyTrapped = OpponentAfter->Volatiles.ContainsByPredicate(
+			[](const FBattleConditionState& Condition)
+			{ return Condition.ConditionId == FBattleVolatileRules::GetPartialTrapId(); });
 		OutOutcome.PlayerStages = PlayerAfter->Stages;
 		OutOutcome.TargetStages = OpponentAfter->Stages;
 		OutOutcome.TargetHPLost = HPBefore - OutOutcome.TargetHPAfter;
@@ -799,6 +871,8 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		const TCHAR* Move;
 		/** Secondary-chance draws in the order the engine asks for them; the last repeats. */
 		TArray<uint32> SecondaryDraws = {0};
+		/** Turns played with the same moves; a two-turn move releases on turn 2. */
+		int32 Turns = 1;
 	};
 
 	struct FSpreadOutcome
@@ -807,6 +881,8 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		FTargetOutcome OpponentLeft;
 		FTargetOutcome OpponentRight;
 		int32 SecondaryDraws = 0;
+		/** Damage events from the spread move during the first turn, over all targets. */
+		int32 FirstTurnDamageEvents = 0;
 		FString EventLog;
 
 		FTargetOutcome& For(const uint64 BattlerValue)
@@ -855,7 +931,7 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		return Spec;
 	}
 
-	/** Always hits, never crits, maximum damage roll; secondary draws follow the scenario. */
+	/** Always hits, never crits, maximum damage roll, no natural thaw; secondary draws follow the scenario. */
 	TUniquePtr<IBattleRandom> MakeSpreadDice(const TArray<uint32>& SecondaryDraws)
 	{
 		const FDice Fixed;
@@ -863,7 +939,8 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 			{0, 0, Fixed.Accuracy, FBattleEffectExecutor::GetAccuracyRulePurpose()},
 			{0, 0, Fixed.Critical, FBattleEffectExecutor::GetCriticalRulePurpose()},
 			{0, 0, Fixed.DamageRoll, FBattleEffectExecutor::GetDamageRandomRulePurpose()},
-			{0, 0, Fixed.MultiHit, FBattleEffectExecutor::GetMultiHitRulePurpose()}};
+			{0, 0, Fixed.MultiHit, FBattleEffectExecutor::GetMultiHitRulePurpose()},
+			{0, 0, Fixed.FreezeThaw, FBattleMajorStatusRules::GetFreezeNaturalThawPurpose()}};
 		for (const uint32 Draw : SecondaryDraws)
 		{
 			Draws.Add({0, 0, Draw, FBattleEffectExecutor::GetSecondaryChanceRulePurpose()});
@@ -925,10 +1002,25 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 			return true;
 		};
 		FRunEvidence Evidence;
-		if (!LockTurn(*Engine, Provider, Evidence, OutError)
-			|| !ExecuteLockedQueue(*Engine, Evidence, OutError))
+		int32 SecondTurnStart = INDEX_NONE;
+		for (int32 Turn = 0; Turn < FMath::Max(1, Scenario.Turns); ++Turn)
 		{
-			return false;
+			if (Turn > 0)
+			{
+				if (Engine->GetSnapshot().GetPhase() == EBattlePhase::EndOfTurn
+					&& !ResolveEndTurn(*Engine, Evidence, OutError))
+				{
+					return false;
+				}
+				SecondTurnStart = SecondTurnStart == INDEX_NONE
+					? FBattleC09BWildFlowEngineFixture::GetState(*Engine).OrderedEvents.Num()
+					: SecondTurnStart;
+			}
+			if (!LockTurn(*Engine, Provider, Evidence, OutError)
+				|| !ExecuteLockedQueue(*Engine, Evidence, OutError))
+			{
+				return false;
+			}
 		}
 
 		const FBattleEngineState& After = FBattleC09BWildFlowEngineFixture::GetState(*Engine);
@@ -938,6 +1030,7 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		TSet<uint64> FlinchApplied;
 		for (int32 Index = EventStart; Index < After.OrderedEvents.Num(); ++Index)
 		{
+			const bool bFirstTurn = SecondTurnStart == INDEX_NONE || Index < SecondTurnStart;
 			const FBattleEvent& Event = After.OrderedEvents[Index];
 			OutOutcome.EventLog += DescribeEvent(Event) + TEXT("\n");
 			const bool bFromMove = Event.GetSource().BattlerId == UserId
@@ -951,6 +1044,7 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 				if (bFromMove && bTargets && Event.GetType() == EBattleEventType::Damage)
 				{
 					++Target.DamageEvents;
+					OutOutcome.FirstTurnDamageEvents += bFirstTurn ? 1 : 0;
 				}
 				// A flinch is the move adding Flinch to this battler, then this battler's
 				// own action being cancelled before it uses its move.
@@ -1142,6 +1236,244 @@ bool FBattleMoveBehaviorSpreadSecondaryTest::RunTest(const FString& Parameters)
 					&& T.TestFalse(Name + TEXT(": draw 99 spares the ally"), HasEffect(Case, O.Ally));
 			});
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBattleMoveBehaviorRecoilDrainTrapTest,
+	"PokemonSolarus.Battle.MoveBehavior.RecoilDrainTrap",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FBattleMoveBehaviorRecoilDrainTrapTest::RunTest(const FString& Parameters)
+{
+	using namespace BattleMoveBehaviorScenarioPrivate;
+	FCatalogFixture Fixture;
+	if (!LoadCatalog(*this, Fixture)) return false;
+	const FBattleDefinitionCatalog& Catalog = Fixture.Catalog;
+
+	// 1/3 recoil of the damage dealt.
+	for (const TCHAR* Move : {TEXT("Move.BraveBird"), TEXT("Move.WoodHammer"), TEXT("Move.FlareBlitz")})
+	{
+		FScenario Recoil{Move, Move};
+		Recoil.Opponent = Bulky;
+		Recoil.Dice.Secondary = 99;
+		Check(*this, Catalog, Recoil, [Move](FAutomationTestBase& T, const FOutcome& O)
+			{
+				const int32 Lost = O.PlayerHPBefore - O.PlayerHPAfter;
+				const int32 Third = O.TargetHPLost / 3;
+				return T.TestTrue(FString::Printf(TEXT("%s recoil is a third of the damage (%d of %d)"),
+					Move, Lost, O.TargetHPLost),
+					O.TargetHPLost > 0 && Lost >= FMath::Max(1, Third) && Lost <= Third + 1);
+			});
+	}
+
+	// Flare Blitz: 10% burn, and it thaws a frozen user, which Brave Bird does not.
+	const FConditionId Freeze = FBattleMajorStatusRules::GetFreezeId();
+	FScenario Burn{TEXT("Flare Blitz burn"), TEXT("Move.FlareBlitz")};
+	Check(*this, Catalog, Burn, [](FAutomationTestBase& T, const FOutcome& O)
+		{
+			return T.TestEqual(TEXT("Flare Blitz's secondary burns"),
+				O.TargetMajorStatus, FBattleMajorStatusRules::GetBurnId());
+		});
+	FScenario Thaw{TEXT("Frozen user uses Flare Blitz"), TEXT("Move.FlareBlitz")};
+	Thaw.Player = Bulky;
+	Thaw.Player.Speed = 100;
+	Thaw.PlayerStatus = Freeze;
+	Thaw.Dice.Secondary = 99;
+	Check(*this, Catalog, Thaw, [](FAutomationTestBase& T, const FOutcome& O)
+		{
+			return T.TestFalse(TEXT("Flare Blitz thaws its frozen user"), O.PlayerMajorStatus.IsValid())
+				&& T.TestEqual(TEXT("The thawed user's Flare Blitz hits"), O.DamageEvents, 1);
+		});
+	FScenario Stuck{TEXT("Frozen user uses Brave Bird"), TEXT("Move.BraveBird")};
+	Stuck.Player = Thaw.Player;
+	Stuck.PlayerStatus = Freeze;
+	Check(*this, Catalog, Stuck, [Freeze](FAutomationTestBase& T, const FOutcome& O)
+		{
+			return T.TestEqual(TEXT("Without the thaw flag the user stays frozen"), O.PlayerMajorStatus, Freeze)
+				&& T.TestEqual(TEXT("A frozen user cannot attack"), O.DamageEvents, 0);
+		});
+
+	// 3/4 drain.
+	FScenario Kiss{TEXT("Draining Kiss"), TEXT("Move.DrainingKiss")};
+	Kiss.Player.CurrentHP = 20;
+	Kiss.Opponent = Bulky;
+	Check(*this, Catalog, Kiss, [](FAutomationTestBase& T, const FOutcome& O)
+		{
+			const int32 Healed = O.PlayerHPAfter - O.PlayerHPBefore;
+			const int32 ThreeQuarters = O.TargetHPLost * 3 / 4;
+			return T.TestTrue(FString::Printf(TEXT("Draining Kiss heals three quarters of the damage (%d of %d)"),
+				Healed, O.TargetHPLost),
+				O.TargetHPLost > 0 && Healed >= FMath::Max(1, ThreeQuarters) && Healed <= ThreeQuarters + 1);
+		});
+
+	// Binding moves trap the target and take 1/8 of its maximum HP at the end of the turn.
+	for (const TCHAR* Move : {TEXT("Move.Bind"), TEXT("Move.Clamp"), TEXT("Move.FireSpin"), TEXT("Move.SandTomb")})
+	{
+		FScenario Trap{Move, Move};
+		Trap.bResolveLastEndTurn = true;
+		Check(*this, Catalog, Trap, [Move](FAutomationTestBase& T, const FOutcome& O)
+			{
+				const int32 Residual = O.TargetHPBeforeEndTurn - O.TargetHPAfter;
+				return T.TestEqual(FString(Move) + TEXT(": the hit lands"), O.DamageEvents, 1)
+					&& T.TestTrue(FString(Move) + TEXT(": the target is partially trapped"), O.bTargetPartiallyTrapped)
+					&& T.TestEqual(FString(Move) + TEXT(": end-of-turn damage is 1/8 of maximum HP"),
+						Residual, FMath::Max(1, O.TargetMaxHP / 8));
+			});
+	}
+	FScenario TrapMiss{TEXT("Bind miss"), TEXT("Move.Bind")};
+	TrapMiss.Dice.Accuracy = 85;
+	Check(*this, Catalog, TrapMiss, [](FAutomationTestBase& T, const FOutcome& O)
+		{
+			return T.TestTrue(TEXT("Accuracy 85 misses on roll 85"), O.bMissed)
+				&& T.TestFalse(TEXT("A miss does not trap"), O.bTargetPartiallyTrapped);
+		});
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBattleMoveBehaviorProtectAndSelfStatTest,
+	"PokemonSolarus.Battle.MoveBehavior.ProtectAndSelfStats",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FBattleMoveBehaviorProtectAndSelfStatTest::RunTest(const FString& Parameters)
+{
+	using namespace BattleMoveBehaviorScenarioPrivate;
+	FCatalogFixture Fixture;
+	if (!LoadCatalog(*this, Fixture)) return false;
+	const FBattleDefinitionCatalog& Catalog = Fixture.Catalog;
+
+	// Detect: priority +4 Protect, so a faster target's attack is blocked.
+	FScenario Detect{TEXT("Detect"), TEXT("Move.Detect"), TEXT("Move.Tackle")};
+	Detect.Player.Speed = 10;
+	Check(*this, Catalog, Detect, [](FAutomationTestBase& T, const FOutcome& O)
+		{
+			return T.TestTrue(TEXT("Detect moves before a faster target"), O.bPlayerMovedFirst)
+				&& T.TestTrue(TEXT("The target still uses its move"), O.bTargetUsedMove)
+				&& T.TestEqual(TEXT("Detect blocks the attack"), O.PlayerHPAfter, O.PlayerHPBefore);
+		});
+	FScenario Control{TEXT("Tackle without Detect"), TEXT("Move.Harden"), TEXT("Move.Tackle")};
+	Check(*this, Catalog, Control, [](FAutomationTestBase& T, const FOutcome& O)
+		{ return T.TestTrue(TEXT("Control: the same Tackle damages an unprotected user"), O.PlayerHPAfter < O.PlayerHPBefore); });
+
+	struct FBoost { const TCHAR* Move; EBattleStat Stat; };
+	for (const FBoost Boost : {FBoost{TEXT("Move.BulkUp"), EBattleStat::Attack},
+		FBoost{TEXT("Move.BulkUp"), EBattleStat::Defense},
+		FBoost{TEXT("Move.CalmMind"), EBattleStat::SpecialAttack},
+		FBoost{TEXT("Move.CalmMind"), EBattleStat::SpecialDefense},
+		FBoost{TEXT("Move.Coil"), EBattleStat::Attack},
+		FBoost{TEXT("Move.Coil"), EBattleStat::Defense},
+		FBoost{TEXT("Move.Coil"), EBattleStat::Accuracy},
+		FBoost{TEXT("Move.CosmicPower"), EBattleStat::Defense},
+		FBoost{TEXT("Move.CosmicPower"), EBattleStat::SpecialDefense}})
+	{
+		FScenario Scenario{Boost.Move, Boost.Move};
+		Scenario.Dice.Secondary = 99; // Certain boosts ignore the secondary roll.
+		Check(*this, Catalog, Scenario, [Boost](FAutomationTestBase& T, const FOutcome& O)
+			{
+				return T.TestEqual(FString(Boost.Move) + TEXT(": raises the user's stat by 1"),
+					Stage(O.PlayerStages, Boost.Stat), 1);
+			});
+	}
+
+	FScenario Charge{TEXT("Flame Charge"), TEXT("Move.FlameCharge")};
+	Charge.Dice.Secondary = 99;
+	Check(*this, Catalog, Charge, [](FAutomationTestBase& T, const FOutcome& O)
+		{
+			return T.TestEqual(TEXT("Flame Charge hits"), O.DamageEvents, 1)
+				&& T.TestEqual(TEXT("Flame Charge's 100% Speed boost ignores the roll"),
+					Stage(O.PlayerStages, EBattleStat::Speed), 1);
+		});
+	FScenario Beam{TEXT("Charge Beam boost"), TEXT("Move.ChargeBeam")};
+	Check(*this, Catalog, Beam, [](FAutomationTestBase& T, const FOutcome& O)
+		{
+			return T.TestEqual(TEXT("Charge Beam's 70% secondary raises Sp. Atk"),
+				Stage(O.PlayerStages, EBattleStat::SpecialAttack), 1);
+		});
+	FScenario BeamMiss{TEXT("Charge Beam failed roll"), TEXT("Move.ChargeBeam")};
+	BeamMiss.Dice.Secondary = 70;
+	Check(*this, Catalog, BeamMiss, [](FAutomationTestBase& T, const FOutcome& O)
+		{
+			return T.TestEqual(TEXT("Roll 70 misses the 70% boost"),
+				Stage(O.PlayerStages, EBattleStat::SpecialAttack), 0);
+		});
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBattleMoveBehaviorTwoTurnAndSpreadTest,
+	"PokemonSolarus.Battle.MoveBehavior.TwoTurnAndSpread",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FBattleMoveBehaviorTwoTurnAndSpreadTest::RunTest(const FString& Parameters)
+{
+	using namespace BattleMoveBehaviorSpreadScenarioPrivate;
+	FCatalogFixture Fixture;
+	if (!LoadCatalog(*this, Fixture)) return false;
+	const FBattleDefinitionCatalog& Catalog = Fixture.Catalog;
+
+	// Two-turn high-critical moves: charge on turn 1, hit on turn 2 at critical stage 2.
+	for (const TCHAR* Move : {TEXT("Move.RazorWind"), TEXT("Move.SkyAttack")})
+	{
+		FScenario TwoTurn{Move, Move};
+		TwoTurn.Turns = 2;
+		TwoTurn.Dice.Secondary = 99;
+		Check(*this, Catalog, TwoTurn, [Move](FAutomationTestBase& T, const FOutcome& O)
+			{
+				return T.TestEqual(FString(Move) + TEXT(": no hit on the charge turn"), O.DamageEventsByTurn[0], 0)
+					&& T.TestEqual(FString(Move) + TEXT(": one hit on turn 2"), O.DamageEventsByTurn[1], 1)
+					&& T.TestEqual(FString(Move) + TEXT(": checks critical stage 2"), O.CriticalStage, 2);
+			});
+	}
+	FScenario SkyFlinch{TEXT("Sky Attack flinch"), TEXT("Move.SkyAttack")};
+	SkyFlinch.Turns = 2;
+	Check(*this, Catalog, SkyFlinch, [](FAutomationTestBase& T, const FOutcome& O)
+		{
+			return T.TestTrue(TEXT("Sky Attack's 30% flinch stops the target on turn 2"),
+				O.bTargetFlinched && !O.bTargetUsedMoveLastTurn);
+		});
+
+	// Bounce: airborne on turn 1 (the target's Tackle cannot reach), hits on turn 2.
+	FScenario Bounce{TEXT("Bounce"), TEXT("Move.Bounce"), TEXT("Move.Tackle")};
+	Bounce.Turns = 2;
+	Check(*this, Catalog, Bounce, [](FAutomationTestBase& T, const FOutcome& O)
+		{
+			return T.TestEqual(TEXT("Bounce: no hit on the charge turn"), O.DamageEventsByTurn[0], 0)
+				&& T.TestEqual(TEXT("Bounce: the airborne user takes no damage on turn 1"),
+					O.PlayerHPAfterTurn[0], O.PlayerHPBefore)
+				&& T.TestEqual(TEXT("Bounce: one hit on turn 2"), O.DamageEventsByTurn[1], 1)
+				&& T.TestEqual(TEXT("Bounce's 30% secondary paralyzes"),
+					O.TargetMajorStatus, FBattleMajorStatusRules::GetParalysisId());
+		});
+
+	// Disarming Voice never misses.
+	FScenario Voice{TEXT("Disarming Voice"), TEXT("Move.DisarmingVoice")};
+	Voice.Dice.Accuracy = 99;
+	Check(*this, Catalog, Voice, [](FAutomationTestBase& T, const FOutcome& O)
+		{ return T.TestTrue(TEXT("Disarming Voice hits on any accuracy roll"), !O.bMissed && O.DamageEvents == 1); });
+
+	// Double battle: Razor Wind charges, then hits both opponents; Disarming Voice hits both
+	// opponents; Blizzard's freeze rolls per opponent. None of them hit the ally.
+	FSpreadScenario Wind{TEXT("Razor Wind in a Double battle"), TEXT("Move.RazorWind")};
+	Wind.Turns = 2;
+	CheckSpread(*this, Catalog, Wind, [](FAutomationTestBase& T, const FSpreadOutcome& O)
+		{
+			return T.TestEqual(TEXT("Razor Wind: no hit on the charge turn"), O.FirstTurnDamageEvents, 0)
+				&& T.TestEqual(TEXT("Razor Wind hits the left opponent on turn 2"), O.OpponentLeft.DamageEvents, 1)
+				&& T.TestEqual(TEXT("Razor Wind hits the right opponent on turn 2"), O.OpponentRight.DamageEvents, 1)
+				&& T.TestEqual(TEXT("Razor Wind does not hit the ally"), O.Ally.DamageEvents, 0);
+		});
+	FSpreadScenario Spread{TEXT("Disarming Voice in a Double battle"), TEXT("Move.DisarmingVoice")};
+	CheckSpread(*this, Catalog, Spread, [](FAutomationTestBase& T, const FSpreadOutcome& O)
+		{
+			return T.TestEqual(TEXT("Disarming Voice hits the left opponent"), O.OpponentLeft.DamageEvents, 1)
+				&& T.TestEqual(TEXT("Disarming Voice hits the right opponent"), O.OpponentRight.DamageEvents, 1)
+				&& T.TestEqual(TEXT("Disarming Voice does not hit the ally"), O.Ally.DamageEvents, 0);
+		});
+	const FConditionId Freeze = FBattleMajorStatusRules::GetFreezeId();
+	FSpreadScenario Blizzard{TEXT("Blizzard draws 0 then 99"), TEXT("Move.Blizzard"), {0, 99}};
+	CheckSpread(*this, Catalog, Blizzard, [Freeze](FAutomationTestBase& T, const FSpreadOutcome& O)
+		{
+			return T.TestEqual(TEXT("Blizzard makes one secondary draw per opponent"), O.SecondaryDraws, 2)
+				&& T.TestEqual(TEXT("Draw 0 freezes the left opponent"), O.OpponentLeft.MajorStatus, Freeze)
+				&& T.TestFalse(TEXT("Draw 99 leaves the right opponent unfrozen"),
+					O.OpponentRight.MajorStatus.IsValid())
+				&& T.TestEqual(TEXT("Blizzard does not hit the ally"), O.Ally.DamageEvents, 0);
+		});
 	return true;
 }
 

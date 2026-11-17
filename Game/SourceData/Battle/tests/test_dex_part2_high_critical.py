@@ -45,7 +45,7 @@ class DexPart2HighCriticalTests(unittest.TestCase):
             self.documents, self.raw, validation.DEX_PART2_HIGH_CRITICAL_IMPORT_FAMILIES)
         self.assertTrue(result.is_valid, result.diagnostics)
         self.assertEqual(tuple(self.provenance["import_families"]), result.import_families)
-        self.assertEqual((259, 257), (result.counts["moves"], result.counts["move_presentations"]))
+        self.assertEqual((279, 277), (result.counts["moves"], result.counts["move_presentations"]))
         entries = self.provenance["moves"]
         ids = [entry["move_id"] for entry in entries]
         self.assertEqual(15, len(ids))
@@ -89,16 +89,16 @@ class DexPart2HighCriticalTests(unittest.TestCase):
 
         learnsets = self.documents["move_learnsets"]
         in_range = referenced(row for row in learnsets if row["SpeciesFormId"] in dex_ids)
-        # Live gap after Batch 13; the provenance keeps the gap Batch 12 left.
-        self.assertEqual((171, 204), (len(in_range - defined), len(referenced(learnsets) - defined)))
+        # Live gap after Batch 14; the provenance keeps the gap Batch 12 left.
+        self.assertEqual((153, 184), (len(in_range - defined), len(referenced(learnsets) - defined)))
         expected = self.provenance["expected_counts"]
         self.assertEqual((expected["range_undefined_move_ids"], expected["all_undefined_move_ids"]),
                          (182, 215))
 
-    def test_deferred_moves_stay_undefined(self):
-        defined = {row["Name"] for row in self.documents["moves"]}
+    def test_deferred_moves_are_owned_by_a_later_batch(self):
+        # Batch 12 deferred its two-turn moves; Batch 14 defines them with a charge turn.
         for move_id in self.provenance["deferred"]:
-            self.assertNotIn(move_id, defined, move_id)
+            self.assertIn(move_id, validation.DEX_PART2_DESCRIPTOR_REUSE, move_id)
 
     def test_import_profile_selects_exactly_two_tables(self):
         self.assertEqual(("moves", "move_presentations"),

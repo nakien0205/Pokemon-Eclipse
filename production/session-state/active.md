@@ -59,8 +59,10 @@ Keep this file a short checkpoint (~3 KB). Move finished detail to
   (51 secondary/status/drain/recoil moves) accepted the same day on the
   automated checks. Batch 12 (15 high-critical-hit moves, new
   `HighCriticalRatio` flag) and Batch 13 (11 spread moves with per-target
-  secondaries, Discharge corrected to all-adjacent) were accepted the same day
-  on the automated checks; 204 learnset moves remain undefined. Mechanics are proven by
+  secondaries, Discharge corrected to all-adjacent) and Batch 14 (20 data-only
+  moves: recoil, drain, trapping, Detect, self boosts, two-turn, spread) were
+  accepted the same day on the automated checks; 184 learnset moves remain
+  undefined. Mechanics are proven by
   `PokemonSolarus.Battle.MoveBehavior.*`; owner PIE only for presentation.
   Continue from `production/session-state/handoff-battle-usum-moves.md`.
 

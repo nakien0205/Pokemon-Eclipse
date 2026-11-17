@@ -89,6 +89,7 @@ DEX_PART2_FLINCH_MULTI_HIT_IMPORT_FAMILIES = validation.DEX_PART2_FLINCH_MULTI_H
 DEX_PART2_SECONDARY_STATUS_IMPORT_FAMILIES = validation.DEX_PART2_SECONDARY_STATUS_IMPORT_FAMILIES
 DEX_PART2_HIGH_CRITICAL_IMPORT_FAMILIES = validation.DEX_PART2_HIGH_CRITICAL_IMPORT_FAMILIES
 DEX_PART2_SPREAD_SECONDARY_IMPORT_FAMILIES = validation.DEX_PART2_SPREAD_SECONDARY_IMPORT_FAMILIES
+DEX_PART2_DESCRIPTOR_REUSE_IMPORT_FAMILIES = validation.DEX_PART2_DESCRIPTOR_REUSE_IMPORT_FAMILIES
 DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES = validation.DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES
 DEX_PART1_IMPORT_FAMILIES = validation.DEX_PART1_IMPORT_FAMILIES
 DEBUG_LEARNSETS_IMPORT_FAMILIES = validation.DEBUG_LEARNSETS_IMPORT_FAMILIES
@@ -609,6 +610,8 @@ def selected_import_families() -> tuple[str, ...]:
         return DEX_PART2_HIGH_CRITICAL_IMPORT_FAMILIES
     if profile == "dex_part2_spread_secondary":
         return DEX_PART2_SPREAD_SECONDARY_IMPORT_FAMILIES
+    if profile == "dex_part2_descriptor_reuse":
+        return DEX_PART2_DESCRIPTOR_REUSE_IMPORT_FAMILIES
     if profile == "defined_move_presentations":
         return DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES
     if profile == "dex_part1":
@@ -616,7 +619,7 @@ def selected_import_families() -> tuple[str, ...]:
     if profile == "debug_learnsets":
         return DEBUG_LEARNSETS_IMPORT_FAMILIES
     raise RuntimeError(
-        "C10B_IMPORT_PROFILE must be 'canonical', 'step1', 'step3', 'step4', 'step5', 'dex_part1', 'dex_part2_damage', 'dex_part2_stat_stages', 'dex_part2_major_status_secondary', 'dex_part2_always_hit_priority', 'dex_part2_single_stat_stages', 'dex_part2_minimize_paralysis', 'dex_part2_evasion_spread_stat_stages', 'dex_part2_self_heal', 'dex_part2_direct_damage', 'dex_part2_flinch_multi_hit', 'dex_part2_secondary_status', 'dex_part2_high_critical', 'dex_part2_spread_secondary', 'defined_move_presentations', or 'debug_learnsets'"
+        "C10B_IMPORT_PROFILE must be 'canonical', 'step1', 'step3', 'step4', 'step5', 'dex_part1', 'dex_part2_damage', 'dex_part2_stat_stages', 'dex_part2_major_status_secondary', 'dex_part2_always_hit_priority', 'dex_part2_single_stat_stages', 'dex_part2_minimize_paralysis', 'dex_part2_evasion_spread_stat_stages', 'dex_part2_self_heal', 'dex_part2_direct_damage', 'dex_part2_flinch_multi_hit', 'dex_part2_secondary_status', 'dex_part2_high_critical', 'dex_part2_spread_secondary', 'dex_part2_descriptor_reuse', 'defined_move_presentations', or 'debug_learnsets'"
     )
 
 

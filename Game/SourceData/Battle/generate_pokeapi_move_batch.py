@@ -8,7 +8,8 @@ move_changelog, move_flavor_text, move_names. Identifiers are PokeAPI slugs such
 "shadow-ball". The output lists generated rows, presentations, hashes, and the moves
 it skipped (field targets, multi-stat secondaries, unsupported ailments). It maps only
 families the runtime already supports: Damage, secondary ApplyCondition (flinch included)
-and ModifyStatStage, Drain 1/2, Recoil 1/4, single-target status or self stat moves,
+and ModifyStatStage, Drain 1/2 and 3/4, Recoil 1/4 and 1/3, certain partial trapping
+(Wrap shape), the ThawsUser flag, single-target status or self stat moves,
 all-opponent (FixedOpponentSpreadSet) and all-adjacent (FixedSpreadSet) spread moves whose
 secondaries roll per target, and the HighCriticalRatio (crit_rate 1) and AlwaysCritical
 (crit_rate 6) flags.
@@ -35,7 +36,10 @@ TYPES = {1: 'Normal', 2: 'Fighting', 3: 'Flying', 4: 'Poison', 5: 'Ground', 6: '
          16: 'Dragon', 17: 'Dark', 18: 'Fairy'}
 STATS = {2: 'Attack', 3: 'Defense', 4: 'SpecialAttack', 5: 'SpecialDefense', 6: 'Speed', 7: 'Accuracy', 8: 'Evasion'}
 AILMENT = {'1': 'Condition.Paralysis', '2': 'Condition.Sleep', '4': 'Condition.Burn', '5': 'Condition.Poison',
-           '6': 'Condition.Confusion'}
+           '6': 'Condition.Confusion', '3': 'Condition.Freeze'}
+TRAP_AILMENT = '8'
+DRAIN = {50: (1, 2), 75: (3, 4)}
+RECOIL = {-25: (1, 4), -33: (1, 3)}
 CANDIDATES = sys.argv[3:]
 
 moves = {r['identifier']: r for r in rows('moves')}
@@ -105,6 +109,8 @@ for ident in CANDIDATES:
         flags.append('BypassesSubstitute')
     if 'powder' in flags_src:
         flags.append('Powder')
+    if 'defrost' in flags_src:
+        flags.append('ThawsUser')
     if mm['crit_rate'] == '1':
         flags.append('HighCriticalRatio')
     elif mm['crit_rate'] == '6':
@@ -116,14 +122,18 @@ for ident in CANDIDATES:
         order += 1
         drain = int(mm['drain'])
         if drain > 0:
-            assert drain == 50
-            effects.append(d(order, 'Drain', 'User', num=1, mden=2, flags=['MinimumOne']))
+            num, mden = DRAIN[drain]
+            effects.append(d(order, 'Drain', 'User', num=num, mden=mden, flags=['MinimumOne']))
             order += 1
         elif drain < 0:
-            assert drain == -25
-            effects.append(d(order, 'Recoil', 'User', num=1, mden=4, flags=['UsesActualDamage', 'MinimumOne']))
+            num, mden = RECOIL[drain]
+            effects.append(d(order, 'Recoil', 'User', num=num, mden=mden, flags=['UsesActualDamage', 'MinimumOne']))
             order += 1
-        if AILMENT.get(mm['meta_ailment_id']):
+        if mm['meta_ailment_id'] == TRAP_AILMENT:
+            # Binding moves trap certainly (Wrap shape); PokeAPI stores no chance for them.
+            effects.append(d(order, 'ApplyCondition', hit, condition='Condition.PartialTrap'))
+            order += 1
+        elif AILMENT.get(mm['meta_ailment_id']):
             cond = 'Condition.Toxic' if ident == 'poison-fang' else AILMENT[mm['meta_ailment_id']]
             effects.append(d(order, 'ApplyCondition', hit, condition=cond, chance=int(mm['ailment_chance']), den=100))
             order += 1
