@@ -1513,5 +1513,50 @@
     "Name": "Move.Whirlwind",
     "DisplayName": "Whirlwind",
     "ShortDescription": "The target is blown away, and a different Pokémon is\r\ndragged out. In the wild, this ends a battle against a\r\nsingle Pokémon."
+  },
+  {
+    "Name": "Move.PetalBlizzard",
+    "DisplayName": "Petal Blizzard",
+    "ShortDescription": "The user stirs up a violent petal blizzard and attacks\r\neverything around it."
+  },
+  {
+    "Name": "Move.Block",
+    "DisplayName": "Block",
+    "ShortDescription": "The user blocks the target’s way with arms spread\r\nwide to prevent escape."
+  },
+  {
+    "Name": "Move.Feint",
+    "DisplayName": "Feint",
+    "ShortDescription": "This attack hits a target using a move such as\r\nProtect or Detect.\r\nThis also lifts the effects of those moves."
+  },
+  {
+    "Name": "Move.HealPulse",
+    "DisplayName": "Heal Pulse",
+    "ShortDescription": "The user emits a healing pulse that restores the\r\ntarget’s HP by up to half of its max HP."
+  },
+  {
+    "Name": "Move.Swagger",
+    "DisplayName": "Swagger",
+    "ShortDescription": "The user enrages and confuses the target. However,\r\nthis also sharply raises the target’s Attack stat."
+  },
+  {
+    "Name": "Move.Flatter",
+    "DisplayName": "Flatter",
+    "ShortDescription": "Flattery is used to confuse the target. However,\r\nthis also raises the target’s Sp. Atk stat."
+  },
+  {
+    "Name": "Move.DragonTail",
+    "DisplayName": "Dragon Tail",
+    "ShortDescription": "The target is knocked away, and a different Pokémon\r\nis dragged out. In the wild, this ends a battle against\r\na single Pokémon."
+  },
+  {
+    "Name": "Move.CircleThrow",
+    "DisplayName": "Circle Throw",
+    "ShortDescription": "The target is thrown, and a different Pokémon is\r\ndragged out. In the wild, this ends a battle against\r\na single Pokémon."
+  },
+  {
+    "Name": "Move.FocusEnergy",
+    "DisplayName": "Focus Energy",
+    "ShortDescription": "The user takes a deep breath and focuses so that\r\ncritical hits land more easily."
   }
 ]

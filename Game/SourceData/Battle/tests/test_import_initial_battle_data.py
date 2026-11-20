@@ -468,7 +468,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(list(expected), service.live_fills)
         self.assertEqual(1, len(service.save_calls))
         self.assertEqual(list(expected), [table.family for table in service.save_calls[0]])
-        for family, count in (("moves", 305), ("move_presentations", 303)):
+        for family, count in (("moves", 314), ("move_presentations", 312)):
             path = importer.TABLE_SPECS[family].asset_path
             self.assertEqual(count, len(service.get_row_names(service.tables[path])))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(expected):
@@ -503,7 +503,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(list(families), service.live_fills)
         self.assertEqual(1, len(service.save_calls))
         self.assertEqual(list(families), [table.family for table in service.save_calls[0]])
-        for family, count in (("moves", 305), ("move_presentations", 303)):
+        for family, count in (("moves", 314), ("move_presentations", 312)):
             table = service.tables[importer.TABLE_SPECS[family].asset_path]
             self.assertEqual(count, len(service.get_row_names(table)))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(families):
@@ -525,7 +525,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(list(families), service.live_fills)
         self.assertEqual(1, len(service.save_calls))
         self.assertEqual(list(families), [table.family for table in service.save_calls[0]])
-        for family, count in (("moves", 305), ("move_presentations", 303)):
+        for family, count in (("moves", 314), ("move_presentations", 312)):
             table = service.tables[importer.TABLE_SPECS[family].asset_path]
             self.assertEqual(count, len(service.get_row_names(table)))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(families):
@@ -548,7 +548,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual([list(families)], [
             [table.family for table in saved] for saved in service.save_calls
         ])
-        for family, count in (("moves", 305), ("move_presentations", 303)):
+        for family, count in (("moves", 314), ("move_presentations", 312)):
             table = service.tables[importer.TABLE_SPECS[family].asset_path]
             self.assertEqual(count, len(service.get_row_names(table)))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(families):
@@ -607,8 +607,8 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(list(families), success.live_fills)
         self.assertEqual([list(families)], [
             [table.family for table in saved] for saved in success.save_calls])
-        for family, count in (("moves", 305), ("move_presentations", 303),
-                              ("conditions", 41)):
+        for family, count in (("moves", 314), ("move_presentations", 312),
+                              ("conditions", 42)):
             table = success.tables[importer.TABLE_SPECS[family].asset_path]
             self.assertEqual(count, len(success.get_row_names(table)))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(families):
@@ -677,7 +677,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(list(families), service.live_fills)
         self.assertEqual([list(families)], [[table.family for table in saved]
                                             for saved in service.save_calls])
-        for family, count in (("moves", 305), ("move_presentations", 303)):
+        for family, count in (("moves", 314), ("move_presentations", 312)):
             table = service.tables[importer.TABLE_SPECS[family].asset_path]
             self.assertEqual(count, len(service.get_row_names(table)))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(families):
@@ -700,7 +700,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(list(families), service.live_fills)
         self.assertEqual([list(families)], [[table.family for table in saved]
                                             for saved in service.save_calls])
-        for family, count in (("moves", 305), ("move_presentations", 303)):
+        for family, count in (("moves", 314), ("move_presentations", 312)):
             table = service.tables[importer.TABLE_SPECS[family].asset_path]
             self.assertEqual(count, len(service.get_row_names(table)))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(families):
@@ -1126,7 +1126,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
             [[table.family for table in saved] for saved in service.save_calls],
         )
         table = service.tables[importer.TABLE_SPECS["move_presentations"].asset_path]
-        self.assertEqual(303, len(service.get_row_names(table)))
+        self.assertEqual(312, len(service.get_row_names(table)))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(families):
             path = importer.TABLE_SPECS[family].asset_path
             self.assertEqual(service.original_rows[path], service.tables[path].rows)

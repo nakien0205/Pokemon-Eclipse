@@ -115,6 +115,26 @@ transient diagnostics and are deleted when the session ends.
   suite kept its 20 earlier failures (543 of 563 pass). No engine change;
   Whirlpool's Dive doubling and Sky Drop reach wait for those moves. This
   accepts Batch 15 only; Part 2 remains incomplete.
+- **2026-11-20 — National Dex 051–150 Part 2, Batch 16 (data-only moves with
+  target effects):** 8 moves (Petal Blizzard, Block, Feint, Heal Pulse,
+  Swagger, Flatter, Dragon Tail, Circle Throw) were owner-accepted on the
+  automated checks: `PokemonSolarus.Battle.MoveBehavior.*` 16/16 including the
+  new `TrapAndProtectionBreak`, `HealAndConfusingBoosts`, and
+  `ForcedSwitchAndAllAdjacent`, the DataTable import verified (313 moves, 311
+  presentations), a forced-Unity build, and the Battle suite kept its 20
+  earlier failures (546 of 566 pass). No engine change; first moves to use
+  `BreaksProtection`, Heal on the target, and Switch after a hit. The
+  MoveBehavior harness moved to `BattleMoveBehaviorScenarioTestSupport.*`. This
+  accepts Batch 16 only; Part 2 remains incomplete.
+- **2026-11-20 — National Dex 051–150 Part 2, Batch 17 (Focus Energy):** Focus
+  Energy and `Condition.FocusEnergy` (critical stage +2 while held, Gen VII)
+  were accepted under the owner's choice of the recommended Batch 17 option, on
+  the automated checks: `PokemonSolarus.Battle.MoveBehavior.*` 17/17 including
+  the new `FocusEnergy` group, the DataTable import verified (314 moves, 312
+  presentations, 42 conditions), Python tooling 137 of 139 (two older
+  failures), and the Battle suite kept its 20 earlier failures (547 of 567
+  pass). Laser Focus is deferred; the "is getting pumped!" battle line is a
+  presentation gap. This accepts Batch 17 only; Part 2 remains incomplete.
 
 ## StartTown exterior acceptance
 

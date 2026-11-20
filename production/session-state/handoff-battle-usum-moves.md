@@ -1,6 +1,6 @@
 # Handoff: Battle engine toward USUM — move batches
 
-**Written:** 2026-11-17, updated after Batch 15 for Batch 16. Read this, `active.md`,
+**Written:** 2026-11-17, updated 2026-11-20 after Batch 17. Read this, `active.md`,
 and the memory notes, then continue from **Next**.
 
 ## Owner decisions (settled; do not reopen)
@@ -26,17 +26,20 @@ and the memory notes, then continue from **Next**.
 | 13 | 11 spread moves with per-target secondaries + Discharge fixed to all-adjacent (data only) | Owner-accepted (automated checks) |
 | 14 | 20 moves on existing descriptors: 1/3 recoil, 3/4 drain, trapping, Detect, self boosts, two-turn, spread (data only) | Owner-accepted (automated checks) |
 | 15 | 26 moves on existing shapes: Fang moves, self drops, spread, airborne reach, Giga Impact, Whirlpool, Whirlwind, status stat moves (data only, profile `dex_part2_existing_shapes`) | Owner-accepted (automated checks) |
+| 16 | 8 target-effect moves: Petal Blizzard, Block, Feint, Heal Pulse, Swagger, Flatter, Dragon Tail, Circle Throw (data only, profile `dex_part2_target_effects`) | Owner-accepted (automated checks); uncommitted |
+| 17 | Focus Energy + `Condition.FocusEnergy` (critical stage +2 while held); first batch with engine work since 12 (profile `dex_part2_focus_energy`, imports conditions too) | Accepted (automated checks); uncommitted |
 
-- Source catalog: 305 moves, 303 presentations. Undefined learnset moves:
-  135 of 403 in the Dex 051–150 range, 158 across all learnsets.
-- Battle Automation: 543 of 563 pass (MoveBehavior 13/13). The 20 failures predate
+- Source catalog: 314 moves, 312 presentations, 42 conditions. Undefined learnset
+  moves: 128 of 403 in the Dex 051–150 range, 149 across all learnsets.
+- Battle Automation: 547 of 567 pass (MoveBehavior 17/17). The 20 failures predate
   this work (listed in `active.md` → Known issues).
-- Python tooling tests: 124 of 126 pass. Two failures in
+- Python tooling tests: 137 of 139 pass. Two failures in
   `tests/test_dex_part2_single_stat_stages.py` predate this work (stale 132/80 pins).
 - Batches 9-11 are committed on `battle/usum-moves-batch9-11` (main checkout);
-  Batches 12-14 are committed on `claude/battle-usum-moves-next-ba50e9` (worktree
-  `.claude/worktrees/battle-usum-moves-next-ba50e9`). Batch 15 is in that worktree,
-  **uncommitted** (commit only when the owner asks). Continue on that branch.
+  Batches 12-15 are committed on `claude/battle-usum-moves-next-ba50e9` (worktree
+  `.claude/worktrees/battle-usum-moves-next-ba50e9`; Batch 15 is `613f6170`). Continue
+  on that branch. Batches 16 and 17 are in that worktree, **uncommitted** (commit only
+  when the owner asks).
   The main checkout also holds unrelated owner/Codex changes (UI feedback files,
   overworld assets); leave them alone.
 
@@ -62,8 +65,9 @@ and the memory notes, then continue from **Next**.
 5. C++ pins: `ExpectedMoves` and the move manifest + coverage count in
    `Private/Tests/BattleCanonicalIntegrationTestSupport.cpp`, plus
    `BattleCanonicalContentTests.cpp` and `BattleRuntimeDataSourceTests.cpp`.
-6. Add behavior rows to `Private/Tests/BattleMoveBehaviorScenarioTests.cpp`
-   (forced dice via `BattleTest::FPurposeBattleRandom`).
+6. Add behavior rows in a new behavior-family test file on the shared harness
+   `Private/Tests/BattleMoveBehaviorScenarioTestSupport.*` (forced dice via
+   `BattleTest::FPurposeBattleRandom`), like `BattleMoveBehaviorTargetEffectsTests.cpp`.
 7. Import with the editor closed: `UnrealEditor-Cmd.exe <uproject> -run=pythonscript
    -script=<import_initial_battle_data.py>` with `C10B_IMPORT_PROFILE=<profile>`,
    `C10B_EVIDENCE_ROOT=Game/Saved/AutomationReports/<unique>`, and
@@ -116,62 +120,43 @@ and the memory notes, then continue from **Next**.
   double): Gust against Bounce lands at 1.75x-2x of plain damage, not 2x +/-1.
 - `MoveBehavior` single rows can force several secondary draws in order
   (`Dice.SecondaryDraws`) and bench a Snorlax for the opponent (`bOpponentReserve`).
-- `BattleMoveBehaviorScenarioTests.cpp` is at 1,793 lines (organization decision for
-  Batch 15: one behavior family sharing one harness, kept whole under the 2,000-line
-  guardrail). Before adding Batch 16 rows, move the harness (`FScenario`, `TryRun`,
-  `Check`, the spread helpers) into a private support header/source and put new rows in
-  their own test file, per `docs/engineering/code-file-organization.md`.
+- The MoveBehavior harness (`FScenario`, `TryRun`, `Check`, the spread helpers) lives in
+  `BattleMoveBehaviorScenarioTestSupport.h/.cpp` (split out in Batch 16; forced-Unity
+  build checked). Rows can seed opponent stat stages (`OpponentStartStages`) and read
+  whether the target may switch next turn (`bReadTargetSwitchLegality`, which locks one
+  extra selection after the outcome is read).
 - Recharge does not change the decision request: the recharging user still picks its
   move, and the action is denied at action start, so a two-turn scenario covers it.
 
-## Next: Batch 16
+## Next: Batch 18
 
-Batch 15 is accepted. Batch 16 is not chosen yet: propose it to the owner with
-a recommendation and multiple-choice options before building.
+Batch 17 is accepted (2026-11-20). Batch 18 is not chosen yet: propose it to the owner
+with a recommendation and multiple-choice options before building.
 
-**Batch 15 facts checked (USUM):** Gust doubles and Sky Uppercut and Hurricane reach
-against Fly and Bounce users (both use `Condition.FlySemiInvulnerable`); Whirlpool's
-Dive doubling and Hurricane/Gust against Sky Drop wait for those moves (recorded as
-`deferred` in the provenance); `RainAlwaysHitsSunAccuracyFifty` accepts Hurricane
-(accuracy 70, proven in rain and sun). Whirlwind and Play Nice ignore Protect.
+**Batch 17 facts:** Focus Energy is Substitute's shape on `Condition.FocusEnergy`, a plain
+volatile (cleared on switch-out, a second use fails). `TryBuildCriticalInput` adds
+`StageModifier` 2 while the user holds it. The MoveBehavior harness gained
+`PlayerFirstTurnMove`, `PlayerVolatiles`, and `PlayerMoveFailures`. Deferred: Laser Focus
+(needs a timed volatile ending after the next turn and refreshing on reuse; one learnset)
+and the "is getting pumped!" battle line (a presentation gap; Minimize has the same gap).
 
-**Recommended Batch 16: the last data-only sweep (8 moves), each with a behavior row.**
-A reclassification of the 158 undefined moves by PokeAPI effect found only these that
-may need no engine change. Every one must be proven by a `MoveBehavior` row; if a row
-fails because the engine lacks the path, drop that move to the engine list instead of
-patching the engine inside a data batch.
+**Options to offer for Batch 18** (every remaining move needs engine work): (A) self-KO
+and locking moves (Explosion, Self-Destruct, Outrage, Thrash, Petal Dance); (B) Dig and
+Dive (new semi-invulnerable conditions hit by Earthquake and Surf, plus Whirlpool's Dive
+doubling); (C) Hail (confirm the reading under Owner decisions first), then Blizzard's
+hail accuracy; (D) timed volatiles (Laser Focus, plus other turn-limited self effects);
+(E) fix the 20 stale failing Battle tests first for a clean regression baseline.
 
-| Moves (learnsets) | Shape to reuse | Check |
-|---|---|---|
-| Petal Blizzard (3) | All-adjacent spread damage (Bulldoze target class, no secondary) | Hits ally and both opponents in a Double |
-| Block (1) | Mean Look's `Condition.Trap` | Target cannot switch |
-| Feint (8) | `BreaksProtection` flag (implemented in `CheckProtection`/`ApplyProtectionBreaking`, used by no move yet); priority +2 | Hits through Protect and lifts it |
-| Heal Pulse (4) | `Heal` 1/2 on `ResolvedTarget` (the validator allows it; no move uses it yet) | Heals the target by half its max HP |
-| Swagger (5), Flatter (4) | Certain target `ModifyStatStage` (+2 Attack / +1 Sp. Atk) then certain `Condition.Confusion` | Both apply; Gen VII confuses even at +6 |
-| Dragon Tail (3), Circle Throw (2) | Damage, then Roar's `Switch` on `ResolvedTarget` (U-turn proves damage + Switch on the user only); priority -6 | Forced switch after the hit; no switch without a reserve |
-
-Options to offer: (A) the 8-move sweep above (recommended: cheap, and it proves three
-unused engine paths); (B) Focus Energy (23 learnsets, the most-learned undefined move)
-plus Laser Focus, a new critical-stage volatile; (C) self-KO and locking moves
-(Explosion, Self-Destruct, Outrage, Thrash, Petal Dance) or Dig and Dive (new
-semi-invulnerable conditions hit by Earthquake/Surf); (D) Hail (confirm the reading
-under Owner decisions first), then Blizzard's hail accuracy.
-
-**The rest of the 158 need engine work.** Largest groups: about 60 single-target damage
+**The rest need engine work.** Largest groups: about 60 single-target damage
 moves with special rules (variable power: Gyro Ball, Low Kick, Flail, Reversal, Electro
 Ball, Heavy Slam; conditional power: Hex, Brine, Payback, Assurance, Venoshock, Wake-Up
 Slap, Acrobatics; Fake Out, Sucker Punch, Pursuit, Counter, Mirror Coat, Focus Punch,
 Rollout, Fury Cutter, crash damage for Jump Kick and High Jump Kick, Psyshock and
-Psystrike, Freeze-Dry, Twineedle, Tri Attack); about 45 unique moves (Focus Energy,
-Rest, Endure, Baton Pass, Belly Drum, Stockpile/Spit Up/Swallow, Curse, Substitute-like
+Psystrike, Freeze-Dry, Twineedle, Tri Attack); about 45 unique moves (Rest, Endure, Baton Pass, Belly Drum, Stockpile/Spit Up/Swallow, Curse, Substitute-like
 and copy moves, Transform, Soak, Psych Up, Spite); heal moves (Roost, Moonlight,
 Synthesis); field moves (Haze, Hail, Mud Sport, Water Sport, Gravity, Wide Guard, Quick
 Guard); Dream Eater; Sheer Cold (Gen VII Ice immunity); multi-stat secondaries (Ancient
 Power, Silver Wind, Ominous Wind roll once for all stats).
 
-**Later batches (new engine work), in suggested order:** Focus Energy; self-KO and
-locking moves; Dig and Dive; Hail; multi-stat secondaries; then the variable- and
+**Later batches (new engine work), in suggested order:** self-KO and locking moves; Dig and Dive; Hail; multi-stat secondaries; then the variable- and
 conditional-power families.
-
-Separately, fixing the 20 stale failing Battle tests would give a clean regression
-baseline before larger engine changes.

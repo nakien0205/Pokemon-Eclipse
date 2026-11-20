@@ -13,7 +13,7 @@ from pathlib import Path
 BATTLE_SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BATTLE_SOURCE))
 import battle_source_validation as validation  # noqa: E402
-from source_history import before_discharge_correction  # noqa: E402
+from source_history import before_discharge_correction, before_row  # noqa: E402
 
 
 class DexPart2MinimizeParalysisTests(unittest.TestCase):
@@ -42,11 +42,11 @@ class DexPart2MinimizeParalysisTests(unittest.TestCase):
         self.assertEqual(ids, {row["Name"] for row in self.documents["moves"][132:139]})
         self.assertEqual(ids, {row["Name"] for row in self.documents["move_presentations"][80:87]})
         self.assertEqual([{"Name": "Condition.Minimize", "Kind": "Volatile"}],
-                         self.documents["conditions"][40:])
-        self.assertEqual((305, 303, 41), tuple(result.counts[f] for f in
+                         self.documents["conditions"][40:41])
+        self.assertEqual((314, 312, 42), tuple(result.counts[f] for f in
                          ("moves", "move_presentations", "conditions")))
         for family in ("moves", "move_presentations", "conditions"):
-            raw = before_discharge_correction(self.raw[family])
+            raw = before_row(before_discharge_correction(self.raw[family]), "Condition.FocusEnergy")
             if family != "conditions":
                 boundary = raw.index(b'  {\n    "Name": "Move.DoubleTeam"')
                 raw = raw[:boundary - 2] + b"\n]\n"
@@ -75,7 +75,7 @@ class DexPart2MinimizeParalysisTests(unittest.TestCase):
         all_refs = refs(self.documents["move_learnsets"])
         defined = {row["Name"] for row in self.documents["moves"]}
         excluded = {row["Name"] for row in self.documents["single_battle_move_exclusions"]}
-        self.assertEqual((403, 135, 134, 158),
+        self.assertEqual((403, 128, 127, 149),
                          (len(range_refs), len(range_refs - defined),
                           len(range_refs - defined - excluded), len(all_refs - defined)))
 

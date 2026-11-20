@@ -235,6 +235,46 @@ Project Pokémon refused automated retrieval (HTTP 403) on 2026-11-17, so the
 eight descriptions are the PokeAPI `move_flavor_text` rows for USUM, with line
 breaks stored as CRLF like earlier rows.
 
+### National Dex 051–150 Part 2, Batch 17
+
+Batch 17 adds Focus Energy and its volatile `Condition.FocusEnergy` (the condition table
+grows to 42 rows). The move reuses Substitute's shape: one certain `ApplyCondition` on the
+user. The volatile is plain: it stays until the holder leaves the field, and a second use
+fails because it is already present. The engine change is one line of the critical
+check: while the user holds the volatile its critical stage is two higher (Gen VII), so
+an ordinary move rolls 1/2 and a `HighCriticalRatio` move always lands a critical hit.
+Laser Focus is deferred: it needs a timed volatile that ends after the next turn. Battle
+text shows only the move announcement for Focus Energy.
+
+Rows are pinned by canonical-JSON SHA-256 (`DEX_PART2_FOCUS_ENERGY`), and the condition row
+exactly. The source now has 314 moves, 312 presentations, and 42 conditions. The 100
+in-range learnsets reference 403 move IDs: 128 remain undefined (127 without Ally
+Switch); 149 IDs remain undefined across all learnsets. `dex_part2_focus_energy` imports
+exactly `moves`, `move_presentations`, and `conditions`;
+`dex_051_150_part2_batch17_provenance.json` records the PokeAPI pins, mapping rules, and
+deferrals. Older batch tests read historical bytes with `tests/source_history.py`
+(`before_row` drops rows appended later).
+
+### National Dex 051–150 Part 2, Batch 16
+
+Batch 16 adds 8 moves whose effects land on the target through descriptors the runtime
+already executes; no engine change was needed. Three of those paths were used by no
+earlier move. Block copies Mean Look's `Condition.Trap` (always hits, ignores Protect).
+Feint carries only `BreaksProtection` (priority +2): it hits through Protect and lifts
+it. Heal Pulse heals the selected other battler by half its maximum HP, rounded half up
+(Recover's `Heal` descriptor on `ResolvedTarget`). Swagger (Attack +2) and Flatter (Sp.
+Atk +1) raise the target's stat certainly, then confuse it as a separate descriptor, so
+confusion still lands at +6 (Gen VII). Dragon Tail and Circle Throw (priority -6)
+append Roar's `Switch` on the target after the hit; without a reserve the hit still
+lands. Petal Blizzard is all-adjacent spread damage like Bulldoze, ally included.
+
+Rows are pinned by canonical-JSON SHA-256 (`DEX_PART2_TARGET_EFFECTS`). The source now
+has 313 moves and 311 presentations. The 100 in-range learnsets reference 403 move IDs:
+129 remain undefined (128 without Ally Switch); 150 IDs remain undefined across all
+learnsets. `dex_part2_target_effects` imports exactly `moves` and `move_presentations`;
+`dex_051_150_part2_batch16_provenance.json` records the PokeAPI pins, mapping rules, and
+every row.
+
 ### National Dex 051–150 Part 2, Batch 15
 
 Batch 15 adds 26 moves built only from shapes the runtime already executes; no engine
@@ -410,8 +450,9 @@ Recoil 1/4 and 1/3, the trap ailment to a certain `Condition.PartialTrap`, freez
 all-adjacent (target 9) spread moves with per-target secondaries, and skips field,
 multi-stat, spread drain, and unsupported moves with the reason. Protect clones and
 two-turn moves still need hand mapping, as do certain self drops (PokeAPI stores them
-as 100% stat chances), airborne-reach flags, Recharge, and force-switch moves. It writes
-nothing under `Initial/`; review the rows before appending them. Batches 11 to 15 were
+as 100% stat chances), airborne-reach flags, Recharge, force-switch moves, trapping,
+protection breaking, target heals, and stat raises paired with confusion. It writes
+nothing under `Initial/`; review the rows before appending them. Batches 11 to 16 were
 produced with it.
 
 ### `Battle/import_initial_battle_data.py`
@@ -495,6 +536,10 @@ moves
 move_presentations
 
 National Dex 51-150 Part 2 existing-shapes import profile (`dex_part2_existing_shapes`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 target-effects import profile (`dex_part2_target_effects`):
 moves
 move_presentations
 

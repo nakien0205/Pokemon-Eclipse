@@ -70,6 +70,8 @@ DEX_PART2_HIGH_CRITICAL_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_SPREAD_SECONDARY_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_DESCRIPTOR_REUSE_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_EXISTING_SHAPES_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_TARGET_EFFECTS_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_FOCUS_ENERGY_IMPORT_FAMILIES = ("moves", "move_presentations", "conditions")
 DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES = ("move_presentations",)
 DEX_PART1_IMPORT_FAMILIES = ("species_forms", "abilities", "display_names")
 DEBUG_LEARNSETS_IMPORT_FAMILIES = ("move_learnsets",)
@@ -95,6 +97,8 @@ APPROVED_IMPORT_PROFILES = (
     DEX_PART2_SPREAD_SECONDARY_IMPORT_FAMILIES,
     DEX_PART2_DESCRIPTOR_REUSE_IMPORT_FAMILIES,
     DEX_PART2_EXISTING_SHAPES_IMPORT_FAMILIES,
+    DEX_PART2_TARGET_EFFECTS_IMPORT_FAMILIES,
+    DEX_PART2_FOCUS_ENERGY_IMPORT_FAMILIES,
     DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES,
     DEX_PART1_IMPORT_FAMILIES,
     DEBUG_LEARNSETS_IMPORT_FAMILIES,
@@ -103,13 +107,13 @@ EXPECTED_COUNTS = MappingProxyType(
     {
         "species_forms": 153,
         "natures": 25,
-        "moves": 305,
+        "moves": 314,
         "abilities": 79,
         "items": 14,
-        "conditions": 41,
+        "conditions": 42,
         "type_chart": 18,
         "display_names": 153,
-        "move_presentations": 303,
+        "move_presentations": 312,
         "item_presentations": 3,
         "runtime_scenario": 1,
         "move_learnsets": 153,
@@ -263,6 +267,19 @@ ACCEPTED_DEX_PART2_EXISTING_SHAPES_HASHES = MappingProxyType(
         "move_presentations": "30F372D422A68F9FADC7BDAFB7B2B59D4E75D8E9C8A5104EA5E61EC54FBECA23",
     }
 )
+ACCEPTED_DEX_PART2_TARGET_EFFECTS_HASHES = MappingProxyType(
+    {
+        "moves": "2EB2EFAA9AF628D4705415C3194A958EF688D2352D9DE801EF26533BA38CFDA5",
+        "move_presentations": "E179812DDC94B66F39DDA35B61AC3D4D96FB6FD55C2F4533C01D46959120CA74",
+    }
+)
+ACCEPTED_DEX_PART2_FOCUS_ENERGY_HASHES = MappingProxyType(
+    {
+        "moves": "D379C3BDC6F37C5878772D5F76FA5839AE2EB6F07F42AA98EC8C520A1D5E4A55",
+        "move_presentations": "B4A2D7176D9D67717A11B000250E6137CB9547D9514A277258D8409D69EFCEA4",
+        "conditions": "136D190DCAE5A9B150E04CD5F4A455D2FE691C206A85CF5388DAA1F7381C81A1",
+    }
+)
 
 DEFINED_MOVE_PRESENTATIONS = MappingProxyType(
     {
@@ -343,6 +360,8 @@ ACCEPTED_SOURCE_HASHES = MappingProxyType(
         **ACCEPTED_DEX_PART2_SPREAD_SECONDARY_HASHES,
         **ACCEPTED_DEX_PART2_DESCRIPTOR_REUSE_HASHES,
         **ACCEPTED_DEX_PART2_EXISTING_SHAPES_HASHES,
+        **ACCEPTED_DEX_PART2_TARGET_EFFECTS_HASHES,
+        **ACCEPTED_DEX_PART2_FOCUS_ENERGY_HASHES,
     }
 )
 ACCEPTED_PINNED_MANIFEST_SHA256 = (
@@ -810,6 +829,38 @@ DEX_PART2_EXISTING_SHAPES = MappingProxyType({
         "Shell Smash", "66cc59fb45652d7dfeedcf8ce8f066327c3c527a953d01a2256ce2681b725fd0"),
     "Move.Whirlwind": ("f277997a8e4a44d61462bec1cafae625cc2a1d60c7344d178a154e076b5805d6",
         "Whirlwind", "8239b48ad9cadf55f3d6a610c9f28ed1f51eadf25dcb7d989bc3371feab48961"),
+})
+# Batch 16 moves whose effects land on the resolved target through descriptors the
+# runtime already executes but no earlier move used: Mean Look's Trap (Block), the
+# BreaksProtection flag (Feint), Heal on another battler (Heal Pulse), a certain target
+# stat raise followed by certain confusion (Swagger, Flatter), Roar's Switch after a
+# hit (Dragon Tail, Circle Throw), and all-adjacent spread damage (Petal Blizzard).
+# Each row is pinned by the SHA-256 of its canonical JSON, with its display name and
+# USUM description hash.
+DEX_PART2_TARGET_EFFECTS = MappingProxyType({
+    "Move.PetalBlizzard": ("26730d51e7932ffd8a04648b1431c5dcfd040c71cf5542ffe93d1e640e3b6a2e",
+        "Petal Blizzard", "cfa97c39b35643865eabc3b9b8f9a2f8bec5422b235ecff08e989080c6d6ad78"),
+    "Move.Block": ("f460930765ae799aa2acf1ee1ae0947336f3757dc962cfa950d96e98fddc97e0",
+        "Block", "4dd52a61f6465c60c2b425fd9d176e961cbcef91560093325d8b6affc8e5cdd0"),
+    "Move.Feint": ("cc8ba0461af7f07dacec43145f1603c696c0221e023fd08a59420727d2995762",
+        "Feint", "0fb5537f07de446aa5ba9a1d1c5df05f35db59efab62f129b346e930fca8127c"),
+    "Move.HealPulse": ("0a6039a595a34de9f79f1bb83cb467ecd6e5a427da9a78dd0f7bdf5e997b743d",
+        "Heal Pulse", "c45f4526f07ecc9adab1345b7099330cecc24e9ed8da2c02bb2652559d4e4944"),
+    "Move.Swagger": ("a756a936feae59f3a269d2d987e20b7901a5bf050158db998b06711bd9cc50f1",
+        "Swagger", "ff16c6010939860f5d4d65fbcbdffefb1567d5028ea1bbed1f702b7b746053fc"),
+    "Move.Flatter": ("82de4e8725af10924363313683f630d08fd0d3a6f341a2157f438fbacc428b18",
+        "Flatter", "5fb0cd59c0ecfb4f7120cf12e9ea68ab28aef637dbc17c8feee13ca4af28bab6"),
+    "Move.DragonTail": ("9cb110a4d641bcdc1450f28473ce08bcdfe56c971d19e7b70eb0234402c79830",
+        "Dragon Tail", "7d5cda16499a928731bd4720569544be5ea7437292e87c8f520758c8e69c498f"),
+    "Move.CircleThrow": ("f9f94927b5666cf3173cfceb897eb7cfb8db7fdc0cc1558fd03cf0dd2ed6a2d7",
+        "Circle Throw", "510b7c254e24571397cd29bb88d75c1840255fdb756b646e2a2da506b052e0b4"),
+})
+# Batch 17 Focus Energy: one certain ApplyCondition of Condition.FocusEnergy on the user
+# (Substitute's shape). The runtime raises the holder's critical stage by two. Pinned like
+# Batch 11: canonical row SHA-256, display name, and USUM description hash.
+DEX_PART2_FOCUS_ENERGY = MappingProxyType({
+    "Move.FocusEnergy": ("31f1cf478abd2ba2201a3cf1b5ce1a46d1468f184b232d36bb4050fd7c418f9c",
+        "Focus Energy", "f8e33df401cbb954fe894a4b03c96339276f6a901cc2c513ab5f2bbf55056dce"),
 })
 ALLY_SWITCH_EXCLUSION_REASON = "Ally Switch is unavailable in Single Battle: it needs another active ally to switch places with."
 
@@ -1635,6 +1686,8 @@ def _validate_move_presentations(
         | {move_id.casefold() for move_id in DEX_PART2_SPREAD_SECONDARY}
         | {move_id.casefold() for move_id in DEX_PART2_DESCRIPTOR_REUSE}
         | {move_id.casefold() for move_id in DEX_PART2_EXISTING_SHAPES}
+        | {move_id.casefold() for move_id in DEX_PART2_TARGET_EFFECTS}
+        | {move_id.casefold() for move_id in DEX_PART2_FOCUS_ENERGY}
         | set(DEFINED_MOVE_PRESENTATIONS)
     ):
         _diag(
@@ -2200,6 +2253,46 @@ def _validate_dex_part2_existing_shapes(
                   "Pinned USUM description bytes differ.")
 
 
+def _validate_dex_part2_target_effects(
+    items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]]
+) -> None:
+    for move_id, (row_sha256, display_name, description_sha256) in DEX_PART2_TARGET_EFFECTS.items():
+        move = indexes["moves"].get(move_id.casefold())
+        if move is None or move.get("Name") != move_id or _canonical_row_sha256(move) != row_sha256:
+            _diag(items, "moves", move_id, "document", "source.mismatch",
+                  "Move differs from the approved Batch 16 row.")
+        presentation = indexes["move_presentations"].get(move_id.casefold())
+        if presentation is None or presentation.get("Name") != move_id or presentation.get("DisplayName") != display_name:
+            _diag(items, "move_presentations", move_id, "DisplayName", "text.mismatch",
+                  "Approved Batch 16 presentation is missing or renamed.")
+        description = presentation.get("ShortDescription") if presentation else None
+        if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
+            _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
+                  "Pinned USUM description bytes differ.")
+
+
+def _validate_dex_part2_focus_energy(
+    items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]]
+) -> None:
+    condition = indexes["conditions"].get("condition.focusenergy")
+    if condition != {"Name": "Condition.FocusEnergy", "Kind": "Volatile"}:
+        _diag(items, "conditions", "Condition.FocusEnergy", "Kind", "source.mismatch",
+              "Focus Energy requires its one persistent volatile condition.")
+    for move_id, (row_sha256, display_name, description_sha256) in DEX_PART2_FOCUS_ENERGY.items():
+        move = indexes["moves"].get(move_id.casefold())
+        if move is None or move.get("Name") != move_id or _canonical_row_sha256(move) != row_sha256:
+            _diag(items, "moves", move_id, "document", "source.mismatch",
+                  "Move differs from the approved Batch 17 row.")
+        presentation = indexes["move_presentations"].get(move_id.casefold())
+        if presentation is None or presentation.get("Name") != move_id or presentation.get("DisplayName") != display_name:
+            _diag(items, "move_presentations", move_id, "DisplayName", "text.mismatch",
+                  "Approved Batch 17 presentation is missing or renamed.")
+        description = presentation.get("ShortDescription") if presentation else None
+        if not isinstance(description, str) or hashlib.sha256(description.encode("utf-8")).hexdigest() != description_sha256:
+            _diag(items, "move_presentations", move_id, "ShortDescription", "text.mismatch",
+                  "Pinned USUM description bytes differ.")
+
+
 def _validate_single_battle_exclusions(
     items: list[Diagnostic], indexes: Mapping[str, Mapping[str, dict[str, Any]]],
     learnsets: list[dict[str, Any]],
@@ -2696,6 +2789,8 @@ def validate_documents(
     _validate_dex_part2_spread_secondary(items, indexes)
     _validate_dex_part2_descriptor_reuse(items, indexes)
     _validate_dex_part2_existing_shapes(items, indexes)
+    _validate_dex_part2_target_effects(items, indexes)
+    _validate_dex_part2_focus_energy(items, indexes)
     _validate_single_battle_exclusions(items, indexes, _rows_no_diag(docs.get("move_learnsets")))
     _validate_item_presentations(
         items,

@@ -13,7 +13,7 @@ from pathlib import Path
 BATTLE_SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BATTLE_SOURCE))
 import battle_source_validation as validation  # noqa: E402
-from source_history import before_discharge_correction  # noqa: E402
+from source_history import before_discharge_correction, before_row  # noqa: E402
 
 
 class DexPart2EvasionSpreadStatStagesTests(unittest.TestCase):
@@ -49,7 +49,7 @@ class DexPart2EvasionSpreadStatStagesTests(unittest.TestCase):
     def test_exact_facts_text_retained_inputs_and_gap(self):
         result = self.validate()
         self.assertTrue(result.is_valid, result.diagnostics)
-        self.assertEqual((305, 303, 41), tuple(result.counts[family] for family in
+        self.assertEqual((314, 312, 42), tuple(result.counts[family] for family in
                          ("moves", "move_presentations", "conditions")))
         self.assertEqual(("moves", "move_presentations"), result.import_families)
         self.assertEqual(result.import_families,
@@ -90,8 +90,10 @@ class DexPart2EvasionSpreadStatStagesTests(unittest.TestCase):
             self.assertEqual(self.provenance["result_source_sha256"][family],
                              hashlib.sha256(batch7_result).hexdigest().upper())
         for family in ("move_learnsets", "single_battle_move_exclusions", "conditions"):
+            # Batch 17 appended Condition.FocusEnergy after this batch.
             self.assertEqual(self.provenance["retained_baseline_sha256"][family],
-                             hashlib.sha256(self.raw[family]).hexdigest().upper())
+                             hashlib.sha256(before_row(self.raw[family], "Condition.FocusEnergy"))
+                             .hexdigest().upper())
         self.assertEqual([{"Name": "Move.AllySwitch",
                            "Reason": validation.ALLY_SWITCH_EXCLUSION_REASON}],
                          self.documents["single_battle_move_exclusions"])
@@ -106,7 +108,7 @@ class DexPart2EvasionSpreadStatStagesTests(unittest.TestCase):
         defined = {row["Name"] for row in self.documents["moves"]}
         excluded = {row["Name"] for row in self.documents["single_battle_move_exclusions"]}
         self.assertTrue(ids <= in_range)
-        self.assertEqual((100, 403, 268, 135, 134, 158),
+        self.assertEqual((100, 403, 275, 128, 127, 149),
                          (len(dex_ids), len(in_range), len(in_range & defined),
                           len(in_range - defined), len(in_range - defined - excluded),
                           len(all_refs - defined)))

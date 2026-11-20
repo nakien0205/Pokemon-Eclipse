@@ -27,6 +27,15 @@ namespace BattleEffectExecutorPrivate
 		return Id;
 	}
 
+	/** Focus Energy's volatile: the holder's critical stage is two higher (Gen VII). */
+	FConditionId GetFocusEnergyConditionIdForCritical()
+	{
+		FConditionId Id;
+		const bool bValid = FConditionId::TryCreate(FName(TEXT("Condition.FocusEnergy")), Id);
+		check(bValid);
+		return Id;
+	}
+
 	bool FStateExecutionContext::TryResolveMoveUserHitQualifiers(
 		const FBattleMoveDefinition& Move,
 		FBattleMoveUserHitQualifiers& OutQualifiers) const
@@ -354,6 +363,9 @@ namespace BattleEffectExecutorPrivate
 			// starts one stage higher (1/8).
 			OutInput.BaseStage =
 				EnumHasAllFlags(Move.Flags, EBattleMoveFlags::HighCriticalRatio) ? 2 : 1;
+			const FBattleBattlerState* User = FindBattler(Request.UserBattlerId);
+			OutInput.StageModifier = (User != nullptr
+				&& HasVolatile(*User, GetFocusEnergyConditionIdForCritical())) ? 2 : 0;
 		}
 		return true;
 	}

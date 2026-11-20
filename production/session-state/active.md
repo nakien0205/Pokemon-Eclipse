@@ -63,7 +63,11 @@ Keep this file a short checkpoint (~3 KB). Move finished detail to
   moves: recoil, drain, trapping, Detect, self boosts, two-turn, spread) were
   accepted the same day on the automated checks, as was Batch 15 (26 data-only
   moves: Fang moves, self drops, spread, airborne reach, Giga Impact, Whirlwind,
-  status stat moves); 158 learnset moves remain undefined. Mechanics are proven by
+  status stat moves). Batch 16 (8 data-only target-effect moves: Petal
+  Blizzard, Block, Feint, Heal Pulse, Swagger, Flatter, Dragon Tail, Circle
+  Throw) was accepted 2026-11-20 on the automated checks, as was Batch 17
+  (Focus Energy, critical stage +2 volatile); 149 learnset moves remain
+  undefined, all needing engine work. Mechanics are proven by
   `PokemonSolarus.Battle.MoveBehavior.*`; owner PIE only for presentation.
   Continue from `production/session-state/handoff-battle-usum-moves.md`.
 

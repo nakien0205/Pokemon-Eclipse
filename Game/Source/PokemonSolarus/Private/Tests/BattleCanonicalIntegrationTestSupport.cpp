@@ -24,10 +24,10 @@ const FName RuntimeRowName(TEXT("InitialBattle"));
 const FName CatalogSnapshotName(TEXT("Catalog.InitialBattle"));
 constexpr int32 ExpectedSpecies = 153;
 constexpr int32 ExpectedNatures = 25;
-constexpr int32 ExpectedMoves = 305;
+constexpr int32 ExpectedMoves = 314;
 constexpr int32 ExpectedAbilities = 79;
 constexpr int32 ExpectedItems = 14;
-constexpr int32 ExpectedConditions = 41;
+constexpr int32 ExpectedConditions = 42;
 template <typename IdType> FString NumericIdText(const IdType &Id)
 {
 	return Id.IsValid() ? LexToString(Id.GetValue()) : TEXT("0");
@@ -351,10 +351,10 @@ bool TryLoadProductionFixture(FAutomationTestBase &Test, FCatalogFixture &OutFix
 	Tables = FBattleDataTableSet();
 	Test.TestEqual(TEXT("C11A production species count"), OutFixture.Catalog.GetSpeciesForms().Num(), 153);
 	Test.TestEqual(TEXT("C11A production nature count"), OutFixture.Catalog.GetNatures().Num(), 25);
-	Test.TestEqual(TEXT("C11A production move count"), OutFixture.Catalog.GetMoves().Num(), 305);
+	Test.TestEqual(TEXT("C11A production move count"), OutFixture.Catalog.GetMoves().Num(), 314);
 	Test.TestEqual(TEXT("C11A production Ability count"), OutFixture.Catalog.GetAbilities().Num(), 79);
 	Test.TestEqual(TEXT("C11A production item count"), OutFixture.Catalog.GetItems().Num(), 14);
-	Test.TestEqual(TEXT("C11A production condition count"), OutFixture.Catalog.GetConditions().Num(), 41);
+	Test.TestEqual(TEXT("C11A production condition count"), OutFixture.Catalog.GetConditions().Num(), 42);
 	Test.TestEqual(TEXT("C11A runtime setup catalog reference"), OutFixture.ProductionSetup.GetCatalogReference().SnapshotId.GetName(), CatalogSnapshotName);
 	Test.TestEqual(TEXT("C11A runtime setup catalog schema"), OutFixture.ProductionSetup.GetCatalogReference().SchemaVersion, 1U);
 	return true;
@@ -1224,7 +1224,10 @@ bool ValidateCoverageManifest(FAutomationTestBase &Test, const FBattleDefinition
 		TEXT("Move.Hurricane"), TEXT("Move.GigaImpact"), TEXT("Move.Whirlpool"),
 		TEXT("Move.EerieImpulse"), TEXT("Move.PlayNice"), TEXT("Move.Tickle"),
 		TEXT("Move.HoneClaws"), TEXT("Move.QuiverDance"), TEXT("Move.WorkUp"),
-		TEXT("Move.ShellSmash"), TEXT("Move.Whirlwind")});
+		TEXT("Move.ShellSmash"), TEXT("Move.Whirlwind"),
+		TEXT("Move.PetalBlizzard"), TEXT("Move.Block"), TEXT("Move.Feint"),
+		TEXT("Move.HealPulse"), TEXT("Move.Swagger"), TEXT("Move.Flatter"),
+		TEXT("Move.DragonTail"), TEXT("Move.CircleThrow"), TEXT("Move.FocusEnergy")});
 	const TArray<FName> Abilities = Names({
 		TEXT("Ability.Blaze"),
 		TEXT("Ability.Overgrow"),
@@ -1311,7 +1314,7 @@ bool ValidateCoverageManifest(FAutomationTestBase &Test, const FBattleDefinition
 											TEXT("Condition.Confusion"),	TEXT("Condition.Disable"),		 TEXT("Condition.ElectricTerrain"),
 											TEXT("Condition.Encore"),		TEXT("Condition.Flinch"),		 TEXT("Condition.FlySemiInvulnerable"),
 											TEXT("Condition.Freeze"),		TEXT("Condition.GrassyTerrain"), TEXT("Condition.LeechSeed"),
-											TEXT("Condition.LightScreen"),	TEXT("Condition.MagicRoom"),	 TEXT("Condition.Mist"), TEXT("Condition.Minimize"),
+											TEXT("Condition.LightScreen"),	TEXT("Condition.MagicRoom"),	 TEXT("Condition.Mist"), TEXT("Condition.Minimize"), TEXT("Condition.FocusEnergy"),
 											TEXT("Condition.MistyTerrain"), TEXT("Condition.Paralysis"),	 TEXT("Condition.PartialTrap"),
 											TEXT("Condition.Poison"),		TEXT("Condition.Protect"),		 TEXT("Condition.PsychicTerrain"),
 											TEXT("Condition.Rain"),			TEXT("Condition.Recharge"),		 TEXT("Condition.Reflect"),
@@ -1464,7 +1467,7 @@ bool ValidateCoverageManifest(FAutomationTestBase &Test, const FBattleDefinition
 	bValid &= ValidateDefinitionSet(Test, TEXT("Ability"), Catalog.GetAbilities(), Abilities, [](const FBattleAbilityDefinition &Value) { return Value.Id.GetDefinitionId().GetName(); });
 	bValid &= ValidateDefinitionSet(Test, TEXT("Item"), Catalog.GetItems(), Items, [](const FBattleItemDefinition &Value) { return Value.Id.GetDefinitionId().GetName(); });
 	bValid &= ValidateDefinitionSet(Test, TEXT("Condition"), Catalog.GetConditions(), Conditions, [](const FBattleConditionDefinition &Value) { return Value.Id.GetDefinitionId().GetName(); });
-	bValid &= Test.TestEqual(TEXT("Coverage manifest maps every catalog definition ID once"), Coverage.Num(), 617);
+	bValid &= Test.TestEqual(TEXT("Coverage manifest maps every catalog definition ID once"), Coverage.Num(), 627);
 	for (const TCHAR* NewMove : {TEXT("Move.Meditate"), TEXT("Move.Barrier"), TEXT("Move.RockPolish"),
 		TEXT("Move.Kinesis"), TEXT("Move.Smokescreen"), TEXT("Move.FakeTears"),
 		TEXT("Move.DoubleTeam"), TEXT("Move.Growl"), TEXT("Move.SweetScent"),

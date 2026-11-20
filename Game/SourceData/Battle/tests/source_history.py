@@ -28,3 +28,15 @@ def before_discharge_correction(raw: bytes) -> bytes:
     row = row.replace(b'"TargetClass": "FixedSpreadSet"', b'"TargetClass": "SelectedOpponent"', 1)
     row = row.replace(b'"Target": "AllResolvedTargets"', b'"Target": "ResolvedTarget"')
     return raw[:start] + row + raw[end:]
+
+
+def before_row(raw: bytes, name: str) -> bytes:
+    """Return source bytes as they were before a later batch appended the named row.
+
+    Later batches only append rows, so an earlier batch's result ends where that row begins.
+    Bytes without the row are returned unchanged.
+    """
+    start = raw.find(b'  {' + bytes([10]) + b'    "Name": "' + name.encode("utf-8") + b'"')
+    if start < 0:
+        return raw
+    return raw[:start - 2] + bytes([10]) + b"]" + bytes([10])

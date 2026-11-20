@@ -686,10 +686,10 @@ bool FBattleRuntimeProductionCatalogEquivalenceTest::RunTest(const FString& Para
 
 	TestTrue(TEXT("The imported catalog is valid"), Catalog.IsValid());
 	TestEqual(TEXT("The approved catalog has 153 species"), Catalog.GetSpeciesForms().Num(), 153);
-	TestEqual(TEXT("The approved catalog has 305 moves"), Catalog.GetMoves().Num(), 305);
+	TestEqual(TEXT("The approved catalog has 314 moves"), Catalog.GetMoves().Num(), 314);
 	TestEqual(TEXT("The approved catalog has twenty-five natures"), Catalog.GetNatures().Num(), 25);
 	TestEqual(TEXT("The approved catalog has fourteen items"), Catalog.GetItems().Num(), 14);
-	TestEqual(TEXT("The approved catalog has forty-one conditions"), Catalog.GetConditions().Num(), 41);
+	TestEqual(TEXT("The approved catalog has forty-two conditions"), Catalog.GetConditions().Num(), 42);
 	TestAbilities(*this, Catalog);
 	TestSpecies(*this, Catalog, TEXT("Species.Charizard"),
 		EPokemonType::Fire, EPokemonType::Flying, {78, 84, 78, 109, 85, 100},
