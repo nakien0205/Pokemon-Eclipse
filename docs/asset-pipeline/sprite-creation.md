@@ -296,10 +296,7 @@ Walk and run playback speed is set by stride distance on the Blueprint; see
 
 ## Existing characters
 
-The MC follows this pipeline. The owner asked for hand-pixel redraws of the
-office worker and the professor on 2026-11-20; their definitions are
-`Game/Tools/Characters/OfficeWorker/handpixel/author_worker_sprites.py` and
-`Game/Tools/Characters/Professor/handpixel/author_professor_sprites.py`. Until
-those redraws are imported, the game still uses their earlier 64x64 generated
-sprites; tooling notes for those are in `Game/Tools/Characters/OfficeWorker/`
-and `Game/Tools/Characters/Professor/`.
+The MC follows this pipeline. Hand-pixel redraws of the office worker and
+the professor were tried and scrapped by the owner (2026-12-08); the game uses
+their earlier 64x64 generated sprites, with tooling notes in
+`Game/Tools/Characters/OfficeWorker/` and `Game/Tools/Characters/Professor/`.

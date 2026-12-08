@@ -11,8 +11,6 @@ this list current when adding or removing a character folder.
 | `Player/` | Legacy trainer art replacement and rollback tools (Quiet Stargazer, undone 2026-10-11) | Historical |
 | `SpritePipeline/` | Shared hand-pixel tooling for every character: definition contract, checker, exporter, reference measuring | Active |
 | `Player/handpixel/` | Hand-pixel MC (`BP_MC`): sprite authoring, import, swap | Accepted 2026-11-13 |
-| `OfficeWorker/handpixel/` | Hand-pixel worker redraw: definition file | Front idle awaiting owner approval |
-| `Professor/handpixel/` | Hand-pixel Professor redraw: definition file | Front idle awaiting owner approval |
 
 Hand-pixel characters keep their definition file and generated output in
 their folder here. Concept and reference images live outside the repo under
