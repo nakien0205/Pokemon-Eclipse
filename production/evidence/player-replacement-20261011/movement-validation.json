@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"returnValue\":\"{\\\"status\\\": \\\"PASS\\\", \\\"scope\\\": \\\"non-PIE asset and graph validation\\\", \\\"checks\\\": [\\\"Blueprint compiles with warnings treated as errors\\\", \\\"No grid state, grid function, direct-key events, or teleport movement remains\\\", \\\"IA_Move Triggered and ActionValue feed the ground-input function\\\", \\\"Correct world-axis conversion and unit-length diagonal clamp are connected\\\", \\\"Keyboard and gamepad mappings share the new movement/run actions with correct modifiers\\\", \\\"Blueprint and placed player have valid tuning and preserve paper-facing rotation\\\", \\\"CharacterMovement enabled on Blueprint and placed player with expected settings\\\", \\\"New player editor preview, capsule-base foot alignment, and preserved sprite scale/rotation\\\"], \\\"graph_count\\\": 17, \\\"node_count\\\": 225, \\\"owner_PIE\\\": \\\"NOT RUN - required\\\"}\"}"
+    }
+  ]
+}

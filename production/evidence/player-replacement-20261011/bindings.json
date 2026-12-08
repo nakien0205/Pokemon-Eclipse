@@ -1,0 +1,44 @@
+{
+  "blueprint": "/Game/Art/trainer/idle/BP_Trainer.BP_Trainer",
+  "player": "/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.BP_Trainer_C_1",
+  "values": {
+    "IdleDownFlipbook": {
+      "refPath": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Front_Idle.FB_Player_Front_Idle"
+    },
+    "IdleUpFlipbook": {
+      "refPath": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Back_Idle.FB_Player_Back_Idle"
+    },
+    "IdleSideFlipbook": {
+      "refPath": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Left_Idle.FB_Player_Left_Idle"
+    },
+    "WalkDownFlipbook": {
+      "refPath": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Front_Walk.FB_Player_Front_Walk"
+    },
+    "WalkUpFlipbook": {
+      "refPath": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Back_Walk.FB_Player_Back_Walk"
+    },
+    "WalkSideFlipbook": {
+      "refPath": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Left_Walk.FB_Player_Left_Walk"
+    },
+    "RunDownFlipbook": {
+      "refPath": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Front_Run.FB_Player_Front_Run"
+    },
+    "RunUpFlipbook": {
+      "refPath": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Back_Run.FB_Player_Back_Run"
+    },
+    "RunSideFlipbook": {
+      "refPath": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Left_Run.FB_Player_Left_Run"
+    },
+    "WalkStrideDistance": 51.2,
+    "RunStrideDistance": 76.8
+  },
+  "sprite_location": {
+    "x": 0,
+    "y": 0,
+    "z": -88
+  },
+  "preview": {
+    "refPath": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Front_Idle.FB_Player_Front_Idle"
+  },
+  "preserved": "movement Graphs, inputs, capsule, actor transform, camera"
+}

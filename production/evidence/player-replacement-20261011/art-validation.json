@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "checks": [
+    "All nine source PNG hashes unchanged",
+    "51 saved clean Paper2D assets; native cells, foot pivot and crisp texture settings",
+    "Three idle poses, three four-frame walks and three six-frame runs match source timing",
+    "Blueprint defaults and placed player use all nine new flipbook slots",
+    "Real front preview in Blueprint and level; feet at capsule base; capsule and orientation preserved",
+    "All 473 actor identities, labels, classes and transforms preserved",
+    "41 obsolete overworld art packages and 19 old PNGs removed"
+  ],
+  "PIE": "NOT RUN; owner acceptance required"
+}

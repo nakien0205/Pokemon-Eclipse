@@ -1,0 +1,141 @@
+{
+  "assets": [
+    "/Game/Art/Characters/Player/Textures/T_Player_Front_Idle.T_Player_Front_Idle",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Front_Idle_00.S_Player_Front_Idle_00",
+    "/Game/Art/Characters/Player/Flipbooks/FB_Player_Front_Idle.FB_Player_Front_Idle",
+    "/Game/Art/Characters/Player/Textures/T_Player_Front_Walk.T_Player_Front_Walk",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Front_Walk_00.S_Player_Front_Walk_00",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Front_Walk_01.S_Player_Front_Walk_01",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Front_Walk_02.S_Player_Front_Walk_02",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Front_Walk_03.S_Player_Front_Walk_03",
+    "/Game/Art/Characters/Player/Flipbooks/FB_Player_Front_Walk.FB_Player_Front_Walk",
+    "/Game/Art/Characters/Player/Textures/T_Player_Front_Run.T_Player_Front_Run",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Front_Run_00.S_Player_Front_Run_00",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Front_Run_01.S_Player_Front_Run_01",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Front_Run_02.S_Player_Front_Run_02",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Front_Run_03.S_Player_Front_Run_03",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Front_Run_04.S_Player_Front_Run_04",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Front_Run_05.S_Player_Front_Run_05",
+    "/Game/Art/Characters/Player/Flipbooks/FB_Player_Front_Run.FB_Player_Front_Run",
+    "/Game/Art/Characters/Player/Textures/T_Player_Back_Idle.T_Player_Back_Idle",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Back_Idle_00.S_Player_Back_Idle_00",
+    "/Game/Art/Characters/Player/Flipbooks/FB_Player_Back_Idle.FB_Player_Back_Idle",
+    "/Game/Art/Characters/Player/Textures/T_Player_Back_Walk.T_Player_Back_Walk",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Back_Walk_00.S_Player_Back_Walk_00",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Back_Walk_01.S_Player_Back_Walk_01",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Back_Walk_02.S_Player_Back_Walk_02",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Back_Walk_03.S_Player_Back_Walk_03",
+    "/Game/Art/Characters/Player/Flipbooks/FB_Player_Back_Walk.FB_Player_Back_Walk",
+    "/Game/Art/Characters/Player/Textures/T_Player_Back_Run.T_Player_Back_Run",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Back_Run_00.S_Player_Back_Run_00",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Back_Run_01.S_Player_Back_Run_01",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Back_Run_02.S_Player_Back_Run_02",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Back_Run_03.S_Player_Back_Run_03",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Back_Run_04.S_Player_Back_Run_04",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Back_Run_05.S_Player_Back_Run_05",
+    "/Game/Art/Characters/Player/Flipbooks/FB_Player_Back_Run.FB_Player_Back_Run",
+    "/Game/Art/Characters/Player/Textures/T_Player_Left_Idle.T_Player_Left_Idle",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Left_Idle_00.S_Player_Left_Idle_00",
+    "/Game/Art/Characters/Player/Flipbooks/FB_Player_Left_Idle.FB_Player_Left_Idle",
+    "/Game/Art/Characters/Player/Textures/T_Player_Left_Walk.T_Player_Left_Walk",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Left_Walk_00.S_Player_Left_Walk_00",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Left_Walk_01.S_Player_Left_Walk_01",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Left_Walk_02.S_Player_Left_Walk_02",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Left_Walk_03.S_Player_Left_Walk_03",
+    "/Game/Art/Characters/Player/Flipbooks/FB_Player_Left_Walk.FB_Player_Left_Walk",
+    "/Game/Art/Characters/Player/Textures/T_Player_Left_Run.T_Player_Left_Run",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Left_Run_00.S_Player_Left_Run_00",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Left_Run_01.S_Player_Left_Run_01",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Left_Run_02.S_Player_Left_Run_02",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Left_Run_03.S_Player_Left_Run_03",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Left_Run_04.S_Player_Left_Run_04",
+    "/Game/Art/Characters/Player/Sprites/S_Player_Left_Run_05.S_Player_Left_Run_05",
+    "/Game/Art/Characters/Player/Flipbooks/FB_Player_Left_Run.FB_Player_Left_Run"
+  ],
+  "clips": [
+    {
+      "view": "Front",
+      "action": "Idle",
+      "path": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Front_Idle.FB_Player_Front_Idle",
+      "frames": 1,
+      "fps": 1.0,
+      "duration": 1.0
+    },
+    {
+      "view": "Front",
+      "action": "Walk",
+      "path": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Front_Walk.FB_Player_Front_Walk",
+      "frames": 4,
+      "fps": 6.25,
+      "duration": 0.64
+    },
+    {
+      "view": "Front",
+      "action": "Run",
+      "path": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Front_Run.FB_Player_Front_Run",
+      "frames": 6,
+      "fps": 12.5,
+      "duration": 0.48
+    },
+    {
+      "view": "Back",
+      "action": "Idle",
+      "path": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Back_Idle.FB_Player_Back_Idle",
+      "frames": 1,
+      "fps": 1.0,
+      "duration": 1.0
+    },
+    {
+      "view": "Back",
+      "action": "Walk",
+      "path": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Back_Walk.FB_Player_Back_Walk",
+      "frames": 4,
+      "fps": 6.25,
+      "duration": 0.64
+    },
+    {
+      "view": "Back",
+      "action": "Run",
+      "path": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Back_Run.FB_Player_Back_Run",
+      "frames": 6,
+      "fps": 12.5,
+      "duration": 0.48
+    },
+    {
+      "view": "Left",
+      "action": "Idle",
+      "path": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Left_Idle.FB_Player_Left_Idle",
+      "frames": 1,
+      "fps": 1.0,
+      "duration": 1.0
+    },
+    {
+      "view": "Left",
+      "action": "Walk",
+      "path": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Left_Walk.FB_Player_Left_Walk",
+      "frames": 4,
+      "fps": 6.25,
+      "duration": 0.64
+    },
+    {
+      "view": "Left",
+      "action": "Run",
+      "path": "/Game/Art/Characters/Player/Flipbooks/FB_Player_Left_Run.FB_Player_Left_Run",
+      "frames": 6,
+      "fps": 12.5,
+      "duration": 0.48
+    }
+  ],
+  "source_hashes": {
+    "C:\\Users\\phong\\Downloads\\Solaris\\characters\\player\\Player_Front_64x64_v3.png": "e373d04d9228c887d4ca189b61b2d87d5dbe770f1245dc8deef3a01a34a24e04",
+    "C:\\Users\\phong\\Downloads\\Solaris\\characters\\player\\animations\\locomotion-v1\\sheets\\Player_Front_Walk_64x64.png": "48813d706e14b6bc47a4647cb8d18b4a22239d7c06b74564315afc7bc073052e",
+    "C:\\Users\\phong\\Downloads\\Solaris\\characters\\player\\animations\\locomotion-v1\\sheets\\Player_Front_Run_64x64.png": "8eee11fb8ae070d134d2584dafebfa7eb9d6cc304c62427b47beeba84fa94d3f",
+    "C:\\Users\\phong\\Downloads\\Solaris\\characters\\player\\Player_Back_64x64_v1.png": "9ba5fc584d31aa13bf71b9ecf7cf5ba00e80950834bc75f719fa021ccc1f5a41",
+    "C:\\Users\\phong\\Downloads\\Solaris\\characters\\player\\animations\\locomotion-v1\\sheets\\Player_Back_Walk_64x64.png": "b7564c45a50625351b4033d7e9987cdf13fa23602ca4dd380efcb630f4c9e49c",
+    "C:\\Users\\phong\\Downloads\\Solaris\\characters\\player\\animations\\locomotion-v1\\sheets\\Player_Back_Run_64x64.png": "11a6cb7eda11da4efc476f3edb15a4b726d6f9c5b18ebae3acc8236e395d260b",
+    "C:\\Users\\phong\\Downloads\\Solaris\\characters\\player\\Player_Left_64x64_v1.png": "8dc9d5beca95303e8c3f0bf8cc85bd078158e9df2b2792cd87bce40609864c3a",
+    "C:\\Users\\phong\\Downloads\\Solaris\\characters\\player\\animations\\locomotion-v1\\sheets\\Player_Left_Walk_64x64.png": "a64e9df61f43d7b39f1ed2889c13b6fb8c5154539103f3caf79419ef6ea38b0c",
+    "C:\\Users\\phong\\Downloads\\Solaris\\characters\\player\\animations\\locomotion-v1\\sheets\\Player_Left_Run_64x64.png": "fb2a1849f93e905bcdcaa00c84fee3a1934e90599370eb42ecb56fef3437ec72"
+  },
+  "pixels_per_unit": 0.048993875765529306
+}
