@@ -1,0 +1,16 @@
+(fn RestoreNeutral ()
+  (if (not (NPC|GetConversationActive :self (Variables|Default|GetNPCDialogue)))
+    (Utilities|Time|ClearTimerbyFunctionName :Object self :FunctionName "PlayNextIdle")
+    (CallFunction|StopWhistleNotes)
+    (bind npc (Variables|Default|GetNPCDialogue))
+    (bind facing (NPC|GetFacingIndex :self npc))
+    (bind neutral (NPC|GetNeutralFlipbooks :self npc))
+    (if (Utilities|Array|IsValidIndex :TargetArray neutral :IndexToTest facing)
+      (bind sprite (Variables|Default|GetProfessorSprite))
+      (Components|Flipbook|Stop :self sprite)
+      (Sprite|SetFlipbook :self sprite :NewFlipbook
+        (Utilities|Array|Get(acopy) :Array neutral :"Dimension 1" facing))
+      (Components|Flipbook|SetLooping :self sprite :bNewLooping false)
+      (if (!= facing 1)
+        (Utilities|Time|SetTimerbyFunctionName :Object self :FunctionName "PlayNextIdle"
+          :Time (Math|Float|Max(Float) 0.1 (Variables|IdleAnimation|GetIdlePauseSeconds)) :bLooping false)))))

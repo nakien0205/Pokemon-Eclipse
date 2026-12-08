@@ -1,0 +1,38 @@
+{
+  "BP_Professor_NPC": {
+    "ProfessorWhistleNotes": [
+      "Utilities|Casting|CastToBP_ProfessorWhistleNotes",
+      "Utilities|Casting|CastToBP_ProfessorWhistleNotesClass",
+      "Class|BPProfessorWhistleNotes|PlayNotes",
+      "Class|BPProfessorWhistleNotes|StopNotes",
+      "Class|BPProfessorWhistleNotes|GetNotesSprite",
+      "Class|BPProfessorWhistleNotes|SetNotesSprite",
+      "Class|BPProfessorWhistleNotes|GetDefaultSceneRoot",
+      "Class|BPProfessorWhistleNotes|SetDefaultSceneRoot",
+      "Class|BPProfessorWhistleNotes|GetNotesbyFacing",
+      "Class|BPProfessorWhistleNotes|SetNotesbyFacing",
+      "Class|BPProfessorWhistleNotes|GetAuthoredNotesScale",
+      "Class|BPProfessorWhistleNotes|SetAuthoredNotesScale"
+    ],
+    "Professor_NPC": [
+      "Utilities|Casting|CastToBP_Professor_NPC",
+      "Utilities|Casting|CastToBP_Professor_NPCClass"
+    ],
+    "SetPlaybackPositioninFrames": [
+      "Components|Flipbook|SetPlaybackPositioninFrames"
+    ]
+  },
+  "BP_ProfessorWhistleNotes": {
+    "ProfessorWhistleNotes": [
+      "Utilities|Casting|CastToBP_ProfessorWhistleNotes",
+      "Utilities|Casting|CastToBP_ProfessorWhistleNotesClass"
+    ],
+    "Professor_NPC": [
+      "Utilities|Casting|CastToBP_Professor_NPC",
+      "Utilities|Casting|CastToBP_Professor_NPCClass"
+    ],
+    "SetPlaybackPositioninFrames": [
+      "Components|Flipbook|SetPlaybackPositioninFrames"
+    ]
+  }
+}

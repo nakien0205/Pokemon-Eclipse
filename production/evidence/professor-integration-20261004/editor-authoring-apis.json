@@ -1,0 +1,51 @@
+{
+  "create_blueprint_tool": "Creates a new Blueprint asset in the project.\n\n        Args:\n            folder_path: The path to the folder that will contain the asset.\n            asset_name: The name of the asset in the folder.\n            asset_type: The specific kind of Blueprint to make.\n\n        Returns:\n            The Blueprint that was created.\n        ",
+  "blueprint_editor_methods": [
+    "compile_blueprint",
+    "create_blueprint_asset_with_parent",
+    "get_blueprint_asset",
+    "get_blueprint_for_class",
+    "get_blueprint_parent_class",
+    "get_blueprint_variable_category",
+    "get_blueprint_variable_replication",
+    "refresh_all_open_blueprint_editors",
+    "refresh_open_editors_for_blueprint",
+    "reparent_blueprint",
+    "set_blueprint_variable_category",
+    "set_blueprint_variable_expose_on_spawn",
+    "set_blueprint_variable_expose_to_cinematics",
+    "set_blueprint_variable_instance_editable",
+    "set_blueprint_variable_replication"
+  ],
+  "editor_level_methods": [
+    "convert_actors",
+    "replace_mesh_components_materials",
+    "replace_mesh_components_materials_on_actors",
+    "replace_mesh_components_meshes",
+    "replace_mesh_components_meshes_on_actors",
+    "replace_selected_actors"
+  ],
+  "subobject_methods": [
+    "k2_gather_subobject_data_for_blueprint"
+  ],
+  "actor_subsystem_methods": [
+    "convert_actors"
+  ],
+  "conversion_doc": "x.convert_actors(actors, actor_class, static_mesh_package_path) -> Array[Actor]\r\nReplace in the level all Actors provided with a new actor of type ActorClass. Destroy all Actors provided.\r\n\r\nArgs:\r\n    actors (Array[Actor]): List of Actors to replace.\r\n    actor_class (type(Class)): Class/Blueprint of the new actor that will be spawn.\r\n    static_mesh_package_path (str): If the list contains Brushes and it is requested to change them to StaticMesh, StaticMeshPackagePath is the package path to where the StaticMesh will be created. ie. /Game/MyFolder/\r\n\r\nReturns:\r\n    Array[Actor]:",
+  "sprite_methods": {
+    "set_playback_position_in_frames": "x.set_playback_position_in_frames(new_frame_position, fire_events) -> None\r\nJump to a position in the flipbook (expressed in frames). If bFireEvents is true, event functions will fire, otherwise they will not.\r\n\r\nArgs:\r\n    new_frame_position (int32): \r\n    fire_events (bool):",
+    "set_hidden_in_game": "x.set_hidden_in_game(new_hidden, propagate_to_children=False) -> None\r\nChanges the value of bHiddenInGame, if false this will disable Visibility during gameplay\r\n\r\nArgs:\r\n    new_hidden (bool): \r\n    propagate_to_children (bool):"
+  },
+  "professor": {
+    "path": "/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.Character_1",
+    "label": "Proffesor",
+    "transform": "<Struct 'Transform' (0x0000018969DDF660) {rotation: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}, translation: {x: 150.000000, y: -1660.000000, z: 368.000000}, scale3d: {x: 1.000000, y: 1.000000, z: 1.000000}}>",
+    "tags": [],
+    "folder": "None"
+  },
+  "worker_sprite": {
+    "location": "<Struct 'Vector' (0x00000189EA46E980) {x: 0.000000, y: 0.000000, z: -104.000000}>",
+    "rotation": "<Struct 'Rotator' (0x00000189EA46E998) {pitch: 0.000000, yaw: 90.000000, roll: -0.000000}>",
+    "scale": "<Struct 'Vector' (0x00000189EA46E9B0) {x: 3.200000, y: 3.200000, z: 3.200000}>"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "blueprints": [
+    "/Game/Blueprints/Overworld/NPCs/BP_ProfessorDialogueComponent.BP_ProfessorDialogueComponent",
+    "/Game/Blueprints/Overworld/NPCs/BP_ProfessorWhistleNotes.BP_ProfessorWhistleNotes",
+    "/Game/Blueprints/Overworld/NPCs/BP_Professor_NPC.BP_Professor_NPC"
+  ],
+  "shared_parent": "/Game/Blueprints/Overworld/Dialogue/BP_NPCDialogueComponent.BP_NPCDialogueComponent_C",
+  "messages": [
+    "Welcome to the world of Pok\u00e9mon! I am the Professor. Around here, curiosity is the first step of every great adventure.",
+    "Pok\u00e9mon live alongside us as friends and partners. Each one has its own personality, and there is always something new to discover.",
+    "Take your time exploring StartTown. Meet your neighbors, enjoy the sea breeze, and keep your eyes open. A new friend could be just around the corner!",
+    "As for me? Field research, of course! ...All right, perhaps one more quick look at my phone. Then it is back to science!"
+  ],
+  "component_refs": {
+    "professor_sprite": "/Game/Blueprints/Overworld/NPCs/BP_Professor_NPC.BP_Professor_NPC_C:ProfessorSprite_GEN_VARIABLE",
+    "notes_sprite": "/Game/Blueprints/Overworld/NPCs/BP_ProfessorWhistleNotes.BP_ProfessorWhistleNotes_C:NotesSprite_GEN_VARIABLE",
+    "notes_child": "/Game/Blueprints/Overworld/NPCs/BP_Professor_NPC.BP_Professor_NPC_C:WhistleNotes_GEN_VARIABLE",
+    "textbox_anchor": "/Game/Blueprints/Overworld/NPCs/BP_Professor_NPC.BP_Professor_NPC_C:TextboxAnchor_GEN_VARIABLE"
+  }
+}

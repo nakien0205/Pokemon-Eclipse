@@ -1,0 +1,34 @@
+[
+  {
+    "Path": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\Content\\Blueprints\\Overworld\\BP_OverworldCamera.uasset",
+    "Hash": "D97146273E20BA866433694A86A305074018033D7937764770A81C98DCF355E2"
+  },
+  {
+    "Path": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\Content\\Blueprints\\Overworld\\Dialogue\\BP_NPCDialogueComponent.uasset",
+    "Hash": "7DCE302173BF4D869E19A80920E1ABC9939EC26FCAF899189B49F3F4834CC043"
+  },
+  {
+    "Path": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\Content\\Blueprints\\Overworld\\Dialogue\\BP_PlayerConversationComponent.uasset",
+    "Hash": "FD139031FBD77AD79058560760F153B68B7B6D72649C62549C51161B9FE63DD7"
+  },
+  {
+    "Path": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\Content\\Blueprints\\Overworld\\Dialogue\\BP_TextboxDebugComponent.uasset",
+    "Hash": "B29514BA94C1C9442DED53854619E17BCE08A819AB96F245DDAB0217C3DC8A18"
+  },
+  {
+    "Path": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\Content\\Blueprints\\Overworld\\NPCs\\BP_Worker_NPC.uasset",
+    "Hash": "5D3170047ADE7D0FF281350F93A0988A38002CE1C337C2384C0430179BB4CC45"
+  },
+  {
+    "Path": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\Content\\Blueprints\\Overworld\\NPCs\\BP_WorkerDialogueComponent.uasset",
+    "Hash": "8E16688FB4AA1454BEEC912E15A8B213DB06FAA6A715AC58390024725E084615"
+  },
+  {
+    "Path": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\Content\\Art\\trainer\\idle\\BP_Trainer.uasset",
+    "Hash": "8311746AB06147BAEA8DCCDBB1491BC32BE2F332455D6D11A6682F4859B815AB"
+  },
+  {
+    "Path": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\Content\\UI\\Overworld\\Dialogue\\WBP_NPCDialogue.uasset",
+    "Hash": "1E2C3E463C662FAA6D00A0953EE518A3A1DCF7272ACCAD1E528C4DF7DC650A72"
+  }
+]

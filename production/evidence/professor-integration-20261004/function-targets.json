@@ -1,0 +1,119 @@
+{
+  "PlayNextIdle": {
+    "calls": [
+      {
+        "node": "/Game/Blueprints/Overworld/NPCs/BP_Professor_NPC.BP_Professor_NPC:PlayNextIdle.K2Node_CallFunction_93",
+        "type_id": "|RestoreNeutral",
+        "fields": {
+          "errorMsg": {
+            "type": "string",
+            "description": "Error/Warning description"
+          }
+        },
+        "self_pins": [
+          {
+            "type": "Self Object Reference",
+            "value": "",
+            "connections": []
+          }
+        ],
+        "properties": "{}"
+      }
+    ],
+    "dsl": "(fn PlayNextIdle ()\n  (bind _returnvalue 0)\n  (bind _returnvalue_1 1)\n  (bind _npcdialogue (Variables|Default|GetNPCDialogue))\n  (bind _facingindex (Class|BPNPCDialogueComponent|GetFacingIndex _npcdialogue))\n  (bind _nextidleindex (Variables|IdleState|GetNextIdleIndex))\n  (bind _returnvalue_2 (== _nextidleindex _returnvalue))\n  (bind _whistlebyfacing (Variables|IdleAnimation|GetWhistlebyFacing))\n  (bind _returnvalue_3 (== _nextidleindex _returnvalue_1))\n  (bind _scrollsmilebyfacing (Variables|IdleAnimation|GetScrollSmilebyFacing))\n  (bind _scrollohreallybyfacing (Variables|IdleAnimation|GetScrollOhReallybyFacing))\n  (bind _returnvalue_4 (select _returnvalue_3 _scrollsmilebyfacing _scrollohreallybyfacing))\n  (bind _returnvalue_5 (select _returnvalue_2 _whistlebyfacing _returnvalue_4))\n  (bind _output (Utilities|Array|Get(acopy) _returnvalue_5 _facingindex))\n  (bind _professorsprite (Variables|Default|GetProfessorSprite))\n  (if (and (not (Class|BPNPCDialogueComponent|GetConversationActive _npcdialogue)) (!= _facingindex 1))\n    (if (Utilities|Array|IsValidIndex _returnvalue_5 _facingindex)\n      (Utilities|IsValid _output\n        (:\"Is Valid\"\n          (CallFunction|StopWhistleNotes)\n          (Sprite|SetFlipbook _professorsprite _output)\n          (Components|Flipbook|SetLooping _professorsprite)\n          (Components|Flipbook|PlayFromStart _professorsprite)\n          (if (== _nextidleindex 0)\n            (CallFunction|PlayWhistleNotes))\n          (Variables|IdleState|SetNextIdleIndex (select (>= _nextidleindex 2) 0 (+ _nextidleindex 1))))\n        (:\"Is Not Valid\"\n          (Class|BPWorkerNPC|RestoreNeutral))))))\n"
+  },
+  "UpdateConversationIdle": {
+    "calls": [
+      {
+        "node": "/Game/Blueprints/Overworld/NPCs/BP_Professor_NPC.BP_Professor_NPC:UpdateConversationIdle.K2Node_FunctionEntry_0",
+        "type_id": "|UpdateConversationIdle",
+        "fields": {
+          "errorMsg": {
+            "type": "string",
+            "description": "Error/Warning description"
+          }
+        },
+        "self_pins": [],
+        "properties": "{}"
+      },
+      {
+        "node": "/Game/Blueprints/Overworld/NPCs/BP_Professor_NPC.BP_Professor_NPC:UpdateConversationIdle.K2Node_CallFunction_8",
+        "type_id": "|RestoreNeutral",
+        "fields": {
+          "errorMsg": {
+            "type": "string",
+            "description": "Error/Warning description"
+          }
+        },
+        "self_pins": [
+          {
+            "type": "Self Object Reference",
+            "value": "",
+            "connections": []
+          }
+        ],
+        "properties": "{}"
+      }
+    ],
+    "dsl": "(fn UpdateConversationIdle ()\n  (bind _npcdialogue (Variables|Default|GetNPCDialogue))\n  (bind _conversationactive (Class|BPNPCDialogueComponent|GetConversationActive _npcdialogue))\n  (if (Math|Boolean|NotEqual(Boolean) _conversationactive (Variables|IdleState|GetConversationWasActive))\n    (Variables|IdleState|SetConversationWasActive _conversationactive)\n    (if _conversationactive\n      (Utilities|Time|ClearTimerbyFunctionName self \"PlayNextIdle\")\n      (CallFunction|StopWhistleNotes)\n      (else\n        (Class|BPWorkerNPC|RestoreNeutral)))))\n"
+  },
+  "EventGraph": {
+    "calls": [
+      {
+        "node": "/Game/Blueprints/Overworld/NPCs/BP_Professor_NPC.BP_Professor_NPC:EventGraph.K2Node_CallFunction_8",
+        "type_id": "|RestoreNeutral",
+        "fields": {
+          "errorMsg": {
+            "type": "string",
+            "description": "Error/Warning description"
+          }
+        },
+        "self_pins": [
+          {
+            "type": "Self Object Reference",
+            "value": "",
+            "connections": []
+          }
+        ],
+        "properties": "{}"
+      },
+      {
+        "node": "/Game/Blueprints/Overworld/NPCs/BP_Professor_NPC.BP_Professor_NPC:EventGraph.K2Node_CallFunction_9",
+        "type_id": "|RestoreNeutral",
+        "fields": {
+          "errorMsg": {
+            "type": "string",
+            "description": "Error/Warning description"
+          }
+        },
+        "self_pins": [
+          {
+            "type": "Self Object Reference",
+            "value": "",
+            "connections": []
+          }
+        ],
+        "properties": "{}"
+      },
+      {
+        "node": "/Game/Blueprints/Overworld/NPCs/BP_Professor_NPC.BP_Professor_NPC:EventGraph.K2Node_CallFunction_10",
+        "type_id": "|UpdateConversationIdle",
+        "fields": {
+          "errorMsg": {
+            "type": "string",
+            "description": "Error/Warning description"
+          }
+        },
+        "self_pins": [
+          {
+            "type": "Self Object Reference",
+            "value": "",
+            "connections": []
+          }
+        ],
+        "properties": "{}"
+      }
+    ],
+    "dsl": "(event EventBeginPlay\n  (Variables|IdleState|SetNextIdleIndex 0)\n  (Variables|IdleState|SetConversationWasActive false)\n  (Class|BPNPCDialogueComponent|InitializeDialogueSprite (Variables|Default|GetNPCDialogue))\n  (Class|BPWorkerNPC|RestoreNeutral))\n\n(event OnFinishedPlaying(ProfessorSprite)\n  (Class|BPWorkerNPC|RestoreNeutral))\n\n(event Collision|EventActorBeginOverlap (OtherActor))\n\n(event EventTick (DeltaSeconds)\n  (Class|BPWorkerNPC|UpdateConversationIdle))\n"
+  }
+}
