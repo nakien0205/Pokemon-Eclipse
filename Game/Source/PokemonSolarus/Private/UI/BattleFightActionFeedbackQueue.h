@@ -10,6 +10,8 @@ struct FBattleFightActionHPAnimation
 	int32 TargetHP = 0;
 	int32 MaxHP = 0;
 	bool bPlayerTarget = false;
+	/** True when the battler lost HP, so the change may also play a hit reaction. */
+	bool bDamage = false;
 
 	[[nodiscard]] bool IsValid() const
 	{
@@ -18,11 +20,20 @@ struct FBattleFightActionHPAnimation
 	}
 };
 
+/** Identifies the authored move effect that may accompany a "used move" message. */
+struct FBattleFightActionMoveEffectCue
+{
+	FName MoveName;
+	EBattleSide AttackerSide = EBattleSide::Player;
+};
+
 /** One already-validated Fight feedback message and its synchronized HP changes. */
 struct FBattleFightActionFeedbackStep
 {
 	FText Message;
 	TArray<FBattleFightActionHPAnimation> HPAnimations;
+	/** Set only on the step announcing a used move. */
+	TOptional<FBattleFightActionMoveEffectCue> MoveEffect;
 
 	[[nodiscard]] bool IsValid() const
 	{
@@ -75,7 +86,19 @@ public:
 		return OutStep.IsValid();
 	}
 
+	/** Holds HP changes back until the current step's move effect has finished. */
+	void DeferHPAnimations(TArray<FBattleFightActionHPAnimation>&& Animations)
+	{
+		DeferredHPAnimations = MoveTemp(Animations);
+	}
+
+	[[nodiscard]] TArray<FBattleFightActionHPAnimation> TakeDeferredHPAnimations()
+	{
+		return MoveTemp(DeferredHPAnimations);
+	}
+
 private:
 	TArray<FBattleFightActionFeedbackStep> Steps;
+	TArray<FBattleFightActionHPAnimation> DeferredHPAnimations;
 	int32 NextStepIndex = 0;
 };

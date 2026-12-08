@@ -17,6 +17,7 @@ class FBattleCommandChildFlowTestFixture;
 class FBattleBagFlowWidgetTestFixture;
 class FBattlePokemonSwitchWidgetTestFixture;
 class FBattlePokemonSwitchRuntimeFlowTestFixture;
+class FBattleHUDMoveEffectTextBoxTestFixture;
 #endif
 class UBattleHUDWidget;
 class UBattleBagWidget;
@@ -178,9 +179,28 @@ public:
 		return BeginBattleFeedback(FeedbackText);
 	}
 	bool AcknowledgeBattleFeedback();
+	/** While locked, C/X cannot acknowledge the visible Battle message. */
+	void SetBattleFeedbackAcknowledgementLocked(bool bLocked)
+	{
+		bBattleFeedbackAcknowledgementLocked = bLocked;
+	}
+	bool IsBattleFeedbackAcknowledgementLocked() const
+	{
+		return bBattleFeedbackAcknowledgementLocked;
+	}
 	bool IsBattleFeedbackAcknowledgementPending() const
 	{
 		return bBattleFeedbackAcknowledgementPending;
+	}
+	/**
+	 * Hides the Battle text box (Border_BattleTextBox) while a move effect plays, keeping
+	 * its layout space, and restores its previous visibility afterwards. Runtime only:
+	 * the WBP Designer view is unchanged.
+	 */
+	void SetBattleTextBoxHiddenForMoveEffect(bool bHidden);
+	[[nodiscard]] bool IsBattleTextBoxHiddenForMoveEffect() const
+	{
+		return bBattleTextBoxHiddenForMoveEffect;
 	}
 	FBattleBagUseRequestedFromHUDNative& GetBagUseRequestedNativeDelegate()
 	{
@@ -331,8 +351,13 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UBattlePokemonTargetPickerWidget> PokemonTargetPicker = nullptr;
 
+	/** The Battle text box plate; hidden only while a move effect plays. */
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UWidget> Border_BattleTextBox = nullptr;
+
 private:
 #if WITH_DEV_AUTOMATION_TESTS
+	friend class FBattleHUDMoveEffectTextBoxTestFixture;
 	friend class FBattleHUDProductionLifecycleTestFixture;
 	friend class FBattlePresentationAdapterTestFixture;
 	friend class FBattleRuntimePresentationTestFixture;
@@ -401,6 +426,9 @@ private:
 	EBattleUICommand BattleInfoRestoreFocus = EBattleUICommand::Fight;
 	TOptional<EBattleUICommand> OpenChildFlowCommand;
 	bool bBattleFeedbackAcknowledgementPending = false;
+	bool bBattleFeedbackAcknowledgementLocked = false;
+	bool bBattleTextBoxHiddenForMoveEffect = false;
+	ESlateVisibility BattleTextBoxVisibilityBeforeMoveEffect = ESlateVisibility::Visible;
 	bool bPokemonTransitionLineActive = false;
 	bool bPokemonTransitionLineReadable = false;
 	uint64 PokemonTransitionLineSerial = 0;

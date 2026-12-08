@@ -611,6 +611,7 @@ bool ABattleGameMode::TryBuildFightActionFeedbackSteps(
 		Animation.TargetHP = After->CurrentHP;
 		Animation.MaxHP = After->MaxHP;
 		Animation.bPlayerTarget = bPlayer;
+		Animation.bDamage = After->CurrentHP < Before->CurrentHP;
 		return Animation.IsValid();
 	};
 	if (!AppendChangedBattler(DisplayedPlayerBattlerId, true)
@@ -621,6 +622,17 @@ bool ABattleGameMode::TryBuildFightActionFeedbackSteps(
 			OutError = TEXT("A Fight HP animation target is invalid.");
 		}
 		return false;
+	}
+	if (bMoveUsed && OutSteps.IsValidIndex(HPFeedbackStepIndex))
+	{
+		// The step carrying a used move's HP changes is its "used move" message.
+		FBattleFightActionMoveEffectCue& Cue =
+			OutSteps[HPFeedbackStepIndex].MoveEffect.Emplace();
+		Cue.MoveName = Action.Decision.GetMoveId().GetDefinitionId().GetName();
+		Cue.AttackerSide =
+			Action.Decision.GetActingBattlerId() == DisplayedPlayerBattlerId
+				? EBattleSide::Player
+				: EBattleSide::Opponent;
 	}
 	if (OutSteps.IsEmpty()
 		|| OutSteps.ContainsByPredicate(
@@ -660,27 +672,57 @@ bool ABattleGameMode::TryPresentNextFightActionFeedback(FString& OutError)
 		OutError = TEXT("The next Fight feedback step is invalid.");
 		return false;
 	}
-	for (const FBattleFightActionHPAnimation& Animation : Step.HPAnimations)
+	// A playable move effect holds the HP changes back until it has finished.
+	const bool bMoveEffectAvailable = Step.MoveEffect.IsSet()
+		&& FindFightMoveEffectPresenter(Step.MoveEffect.GetValue()) != nullptr;
+	if (!bMoveEffectAvailable
+		&& !TryApplyFightActionHPAnimations(*HUD, Step.HPAnimations, OutError))
+	{
+		return false;
+	}
+	if (!HUD->BeginBattleFeedback(Step.Message))
+	{
+		OutError = TEXT("The Battle HUD rejected the resolved Fight feedback.");
+		return false;
+	}
+	if (!bMoveEffectAvailable)
+	{
+		return true;
+	}
+	if (!TryBeginFightMoveEffect(Step.MoveEffect.GetValue()))
+	{
+		return TryApplyFightActionHPAnimations(*HUD, Step.HPAnimations, OutError);
+	}
+	PendingFightActionFeedback->DeferHPAnimations(MoveTemp(Step.HPAnimations));
+	HUD->SetBattleFeedbackAcknowledgementLocked(true);
+	return true;
+}
+
+bool ABattleGameMode::TryApplyFightActionHPAnimations(
+	UBattleHUDWidget& HUD,
+	const TConstArrayView<FBattleFightActionHPAnimation> Animations,
+	FString& OutError)
+{
+	for (const FBattleFightActionHPAnimation& Animation : Animations)
 	{
 		const bool bExpectedPanel = Animation.bPlayerTarget
 			? Animation.BattlerId == DisplayedPlayerBattlerId
 			: Animation.BattlerId == DisplayedOpponentBattlerId;
 		const bool bAnimated = bExpectedPanel
 			&& (Animation.bPlayerTarget
-				? HUD->AnimatePlayerHPTo(
+				? HUD.AnimatePlayerHPTo(
 					Animation.TargetHP, Animation.MaxHP, 0.25f)
-				: HUD->AnimateOpponentHPTo(
+				: HUD.AnimateOpponentHPTo(
 					Animation.TargetHP, Animation.MaxHP, 0.25f));
 		if (!bAnimated)
 		{
 			OutError = TEXT("The Battle HUD rejected a Fight HP animation target.");
 			return false;
 		}
-	}
-	if (!HUD->BeginBattleFeedback(Step.Message))
-	{
-		OutError = TEXT("The Battle HUD rejected the resolved Fight feedback.");
-		return false;
+		if (Animation.bDamage)
+		{
+			PlayFightActionHitReaction(Animation.bPlayerTarget);
+		}
 	}
 	return true;
 }

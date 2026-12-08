@@ -119,6 +119,19 @@ ordering for resolved Fight actions. Preliminary text such as Confusion checks
 does not animate HP; direct move damage begins with the move announcement, and
 Confusion self-hit damage begins with the self-hit announcement.
 
+### Move effects and hit reactions
+
+`BattleGameModeMoveEffect.cpp` plays an authored move effect on a "used move"
+step when the tagged `BattleMoveEffectPresenterActor` has a binding for that
+move and side; the presenter cuts through the binding's camera shots on its
+own timers. The step's HP changes wait until the effect ends, and C/X stays
+locked meanwhile. The Battle text box is hidden while the effect plays
+(`BattleHUDWidgetMoveEffect.cpp`) and returns with the message when it ends.
+Every HP loss then plays the tagged
+`BattlePokemonHitReactionActor` on the damaged side. Animations Off skips both.
+Implementations: `BattleMoveEffectPresenterActor.cpp`,
+`BattlePokemonHitReactionActor.cpp`.
+
 ### Local input and HUD ownership
 
 Start with:

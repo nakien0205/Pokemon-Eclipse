@@ -84,6 +84,20 @@ five validated text/checkpoint timing values under Project Settings -> Pokemon
 Solarus -> Battle Transition. Each active coordinator receives an immutable
 timing copy.
 
+### Move effects and hit reactions
+
+* `BattleMoveEffectPresenterActor.h`
+* `BattlePokemonHitReactionActor.h`
+
+`ABattleMoveEffectPresenterActor` is placed once in FoundationMap (tag
+`Battle.MoveEffect.Presenter`). Its per-instance `Effects` list binds a move
+name and attacker side to an effect camera, optional follow-up camera shots
+(each with a start time), the placed effect actors, and a duration. It shows
+and restarts those actors, switches the view through the shots, and reports
+when the effect ends. `ABattlePokemonHitReactionActor` (tag
+`Battle.HitReaction.Presenter`) flashes and shakes the damaged field Pokemon;
+flash colour, count, shake distance, swings, and duration are editable on it.
+
 ### Player controller and input
 
 * `BattlePlayerController.h`

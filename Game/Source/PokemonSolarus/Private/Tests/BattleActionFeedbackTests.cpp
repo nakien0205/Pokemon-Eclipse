@@ -724,6 +724,17 @@ bool FBattleActionFeedbackRealRuntimeTurnTest::RunTest(const FString& Parameters
 			&& FeedbackSteps[1].HPAnimations[0].BattlerId == PlayerBattlerId
 			&& FeedbackSteps[1].HPAnimations[0].TargetHP == AfterPlayer->CurrentHP
 			&& FeedbackSteps[1].HPAnimations[0].bPlayerTarget);
+	TestTrue(TEXT("Lost HP is marked as damage for the hit reaction"),
+		FeedbackSteps.IsValidIndex(1)
+			&& FeedbackSteps[1].HPAnimations.Num() == 1
+			&& FeedbackSteps[1].HPAnimations[0].bDamage);
+	TestFalse(TEXT("The Confusion announcement carries no move effect cue"),
+		FeedbackSteps.IsValidIndex(0) && FeedbackSteps[0].MoveEffect.IsSet());
+	TestTrue(TEXT("The move announcement carries the used move and attacker side"),
+		FeedbackSteps.IsValidIndex(1)
+			&& FeedbackSteps[1].MoveEffect.IsSet()
+			&& FeedbackSteps[1].MoveEffect->MoveName == FName(TEXT("Move.VineWhip"))
+			&& FeedbackSteps[1].MoveEffect->AttackerSide == EBattleSide::Opponent);
 
 	FBattleEvent CanceledEvent;
 	if (!TestTrue(TEXT("A public canceled Fight event is valid"),
@@ -798,6 +809,12 @@ bool FBattleActionFeedbackRealRuntimeTurnTest::RunTest(const FString& Parameters
 	TestTrue(TEXT("Self-hit damage animates with the self-hit announcement"),
 		FeedbackSteps.IsValidIndex(1)
 			&& FeedbackSteps[1].HPAnimations.Num() == 1);
+	TestFalse(TEXT("A move that was never used carries no move effect cue"),
+		FeedbackSteps.ContainsByPredicate(
+			[](const FBattleFightActionFeedbackStep& Step)
+			{
+				return Step.MoveEffect.IsSet();
+			}));
 
 	FBattleEvent ConfusionEndedEvent;
 	if (!TestTrue(TEXT("A public Confusion end event is valid"),

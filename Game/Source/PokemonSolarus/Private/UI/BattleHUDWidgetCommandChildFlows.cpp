@@ -300,7 +300,7 @@ void UBattleHUDWidget::SetPokemonTransitionHealthPanelVisible(
 
 bool UBattleHUDWidget::AcknowledgeBattleFeedback()
 {
-	if (!bBattleFeedbackAcknowledgementPending)
+	if (!bBattleFeedbackAcknowledgementPending || bBattleFeedbackAcknowledgementLocked)
 	{
 		return false;
 	}

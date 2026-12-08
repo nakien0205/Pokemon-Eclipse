@@ -276,6 +276,7 @@ void ABattleGameMode::ResetBattleRuntime()
 	bBattleTurnInProgress = false;
 	bAwaitingBagUseFeedback = false;
 	bAwaitingFightActionFeedback = false;
+	CancelFightMoveEffect();
 	bAwaitingPokemonSwitchFeedback = false;
 	bAwaitingInitialPokemonDeployment = false;
 	bInitialPokemonDeploymentComplete = false;

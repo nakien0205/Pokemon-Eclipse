@@ -33,6 +33,9 @@ class FBattleSnapshot;
 class FBattleEvent;
 struct FBattleLockedAction;
 struct FBattleFightActionFeedbackStep;
+struct FBattleFightActionHPAnimation;
+struct FBattleFightActionMoveEffectCue;
+class ABattleMoveEffectPresenterActor;
 class IBattleItemDisplayResolver;
 class UDataTable;
 class UBattleHUDWidget;
@@ -187,6 +190,17 @@ private:
 		TArray<FBattleFightActionFeedbackStep>& OutSteps,
 		FString& OutError) const;
 	[[nodiscard]] bool TryPresentNextFightActionFeedback(FString& OutError);
+	[[nodiscard]] bool TryApplyFightActionHPAnimations(
+		UBattleHUDWidget& HUD,
+		TConstArrayView<FBattleFightActionHPAnimation> Animations,
+		FString& OutError);
+	void PlayFightActionHitReaction(bool bPlayerTarget) const;
+	[[nodiscard]] ABattleMoveEffectPresenterActor* FindFightMoveEffectPresenter(
+		const FBattleFightActionMoveEffectCue& Cue) const;
+	[[nodiscard]] bool TryBeginFightMoveEffect(
+		const FBattleFightActionMoveEffectCue& Cue);
+	void HandleFightMoveEffectFinished();
+	void CancelFightMoveEffect();
 	[[nodiscard]] bool TryAppendAppliedSpecialEffectFeedback(
 		const FBattleLockedAction& Action,
 		const FBattleSnapshot& BeforeSnapshot,
@@ -296,6 +310,8 @@ private:
 	bool bBattleTurnInProgress = false;
 	bool bAwaitingBagUseFeedback = false;
 	bool bAwaitingFightActionFeedback = false;
+	bool bAwaitingFightMoveEffect = false;
+	TWeakObjectPtr<ABattleMoveEffectPresenterActor> ActiveFightMoveEffectPresenter;
 	bool bAwaitingPokemonSwitchFeedback = false;
 	bool bAwaitingInitialPokemonDeployment = false;
 	bool bInitialPokemonDeploymentComplete = false;
