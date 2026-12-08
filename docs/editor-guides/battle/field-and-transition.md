@@ -44,6 +44,29 @@ The closed ball uses `FB_PokeBallRotation`. It disappears at its impact anchor;
 `FB_PokemonReleaseBurst` then plays its three stages and the resolved incoming
 field sprite forms. The ball does not use an opening animation.
 
+## Move effects and hit reactions
+
+FoundationMap's Outliner folder `BattleMoveVFX` holds `BattleMoveEffectPresenter`
+and `BattleHitReaction`. On the presenter, each `Effects` entry names a move
+(`Move.Flamethrower`), the attacking side, the effect camera, optional
+`Follow Up Shots` (a camera and a start time each, cut to in turn), the placed
+effect actors, and a duration. The listed actors stay visible in the editor and are
+shown in game only while their effect plays. The Niagara systems read the
+`StartTime` and `LoopDuration` user parameters the presenter sets. HP changes
+for that message wait until the effect ends, and C/X is ignored meanwhile.
+The Battle text box (`Border_BattleTextBox` in `WBP_BattleHUD`) hides while
+the effect plays and returns with its message afterwards; the Designer view
+is unchanged.
+
+Each move's actors live in `BattleMoveVFX/<Move>`. Per-move cameras, actors,
+assets, and rebuild scripts are documented in
+`move-presentation/moves/<MoveName>.md` (for example `IceBeam.md`); find a
+move's file with `rg --files docs/editor-guides/battle/move-presentation/moves`.
+
+`BattleHitReaction` flashes and shakes any field Pokemon that loses HP. Edit its
+flash colour, flash count, shake distance, swings, and duration on the placed
+actor. Animations Off skips both move effects and hit reactions.
+
 ## Editing and validation
 
 Edit shared defaults in the relevant Blueprint; edit a FoundationMap instance

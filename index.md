@@ -54,6 +54,21 @@ For StartTown overworld work:
 
 Do not broadly scan `.uasset` or `.umap` files.
 
+## Battle move VFX
+
+- `Game/Content/VFX/Moves/<Move>/` — per-move Niagara systems, materials, and textures.
+- `Game/Tools/BattleVFX/<Move>/` — scripts that generate a move's source textures (IceBeam's
+  and VineWhip's also build the material, Niagara systems, and FoundationMap placement).
+- `Game/SourceAssets/Presentation/Battle/MoveVFX/<Move>/` — generated source textures.
+- `docs/editor-guides/battle/move-vfx-creation.md` — short entry page for move effects: shared
+  rules and where the details are.
+- `docs/editor-guides/battle/move-camera.md` — short entry page for single-battle move cameras:
+  shared rules and where the details are.
+- `docs/editor-guides/battle/move-presentation/` — the details: `moves/<MoveName>.md` (one
+  move's camera and VFX), `families/` (camera families, their VFX families, and every defined
+  move), `reference/` (USUM notes, effect rules, build pipeline, camera stage). Search with
+  `rg`; see its README.
+
 ## Pokemon sprite pipeline
 
 - `Game/SourceAssets/Pokemon/` — large sprite atlas/manifest tree.

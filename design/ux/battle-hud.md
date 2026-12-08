@@ -314,7 +314,8 @@ outside this pass and require separate decisions.
 | Hidden | Opponent exact HP |
 
 The command menu disappears while actions resolve. The battle text box and
-relevant health panels remain visible.
+relevant health panels remain visible, except that the text box hides while an
+authored move effect plays (owner decision, 2026-12-05).
 
 ### Deferred Required HUD Coverage
 
@@ -389,6 +390,7 @@ choice. Cancel-only HP and EXP animation completion remains unchanged.
 | Child selector | The command cluster hides. Move Selection uses the approved move-tile component inside an otherwise deferred selector arrangement; the separately designed Battle Bag, party, or target UI takes its place in the other child flows. |
 | Battle Info | The current selector freezes and stops accepting input. The read-only Battle Info view takes the foreground. |
 | Action resolution | The command cluster hides. Health panels and ordered Battle messages remain visible. |
+| Move effect playing | The text box hides while an authored move effect plays and returns with its message when the effect ends. Health panels stay visible. |
 | Faint or forced replacement | Commands remain hidden until replacement presentation and any required choice are ready. |
 | Story or tutorial interruption | Command input stops. The authored cinematic or tutorial presentation controls HUD visibility. |
 | Application loses focus | HUD presentation continues, but gameplay input is ignored until application focus returns. |
