@@ -106,6 +106,9 @@ wait for the user's result.
 
 - Never stage, unstage, commit, push, branch, reset, checkout, or alter Git
   history without explicit task-specific user instruction.
+- Commit and push only the final version of an asset or source file.
+  Superseded versions (`_v1`, `_v2`, `Before*` copies, `.blend1` autosaves)
+  stay local: list them in `.gitignore`, never commit them.
 - Preserve unrelated dirty and untracked work. Do not rewrite or delete user
   changes outside the approved task.
 - Claude hooks (`.claude/settings.json`) deny PIE launches and edits to
