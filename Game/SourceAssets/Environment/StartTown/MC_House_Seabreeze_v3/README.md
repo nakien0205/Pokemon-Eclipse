@@ -2,7 +2,8 @@
 
 V3 implements the owner's 2026-10-23 construction rule: separate physical parts
 are geometry; textures describe only their surface finish. The existing
-StartTown house, recovered Gamma Emerald files, v1 and v2 remain preserved.
+StartTown house, recovered Gamma Emerald files, v1 and v2 remain preserved locally;
+v1 and v2 are git-ignored, only v3 is committed.
 The owner's saved edits were imported into Unreal on 2026-10-23 and now replace
 `ST_PlayerHouse` in StartTown. The owner reported "PIE pass" on 2026-10-23,
 accepting the placed replacement. Codex's final editor image/reopen checks
@@ -19,7 +20,7 @@ were not completed and are not claimed as evidence.
 - `validation.json`: saved-source mesh, UV, scale, composition and FBX checks.
 - `surface-contact-audit.json`: the detailed coplanar-contact report.
 - `*BeforeLightingMatch.blend` and `*BeforeRidgeFit.blend`: preservation copies
-  before the live palette/view and ridge-seating changes.
+  before the live palette/view and ridge-seating changes; local only (git-ignored).
 
 The latest owner-saved house has 665 independent mesh parts and 19,608 triangles.
 There are 311 separate thick, crowned roof tiles, nine main ridge caps and additional hip

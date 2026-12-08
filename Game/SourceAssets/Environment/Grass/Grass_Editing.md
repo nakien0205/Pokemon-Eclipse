@@ -39,12 +39,12 @@ The separate added sprout is at `../Sprouts/Sprout_TwoLeaf/`.
 
 ## Backup
 
-`Grass_BeforePixelRebuild_20260918_211112/` preserves the previous files, verified
+`Grass_BeforePixelRebuild_20260918_211112/` (local only (git-ignored)) preserves the previous files, verified
 by SHA-256 before replacement. `Grass_CurrentSession.blend` also preserves the
 then-open Blender session after saving it. `RetiredFromActiveFolder/` holds the
 original recipe and texture moved out of the active folder after matching their
 backup hashes. They describe the old grass and are not rebuild dependencies for
-this revision. `.blend1` files are automatic backups, not authoritative sources.
+this revision. `.blend1` files are automatic backups, not authoritative sources, and are local only (git-ignored).
 
 ## Research and design boundary
 

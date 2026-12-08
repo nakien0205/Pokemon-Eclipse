@@ -36,7 +36,7 @@ These helpers are hidden in the editing viewport and excluded from FBX exports.
 The floor is not an environment-kit ground asset.
 
 `RockCliff_PreAuthoring.blend` preserves the previously unsaved empty Blender
-workspace. Blender-generated `.blend1` backups are retained.
+workspace. Blender-generated `.blend1` backups are kept local only (git-ignored).
 
 ## Scale and connection points
 

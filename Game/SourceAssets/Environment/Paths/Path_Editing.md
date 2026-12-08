@@ -99,7 +99,7 @@ authored visual details; collision and traversal have not been implemented.
 individual scenes within the review file also include the details. Standalone
 sources remain authoritative; review copies do not update automatically.
 
-`Path_BeforeSurfaceRefinement/` preserves the pre-refinement Blender backups,
+`Path_BeforeSurfaceRefinement/` (local only (git-ignored)) preserves the pre-refinement Blender backups,
 exports, and previews. `Path_SurfaceDetail.py` is the deterministic rebuild
 recipe used inside live Blender; `build_surface_details()` replaces only the
 generated detail collection in the current standalone Path scene.

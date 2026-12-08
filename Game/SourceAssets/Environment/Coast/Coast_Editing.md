@@ -75,7 +75,8 @@ After edits, save the Blender file and export only the `*_Asset` meshes.
 Current FBX settings: selected meshes, -Y forward, Z up, unit scaling applied,
 triangulated faces, face smoothing, custom properties, no animation, Copy paths
 and embedded textures. Refresh the corresponding preview after changes.
-Blender `.blend1` files are prior-save recovery copies, not authoritative assets.
+Blender `.blend1` files are prior-save recovery copies, not authoritative assets,
+and are local only (git-ignored).
 
 ## Research boundary
 

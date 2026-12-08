@@ -30,9 +30,9 @@ File responsibilities:
 Geometry helpers are local to the house builder. No gameplay contracts, state,
 RNG or public APIs are changed. No automated test suite is added.
 
-The new assets are under
-`Game/SourceAssets/Environment/StartTown/MC_House_Seabreeze_v1/` and
-`MC_House_Seabreeze_v2/`. Do not rerun creation/revision over an existing source.
+The committed source is
+`Game/SourceAssets/Environment/StartTown/MC_House_Seabreeze_v3/`; the earlier
+`MC_House_Seabreeze_v1/` and `_v2/` folders are local only (git-ignored). Do not rerun creation/revision over an existing source.
 The build/revision/bake entry points deliberately stop on existing outputs.
 For validation, run Blender in background with the selected saved `.blend`
 followed by `--python` and `validate_source.py`. Run `render_source.py` the same

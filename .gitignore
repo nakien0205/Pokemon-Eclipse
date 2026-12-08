@@ -218,3 +218,6 @@ Game/SourceAssets/Environment/StartTown/MC_House_Seabreeze_v2/
 *.blend1
 # Owner reference images
 design/img-references/
+# Superseded "Before*" preservation copies of source assets
+Game/SourceAssets/**/*_Before*/
+Game/SourceAssets/**/*_Before*.blend

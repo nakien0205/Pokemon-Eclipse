@@ -7,7 +7,8 @@ StartTown. Work was interrupted partway through the art import.
 ## Owner decisions already made
 
 - The MC is drawn as explicit pixel grids, not AI-generated. Style rules are in
-  `docs/asset-pipeline/character-sprites.md` under "Target overworld art style".
+  `docs/archive/historical-drafts/character-sprites.md` under "Target overworld
+  art style"; the current pipeline is `docs/asset-pipeline/sprite-creation.md`.
 - The current MC (`BP_Trainer`, its art, its graphs) must not be modified.
 - The owner wants World Settings changed so Play uses the new character.
 - PIE is performed and accepted by the owner only. Do not run PIE.
