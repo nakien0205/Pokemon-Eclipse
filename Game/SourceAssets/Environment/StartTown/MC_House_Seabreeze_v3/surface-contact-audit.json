@@ -1,0 +1,2312 @@
+{
+  "exposed_coplanar_conflicts": [],
+  "concealed_coplanar_contacts": [
+    {
+      "a": "Wall_Front",
+      "face_a": 25,
+      "b": "Entry_Threshold",
+      "face_b": 0,
+      "area_m2": 0.012825,
+      "centroid": [
+        -1.4125,
+        -2.5425,
+        0.48
+      ]
+    },
+    {
+      "a": "Wall_Front",
+      "face_a": 43,
+      "b": "Entry_Threshold",
+      "face_b": 0,
+      "area_m2": 0.012825,
+      "centroid": [
+        -0.2275,
+        -2.5425,
+        0.48
+      ]
+    },
+    {
+      "a": "Wall_Front",
+      "face_a": 3,
+      "b": "WallTrim_FrontLowerWest",
+      "face_b": 5,
+      "area_m2": 0.00455,
+      "centroid": [
+        -3.4,
+        -2.5725,
+        0.73
+      ]
+    },
+    {
+      "a": "Wall_Front",
+      "face_a": 5,
+      "b": "FrontWest_JambL",
+      "face_b": 3,
+      "area_m2": 0.052,
+      "centroid": [
+        -2.95,
+        -2.565,
+        1.9
+      ]
+    },
+    {
+      "a": "FrontWest_Glass",
+      "face_a": 5,
+      "b": "FrontWest_Crossbar_NegativeX",
+      "face_b": 5,
+      "area_m2": 0.001125,
+      "centroid": [
+        -2.95,
+        -2.5525,
+        1.98
+      ]
+    },
+    {
+      "a": "FrontWest_Glass",
+      "face_a": 0,
+      "b": "FrontWest_Mullion",
+      "face_b": 0,
+      "area_m2": 0.001375,
+      "centroid": [
+        -2.45,
+        -2.5525,
+        1.38
+      ]
+    },
+    {
+      "a": "FrontEast_Glass",
+      "face_a": 0,
+      "b": "FrontEast_Mullion",
+      "face_b": 0,
+      "area_m2": 0.001375,
+      "centroid": [
+        1.6,
+        -2.5525,
+        1.38
+      ]
+    },
+    {
+      "a": "West_Glass",
+      "face_a": 0,
+      "b": "West_Mullion",
+      "face_b": 0,
+      "area_m2": 0.001375,
+      "centroid": [
+        -3.4525,
+        0.0,
+        1.38
+      ]
+    },
+    {
+      "a": "East_Glass",
+      "face_a": 0,
+      "b": "East_Mullion",
+      "face_b": 0,
+      "area_m2": 0.001375,
+      "centroid": [
+        3.4525,
+        0.0,
+        1.38
+      ]
+    },
+    {
+      "a": "Wall_Front",
+      "face_a": 19,
+      "b": "FrontWest_Lintel",
+      "face_b": 0,
+      "area_m2": 0.05,
+      "centroid": [
+        -2.45,
+        -2.565,
+        2.42
+      ]
+    },
+    {
+      "a": "Wall_Front",
+      "face_a": 61,
+      "b": "FrontEast_Lintel",
+      "face_b": 0,
+      "area_m2": 0.0839999,
+      "centroid": [
+        1.6,
+        -2.565,
+        2.42
+      ]
+    },
+    {
+      "a": "Wall_West",
+      "face_a": 16,
+      "b": "West_Lintel",
+      "face_b": 0,
+      "area_m2": 0.0699999,
+      "centroid": [
+        -3.465,
+        0.0,
+        2.42
+      ]
+    },
+    {
+      "a": "Wall_East",
+      "face_a": 16,
+      "b": "East_Lintel",
+      "face_b": 0,
+      "area_m2": 0.0699999,
+      "centroid": [
+        3.465,
+        0.0,
+        2.42
+      ]
+    },
+    {
+      "a": "FrontWest_Glass",
+      "face_a": 1,
+      "b": "FrontWest_Mullion",
+      "face_b": 1,
+      "area_m2": 0.001375,
+      "centroid": [
+        -2.45,
+        -2.5525,
+        2.42
+      ]
+    },
+    {
+      "a": "FrontEast_Glass",
+      "face_a": 1,
+      "b": "FrontEast_Mullion",
+      "face_b": 1,
+      "area_m2": 0.001375,
+      "centroid": [
+        1.6,
+        -2.5525,
+        2.42
+      ]
+    },
+    {
+      "a": "West_Glass",
+      "face_a": 1,
+      "b": "West_Mullion",
+      "face_b": 1,
+      "area_m2": 0.001375,
+      "centroid": [
+        -3.4525,
+        0.0,
+        2.42
+      ]
+    },
+    {
+      "a": "East_Glass",
+      "face_a": 1,
+      "b": "East_Mullion",
+      "face_b": 1,
+      "area_m2": 0.001375,
+      "centroid": [
+        3.4525,
+        0.0,
+        2.42
+      ]
+    },
+    {
+      "a": "Wall_Front",
+      "face_a": 32,
+      "b": "FrontWest_JambR",
+      "face_b": 5,
+      "area_m2": 0.052,
+      "centroid": [
+        -1.95,
+        -2.565,
+        1.9
+      ]
+    },
+    {
+      "a": "FrontWest_Glass",
+      "face_a": 3,
+      "b": "FrontWest_Crossbar_PositiveX",
+      "face_b": 3,
+      "area_m2": 0.001125,
+      "centroid": [
+        -1.95,
+        -2.5525,
+        1.98
+      ]
+    },
+    {
+      "a": "Wall_Front",
+      "face_a": 48,
+      "b": "FrontEast_JambL",
+      "face_b": 3,
+      "area_m2": 0.052,
+      "centroid": [
+        0.76,
+        -2.565,
+        1.9
+      ]
+    },
+    {
+      "a": "FrontEast_Glass",
+      "face_a": 5,
+      "b": "FrontEast_Crossbar_NegativeX",
+      "face_b": 5,
+      "area_m2": 0.001125,
+      "centroid": [
+        0.76,
+        -2.5525,
+        1.98
+      ]
+    },
+    {
+      "a": "Wall_Front",
+      "face_a": 74,
+      "b": "FrontEast_JambR",
+      "face_b": 5,
+      "area_m2": 0.052,
+      "centroid": [
+        2.44,
+        -2.565,
+        1.9
+      ]
+    },
+    {
+      "a": "FrontEast_Glass",
+      "face_a": 3,
+      "b": "FrontEast_Crossbar_PositiveX",
+      "face_b": 3,
+      "area_m2": 0.001125,
+      "centroid": [
+        2.44,
+        -2.5525,
+        1.98
+      ]
+    },
+    {
+      "a": "Wall_Back",
+      "face_a": 5,
+      "b": "Back_JambR",
+      "face_b": 3,
+      "area_m2": 0.045,
+      "centroid": [
+        -0.65,
+        2.565,
+        1.95
+      ]
+    },
+    {
+      "a": "Back_Glass",
+      "face_a": 5,
+      "b": "Back_Crossbar_NegativeX",
+      "face_b": 5,
+      "area_m2": 0.001125,
+      "centroid": [
+        -0.65,
+        2.5525,
+        2.03
+      ]
+    },
+    {
+      "a": "Back_Glass",
+      "face_a": 0,
+      "b": "Back_Mullion",
+      "face_b": 0,
+      "area_m2": 0.001375,
+      "centroid": [
+        0.0,
+        2.5525,
+        1.5
+      ]
+    },
+    {
+      "a": "Wall_Back",
+      "face_a": 16,
+      "b": "Back_Lintel",
+      "face_b": 0,
+      "area_m2": 0.0649999,
+      "centroid": [
+        0.0,
+        2.565,
+        2.4
+      ]
+    },
+    {
+      "a": "Back_Glass",
+      "face_a": 1,
+      "b": "Back_Mullion",
+      "face_b": 1,
+      "area_m2": 0.001375,
+      "centroid": [
+        0.0,
+        2.5525,
+        2.4
+      ]
+    },
+    {
+      "a": "Wall_Back",
+      "face_a": 27,
+      "b": "Back_JambL",
+      "face_b": 5,
+      "area_m2": 0.045,
+      "centroid": [
+        0.65,
+        2.565,
+        1.95
+      ]
+    },
+    {
+      "a": "Back_Glass",
+      "face_a": 3,
+      "b": "Back_Crossbar_PositiveX",
+      "face_b": 3,
+      "area_m2": 0.001125,
+      "centroid": [
+        0.65,
+        2.5525,
+        2.03
+      ]
+    },
+    {
+      "a": "Wall_West",
+      "face_a": 6,
+      "b": "West_JambR",
+      "face_b": 4,
+      "area_m2": 0.052,
+      "centroid": [
+        -3.465,
+        -0.7,
+        1.9
+      ]
+    },
+    {
+      "a": "Wall_East",
+      "face_a": 6,
+      "b": "East_JambL",
+      "face_b": 4,
+      "area_m2": 0.052,
+      "centroid": [
+        3.465,
+        -0.7,
+        1.9
+      ]
+    },
+    {
+      "a": "West_Glass",
+      "face_a": 2,
+      "b": "West_Crossbar_NegativeY",
+      "face_b": 2,
+      "area_m2": 0.001125,
+      "centroid": [
+        -3.4525,
+        -0.7,
+        1.98
+      ]
+    },
+    {
+      "a": "East_Glass",
+      "face_a": 2,
+      "b": "East_Crossbar_NegativeY",
+      "face_b": 2,
+      "area_m2": 0.001125,
+      "centroid": [
+        3.4525,
+        -0.7,
+        1.98
+      ]
+    },
+    {
+      "a": "Wall_West",
+      "face_a": 24,
+      "b": "West_JambL",
+      "face_b": 2,
+      "area_m2": 0.052,
+      "centroid": [
+        -3.465,
+        0.7,
+        1.9
+      ]
+    },
+    {
+      "a": "Wall_East",
+      "face_a": 24,
+      "b": "East_JambR",
+      "face_b": 2,
+      "area_m2": 0.052,
+      "centroid": [
+        3.465,
+        0.7,
+        1.9
+      ]
+    },
+    {
+      "a": "West_Glass",
+      "face_a": 4,
+      "b": "West_Crossbar_PositiveY",
+      "face_b": 4,
+      "area_m2": 0.001125,
+      "centroid": [
+        -3.4525,
+        0.7,
+        1.98
+      ]
+    },
+    {
+      "a": "East_Glass",
+      "face_a": 4,
+      "b": "East_Crossbar_PositiveY",
+      "face_b": 4,
+      "area_m2": 0.001125,
+      "centroid": [
+        3.4525,
+        0.7,
+        1.98
+      ]
+    },
+    {
+      "a": "WallTrim_FrontLowerWest",
+      "face_a": 4,
+      "b": "Entry_JambWest",
+      "face_b": 4,
+      "area_m2": 0.00325,
+      "centroid": [
+        -1.4525,
+        -2.555,
+        0.73
+      ]
+    },
+    {
+      "a": "WallTrim_FrontLowerEast",
+      "face_a": 4,
+      "b": "Entry_JambEast",
+      "face_b": 4,
+      "area_m2": 0.00845,
+      "centroid": [
+        -0.2075,
+        -2.555,
+        0.73
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C13",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -3.4262,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C13",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -3.354,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C13",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -3.246,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C13",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -3.1738,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C14",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -2.9862,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C14",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -2.914,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C14",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -2.806,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C14",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -2.7338,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C15",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -2.5462,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C15",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -2.474,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C15",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -2.366,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C15",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -2.2938,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C16",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -2.1062,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C16",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -2.034,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C16",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -1.926,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C16",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -1.8538,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C17",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -1.6662,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C17",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -1.594,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C17",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -1.486,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C17",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -1.4138,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C18",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -1.2262,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C18",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -1.154,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C18",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -1.046,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C18",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -0.9738,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C19",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -0.7862,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C19",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -0.714,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C19",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -0.606,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C19",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -0.5338,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C20",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -0.3462,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C20",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -0.274,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C20",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        -0.166,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C20",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        -0.0938,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C21",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        0.0938,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C21",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        0.166,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C21",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        0.274,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C21",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        0.3462,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C22",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        0.5338,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C22",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        0.606,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C22",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        0.714,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C22",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        0.7862,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C23",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        0.9738,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C23",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        1.046,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C23",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        1.154,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C23",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        1.2262,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C24",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        1.4138,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C24",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        1.486,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C24",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        1.594,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C24",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        1.6662,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C25",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        1.8538,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C25",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        1.926,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C25",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        2.034,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C25",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        2.1062,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C26",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        2.2938,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C26",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        2.366,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C26",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        2.474,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C26",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        2.5462,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C27",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        2.7338,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C27",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        2.806,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C27",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        2.914,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C27",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        2.9862,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C28",
+      "face_b": 8,
+      "area_m2": 0.0002389,
+      "centroid": [
+        3.1738,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C28",
+      "face_b": 12,
+      "area_m2": 0.0012825,
+      "centroid": [
+        3.246,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C28",
+      "face_b": 14,
+      "area_m2": 0.0012825,
+      "centroid": [
+        3.354,
+        -3.0,
+        3.14094
+      ]
+    },
+    {
+      "a": "RoofUnderlay_Front",
+      "face_a": 2,
+      "b": "RoofTile_Veranda_R03_C28",
+      "face_b": 16,
+      "area_m2": 0.0002389,
+      "centroid": [
+        3.4262,
+        -3.0,
+        3.13792
+      ]
+    },
+    {
+      "a": "RoofCap_SW_01",
+      "face_a": 24,
+      "b": "RoofCap_SW_02",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.63631,
+        -2.75757,
+        3.49158
+      ]
+    },
+    {
+      "a": "RoofCap_SW_01",
+      "face_a": 25,
+      "b": "RoofCap_SW_02",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.82959,
+        -2.62743,
+        3.49157
+      ]
+    },
+    {
+      "a": "RoofCap_SW_02",
+      "face_a": 24,
+      "b": "RoofCap_SW_03",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.43431,
+        -2.45757,
+        3.63458
+      ]
+    },
+    {
+      "a": "RoofCap_SW_02",
+      "face_a": 25,
+      "b": "RoofCap_SW_03",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.62759,
+        -2.32743,
+        3.63458
+      ]
+    },
+    {
+      "a": "RoofCap_SW_03",
+      "face_a": 24,
+      "b": "RoofCap_SW_04",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.23231,
+        -2.15757,
+        3.77758
+      ]
+    },
+    {
+      "a": "RoofCap_SW_03",
+      "face_a": 25,
+      "b": "RoofCap_SW_04",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.42559,
+        -2.02743,
+        3.77758
+      ]
+    },
+    {
+      "a": "RoofCap_SW_04",
+      "face_a": 24,
+      "b": "RoofCap_SW_05",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.03031,
+        -1.85757,
+        3.92058
+      ]
+    },
+    {
+      "a": "RoofCap_SW_04",
+      "face_a": 25,
+      "b": "RoofCap_SW_05",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.22359,
+        -1.72743,
+        3.92058
+      ]
+    },
+    {
+      "a": "RoofCap_SW_05",
+      "face_a": 24,
+      "b": "RoofCap_SW_06",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -2.82831,
+        -1.55757,
+        4.06358
+      ]
+    },
+    {
+      "a": "RoofCap_SW_05",
+      "face_a": 25,
+      "b": "RoofCap_SW_06",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.02159,
+        -1.42743,
+        4.06357
+      ]
+    },
+    {
+      "a": "RoofCap_SW_06",
+      "face_a": 24,
+      "b": "RoofCap_SW_07",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -2.62631,
+        -1.25757,
+        4.20658
+      ]
+    },
+    {
+      "a": "RoofCap_SW_06",
+      "face_a": 25,
+      "b": "RoofCap_SW_07",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -2.81959,
+        -1.12743,
+        4.20658
+      ]
+    },
+    {
+      "a": "RoofCap_SW_07",
+      "face_a": 24,
+      "b": "RoofCap_SW_08",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -2.42431,
+        -0.95757,
+        4.34957
+      ]
+    },
+    {
+      "a": "RoofCap_SW_07",
+      "face_a": 25,
+      "b": "RoofCap_SW_08",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -2.61759,
+        -0.82743,
+        4.34958
+      ]
+    },
+    {
+      "a": "RoofCap_SW_08",
+      "face_a": 24,
+      "b": "RoofCap_SW_09",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -2.22231,
+        -0.65757,
+        4.49258
+      ]
+    },
+    {
+      "a": "RoofCap_SW_08",
+      "face_a": 25,
+      "b": "RoofCap_SW_09",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -2.41559,
+        -0.52743,
+        4.49258
+      ]
+    },
+    {
+      "a": "RoofCap_SW_09",
+      "face_a": 24,
+      "b": "RoofCap_SW_10",
+      "face_b": 24,
+      "area_m2": 0.0002737,
+      "centroid": [
+        -2.02033,
+        -0.35756,
+        4.63558
+      ]
+    },
+    {
+      "a": "RoofCap_SW_09",
+      "face_a": 25,
+      "b": "RoofCap_SW_10",
+      "face_b": 25,
+      "area_m2": 0.0002737,
+      "centroid": [
+        -2.21357,
+        -0.22744,
+        4.63558
+      ]
+    },
+    {
+      "a": "RoofCap_NW_01",
+      "face_a": 24,
+      "b": "RoofCap_NW_02",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.82959,
+        2.62743,
+        3.49158
+      ]
+    },
+    {
+      "a": "RoofCap_NW_01",
+      "face_a": 25,
+      "b": "RoofCap_NW_02",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.63631,
+        2.75757,
+        3.49158
+      ]
+    },
+    {
+      "a": "RoofCap_NW_02",
+      "face_a": 24,
+      "b": "RoofCap_NW_03",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.62759,
+        2.32743,
+        3.63458
+      ]
+    },
+    {
+      "a": "RoofCap_NW_02",
+      "face_a": 25,
+      "b": "RoofCap_NW_03",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.43431,
+        2.45757,
+        3.63458
+      ]
+    },
+    {
+      "a": "RoofCap_NW_03",
+      "face_a": 24,
+      "b": "RoofCap_NW_04",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.42559,
+        2.02743,
+        3.77758
+      ]
+    },
+    {
+      "a": "RoofCap_NW_03",
+      "face_a": 25,
+      "b": "RoofCap_NW_04",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.23231,
+        2.15757,
+        3.77758
+      ]
+    },
+    {
+      "a": "RoofCap_NW_04",
+      "face_a": 24,
+      "b": "RoofCap_NW_05",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.22359,
+        1.72743,
+        3.92058
+      ]
+    },
+    {
+      "a": "RoofCap_NW_04",
+      "face_a": 25,
+      "b": "RoofCap_NW_05",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.03031,
+        1.85757,
+        3.92058
+      ]
+    },
+    {
+      "a": "RoofCap_NW_05",
+      "face_a": 24,
+      "b": "RoofCap_NW_06",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -3.02159,
+        1.42743,
+        4.06358
+      ]
+    },
+    {
+      "a": "RoofCap_NW_05",
+      "face_a": 25,
+      "b": "RoofCap_NW_06",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -2.82831,
+        1.55757,
+        4.06358
+      ]
+    },
+    {
+      "a": "RoofCap_NW_06",
+      "face_a": 24,
+      "b": "RoofCap_NW_07",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -2.81959,
+        1.12743,
+        4.20658
+      ]
+    },
+    {
+      "a": "RoofCap_NW_06",
+      "face_a": 25,
+      "b": "RoofCap_NW_07",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -2.62631,
+        1.25757,
+        4.20658
+      ]
+    },
+    {
+      "a": "RoofCap_NW_07",
+      "face_a": 24,
+      "b": "RoofCap_NW_08",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -2.61759,
+        0.82743,
+        4.34957
+      ]
+    },
+    {
+      "a": "RoofCap_NW_07",
+      "face_a": 25,
+      "b": "RoofCap_NW_08",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -2.42431,
+        0.95757,
+        4.34958
+      ]
+    },
+    {
+      "a": "RoofCap_NW_08",
+      "face_a": 24,
+      "b": "RoofCap_NW_09",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -2.41559,
+        0.52743,
+        4.49258
+      ]
+    },
+    {
+      "a": "RoofCap_NW_08",
+      "face_a": 25,
+      "b": "RoofCap_NW_09",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        -2.22231,
+        0.65757,
+        4.49258
+      ]
+    },
+    {
+      "a": "RoofCap_NW_09",
+      "face_a": 24,
+      "b": "RoofCap_NW_10",
+      "face_b": 24,
+      "area_m2": 0.0002737,
+      "centroid": [
+        -2.21357,
+        0.22744,
+        4.63558
+      ]
+    },
+    {
+      "a": "RoofCap_NW_09",
+      "face_a": 25,
+      "b": "RoofCap_NW_10",
+      "face_b": 25,
+      "area_m2": 0.0002737,
+      "centroid": [
+        -2.02033,
+        0.35756,
+        4.63558
+      ]
+    },
+    {
+      "a": "RoofCap_SE_01",
+      "face_a": 24,
+      "b": "RoofCap_SE_02",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.82959,
+        -2.62743,
+        3.49158
+      ]
+    },
+    {
+      "a": "RoofCap_SE_01",
+      "face_a": 25,
+      "b": "RoofCap_SE_02",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.63631,
+        -2.75757,
+        3.49157
+      ]
+    },
+    {
+      "a": "RoofCap_SE_02",
+      "face_a": 24,
+      "b": "RoofCap_SE_03",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.62759,
+        -2.32743,
+        3.63458
+      ]
+    },
+    {
+      "a": "RoofCap_SE_02",
+      "face_a": 25,
+      "b": "RoofCap_SE_03",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.43431,
+        -2.45757,
+        3.63458
+      ]
+    },
+    {
+      "a": "RoofCap_SE_03",
+      "face_a": 24,
+      "b": "RoofCap_SE_04",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.42559,
+        -2.02743,
+        3.77758
+      ]
+    },
+    {
+      "a": "RoofCap_SE_03",
+      "face_a": 25,
+      "b": "RoofCap_SE_04",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.23231,
+        -2.15757,
+        3.77758
+      ]
+    },
+    {
+      "a": "RoofCap_SE_04",
+      "face_a": 24,
+      "b": "RoofCap_SE_05",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.22359,
+        -1.72743,
+        3.92058
+      ]
+    },
+    {
+      "a": "RoofCap_SE_04",
+      "face_a": 25,
+      "b": "RoofCap_SE_05",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.03031,
+        -1.85757,
+        3.92058
+      ]
+    },
+    {
+      "a": "RoofCap_SE_05",
+      "face_a": 24,
+      "b": "RoofCap_SE_06",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.02159,
+        -1.42743,
+        4.06358
+      ]
+    },
+    {
+      "a": "RoofCap_SE_05",
+      "face_a": 25,
+      "b": "RoofCap_SE_06",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        2.82831,
+        -1.55757,
+        4.06357
+      ]
+    },
+    {
+      "a": "RoofCap_SE_06",
+      "face_a": 24,
+      "b": "RoofCap_SE_07",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        2.81959,
+        -1.12743,
+        4.20658
+      ]
+    },
+    {
+      "a": "RoofCap_SE_06",
+      "face_a": 25,
+      "b": "RoofCap_SE_07",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        2.62631,
+        -1.25757,
+        4.20658
+      ]
+    },
+    {
+      "a": "RoofCap_SE_07",
+      "face_a": 24,
+      "b": "RoofCap_SE_08",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        2.61759,
+        -0.82743,
+        4.34957
+      ]
+    },
+    {
+      "a": "RoofCap_SE_07",
+      "face_a": 25,
+      "b": "RoofCap_SE_08",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        2.42431,
+        -0.95757,
+        4.34958
+      ]
+    },
+    {
+      "a": "RoofCap_SE_08",
+      "face_a": 24,
+      "b": "RoofCap_SE_09",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        2.41559,
+        -0.52743,
+        4.49258
+      ]
+    },
+    {
+      "a": "RoofCap_SE_08",
+      "face_a": 25,
+      "b": "RoofCap_SE_09",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        2.22231,
+        -0.65757,
+        4.49258
+      ]
+    },
+    {
+      "a": "RoofCap_SE_09",
+      "face_a": 24,
+      "b": "RoofCap_SE_10",
+      "face_b": 24,
+      "area_m2": 0.0002737,
+      "centroid": [
+        2.21357,
+        -0.22744,
+        4.63558
+      ]
+    },
+    {
+      "a": "RoofCap_SE_09",
+      "face_a": 25,
+      "b": "RoofCap_SE_10",
+      "face_b": 25,
+      "area_m2": 0.0002737,
+      "centroid": [
+        2.02033,
+        -0.35756,
+        4.63557
+      ]
+    },
+    {
+      "a": "RoofCap_NE_01",
+      "face_a": 24,
+      "b": "RoofCap_NE_02",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.63631,
+        2.75757,
+        3.49158
+      ]
+    },
+    {
+      "a": "RoofCap_NE_01",
+      "face_a": 25,
+      "b": "RoofCap_NE_02",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.82959,
+        2.62743,
+        3.49157
+      ]
+    },
+    {
+      "a": "RoofCap_NE_02",
+      "face_a": 24,
+      "b": "RoofCap_NE_03",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.43431,
+        2.45757,
+        3.63458
+      ]
+    },
+    {
+      "a": "RoofCap_NE_02",
+      "face_a": 25,
+      "b": "RoofCap_NE_03",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.62759,
+        2.32743,
+        3.63458
+      ]
+    },
+    {
+      "a": "RoofCap_NE_03",
+      "face_a": 24,
+      "b": "RoofCap_NE_04",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.23231,
+        2.15757,
+        3.77758
+      ]
+    },
+    {
+      "a": "RoofCap_NE_03",
+      "face_a": 25,
+      "b": "RoofCap_NE_04",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.42559,
+        2.02743,
+        3.77758
+      ]
+    },
+    {
+      "a": "RoofCap_NE_04",
+      "face_a": 24,
+      "b": "RoofCap_NE_05",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.03031,
+        1.85757,
+        3.92058
+      ]
+    },
+    {
+      "a": "RoofCap_NE_04",
+      "face_a": 25,
+      "b": "RoofCap_NE_05",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.22359,
+        1.72743,
+        3.92058
+      ]
+    },
+    {
+      "a": "RoofCap_NE_05",
+      "face_a": 24,
+      "b": "RoofCap_NE_06",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        2.82831,
+        1.55757,
+        4.06358
+      ]
+    },
+    {
+      "a": "RoofCap_NE_05",
+      "face_a": 25,
+      "b": "RoofCap_NE_06",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        3.02159,
+        1.42743,
+        4.06357
+      ]
+    },
+    {
+      "a": "RoofCap_NE_06",
+      "face_a": 24,
+      "b": "RoofCap_NE_07",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        2.62631,
+        1.25757,
+        4.20658
+      ]
+    },
+    {
+      "a": "RoofCap_NE_06",
+      "face_a": 25,
+      "b": "RoofCap_NE_07",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        2.81959,
+        1.12743,
+        4.20658
+      ]
+    },
+    {
+      "a": "RoofCap_NE_07",
+      "face_a": 24,
+      "b": "RoofCap_NE_08",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        2.42431,
+        0.95757,
+        4.34957
+      ]
+    },
+    {
+      "a": "RoofCap_NE_07",
+      "face_a": 25,
+      "b": "RoofCap_NE_08",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        2.61759,
+        0.82743,
+        4.34958
+      ]
+    },
+    {
+      "a": "RoofCap_NE_08",
+      "face_a": 24,
+      "b": "RoofCap_NE_09",
+      "face_b": 24,
+      "area_m2": 0.0002732,
+      "centroid": [
+        2.22231,
+        0.65757,
+        4.49257
+      ]
+    },
+    {
+      "a": "RoofCap_NE_08",
+      "face_a": 25,
+      "b": "RoofCap_NE_09",
+      "face_b": 25,
+      "area_m2": 0.0002732,
+      "centroid": [
+        2.41559,
+        0.52743,
+        4.49258
+      ]
+    },
+    {
+      "a": "RoofCap_NE_09",
+      "face_a": 24,
+      "b": "RoofCap_NE_10",
+      "face_b": 24,
+      "area_m2": 0.0002737,
+      "centroid": [
+        2.02033,
+        0.35756,
+        4.63557
+      ]
+    },
+    {
+      "a": "RoofCap_NE_09",
+      "face_a": 25,
+      "b": "RoofCap_NE_10",
+      "face_b": 25,
+      "area_m2": 0.0002737,
+      "centroid": [
+        2.21357,
+        0.22744,
+        4.63558
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_01",
+      "face_a": 24,
+      "b": "RoofCap_Ridge_02",
+      "face_b": 24,
+      "area_m2": 0.0002678,
+      "centroid": [
+        -1.48373,
+        -0.1165,
+        4.775
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_01",
+      "face_a": 25,
+      "b": "RoofCap_Ridge_02",
+      "face_b": 25,
+      "area_m2": 0.0002678,
+      "centroid": [
+        -1.48373,
+        0.1165,
+        4.775
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_02",
+      "face_a": 24,
+      "b": "RoofCap_Ridge_03",
+      "face_b": 24,
+      "area_m2": 0.0002678,
+      "centroid": [
+        -1.05707,
+        -0.1165,
+        4.775
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_02",
+      "face_a": 25,
+      "b": "RoofCap_Ridge_03",
+      "face_b": 25,
+      "area_m2": 0.0002678,
+      "centroid": [
+        -1.05707,
+        0.1165,
+        4.775
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_03",
+      "face_a": 24,
+      "b": "RoofCap_Ridge_04",
+      "face_b": 24,
+      "area_m2": 0.0002678,
+      "centroid": [
+        -0.6304,
+        -0.1165,
+        4.775
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_03",
+      "face_a": 25,
+      "b": "RoofCap_Ridge_04",
+      "face_b": 25,
+      "area_m2": 0.0002678,
+      "centroid": [
+        -0.6304,
+        0.1165,
+        4.775
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_04",
+      "face_a": 24,
+      "b": "RoofCap_Ridge_05",
+      "face_b": 24,
+      "area_m2": 0.0002678,
+      "centroid": [
+        -0.20373,
+        -0.1165,
+        4.775
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_04",
+      "face_a": 25,
+      "b": "RoofCap_Ridge_05",
+      "face_b": 25,
+      "area_m2": 0.0002678,
+      "centroid": [
+        -0.20373,
+        0.1165,
+        4.775
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_05",
+      "face_a": 24,
+      "b": "RoofCap_Ridge_06",
+      "face_b": 24,
+      "area_m2": 0.0002678,
+      "centroid": [
+        0.22293,
+        -0.1165,
+        4.775
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_05",
+      "face_a": 25,
+      "b": "RoofCap_Ridge_06",
+      "face_b": 25,
+      "area_m2": 0.0002678,
+      "centroid": [
+        0.22293,
+        0.1165,
+        4.775
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_06",
+      "face_a": 24,
+      "b": "RoofCap_Ridge_07",
+      "face_b": 24,
+      "area_m2": 0.0002678,
+      "centroid": [
+        0.6496,
+        -0.1165,
+        4.775
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_06",
+      "face_a": 25,
+      "b": "RoofCap_Ridge_07",
+      "face_b": 25,
+      "area_m2": 0.0002678,
+      "centroid": [
+        0.6496,
+        0.1165,
+        4.775
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_07",
+      "face_a": 24,
+      "b": "RoofCap_Ridge_08",
+      "face_b": 24,
+      "area_m2": 0.0002678,
+      "centroid": [
+        1.07627,
+        -0.1165,
+        4.775
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_07",
+      "face_a": 25,
+      "b": "RoofCap_Ridge_08",
+      "face_b": 25,
+      "area_m2": 0.0002678,
+      "centroid": [
+        1.07627,
+        0.1165,
+        4.775
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_08",
+      "face_a": 24,
+      "b": "RoofCap_Ridge_09",
+      "face_b": 24,
+      "area_m2": 0.0002682,
+      "centroid": [
+        1.50293,
+        -0.11649,
+        4.775
+      ]
+    },
+    {
+      "a": "RoofCap_Ridge_08",
+      "face_a": 25,
+      "b": "RoofCap_Ridge_09",
+      "face_b": 25,
+      "area_m2": 0.0002682,
+      "centroid": [
+        1.50293,
+        0.11649,
+        4.775
+      ]
+    }
+  ],
+  "opposite_facing_internal_contacts": 448,
+  "scope": "Positive-area convex face overlap, plane tolerance 0.1mm; outward normal visibility ray.",
+  "limits": "Visibility uses one centroid normal ray; other-angle visibility and general intersections need separate review."
+}

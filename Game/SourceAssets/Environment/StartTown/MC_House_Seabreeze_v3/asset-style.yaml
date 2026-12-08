@@ -1,0 +1,19 @@
+asset: MC_House_Seabreeze_v3
+style_class: Textured 3D
+owner_direction_date: '2026-10-23'
+direction: Original coastal cottage with real independent construction parts and pixel surface finishes
+construction_rule: No texture may substitute for another distinct physical object
+roof_tiles: 311
+mesh_parts: 665
+triangles: 19608
+palette: Darker owner-supplied reference
+inspection_view: Solid for manual editing; Cycles scene-lit reference renders
+appearance_status: Owner accepted the placed house in PIE on 2026-10-23
+reference_use: Inspection and style guidance only
+unreal_imported: true
+unreal_folder: /Game/Environment/StartTown/MC_House_Seabreeze
+unreal_actor: ST_PlayerHouse
+unreal_assembly_scale: 1.3
+unreal_visual_review: Pending restored editor window
+unreal_reopen_validation: Pending
+owner_pie_acceptance: '2026-10-23: owner reported PIE pass'

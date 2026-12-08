@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"returnValue\":\"{\\\"parts\\\": [{\\\"name\\\": \\\"Back_Crossbar_NegativeX\\\", \\\"component\\\": {\\\"refPath\\\": \\\"/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.StaticMeshActor_6.Seabreeze_Back_Crossbar_NegativeX\\\"}, \\\"mesh\\\": {\\\"refPath\\\": \\\"/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_Crossbar_NegativeX.SM_Seabreeze_Back_Crossbar_NegativeX\\\"}}], \\\"actor\\\": {\\\"refPath\\\": \\\"/Game/Maps/Overworld/StartTown.StartTown:PersistentLevel.StaticMeshActor_6\\\"}}\"}"
+    }
+  ]
+}

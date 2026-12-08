@@ -30,6 +30,25 @@ Keep independently useful parts independently editable. The editable `.blend`
 is the durable source, even when automation or Blender Python assists
 construction.
 
+### Physical parts and surface textures
+
+Owner direction, 2026-10-23: a texture must not stand in for another distinct
+physical object. Model roof tiles, ridge caps, deck boards, stone blocks,
+frames and other separately identifiable construction parts as independent
+geometry. Textures describe the material finish of those parts; they must not
+paint a collection of parts onto a flat substitute.
+
+Check how parts fit together, not only each mesh in isolation. Avoid exposed,
+same-facing coplanar overlaps, duplicate internal faces and accidental
+intersections. Physical lap joints must have real thickness and fit; visible
+gaps must not be hidden by a flattering preview angle. Inspect close views
+and low angles as well as the whole asset. A closed mesh and a successful
+FBX round trip do not prove clean assembly.
+
+The owner's Blender inspection view must use the preview's scene lights,
+world and color management when comparing appearance. Material Preview's
+separate studio environment is not equivalent to a rendered scene view.
+
 ## Deliverables and validation
 
 Every completed source asset includes an editable `.blend`, FBX export,

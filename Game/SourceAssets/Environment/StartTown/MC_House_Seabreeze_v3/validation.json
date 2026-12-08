@@ -1,0 +1,50 @@
+{
+  "asset": "MC_House_Seabreeze_v3",
+  "blender": "5.2.0 LTS",
+  "source_reopened": "D:\\Python\\Projects\\Pokemon Solarus\\Game\\SourceAssets\\Environment\\StartTown\\MC_House_Seabreeze_v3\\MC_House_Seabreeze_v3.blend",
+  "checks": {
+    "saved_source_exists": true,
+    "source_scene_only": true,
+    "no_linked_reference_data": true,
+    "metre_units": true,
+    "all_parts_independent": true,
+    "all_scales_identity": true,
+    "all_parts_visible": true,
+    "closed_positive_finite_meshes_with_uvs": true,
+    "all_expected_packed_nearest_surfaces": true,
+    "grounded_at_zero": true,
+    "no_exposed_coplanar_face_conflicts": true,
+    "reported_ridge_gap_blocked": true,
+    "fbx_mesh_count": true,
+    "fbx_world_corners_and_uvs_match": true,
+    "fbx_no_preview_stage": true,
+    "fbx_embeds_all_textures": true,
+    "fbx_material_images_linked": true
+  },
+  "mesh_errors": [],
+  "roundtrip_errors": [],
+  "tolerance_metres": 0.0001,
+  "source_objects": 673,
+  "source_triangles": 19896,
+  "dimensions_metres": [
+    8.12055,
+    8.20225,
+    4.88938
+  ],
+  "ground_minimum_z": 0.0,
+  "exposed_coplanar_conflicts": 0,
+  "ridge_gap_ray_samples": 101,
+  "ridge_gap_ray_misses": [],
+  "max_fbx_corner_uv_error": 4.76837158203125e-07,
+  "embedded_textures_compared": 16,
+  "all_passed": true,
+  "limits": [
+    "Blender source and FBX validation only; no Unreal import or PIE.",
+    "Preview stage is excluded from the FBX.",
+    "Exterior only; no interior, gameplay, collision or placement acceptance."
+  ],
+  "files_sha256": {
+    "MC_House_Seabreeze_v3.blend": "cf548bb2ec986a4cb68d8095a1960643c437d4a55a84d366eb1004fd37fcc561",
+    "SM_MC_House_Seabreeze_v3.fbx": "d604d853bf26f8d2fa2be5b2fa1b15e1cbc7b477d99ababf90a146e9adab72eb"
+  }
+}

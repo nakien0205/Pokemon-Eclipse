@@ -1,0 +1,2000 @@
+{
+  "imported": [
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_Crossbar_NegativeX.SM_Seabreeze_Back_Crossbar_NegativeX"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_Crossbar_PositiveX.SM_Seabreeze_Back_Crossbar_PositiveX"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_Glass.SM_Seabreeze_Back_Glass"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_JambL.SM_Seabreeze_Back_JambL"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_JambR.SM_Seabreeze_Back_JambR"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_Lintel.SM_Seabreeze_Back_Lintel"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_Mullion.SM_Seabreeze_Back_Mullion"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_ShutterLeft.SM_Seabreeze_Back_ShutterLeft"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_ShutterLeft_Batten1.SM_Seabreeze_Back_ShutterLeft_Batten1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_ShutterLeft_Batten2.SM_Seabreeze_Back_ShutterLeft_Batten2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_ShutterLeft_Batten3.SM_Seabreeze_Back_ShutterLeft_Batten3"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_ShutterRight.SM_Seabreeze_Back_ShutterRight"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_ShutterRight_Batten1.SM_Seabreeze_Back_ShutterRight_Batten1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_ShutterRight_Batten2.SM_Seabreeze_Back_ShutterRight_Batten2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_ShutterRight_Batten3.SM_Seabreeze_Back_ShutterRight_Batten3"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Back_Sill.SM_Seabreeze_Back_Sill"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R01_P1.SM_Seabreeze_DeckBoard_R01_P1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R01_P2.SM_Seabreeze_DeckBoard_R01_P2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R02_P1.SM_Seabreeze_DeckBoard_R02_P1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R02_P2.SM_Seabreeze_DeckBoard_R02_P2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R03_P1.SM_Seabreeze_DeckBoard_R03_P1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R03_P2.SM_Seabreeze_DeckBoard_R03_P2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R04_P1.SM_Seabreeze_DeckBoard_R04_P1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R04_P2.SM_Seabreeze_DeckBoard_R04_P2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R05_P1.SM_Seabreeze_DeckBoard_R05_P1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R05_P2.SM_Seabreeze_DeckBoard_R05_P2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R06_P1.SM_Seabreeze_DeckBoard_R06_P1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R06_P2.SM_Seabreeze_DeckBoard_R06_P2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R07_P1.SM_Seabreeze_DeckBoard_R07_P1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R07_P2.SM_Seabreeze_DeckBoard_R07_P2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R08_P1.SM_Seabreeze_DeckBoard_R08_P1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R08_P2.SM_Seabreeze_DeckBoard_R08_P2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R09_P1.SM_Seabreeze_DeckBoard_R09_P1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R09_P2.SM_Seabreeze_DeckBoard_R09_P2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R10_P1.SM_Seabreeze_DeckBoard_R10_P1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R10_P2.SM_Seabreeze_DeckBoard_R10_P2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R11_P1.SM_Seabreeze_DeckBoard_R11_P1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R11_P2.SM_Seabreeze_DeckBoard_R11_P2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R12_P1.SM_Seabreeze_DeckBoard_R12_P1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_DeckBoard_R12_P2.SM_Seabreeze_DeckBoard_R12_P2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_Crossbar_NegativeY.SM_Seabreeze_East_Crossbar_NegativeY"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_Crossbar_PositiveY.SM_Seabreeze_East_Crossbar_PositiveY"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_Glass.SM_Seabreeze_East_Glass"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_JambL.SM_Seabreeze_East_JambL"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_JambR.SM_Seabreeze_East_JambR"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_Lintel.SM_Seabreeze_East_Lintel"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_Mullion.SM_Seabreeze_East_Mullion"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_ShutterLeft.SM_Seabreeze_East_ShutterLeft"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_ShutterLeft_Batten1.SM_Seabreeze_East_ShutterLeft_Batten1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_ShutterLeft_Batten2.SM_Seabreeze_East_ShutterLeft_Batten2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_ShutterLeft_Batten3.SM_Seabreeze_East_ShutterLeft_Batten3"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_ShutterRight.SM_Seabreeze_East_ShutterRight"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_ShutterRight_Batten1.SM_Seabreeze_East_ShutterRight_Batten1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_ShutterRight_Batten2.SM_Seabreeze_East_ShutterRight_Batten2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_ShutterRight_Batten3.SM_Seabreeze_East_ShutterRight_Batten3"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_East_Sill.SM_Seabreeze_East_Sill"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_BrassHandle.SM_Seabreeze_Entry_BrassHandle"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_DoorGlass.SM_Seabreeze_Entry_DoorGlass"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_DoorGlassBar.SM_Seabreeze_Entry_DoorGlassBar"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_DoorLeaf.SM_Seabreeze_Entry_DoorLeaf"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_DoorPanel.SM_Seabreeze_Entry_DoorPanel"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_DoorRecess.SM_Seabreeze_Entry_DoorRecess"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_JambEast.SM_Seabreeze_Entry_JambEast"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_JambWest.SM_Seabreeze_Entry_JambWest"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_Lintel.SM_Seabreeze_Entry_Lintel"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_Riser1.SM_Seabreeze_Entry_Riser1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_Riser2.SM_Seabreeze_Entry_Riser2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_Riser3.SM_Seabreeze_Entry_Riser3"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_Threshold.SM_Seabreeze_Entry_Threshold"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_Tread1.SM_Seabreeze_Entry_Tread1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_Tread2.SM_Seabreeze_Entry_Tread2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Entry_Tread3.SM_Seabreeze_Entry_Tread3"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Foundation_MortarCore.SM_Seabreeze_Foundation_MortarCore"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontEast_Crossbar_NegativeX.SM_Seabreeze_FrontEast_Crossbar_NegativeX"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontEast_Crossbar_PositiveX.SM_Seabreeze_FrontEast_Crossbar_PositiveX"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontEast_Glass.SM_Seabreeze_FrontEast_Glass"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontEast_JambL.SM_Seabreeze_FrontEast_JambL"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontEast_JambR.SM_Seabreeze_FrontEast_JambR"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontEast_Lintel.SM_Seabreeze_FrontEast_Lintel"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontEast_Mullion.SM_Seabreeze_FrontEast_Mullion"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontEast_Sill.SM_Seabreeze_FrontEast_Sill"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontWest_Crossbar_NegativeX.SM_Seabreeze_FrontWest_Crossbar_NegativeX"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontWest_Crossbar_PositiveX.SM_Seabreeze_FrontWest_Crossbar_PositiveX"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontWest_Glass.SM_Seabreeze_FrontWest_Glass"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontWest_JambL.SM_Seabreeze_FrontWest_JambL"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontWest_JambR.SM_Seabreeze_FrontWest_JambR"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontWest_Lintel.SM_Seabreeze_FrontWest_Lintel"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontWest_Mullion.SM_Seabreeze_FrontWest_Mullion"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_FrontWest_Sill.SM_Seabreeze_FrontWest_Sill"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_House_FoundationCap.SM_Seabreeze_House_FoundationCap"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_MainFascia_Back.SM_Seabreeze_MainFascia_Back"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_MainFascia_East.SM_Seabreeze_MainFascia_East"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_MainFascia_Front.SM_Seabreeze_MainFascia_Front"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_MainFascia_West.SM_Seabreeze_MainFascia_West"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NE_01.SM_Seabreeze_RoofCap_NE_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NE_02.SM_Seabreeze_RoofCap_NE_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NE_03.SM_Seabreeze_RoofCap_NE_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NE_04.SM_Seabreeze_RoofCap_NE_04"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NE_05.SM_Seabreeze_RoofCap_NE_05"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NE_06.SM_Seabreeze_RoofCap_NE_06"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NE_07.SM_Seabreeze_RoofCap_NE_07"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NE_08.SM_Seabreeze_RoofCap_NE_08"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NE_09.SM_Seabreeze_RoofCap_NE_09"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NE_10.SM_Seabreeze_RoofCap_NE_10"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NW_01.SM_Seabreeze_RoofCap_NW_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NW_02.SM_Seabreeze_RoofCap_NW_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NW_03.SM_Seabreeze_RoofCap_NW_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NW_04.SM_Seabreeze_RoofCap_NW_04"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NW_05.SM_Seabreeze_RoofCap_NW_05"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NW_06.SM_Seabreeze_RoofCap_NW_06"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NW_07.SM_Seabreeze_RoofCap_NW_07"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NW_08.SM_Seabreeze_RoofCap_NW_08"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NW_09.SM_Seabreeze_RoofCap_NW_09"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_NW_10.SM_Seabreeze_RoofCap_NW_10"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_Ridge_01.SM_Seabreeze_RoofCap_Ridge_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_Ridge_02.SM_Seabreeze_RoofCap_Ridge_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_Ridge_03.SM_Seabreeze_RoofCap_Ridge_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_Ridge_04.SM_Seabreeze_RoofCap_Ridge_04"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_Ridge_05.SM_Seabreeze_RoofCap_Ridge_05"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_Ridge_06.SM_Seabreeze_RoofCap_Ridge_06"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_Ridge_07.SM_Seabreeze_RoofCap_Ridge_07"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_Ridge_08.SM_Seabreeze_RoofCap_Ridge_08"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_Ridge_09.SM_Seabreeze_RoofCap_Ridge_09"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SE_01.SM_Seabreeze_RoofCap_SE_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SE_02.SM_Seabreeze_RoofCap_SE_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SE_03.SM_Seabreeze_RoofCap_SE_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SE_04.SM_Seabreeze_RoofCap_SE_04"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SE_05.SM_Seabreeze_RoofCap_SE_05"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SE_06.SM_Seabreeze_RoofCap_SE_06"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SE_07.SM_Seabreeze_RoofCap_SE_07"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SE_08.SM_Seabreeze_RoofCap_SE_08"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SE_09.SM_Seabreeze_RoofCap_SE_09"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SE_10.SM_Seabreeze_RoofCap_SE_10"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SW_01.SM_Seabreeze_RoofCap_SW_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SW_02.SM_Seabreeze_RoofCap_SW_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SW_03.SM_Seabreeze_RoofCap_SW_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SW_04.SM_Seabreeze_RoofCap_SW_04"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SW_05.SM_Seabreeze_RoofCap_SW_05"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SW_06.SM_Seabreeze_RoofCap_SW_06"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SW_07.SM_Seabreeze_RoofCap_SW_07"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SW_08.SM_Seabreeze_RoofCap_SW_08"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SW_09.SM_Seabreeze_RoofCap_SW_09"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofCap_SW_10.SM_Seabreeze_RoofCap_SW_10"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C12.SM_Seabreeze_RoofTile_Back_R01_C12"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C13.SM_Seabreeze_RoofTile_Back_R01_C13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C14.SM_Seabreeze_RoofTile_Back_R01_C14"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C15.SM_Seabreeze_RoofTile_Back_R01_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C16.SM_Seabreeze_RoofTile_Back_R01_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C17.SM_Seabreeze_RoofTile_Back_R01_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C18.SM_Seabreeze_RoofTile_Back_R01_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C19.SM_Seabreeze_RoofTile_Back_R01_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C20.SM_Seabreeze_RoofTile_Back_R01_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C21.SM_Seabreeze_RoofTile_Back_R01_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C22.SM_Seabreeze_RoofTile_Back_R01_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C23.SM_Seabreeze_RoofTile_Back_R01_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C24.SM_Seabreeze_RoofTile_Back_R01_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C25.SM_Seabreeze_RoofTile_Back_R01_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C26.SM_Seabreeze_RoofTile_Back_R01_C26"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C27.SM_Seabreeze_RoofTile_Back_R01_C27"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C28.SM_Seabreeze_RoofTile_Back_R01_C28"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R01_C29.SM_Seabreeze_RoofTile_Back_R01_C29"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C12.SM_Seabreeze_RoofTile_Back_R02_C12"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C13.SM_Seabreeze_RoofTile_Back_R02_C13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C14.SM_Seabreeze_RoofTile_Back_R02_C14"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C15.SM_Seabreeze_RoofTile_Back_R02_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C16.SM_Seabreeze_RoofTile_Back_R02_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C17.SM_Seabreeze_RoofTile_Back_R02_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C18.SM_Seabreeze_RoofTile_Back_R02_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C19.SM_Seabreeze_RoofTile_Back_R02_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C20.SM_Seabreeze_RoofTile_Back_R02_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C21.SM_Seabreeze_RoofTile_Back_R02_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C22.SM_Seabreeze_RoofTile_Back_R02_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C23.SM_Seabreeze_RoofTile_Back_R02_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C24.SM_Seabreeze_RoofTile_Back_R02_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C25.SM_Seabreeze_RoofTile_Back_R02_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C26.SM_Seabreeze_RoofTile_Back_R02_C26"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C27.SM_Seabreeze_RoofTile_Back_R02_C27"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R02_C28.SM_Seabreeze_RoofTile_Back_R02_C28"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C13.SM_Seabreeze_RoofTile_Back_R03_C13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C14.SM_Seabreeze_RoofTile_Back_R03_C14"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C15.SM_Seabreeze_RoofTile_Back_R03_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C16.SM_Seabreeze_RoofTile_Back_R03_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C17.SM_Seabreeze_RoofTile_Back_R03_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C18.SM_Seabreeze_RoofTile_Back_R03_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C19.SM_Seabreeze_RoofTile_Back_R03_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C20.SM_Seabreeze_RoofTile_Back_R03_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C21.SM_Seabreeze_RoofTile_Back_R03_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C22.SM_Seabreeze_RoofTile_Back_R03_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C23.SM_Seabreeze_RoofTile_Back_R03_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C24.SM_Seabreeze_RoofTile_Back_R03_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C25.SM_Seabreeze_RoofTile_Back_R03_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C26.SM_Seabreeze_RoofTile_Back_R03_C26"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C27.SM_Seabreeze_RoofTile_Back_R03_C27"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R03_C28.SM_Seabreeze_RoofTile_Back_R03_C28"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R04_C13.SM_Seabreeze_RoofTile_Back_R04_C13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R04_C14.SM_Seabreeze_RoofTile_Back_R04_C14"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R04_C15.SM_Seabreeze_RoofTile_Back_R04_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R04_C16.SM_Seabreeze_RoofTile_Back_R04_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R04_C17.SM_Seabreeze_RoofTile_Back_R04_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R04_C18.SM_Seabreeze_RoofTile_Back_R04_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R04_C19.SM_Seabreeze_RoofTile_Back_R04_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R04_C20.SM_Seabreeze_RoofTile_Back_R04_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R04_C21.SM_Seabreeze_RoofTile_Back_R04_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R04_C22.SM_Seabreeze_RoofTile_Back_R04_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R04_C23.SM_Seabreeze_RoofTile_Back_R04_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R04_C24.SM_Seabreeze_RoofTile_Back_R04_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R04_C25.SM_Seabreeze_RoofTile_Back_R04_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R04_C26.SM_Seabreeze_RoofTile_Back_R04_C26"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R04_C27.SM_Seabreeze_RoofTile_Back_R04_C27"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R05_C15.SM_Seabreeze_RoofTile_Back_R05_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R05_C16.SM_Seabreeze_RoofTile_Back_R05_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R05_C17.SM_Seabreeze_RoofTile_Back_R05_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R05_C18.SM_Seabreeze_RoofTile_Back_R05_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R05_C19.SM_Seabreeze_RoofTile_Back_R05_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R05_C20.SM_Seabreeze_RoofTile_Back_R05_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R05_C21.SM_Seabreeze_RoofTile_Back_R05_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R05_C22.SM_Seabreeze_RoofTile_Back_R05_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R05_C23.SM_Seabreeze_RoofTile_Back_R05_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R05_C24.SM_Seabreeze_RoofTile_Back_R05_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R05_C25.SM_Seabreeze_RoofTile_Back_R05_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R05_C26.SM_Seabreeze_RoofTile_Back_R05_C26"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R06_C16.SM_Seabreeze_RoofTile_Back_R06_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R06_C17.SM_Seabreeze_RoofTile_Back_R06_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R06_C18.SM_Seabreeze_RoofTile_Back_R06_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R06_C19.SM_Seabreeze_RoofTile_Back_R06_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R06_C20.SM_Seabreeze_RoofTile_Back_R06_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R06_C21.SM_Seabreeze_RoofTile_Back_R06_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R06_C22.SM_Seabreeze_RoofTile_Back_R06_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R06_C23.SM_Seabreeze_RoofTile_Back_R06_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Back_R06_C24.SM_Seabreeze_RoofTile_Back_R06_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R01_C14.SM_Seabreeze_RoofTile_East_R01_C14"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R01_C15.SM_Seabreeze_RoofTile_East_R01_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R01_C16.SM_Seabreeze_RoofTile_East_R01_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R01_C17.SM_Seabreeze_RoofTile_East_R01_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R01_C18.SM_Seabreeze_RoofTile_East_R01_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R01_C19.SM_Seabreeze_RoofTile_East_R01_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R01_C20.SM_Seabreeze_RoofTile_East_R01_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R01_C21.SM_Seabreeze_RoofTile_East_R01_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R01_C22.SM_Seabreeze_RoofTile_East_R01_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R01_C23.SM_Seabreeze_RoofTile_East_R01_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R01_C24.SM_Seabreeze_RoofTile_East_R01_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R01_C25.SM_Seabreeze_RoofTile_East_R01_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R01_C26.SM_Seabreeze_RoofTile_East_R01_C26"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R01_C27.SM_Seabreeze_RoofTile_East_R01_C27"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R02_C15.SM_Seabreeze_RoofTile_East_R02_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R02_C16.SM_Seabreeze_RoofTile_East_R02_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R02_C17.SM_Seabreeze_RoofTile_East_R02_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R02_C18.SM_Seabreeze_RoofTile_East_R02_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R02_C19.SM_Seabreeze_RoofTile_East_R02_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R02_C20.SM_Seabreeze_RoofTile_East_R02_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R02_C21.SM_Seabreeze_RoofTile_East_R02_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R02_C22.SM_Seabreeze_RoofTile_East_R02_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R02_C23.SM_Seabreeze_RoofTile_East_R02_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R02_C24.SM_Seabreeze_RoofTile_East_R02_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R02_C25.SM_Seabreeze_RoofTile_East_R02_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R03_C17.SM_Seabreeze_RoofTile_East_R03_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R03_C18.SM_Seabreeze_RoofTile_East_R03_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R03_C19.SM_Seabreeze_RoofTile_East_R03_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R03_C20.SM_Seabreeze_RoofTile_East_R03_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R03_C21.SM_Seabreeze_RoofTile_East_R03_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R03_C22.SM_Seabreeze_RoofTile_East_R03_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R03_C23.SM_Seabreeze_RoofTile_East_R03_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R03_C24.SM_Seabreeze_RoofTile_East_R03_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R04_C17.SM_Seabreeze_RoofTile_East_R04_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R04_C18.SM_Seabreeze_RoofTile_East_R04_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R04_C19.SM_Seabreeze_RoofTile_East_R04_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R04_C20.SM_Seabreeze_RoofTile_East_R04_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R04_C21.SM_Seabreeze_RoofTile_East_R04_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R04_C22.SM_Seabreeze_RoofTile_East_R04_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R04_C23.SM_Seabreeze_RoofTile_East_R04_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R05_C19.SM_Seabreeze_RoofTile_East_R05_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_East_R05_C22.SM_Seabreeze_RoofTile_East_R05_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C12.SM_Seabreeze_RoofTile_Front_R01_C12"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C13.SM_Seabreeze_RoofTile_Front_R01_C13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C14.SM_Seabreeze_RoofTile_Front_R01_C14"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C15.SM_Seabreeze_RoofTile_Front_R01_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C16.SM_Seabreeze_RoofTile_Front_R01_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C17.SM_Seabreeze_RoofTile_Front_R01_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C18.SM_Seabreeze_RoofTile_Front_R01_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C19.SM_Seabreeze_RoofTile_Front_R01_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C20.SM_Seabreeze_RoofTile_Front_R01_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C21.SM_Seabreeze_RoofTile_Front_R01_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C22.SM_Seabreeze_RoofTile_Front_R01_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C23.SM_Seabreeze_RoofTile_Front_R01_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C24.SM_Seabreeze_RoofTile_Front_R01_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C25.SM_Seabreeze_RoofTile_Front_R01_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C26.SM_Seabreeze_RoofTile_Front_R01_C26"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C27.SM_Seabreeze_RoofTile_Front_R01_C27"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C28.SM_Seabreeze_RoofTile_Front_R01_C28"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R01_C29.SM_Seabreeze_RoofTile_Front_R01_C29"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C12.SM_Seabreeze_RoofTile_Front_R02_C12"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C13.SM_Seabreeze_RoofTile_Front_R02_C13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C14.SM_Seabreeze_RoofTile_Front_R02_C14"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C15.SM_Seabreeze_RoofTile_Front_R02_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C16.SM_Seabreeze_RoofTile_Front_R02_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C17.SM_Seabreeze_RoofTile_Front_R02_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C18.SM_Seabreeze_RoofTile_Front_R02_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C19.SM_Seabreeze_RoofTile_Front_R02_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C20.SM_Seabreeze_RoofTile_Front_R02_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C21.SM_Seabreeze_RoofTile_Front_R02_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C22.SM_Seabreeze_RoofTile_Front_R02_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C23.SM_Seabreeze_RoofTile_Front_R02_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C24.SM_Seabreeze_RoofTile_Front_R02_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C25.SM_Seabreeze_RoofTile_Front_R02_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C26.SM_Seabreeze_RoofTile_Front_R02_C26"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C27.SM_Seabreeze_RoofTile_Front_R02_C27"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R02_C28.SM_Seabreeze_RoofTile_Front_R02_C28"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C13.SM_Seabreeze_RoofTile_Front_R03_C13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C14.SM_Seabreeze_RoofTile_Front_R03_C14"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C15.SM_Seabreeze_RoofTile_Front_R03_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C16.SM_Seabreeze_RoofTile_Front_R03_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C17.SM_Seabreeze_RoofTile_Front_R03_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C18.SM_Seabreeze_RoofTile_Front_R03_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C19.SM_Seabreeze_RoofTile_Front_R03_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C20.SM_Seabreeze_RoofTile_Front_R03_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C21.SM_Seabreeze_RoofTile_Front_R03_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C22.SM_Seabreeze_RoofTile_Front_R03_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C23.SM_Seabreeze_RoofTile_Front_R03_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C24.SM_Seabreeze_RoofTile_Front_R03_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C25.SM_Seabreeze_RoofTile_Front_R03_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C26.SM_Seabreeze_RoofTile_Front_R03_C26"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C27.SM_Seabreeze_RoofTile_Front_R03_C27"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R03_C28.SM_Seabreeze_RoofTile_Front_R03_C28"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R04_C13.SM_Seabreeze_RoofTile_Front_R04_C13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R04_C14.SM_Seabreeze_RoofTile_Front_R04_C14"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R04_C15.SM_Seabreeze_RoofTile_Front_R04_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R04_C16.SM_Seabreeze_RoofTile_Front_R04_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R04_C17.SM_Seabreeze_RoofTile_Front_R04_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R04_C18.SM_Seabreeze_RoofTile_Front_R04_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R04_C19.SM_Seabreeze_RoofTile_Front_R04_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R04_C20.SM_Seabreeze_RoofTile_Front_R04_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R04_C21.SM_Seabreeze_RoofTile_Front_R04_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R04_C22.SM_Seabreeze_RoofTile_Front_R04_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R04_C23.SM_Seabreeze_RoofTile_Front_R04_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R04_C24.SM_Seabreeze_RoofTile_Front_R04_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R04_C25.SM_Seabreeze_RoofTile_Front_R04_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R04_C26.SM_Seabreeze_RoofTile_Front_R04_C26"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R04_C27.SM_Seabreeze_RoofTile_Front_R04_C27"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R05_C15.SM_Seabreeze_RoofTile_Front_R05_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R05_C16.SM_Seabreeze_RoofTile_Front_R05_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R05_C17.SM_Seabreeze_RoofTile_Front_R05_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R05_C18.SM_Seabreeze_RoofTile_Front_R05_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R05_C19.SM_Seabreeze_RoofTile_Front_R05_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R05_C20.SM_Seabreeze_RoofTile_Front_R05_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R05_C21.SM_Seabreeze_RoofTile_Front_R05_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R05_C22.SM_Seabreeze_RoofTile_Front_R05_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R05_C23.SM_Seabreeze_RoofTile_Front_R05_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R05_C24.SM_Seabreeze_RoofTile_Front_R05_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R05_C25.SM_Seabreeze_RoofTile_Front_R05_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R05_C26.SM_Seabreeze_RoofTile_Front_R05_C26"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R06_C16.SM_Seabreeze_RoofTile_Front_R06_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R06_C17.SM_Seabreeze_RoofTile_Front_R06_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R06_C18.SM_Seabreeze_RoofTile_Front_R06_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R06_C19.SM_Seabreeze_RoofTile_Front_R06_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R06_C20.SM_Seabreeze_RoofTile_Front_R06_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R06_C21.SM_Seabreeze_RoofTile_Front_R06_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R06_C22.SM_Seabreeze_RoofTile_Front_R06_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R06_C23.SM_Seabreeze_RoofTile_Front_R06_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Front_R06_C24.SM_Seabreeze_RoofTile_Front_R06_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C12.SM_Seabreeze_RoofTile_Veranda_R01_C12"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C13.SM_Seabreeze_RoofTile_Veranda_R01_C13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C14.SM_Seabreeze_RoofTile_Veranda_R01_C14"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C15.SM_Seabreeze_RoofTile_Veranda_R01_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C16.SM_Seabreeze_RoofTile_Veranda_R01_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C17.SM_Seabreeze_RoofTile_Veranda_R01_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C18.SM_Seabreeze_RoofTile_Veranda_R01_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C19.SM_Seabreeze_RoofTile_Veranda_R01_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C20.SM_Seabreeze_RoofTile_Veranda_R01_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C21.SM_Seabreeze_RoofTile_Veranda_R01_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C22.SM_Seabreeze_RoofTile_Veranda_R01_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C23.SM_Seabreeze_RoofTile_Veranda_R01_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C24.SM_Seabreeze_RoofTile_Veranda_R01_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C25.SM_Seabreeze_RoofTile_Veranda_R01_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C26.SM_Seabreeze_RoofTile_Veranda_R01_C26"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C27.SM_Seabreeze_RoofTile_Veranda_R01_C27"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C28.SM_Seabreeze_RoofTile_Veranda_R01_C28"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R01_C29.SM_Seabreeze_RoofTile_Veranda_R01_C29"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C12.SM_Seabreeze_RoofTile_Veranda_R02_C12"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C13.SM_Seabreeze_RoofTile_Veranda_R02_C13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C14.SM_Seabreeze_RoofTile_Veranda_R02_C14"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C15.SM_Seabreeze_RoofTile_Veranda_R02_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C16.SM_Seabreeze_RoofTile_Veranda_R02_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C17.SM_Seabreeze_RoofTile_Veranda_R02_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C18.SM_Seabreeze_RoofTile_Veranda_R02_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C19.SM_Seabreeze_RoofTile_Veranda_R02_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C20.SM_Seabreeze_RoofTile_Veranda_R02_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C21.SM_Seabreeze_RoofTile_Veranda_R02_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C22.SM_Seabreeze_RoofTile_Veranda_R02_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C23.SM_Seabreeze_RoofTile_Veranda_R02_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C24.SM_Seabreeze_RoofTile_Veranda_R02_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C25.SM_Seabreeze_RoofTile_Veranda_R02_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C26.SM_Seabreeze_RoofTile_Veranda_R02_C26"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C27.SM_Seabreeze_RoofTile_Veranda_R02_C27"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R02_C28.SM_Seabreeze_RoofTile_Veranda_R02_C28"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C12.SM_Seabreeze_RoofTile_Veranda_R03_C12"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C13.SM_Seabreeze_RoofTile_Veranda_R03_C13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C14.SM_Seabreeze_RoofTile_Veranda_R03_C14"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C15.SM_Seabreeze_RoofTile_Veranda_R03_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C16.SM_Seabreeze_RoofTile_Veranda_R03_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C17.SM_Seabreeze_RoofTile_Veranda_R03_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C18.SM_Seabreeze_RoofTile_Veranda_R03_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C19.SM_Seabreeze_RoofTile_Veranda_R03_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C20.SM_Seabreeze_RoofTile_Veranda_R03_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C21.SM_Seabreeze_RoofTile_Veranda_R03_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C22.SM_Seabreeze_RoofTile_Veranda_R03_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C23.SM_Seabreeze_RoofTile_Veranda_R03_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C24.SM_Seabreeze_RoofTile_Veranda_R03_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C25.SM_Seabreeze_RoofTile_Veranda_R03_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C26.SM_Seabreeze_RoofTile_Veranda_R03_C26"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C27.SM_Seabreeze_RoofTile_Veranda_R03_C27"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C28.SM_Seabreeze_RoofTile_Veranda_R03_C28"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_Veranda_R03_C29.SM_Seabreeze_RoofTile_Veranda_R03_C29"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R01_C14.SM_Seabreeze_RoofTile_West_R01_C14"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R01_C15.SM_Seabreeze_RoofTile_West_R01_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R01_C16.SM_Seabreeze_RoofTile_West_R01_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R01_C17.SM_Seabreeze_RoofTile_West_R01_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R01_C18.SM_Seabreeze_RoofTile_West_R01_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R01_C19.SM_Seabreeze_RoofTile_West_R01_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R01_C20.SM_Seabreeze_RoofTile_West_R01_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R01_C21.SM_Seabreeze_RoofTile_West_R01_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R01_C22.SM_Seabreeze_RoofTile_West_R01_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R01_C23.SM_Seabreeze_RoofTile_West_R01_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R01_C24.SM_Seabreeze_RoofTile_West_R01_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R01_C25.SM_Seabreeze_RoofTile_West_R01_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R01_C26.SM_Seabreeze_RoofTile_West_R01_C26"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R01_C27.SM_Seabreeze_RoofTile_West_R01_C27"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R02_C15.SM_Seabreeze_RoofTile_West_R02_C15"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R02_C16.SM_Seabreeze_RoofTile_West_R02_C16"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R02_C17.SM_Seabreeze_RoofTile_West_R02_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R02_C18.SM_Seabreeze_RoofTile_West_R02_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R02_C19.SM_Seabreeze_RoofTile_West_R02_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R02_C20.SM_Seabreeze_RoofTile_West_R02_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R02_C21.SM_Seabreeze_RoofTile_West_R02_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R02_C22.SM_Seabreeze_RoofTile_West_R02_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R02_C23.SM_Seabreeze_RoofTile_West_R02_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R02_C24.SM_Seabreeze_RoofTile_West_R02_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R02_C25.SM_Seabreeze_RoofTile_West_R02_C25"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R03_C17.SM_Seabreeze_RoofTile_West_R03_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R03_C18.SM_Seabreeze_RoofTile_West_R03_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R03_C19.SM_Seabreeze_RoofTile_West_R03_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R03_C20.SM_Seabreeze_RoofTile_West_R03_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R03_C21.SM_Seabreeze_RoofTile_West_R03_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R03_C22.SM_Seabreeze_RoofTile_West_R03_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R03_C23.SM_Seabreeze_RoofTile_West_R03_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R03_C24.SM_Seabreeze_RoofTile_West_R03_C24"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R04_C17.SM_Seabreeze_RoofTile_West_R04_C17"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R04_C18.SM_Seabreeze_RoofTile_West_R04_C18"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R04_C19.SM_Seabreeze_RoofTile_West_R04_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R04_C20.SM_Seabreeze_RoofTile_West_R04_C20"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R04_C21.SM_Seabreeze_RoofTile_West_R04_C21"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R04_C22.SM_Seabreeze_RoofTile_West_R04_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R04_C23.SM_Seabreeze_RoofTile_West_R04_C23"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R05_C19.SM_Seabreeze_RoofTile_West_R05_C19"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofTile_West_R05_C22.SM_Seabreeze_RoofTile_West_R05_C22"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofUnderlay_Back.SM_Seabreeze_RoofUnderlay_Back"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofUnderlay_East.SM_Seabreeze_RoofUnderlay_East"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofUnderlay_Front.SM_Seabreeze_RoofUnderlay_Front"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofUnderlay_Veranda.SM_Seabreeze_RoofUnderlay_Veranda"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_RoofUnderlay_West.SM_Seabreeze_RoofUnderlay_West"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_SolarPlaque_Backboard.SM_Seabreeze_SolarPlaque_Backboard"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_SolarPlaque_Ray1.SM_Seabreeze_SolarPlaque_Ray1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_SolarPlaque_Ray2.SM_Seabreeze_SolarPlaque_Ray2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_SolarPlaque_Ray3.SM_Seabreeze_SolarPlaque_Ray3"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_SolarPlaque_Ray4.SM_Seabreeze_SolarPlaque_Ray4"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_SolarPlaque_Ray5.SM_Seabreeze_SolarPlaque_Ray5"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_SolarPlaque_Ray6.SM_Seabreeze_SolarPlaque_Ray6"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_SolarPlaque_Ray7.SM_Seabreeze_SolarPlaque_Ray7"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_SolarPlaque_Ray8.SM_Seabreeze_SolarPlaque_Ray8"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_SolarPlaque_Sun.SM_Seabreeze_SolarPlaque_Sun"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R1_01.SM_Seabreeze_Stone_HouseBack_R1_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R1_02.SM_Seabreeze_Stone_HouseBack_R1_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R1_03.SM_Seabreeze_Stone_HouseBack_R1_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R1_04.SM_Seabreeze_Stone_HouseBack_R1_04"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R1_05.SM_Seabreeze_Stone_HouseBack_R1_05"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R1_06.SM_Seabreeze_Stone_HouseBack_R1_06"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R1_07.SM_Seabreeze_Stone_HouseBack_R1_07"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R1_08.SM_Seabreeze_Stone_HouseBack_R1_08"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R1_09.SM_Seabreeze_Stone_HouseBack_R1_09"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R1_10.SM_Seabreeze_Stone_HouseBack_R1_10"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R1_11.SM_Seabreeze_Stone_HouseBack_R1_11"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R1_12.SM_Seabreeze_Stone_HouseBack_R1_12"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R1_13.SM_Seabreeze_Stone_HouseBack_R1_13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R2_01.SM_Seabreeze_Stone_HouseBack_R2_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R2_02.SM_Seabreeze_Stone_HouseBack_R2_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R2_03.SM_Seabreeze_Stone_HouseBack_R2_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R2_04.SM_Seabreeze_Stone_HouseBack_R2_04"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R2_05.SM_Seabreeze_Stone_HouseBack_R2_05"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R2_06.SM_Seabreeze_Stone_HouseBack_R2_06"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R2_07.SM_Seabreeze_Stone_HouseBack_R2_07"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R2_08.SM_Seabreeze_Stone_HouseBack_R2_08"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R2_09.SM_Seabreeze_Stone_HouseBack_R2_09"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R2_10.SM_Seabreeze_Stone_HouseBack_R2_10"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R2_11.SM_Seabreeze_Stone_HouseBack_R2_11"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R2_12.SM_Seabreeze_Stone_HouseBack_R2_12"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseBack_R2_13.SM_Seabreeze_Stone_HouseBack_R2_13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R1_01.SM_Seabreeze_Stone_HouseEast_R1_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R1_02.SM_Seabreeze_Stone_HouseEast_R1_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R1_03.SM_Seabreeze_Stone_HouseEast_R1_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R1_04.SM_Seabreeze_Stone_HouseEast_R1_04"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R1_05.SM_Seabreeze_Stone_HouseEast_R1_05"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R1_06.SM_Seabreeze_Stone_HouseEast_R1_06"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R1_07.SM_Seabreeze_Stone_HouseEast_R1_07"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R1_08.SM_Seabreeze_Stone_HouseEast_R1_08"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R1_09.SM_Seabreeze_Stone_HouseEast_R1_09"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R1_10.SM_Seabreeze_Stone_HouseEast_R1_10"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R2_01.SM_Seabreeze_Stone_HouseEast_R2_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R2_02.SM_Seabreeze_Stone_HouseEast_R2_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R2_03.SM_Seabreeze_Stone_HouseEast_R2_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R2_04.SM_Seabreeze_Stone_HouseEast_R2_04"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R2_05.SM_Seabreeze_Stone_HouseEast_R2_05"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R2_06.SM_Seabreeze_Stone_HouseEast_R2_06"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R2_07.SM_Seabreeze_Stone_HouseEast_R2_07"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R2_08.SM_Seabreeze_Stone_HouseEast_R2_08"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R2_09.SM_Seabreeze_Stone_HouseEast_R2_09"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseEast_R2_10.SM_Seabreeze_Stone_HouseEast_R2_10"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R1_01.SM_Seabreeze_Stone_HouseFront_R1_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R1_02.SM_Seabreeze_Stone_HouseFront_R1_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R1_03.SM_Seabreeze_Stone_HouseFront_R1_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R1_04.SM_Seabreeze_Stone_HouseFront_R1_04"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R1_05.SM_Seabreeze_Stone_HouseFront_R1_05"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R1_06.SM_Seabreeze_Stone_HouseFront_R1_06"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R1_07.SM_Seabreeze_Stone_HouseFront_R1_07"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R1_08.SM_Seabreeze_Stone_HouseFront_R1_08"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R1_09.SM_Seabreeze_Stone_HouseFront_R1_09"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R1_10.SM_Seabreeze_Stone_HouseFront_R1_10"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R1_11.SM_Seabreeze_Stone_HouseFront_R1_11"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R1_12.SM_Seabreeze_Stone_HouseFront_R1_12"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R1_13.SM_Seabreeze_Stone_HouseFront_R1_13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R2_01.SM_Seabreeze_Stone_HouseFront_R2_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R2_02.SM_Seabreeze_Stone_HouseFront_R2_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R2_03.SM_Seabreeze_Stone_HouseFront_R2_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R2_04.SM_Seabreeze_Stone_HouseFront_R2_04"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R2_05.SM_Seabreeze_Stone_HouseFront_R2_05"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R2_06.SM_Seabreeze_Stone_HouseFront_R2_06"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R2_07.SM_Seabreeze_Stone_HouseFront_R2_07"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R2_08.SM_Seabreeze_Stone_HouseFront_R2_08"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R2_09.SM_Seabreeze_Stone_HouseFront_R2_09"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R2_10.SM_Seabreeze_Stone_HouseFront_R2_10"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R2_11.SM_Seabreeze_Stone_HouseFront_R2_11"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R2_12.SM_Seabreeze_Stone_HouseFront_R2_12"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseFront_R2_13.SM_Seabreeze_Stone_HouseFront_R2_13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R1_01.SM_Seabreeze_Stone_HouseWest_R1_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R1_02.SM_Seabreeze_Stone_HouseWest_R1_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R1_03.SM_Seabreeze_Stone_HouseWest_R1_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R1_04.SM_Seabreeze_Stone_HouseWest_R1_04"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R1_05.SM_Seabreeze_Stone_HouseWest_R1_05"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R1_06.SM_Seabreeze_Stone_HouseWest_R1_06"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R1_07.SM_Seabreeze_Stone_HouseWest_R1_07"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R1_08.SM_Seabreeze_Stone_HouseWest_R1_08"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R1_09.SM_Seabreeze_Stone_HouseWest_R1_09"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R1_10.SM_Seabreeze_Stone_HouseWest_R1_10"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R2_01.SM_Seabreeze_Stone_HouseWest_R2_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R2_02.SM_Seabreeze_Stone_HouseWest_R2_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R2_03.SM_Seabreeze_Stone_HouseWest_R2_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R2_04.SM_Seabreeze_Stone_HouseWest_R2_04"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R2_05.SM_Seabreeze_Stone_HouseWest_R2_05"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R2_06.SM_Seabreeze_Stone_HouseWest_R2_06"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R2_07.SM_Seabreeze_Stone_HouseWest_R2_07"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R2_08.SM_Seabreeze_Stone_HouseWest_R2_08"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R2_09.SM_Seabreeze_Stone_HouseWest_R2_09"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_HouseWest_R2_10.SM_Seabreeze_Stone_HouseWest_R2_10"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaEast_R1_01.SM_Seabreeze_Stone_VerandaEast_R1_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaEast_R1_02.SM_Seabreeze_Stone_VerandaEast_R1_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaEast_R1_03.SM_Seabreeze_Stone_VerandaEast_R1_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaEast_R2_01.SM_Seabreeze_Stone_VerandaEast_R2_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaEast_R2_02.SM_Seabreeze_Stone_VerandaEast_R2_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaEast_R2_03.SM_Seabreeze_Stone_VerandaEast_R2_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R1_01.SM_Seabreeze_Stone_VerandaFront_R1_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R1_02.SM_Seabreeze_Stone_VerandaFront_R1_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R1_03.SM_Seabreeze_Stone_VerandaFront_R1_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R1_04.SM_Seabreeze_Stone_VerandaFront_R1_04"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R1_05.SM_Seabreeze_Stone_VerandaFront_R1_05"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R1_06.SM_Seabreeze_Stone_VerandaFront_R1_06"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R1_07.SM_Seabreeze_Stone_VerandaFront_R1_07"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R1_08.SM_Seabreeze_Stone_VerandaFront_R1_08"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R1_09.SM_Seabreeze_Stone_VerandaFront_R1_09"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R1_10.SM_Seabreeze_Stone_VerandaFront_R1_10"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R1_11.SM_Seabreeze_Stone_VerandaFront_R1_11"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R1_12.SM_Seabreeze_Stone_VerandaFront_R1_12"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R1_13.SM_Seabreeze_Stone_VerandaFront_R1_13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R1_14.SM_Seabreeze_Stone_VerandaFront_R1_14"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R2_01.SM_Seabreeze_Stone_VerandaFront_R2_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R2_02.SM_Seabreeze_Stone_VerandaFront_R2_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R2_03.SM_Seabreeze_Stone_VerandaFront_R2_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R2_04.SM_Seabreeze_Stone_VerandaFront_R2_04"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R2_05.SM_Seabreeze_Stone_VerandaFront_R2_05"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R2_06.SM_Seabreeze_Stone_VerandaFront_R2_06"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R2_07.SM_Seabreeze_Stone_VerandaFront_R2_07"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R2_08.SM_Seabreeze_Stone_VerandaFront_R2_08"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R2_09.SM_Seabreeze_Stone_VerandaFront_R2_09"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R2_10.SM_Seabreeze_Stone_VerandaFront_R2_10"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R2_11.SM_Seabreeze_Stone_VerandaFront_R2_11"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R2_12.SM_Seabreeze_Stone_VerandaFront_R2_12"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R2_13.SM_Seabreeze_Stone_VerandaFront_R2_13"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaFront_R2_14.SM_Seabreeze_Stone_VerandaFront_R2_14"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaWest_R1_01.SM_Seabreeze_Stone_VerandaWest_R1_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaWest_R1_02.SM_Seabreeze_Stone_VerandaWest_R1_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaWest_R1_03.SM_Seabreeze_Stone_VerandaWest_R1_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaWest_R2_01.SM_Seabreeze_Stone_VerandaWest_R2_01"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaWest_R2_02.SM_Seabreeze_Stone_VerandaWest_R2_02"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Stone_VerandaWest_R2_03.SM_Seabreeze_Stone_VerandaWest_R2_03"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_EastFascia.SM_Seabreeze_Veranda_EastFascia"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_FrontFascia.SM_Seabreeze_Veranda_FrontFascia"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_KneeBrace0.SM_Seabreeze_Veranda_KneeBrace0"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_KneeBrace3.SM_Seabreeze_Veranda_KneeBrace3"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_MortarCore.SM_Seabreeze_Veranda_MortarCore"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_Post1.SM_Seabreeze_Veranda_Post1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_Post1_Foot.SM_Seabreeze_Veranda_Post1_Foot"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_Post2.SM_Seabreeze_Veranda_Post2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_Post2_Foot.SM_Seabreeze_Veranda_Post2_Foot"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_Post3.SM_Seabreeze_Veranda_Post3"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_Post3_Foot.SM_Seabreeze_Veranda_Post3_Foot"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_Post4.SM_Seabreeze_Veranda_Post4"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_Post4_Foot.SM_Seabreeze_Veranda_Post4_Foot"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailEast_Bottom.SM_Seabreeze_Veranda_RailEast_Bottom"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailEast_Cap.SM_Seabreeze_Veranda_RailEast_Cap"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailEast_Spindle1.SM_Seabreeze_Veranda_RailEast_Spindle1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailEast_Spindle2.SM_Seabreeze_Veranda_RailEast_Spindle2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailEast_Spindle3.SM_Seabreeze_Veranda_RailEast_Spindle3"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailEast_Spindle4.SM_Seabreeze_Veranda_RailEast_Spindle4"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailEast_Spindle5.SM_Seabreeze_Veranda_RailEast_Spindle5"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailEast_Spindle6.SM_Seabreeze_Veranda_RailEast_Spindle6"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailEast_Spindle7.SM_Seabreeze_Veranda_RailEast_Spindle7"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailEast_Spindle8.SM_Seabreeze_Veranda_RailEast_Spindle8"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailEast_Spindle9.SM_Seabreeze_Veranda_RailEast_Spindle9"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailWest_Bottom.SM_Seabreeze_Veranda_RailWest_Bottom"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailWest_Cap.SM_Seabreeze_Veranda_RailWest_Cap"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailWest_Spindle1.SM_Seabreeze_Veranda_RailWest_Spindle1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailWest_Spindle2.SM_Seabreeze_Veranda_RailWest_Spindle2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailWest_Spindle3.SM_Seabreeze_Veranda_RailWest_Spindle3"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_RailWest_Spindle4.SM_Seabreeze_Veranda_RailWest_Spindle4"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Veranda_WestFascia.SM_Seabreeze_Veranda_WestFascia"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_WallTrim_BackLower.SM_Seabreeze_WallTrim_BackLower"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_WallTrim_BackUpper.SM_Seabreeze_WallTrim_BackUpper"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_WallTrim_EastLower.SM_Seabreeze_WallTrim_EastLower"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_WallTrim_EastUpper.SM_Seabreeze_WallTrim_EastUpper"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_WallTrim_FrontLowerEast.SM_Seabreeze_WallTrim_FrontLowerEast"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_WallTrim_FrontLowerWest.SM_Seabreeze_WallTrim_FrontLowerWest"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_WallTrim_FrontUpper.SM_Seabreeze_WallTrim_FrontUpper"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_WallTrim_WestLower.SM_Seabreeze_WallTrim_WestLower"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_WallTrim_WestUpper.SM_Seabreeze_WallTrim_WestUpper"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Wall_Back.SM_Seabreeze_Wall_Back"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Wall_CornerPost_EastBack.SM_Seabreeze_Wall_CornerPost_EastBack"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Wall_CornerPost_EastFront.SM_Seabreeze_Wall_CornerPost_EastFront"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Wall_CornerPost_WestBack.SM_Seabreeze_Wall_CornerPost_WestBack"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Wall_CornerPost_WestFront.SM_Seabreeze_Wall_CornerPost_WestFront"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Wall_East.SM_Seabreeze_Wall_East"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Wall_Front.SM_Seabreeze_Wall_Front"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_Wall_West.SM_Seabreeze_Wall_West"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_Crossbar_NegativeY.SM_Seabreeze_West_Crossbar_NegativeY"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_Crossbar_PositiveY.SM_Seabreeze_West_Crossbar_PositiveY"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_Glass.SM_Seabreeze_West_Glass"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_JambL.SM_Seabreeze_West_JambL"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_JambR.SM_Seabreeze_West_JambR"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_Lintel.SM_Seabreeze_West_Lintel"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_Mullion.SM_Seabreeze_West_Mullion"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_ShutterLeft.SM_Seabreeze_West_ShutterLeft"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_ShutterLeft_Batten1.SM_Seabreeze_West_ShutterLeft_Batten1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_ShutterLeft_Batten2.SM_Seabreeze_West_ShutterLeft_Batten2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_ShutterLeft_Batten3.SM_Seabreeze_West_ShutterLeft_Batten3"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_ShutterRight.SM_Seabreeze_West_ShutterRight"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_ShutterRight_Batten1.SM_Seabreeze_West_ShutterRight_Batten1"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_ShutterRight_Batten2.SM_Seabreeze_West_ShutterRight_Batten2"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_ShutterRight_Batten3.SM_Seabreeze_West_ShutterRight_Batten3"
+    },
+    {
+      "refPath": "/Game/Environment/StartTown/MC_House_Seabreeze/SM_Seabreeze_West_Sill.SM_Seabreeze_West_Sill"
+    }
+  ],
+  "folder": "/Game/Environment/StartTown/MC_House_Seabreeze"
+}
