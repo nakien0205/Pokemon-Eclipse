@@ -5,7 +5,7 @@ The authoritative static sprites and accepted v2 animations are now in
 `C:/Users/phong/Downloads/Solaris/characters/office_workder/`.
 All future character sprite sources belong under
 `C:/Users/phong/Downloads/Solaris/characters/<character>/`; see
-`docs/asset-pipeline/character-sprites.md`. Files and notes below are earlier
+`docs/asset-pipeline/sprite-creation.md`. Files and notes below are earlier
 drafts, not the current source of truth.
 
 ## Historical 64x64 draft

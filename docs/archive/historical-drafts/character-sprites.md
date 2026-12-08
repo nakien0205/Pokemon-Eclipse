@@ -1,6 +1,12 @@
+> Archived 2026-11-15. Superseded by `docs/asset-pipeline/sprite-creation.md` and
+> `sprite-animation.md`. Kept as the record of the first NPC's 64x64 source art.
+
 # Character sprite source folder
 
 Owner decision recorded on 2026-10-03.
+
+For new sprite creation use the hand-pixel pipeline:
+[sprite-creation.md](sprite-creation.md) and [sprite-animation.md](sprite-animation.md).
 
 All future character sprite source assets belong under:
 
@@ -58,3 +64,26 @@ integration in PIE on 2026-10-03 ("okay, PIE approve").
 
 Editing details and the exact owner PIE expectation:
 `Game/Tools/Characters/OfficeWorker/README.md`.
+
+## Hand-pixel pipeline — owner direction 2026-11-13 and 2026-11-15
+
+New character sprites are hand-placed pixel grids in the art style of
+`design/img-references/ref_emerald_front.png`, `ref_emerald_back.png` and
+`ref_emerald_side.png`. Grid size varies by character. The rules live in two
+guides, which are the single source for style and method:
+
+- [sprite-creation.md](sprite-creation.md): stages, style rules, the definition
+  file, checking, export and import.
+- [sprite-animation.md](sprite-animation.md): idle, walk, run and the method
+  for any other activity.
+
+Where a hand-pixel character's files live:
+
+- **Definition file and generated output:** in the repository under
+  `Game/Tools/Characters/<Character>/`. The definition is the source of truth.
+- **Concept and reference images:** in the external source folder above.
+
+The first character made this way is the MC, accepted in PIE on 2026-11-13:
+`Game/Tools/Characters/Player/handpixel/README.md`. The office worker and the
+professor remain earlier 64x64 generated sprites until the owner asks for a
+redraw.

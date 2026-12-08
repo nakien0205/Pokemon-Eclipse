@@ -109,10 +109,11 @@ Use `production/session-state/active.md` to identify the current milestone and a
 - `docs/architecture/` — accepted ADRs.
 - `docs/engineering/code-file-organization.md` — code/test organization rules.
 - `docs/asset-pipeline/asset-creation.md` — current Blender-source asset-creation contract.
-- `docs/asset-pipeline/character-sprites.md` — owner-approved character sprite
-  source folder and first NPC completion record.
-- `docs/asset-pipeline/sprite-creation.md` — character sprite creation workflow,
-  owner-supplied view references and native 64x64 pixel consistency rules.
+- `docs/asset-pipeline/sprite-creation.md` — hand-pixel character sprite
+  pipeline: stages, style rules, definition file, checker, export and import.
+- `docs/asset-pipeline/sprite-animation.md` — character frame animation: idle,
+  walk, run and the method for other activities.
+- `Game/Tools/Characters/SpritePipeline/` — shared sprite checker and exporter.
 - `docs/engineering/unreal/` — version-pinned Unreal references.
 - other `docs/*.md` — handoffs, detailed records, and historical evidence.
 
