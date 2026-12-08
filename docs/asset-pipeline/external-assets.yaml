@@ -14,7 +14,7 @@
 #   deprecated - retained as history after replacement
 
 version: 1
-last_updated: "2026-09-16"
+last_updated: "2026-11-16"
 
 governance:
   source_site: "The Sounds Resource"
@@ -41,6 +41,23 @@ local_audit:
     mp3: "All 993 audited MP3 files passed header validation."
 
 assets:
+  - id: rea_gamma_emerald_environment_kit
+    name: "REA (Ruffo's Early Access) Gamma Emerald environment kit"
+    status: approved
+    use_scope: "Local import-test slice in /Game/Maps/Overworld/Test only: SM_LittleRoot_Floor, SM_LittleRoot_House, PixelTree (SM_Pixel_Tree), Grass1 (SM_Grass1) and their textures. Wider use in the first playable area needs a scope update here."
+    authorization: "On 2026-11-16 the Project Owner asked for this slice and stated that the assets were shared by a friend who is one of the Gamma Emerald helpers. No written permission from the Gamma Emerald author is recorded. Source-control inclusion, packaging, release, and public distribution are not authorized."
+    decision_refs: []
+    local_asset_paths:
+      - "Game/Content/Environment/REA/"
+    local_folder_label: "REA/assets (external, outside this repository; only the assets subfolder may be read)"
+    source:
+      acquisition_method: "Project Owner supplied a local folder of portable reconstructions (FBX/OBJ/PNG) recovered from a cooked Gamma Emerald build. These are not original authoring files."
+      accessed_on: "2026-11-16"
+    rights:
+      underlying_rights_notice: "Gamma Emerald is a Pokemon fan game; Pokemon-derived designs remain Nintendo / Creatures Inc. / GAME FREAK inc. intellectual property, and the artwork belongs to the Gamma Emerald author(s)."
+      clearance: "Not established for public redistribution. Approved only for the documented local scope."
+    notes: "Package READMEs state that physical scale, collision, and original shader appearance were not recovered. Materials authored in this project are new."
+
   - id: pokeapi_generation_v_animated_sprites
     name: "PokeAPI Generation V animated Pokemon sprites"
     status: review_required

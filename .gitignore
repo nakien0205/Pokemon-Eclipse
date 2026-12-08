@@ -202,3 +202,19 @@ Game/Content/UI/Battle/assets/move-special-home.uasset
 Game/Content/UI/Battle/assets/move-status-home.uasset
 Game/SourceAssets/Presentation/Battle/PokemonTransition/Audio/
 Game/Content/Presentation/Battle/PokemonTransition/Audio/
+
+# === Friend-shared REA (Gamma Emerald) kit: local import test only ===
+# Source control is not authorized; see the rea_gamma_emerald_environment_kit
+# entry in docs/asset-pipeline/external-assets.yaml.
+Game/Content/Environment/REA/
+Game/SourceAssets/Environment/REA/
+Game/Content/Maps/Overworld/Test.umap
+
+# === Local-only working files ===
+# Only the final version of an asset is committed; superseded versions stay local.
+Game/SourceAssets/Environment/StartTown/MC_House_Seabreeze_v1/
+Game/SourceAssets/Environment/StartTown/MC_House_Seabreeze_v2/
+# Blender autosave backups
+*.blend1
+# Owner reference images
+design/img-references/
