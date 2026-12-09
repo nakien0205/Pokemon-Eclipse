@@ -57,9 +57,12 @@ Do not broadly scan `.uasset` or `.umap` files.
 ## Battle move VFX
 
 - `Game/Content/VFX/Moves/<Move>/` — per-move Niagara systems, materials, and textures.
-- `Game/Tools/BattleVFX/<Move>/` — scripts that generate a move's source textures (IceBeam's
-  and VineWhip's also build the material, Niagara systems, and FoundationMap placement).
+- `Game/Tools/BattleVFX/<Move>/` — scripts that generate a move's source textures (IceBeam's,
+  VineWhip's, and Earthquake's also build the materials, Niagara systems, and FoundationMap
+  placement).
 - `Game/SourceAssets/Presentation/Battle/MoveVFX/<Move>/` — generated source textures.
+- `Game/Content/Blueprints/Battle/README.md` — index of battle Blueprints (`BP_BattleShakeCamera`).
+- `Game/Tools/BattleVFX/ShakeCamera/` — authoring tools for the shared move shake camera.
 - `docs/editor-guides/battle/move-vfx-creation.md` — short entry page for move effects: shared
   rules and where the details are.
 - `docs/editor-guides/battle/move-camera.md` — short entry page for single-battle move cameras:

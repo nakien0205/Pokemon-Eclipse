@@ -81,6 +81,10 @@ stays just off the right edge.
 - **Attacker lunge** (Contact and Bite): move the attacker card toward the
   target and back during the Chase shot. Planned as a per-entry setting
   (distance and timing); not built.
+- **Camera shake (built):** use `BP_BattleShakeCamera` (`/Game/Blueprints/Battle/`)
+  as the shot's camera. It shakes while it is the view target, with its
+  delay, ramp, hold, fade, and strength set per placed camera in Details >
+  Camera Shake. Tools and values: `Game/Tools/BattleVFX/ShakeCamera/README.md`.
 - **Backdrop:** already possible. Add backdrop cards or lights as effect
   actors.
 - **Lasting field change** (rain, sunlight, terrain after the effect): this

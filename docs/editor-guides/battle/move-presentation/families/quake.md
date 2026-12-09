@@ -19,5 +19,5 @@ also gets a file in `moves/`.
 
 | Move | Type | Category | VFX family | Notes |
 | --- | --- | --- | --- | --- |
-| Earthquake | Ground | Physical | Quake | spread move |
+| Earthquake | Ground | Physical | Quake | spread move; built and owner-accepted, own file (`../moves/Earthquake.md`) |
 | Fissure | Ground | Physical | Quake |  |
