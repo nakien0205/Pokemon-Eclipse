@@ -36,6 +36,7 @@ Keep this file a short checkpoint (~3 KB). Move finished detail to
 | Professor idle, notes, welcome dialogue | 2026-10-04 | `Game/Tools/Characters/Professor/README.md` |
 | MC house replacement (Seabreeze) | 2026-10-23 | `Game/SourceAssets/Environment/StartTown/MC_House_Seabreeze_v3/README.md` |
 | Hand-pixel MC (`BP_MC`, 32x32 grid) as StartTown player; 13 edge pixels outlined and owner PIE pass 2026-11-15 | 2026-11-13 | `Game/Tools/Characters/Player/handpixel/README.md` |
+| Battle status-ball source art (Poison, Burn + cauldron backup, Paralysis, Freeze, Sleep), 64x64; not imported into Unreal | Owner accepted 2026-12-09 (no PIE) | `Game/SourceAssets/UI/StatusBalls/README.md` |
 
 - Quiet Stargazer player art was rejected and undone on 2026-10-11.
 - Character sprites are hand-placed pixel grids; grid size varies by
