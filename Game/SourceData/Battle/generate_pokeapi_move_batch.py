@@ -6,11 +6,15 @@ Usage: python -I generate_pokeapi_move_batch.py <pokeapi_csv_dir> <out.json> <id
 (data/v2/csv): moves, move_meta, move_meta_stat_changes, move_flags, move_flag_map,
 move_changelog, move_flavor_text, move_names. Identifiers are PokeAPI slugs such as
 "shadow-ball". The output lists generated rows, presentations, hashes, and the moves
-it skipped (spread targets, multi-stat secondaries, unsupported ailments). It maps only
-families the runtime already supports: Damage, secondary ApplyCondition and
-ModifyStatStage, Drain 1/2, Recoil 1/4, and single-target status or self stat moves.
-Review every row before appending it to Initial/*.json; flinch, multi-hit, direct-damage,
-and move-specific flags still need hand mapping (see the Batch 9 and 10 provenance).
+it skipped (field targets, multi-stat secondaries, unsupported ailments). It maps only
+families the runtime already supports: Damage, secondary ApplyCondition (flinch included)
+and ModifyStatStage, Drain 1/2 and 3/4, Recoil 1/4 and 1/3, certain partial trapping
+(Wrap shape), the ThawsUser flag, single-target status or self stat moves,
+all-opponent (FixedOpponentSpreadSet) and all-adjacent (FixedSpreadSet) spread moves whose
+secondaries roll per target, and the HighCriticalRatio (crit_rate 1) and AlwaysCritical
+(crit_rate 6) flags.
+Review every row before appending it to Initial/*.json; multi-hit, direct-damage, and
+move-specific flags still need hand mapping (see the Batch 9, 10, and 13 provenance).
 """
 import collections
 import csv
@@ -32,7 +36,10 @@ TYPES = {1: 'Normal', 2: 'Fighting', 3: 'Flying', 4: 'Poison', 5: 'Ground', 6: '
          16: 'Dragon', 17: 'Dark', 18: 'Fairy'}
 STATS = {2: 'Attack', 3: 'Defense', 4: 'SpecialAttack', 5: 'SpecialDefense', 6: 'Speed', 7: 'Accuracy', 8: 'Evasion'}
 AILMENT = {'1': 'Condition.Paralysis', '2': 'Condition.Sleep', '4': 'Condition.Burn', '5': 'Condition.Poison',
-           '6': 'Condition.Confusion'}
+           '6': 'Condition.Confusion', '3': 'Condition.Freeze'}
+TRAP_AILMENT = '8'
+DRAIN = {50: (1, 2), 75: (3, 4)}
+RECOIL = {-25: (1, 4), -33: (1, 3)}
 CANDIDATES = sys.argv[3:]
 
 moves = {r['identifier']: r for r in rows('moves')}
@@ -81,8 +88,16 @@ for ident in CANDIDATES:
     target = g7(m, 'target_id')
     damaging = m['damage_class_id'] in ('2', '3')
     stats = stat_changes[m['id']]
-    if target not in ('10', '7'):
-        skipped[ident] = f'target {target} (spread or field)'
+    spread = target in ('11', '9') and (damaging or target == '11')
+    if target not in ('10', '7') and not spread:
+        skipped[ident] = f'target {target} (field or unsupported spread)'
+        continue
+    if spread and int(mm['drain']) != 0:
+        skipped[ident] = 'spread drain or recoil'
+        continue
+    hit = 'AllResolvedTargets' if spread else 'ResolvedTarget'
+    if mm['crit_rate'] not in ('0', '1', '6'):
+        skipped[ident] = f"critical rate {mm['crit_rate']}"
         continue
     if len(stats) > 2 and damaging:
         skipped[ident] = 'multi-stat secondary rolls once for all stats'
@@ -94,34 +109,48 @@ for ident in CANDIDATES:
         flags.append('BypassesSubstitute')
     if 'powder' in flags_src:
         flags.append('Powder')
+    if 'defrost' in flags_src:
+        flags.append('ThawsUser')
+    if mm['crit_rate'] == '1':
+        flags.append('HighCriticalRatio')
+    elif mm['crit_rate'] == '6':
+        flags.append('AlwaysCritical')
     effects = []
     order = 0
     if damaging:
-        effects.append(d(order, 'Damage'))
+        effects.append(d(order, 'Damage', hit))
         order += 1
         drain = int(mm['drain'])
         if drain > 0:
-            assert drain == 50
-            effects.append(d(order, 'Drain', 'User', num=1, mden=2, flags=['MinimumOne']))
+            num, mden = DRAIN[drain]
+            effects.append(d(order, 'Drain', 'User', num=num, mden=mden, flags=['MinimumOne']))
             order += 1
         elif drain < 0:
-            assert drain == -25
-            effects.append(d(order, 'Recoil', 'User', num=1, mden=4, flags=['UsesActualDamage', 'MinimumOne']))
+            num, mden = RECOIL[drain]
+            effects.append(d(order, 'Recoil', 'User', num=num, mden=mden, flags=['UsesActualDamage', 'MinimumOne']))
             order += 1
-        if AILMENT.get(mm['meta_ailment_id']):
+        if mm['meta_ailment_id'] == TRAP_AILMENT:
+            # Binding moves trap certainly (Wrap shape); PokeAPI stores no chance for them.
+            effects.append(d(order, 'ApplyCondition', hit, condition='Condition.PartialTrap'))
+            order += 1
+        elif AILMENT.get(mm['meta_ailment_id']):
             cond = 'Condition.Toxic' if ident == 'poison-fang' else AILMENT[mm['meta_ailment_id']]
-            effects.append(d(order, 'ApplyCondition', condition=cond, chance=int(mm['ailment_chance']), den=100))
+            effects.append(d(order, 'ApplyCondition', hit, condition=cond, chance=int(mm['ailment_chance']), den=100))
             order += 1
         elif mm['meta_ailment_id'] != '0':
             skipped[ident] = 'unsupported ailment'
             continue
+        if int(mm['flinch_chance']) != 0:
+            effects.append(d(order, 'ApplyCondition', hit, condition='Condition.Flinch',
+                             chance=int(mm['flinch_chance']), den=100))
+            order += 1
         self_target = int(mm['meta_category_id']) == 7 or ident == 'close-combat'
         for stat, change in stats:
             if ident == 'close-combat':
                 # The user's own drop is a certain cost, not a secondary effect.
                 effects.append(d(order, 'ModifyStatStage', 'User', stat=STATS[stat], num=change))
             else:
-                effects.append(d(order, 'ModifyStatStage', 'User' if self_target else 'ResolvedTarget',
+                effects.append(d(order, 'ModifyStatStage', 'User' if self_target else hit,
                                  stat=STATS[stat], chance=int(mm['stat_chance']), den=100, num=change))
             order += 1
     else:
@@ -130,10 +159,10 @@ for ident in CANDIDATES:
                 effects.append(d(order, 'ModifyStatStage', 'User', stat=STATS[stat], num=change))
                 order += 1
         elif AILMENT.get(mm['meta_ailment_id']):
-            effects.append(d(order, 'ApplyCondition', condition=AILMENT[mm['meta_ailment_id']]))
+            effects.append(d(order, 'ApplyCondition', hit, condition=AILMENT[mm['meta_ailment_id']]))
         else:
             for stat, change in stats:
-                effects.append(d(order, 'ModifyStatStage', stat=STATS[stat], num=change))
+                effects.append(d(order, 'ModifyStatStage', hit, stat=STATS[stat], num=change))
                 order += 1
     acc = g7(m, 'accuracy')
     self_move = target == '7'
@@ -143,7 +172,9 @@ for ident in CANDIDATES:
            "bAlwaysHits": self_move or acc == '', "Accuracy": 0 if (self_move or acc == '') else int(acc),
            "bUsesPP": True, "BasePP": int(g7(m, 'pp')), "bAllowsPPBoosts": True,
            "Priority": int(g7(m, 'priority')),
-           "TargetClass": "Self" if self_move else "SelectedOpponent", "Flags": flags, "Effects": effects}
+           "TargetClass": "Self" if self_move else (
+               {'11': 'FixedOpponentSpreadSet', '9': 'FixedSpreadSet'}[target] if spread else "SelectedOpponent"),
+           "Flags": flags, "Effects": effects}
     text = flavor[m['id']].replace('­', '').replace('\n', '\r\n')
     pres = {"Name": row["Name"], "DisplayName": names[m['id']], "ShortDescription": text}
     out.append({"row": row, "presentation": pres, "pokeapi_move_id": int(m['id']),

@@ -1,0 +1,850 @@
+{
+  "batch": "National Dex 051-150 Part 2, Batch 12 (high critical-hit ratio moves)",
+  "approved": "Owner chose the 15-move scope in session on 2026-11-17 (12 plain high-critical moves, Cross Poison, Blaze Kick, Storm Throw; Razor Wind and Sky Attack deferred as two-turn moves).",
+  "ruleset": "Gen VII (USUM) facts for new content per the 2026-11-16 owner decision; existing Gen IX mechanics unchanged.",
+  "engine_rule": "New move flag HighCriticalRatio raises the standard critical stage by one in TryBuildCriticalInput: 1/24 becomes 1/8 (identical in Gen VII and Gen IX). It requires a damaging move and conflicts with AlwaysCritical, NeverCritical, and direct damage.",
+  "source_repository": "https://github.com/PokeAPI/pokeapi",
+  "source_commit": "575291cdb197a7e3a320297be276c9de4ef8401a",
+  "version_group_id": 18,
+  "gen7_value_rule": "Each fact is the moves.csv value unless move_changelog.csv records a change after version group 18; then the earliest such changelog value (the pre-change Gen VII value) is used.",
+  "csv_sha256": {
+    "moves": "8aafd37bf78f19471495c05b201545180f50f0a08a2a2a844d69f9837dd39ac9",
+    "move_meta": "93b92d5bddf4fc1536ca0a647c20453bf92e6389010f33ca6fc4c5e9c54363be",
+    "move_meta_stat_changes": "489edd9ee45ea7e60c99c5a860c4c0957b337af21f8ae9bf03dd121fd548d5ab",
+    "move_meta_ailments": "4c6e3ce3afe276478a45730de3d15f65496f646ce927c3e374b32295fbe24ed4",
+    "move_flags": "1ebc43dfcbc635afcf4d34913158dbfd4cccbca0a496055c4a03e7ee5b9bc4d4",
+    "move_flag_map": "399cf005933418f406b94729903bd1528e9088bddc3bc1966be6c442a625da1b",
+    "move_changelog": "86c1511f6a0e29dcc5a885c5b8f125ffd502afbec9f69c7f2b85a3e0e8b001f8",
+    "move_flavor_text": "43177df8d76dac477fc837aa19b2a50d74ee2c94e47fb827506768c58b360087",
+    "move_names": "99e23ee38ea53d1473474d463b87651deac3cd4928750f8186feae66da45c147"
+  },
+  "mapping_rules": {
+    "flags": "contact -> MakesContact; protect -> BlockedByProtect; move_meta crit_rate 1 -> HighCriticalRatio; crit_rate 6 -> AlwaysCritical (Storm Throw).",
+    "spread": "Razor Leaf and Air Cutter (target 11, all opponents) use FixedOpponentSpreadSet with one AllResolvedTargets Damage descriptor, the Swift shape; they have no secondary.",
+    "secondary": "Cross Poison poison and Blaze Kick burn use their move_meta chance as 10/100 ApplyCondition secondaries, the Batch 11 shape.",
+    "display_names": "DisplayName is the PokeAPI move_names English name."
+  },
+  "deferred": {
+    "Move.RazorWind": "two-turn charge move",
+    "Move.SkyAttack": "two-turn charge move with flinch"
+  },
+  "skipped": {},
+  "description_policy": "PokeAPI move_flavor_text rows for version group 18, language 9 (USUM in-game text), soft hyphens removed and line breaks stored as CRLF like earlier rows; hashes are UTF-8 without BOM.",
+  "retained_baseline_sha256": {
+    "moves": "8F31FC7044E92B5B8B550BD7B8718C7C7EABDC60D216486045FE68BFFAED5887",
+    "move_presentations": "205BA09112878BC54456E8441F7D36C042EE55ECF1FBB62C28143964993AF6BF"
+  },
+  "result_source_sha256": {
+    "moves": "0EACDDD3FBADF261067C241CFE0D03C60E3B131AED80D6AB58015EF1FB9EDE7B",
+    "move_presentations": "145BC732CE4E9C7F3240BCFA84F6D08D20847D842139E30BCD99AA2E9EA10BD9"
+  },
+  "expected_counts": {
+    "moves": 248,
+    "move_presentations": 246,
+    "range_referenced_move_ids": 403,
+    "range_defined_move_ids": 221,
+    "range_undefined_move_ids": 182,
+    "range_undefined_unexcluded_move_ids": 181,
+    "all_undefined_move_ids": 215
+  },
+  "import_profile": "dex_part2_high_critical",
+  "import_families": [
+    "moves",
+    "move_presentations"
+  ],
+  "moves": [
+    {
+      "move_id": "Move.Slash",
+      "pokeapi_move_id": 163,
+      "pokeapi_effect_id": 44,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Slash",
+      "description_sha256": "e1b0c6274451f60b6966482b1fc13c9796301577378a3808da7daf3185b1d1c1",
+      "row_sha256": "d8c13d5692d158a61e3ec37c80ba275beed179e43b4571b803eeb3e0938a2151",
+      "row": {
+        "Name": "Move.Slash",
+        "Type": "Normal",
+        "Category": "Physical",
+        "Power": 70,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 20,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.NightSlash",
+      "pokeapi_move_id": 400,
+      "pokeapi_effect_id": 44,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Night Slash",
+      "description_sha256": "c1c0ff3bd6b24efb8293b8bc175cff747e58bbe85a9e61b13fb6a21758442af3",
+      "row_sha256": "a7bc46dd846372121f1dccc1ffaaaf2ce0e32defcec31d4d5f3619b8448a4099",
+      "row": {
+        "Name": "Move.NightSlash",
+        "Type": "Dark",
+        "Category": "Physical",
+        "Power": 70,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 15,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.StoneEdge",
+      "pokeapi_move_id": 444,
+      "pokeapi_effect_id": 44,
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Stone Edge",
+      "description_sha256": "fd982f70df84c83b1c7834c71918b8b2c4f6055cb616ad78e8775d3f1917c5fb",
+      "row_sha256": "741aca0043acd0ef9ec2f7acf6563704f03ce3166b4973c9a2ae95813975a386",
+      "row": {
+        "Name": "Move.StoneEdge",
+        "Type": "Rock",
+        "Category": "Physical",
+        "Power": 100,
+        "bAlwaysHits": false,
+        "Accuracy": 80,
+        "bUsesPP": true,
+        "BasePP": 5,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.CrossChop",
+      "pokeapi_move_id": 238,
+      "pokeapi_effect_id": 44,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Cross Chop",
+      "description_sha256": "ecbbed575e12c2083af5a2e2e2bd61a05c316577e9d3702e2deabede7664f9b0",
+      "row_sha256": "dcc6943dbb5472647eba493d44d54de83904bf4449c7a19b3d133e3f1860136a",
+      "row": {
+        "Name": "Move.CrossChop",
+        "Type": "Fighting",
+        "Category": "Physical",
+        "Power": 100,
+        "bAlwaysHits": false,
+        "Accuracy": 80,
+        "bUsesPP": true,
+        "BasePP": 5,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.KarateChop",
+      "pokeapi_move_id": 2,
+      "pokeapi_effect_id": 44,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Karate Chop",
+      "description_sha256": "a6f701687a0332cbbd8ea20a2da380b5a543d784dd2a97af4b39d647e8c5f1cd",
+      "row_sha256": "a4b4a3203626b6b7a46ab328f10f2484555b4b0c0ab495279251ae9b512ed6d9",
+      "row": {
+        "Name": "Move.KarateChop",
+        "Type": "Fighting",
+        "Category": "Physical",
+        "Power": 50,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 25,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.DrillRun",
+      "pokeapi_move_id": 529,
+      "pokeapi_effect_id": 44,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Drill Run",
+      "description_sha256": "f2537a312bcd985e91764d0c1e81a19ea69f32d6c452207c7e653e5f300ed67a",
+      "row_sha256": "09fdbef9aec8ba2d3a6726015cb46c308668e6968210decb8cc23dcb01a3dcbb",
+      "row": {
+        "Name": "Move.DrillRun",
+        "Type": "Ground",
+        "Category": "Physical",
+        "Power": 80,
+        "bAlwaysHits": false,
+        "Accuracy": 95,
+        "bUsesPP": true,
+        "BasePP": 10,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.PsychoCut",
+      "pokeapi_move_id": 427,
+      "pokeapi_effect_id": 44,
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Psycho Cut",
+      "description_sha256": "7bfdcabb86f148ae48f6b185875e11d8839278a636af9521cc672fe24b2b696c",
+      "row_sha256": "6cf3067743169a0eed7703ed3098ee0c43455fc51c6be85c61d30bc17aa0a987",
+      "row": {
+        "Name": "Move.PsychoCut",
+        "Type": "Psychic",
+        "Category": "Physical",
+        "Power": 70,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 20,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.Crabhammer",
+      "pokeapi_move_id": 152,
+      "pokeapi_effect_id": 44,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Crabhammer",
+      "description_sha256": "d2ec89dd454e83f060f92562a18b2c00a589707088a8510a28b999f3317625af",
+      "row_sha256": "b6475e85a6647965fc99ce5e4fcc02fcc2f7c4b43debb7fa0ef9db8b550791d2",
+      "row": {
+        "Name": "Move.Crabhammer",
+        "Type": "Water",
+        "Category": "Physical",
+        "Power": 100,
+        "bAlwaysHits": false,
+        "Accuracy": 90,
+        "bUsesPP": true,
+        "BasePP": 10,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.ShadowClaw",
+      "pokeapi_move_id": 421,
+      "pokeapi_effect_id": 44,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Shadow Claw",
+      "description_sha256": "802b2c36f93470ecf43968523659f8ddbcc9baa41a4d8e76d214e8b4316fc047",
+      "row_sha256": "8ad0b505ad3a537d02eaf1dcf0a31fdf8dc31e5be7dd9041ca71fd270bfa57e9",
+      "row": {
+        "Name": "Move.ShadowClaw",
+        "Type": "Ghost",
+        "Category": "Physical",
+        "Power": 70,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 15,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.LeafBlade",
+      "pokeapi_move_id": 348,
+      "pokeapi_effect_id": 44,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Leaf Blade",
+      "description_sha256": "be5838a3ebfa74f5636989dd725cde8505a7bd793153dbf06ae47419489d791a",
+      "row_sha256": "bf0b38d97b458f003109534816aa931388da860e1fce67e1c2ff730aee27fe05",
+      "row": {
+        "Name": "Move.LeafBlade",
+        "Type": "Grass",
+        "Category": "Physical",
+        "Power": 90,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 15,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.RazorLeaf",
+      "pokeapi_move_id": 75,
+      "pokeapi_effect_id": 44,
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Razor Leaf",
+      "description_sha256": "9d2b10c5634f28174c6eefeecd163053f056b0cb98cf9d8e998487e41d55c505",
+      "row_sha256": "baac60ca34c5c784f2aa71cb05bf9bec342613d9a3c08893be5729adf1838b2a",
+      "row": {
+        "Name": "Move.RazorLeaf",
+        "Type": "Grass",
+        "Category": "Physical",
+        "Power": 55,
+        "bAlwaysHits": false,
+        "Accuracy": 95,
+        "bUsesPP": true,
+        "BasePP": 25,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "FixedOpponentSpreadSet",
+        "Flags": [
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "AllResolvedTargets",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.AirCutter",
+      "pokeapi_move_id": 314,
+      "pokeapi_effect_id": 44,
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Air Cutter",
+      "description_sha256": "f12004996d928a07746a952060dc0e7a6ce431631ba9e4806b693c5ddc6a5727",
+      "row_sha256": "38ecb18a451943037637c10d9d2e26d9a4333ac64196f260f395be7ec04c9858",
+      "row": {
+        "Name": "Move.AirCutter",
+        "Type": "Flying",
+        "Category": "Special",
+        "Power": 60,
+        "bAlwaysHits": false,
+        "Accuracy": 95,
+        "bUsesPP": true,
+        "BasePP": 25,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "FixedOpponentSpreadSet",
+        "Flags": [
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "AllResolvedTargets",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.CrossPoison",
+      "pokeapi_move_id": 440,
+      "pokeapi_effect_id": 210,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Cross Poison",
+      "description_sha256": "b9af3af3e3c28c12ebdfc700e802a4eb4bd7cfa8b7078f2686691214feeae9d2",
+      "row_sha256": "bdea718976fec5667570c14a0789cbf6b309bbb1dc176fd1ee53d0f61b76d599",
+      "row": {
+        "Name": "Move.CrossPoison",
+        "Type": "Poison",
+        "Category": "Physical",
+        "Power": 70,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 20,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "ApplyCondition",
+            "Target": "ResolvedTarget",
+            "ConditionId": "Condition.Poison",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 10,
+            "ChanceDenominator": 100,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.BlazeKick",
+      "pokeapi_move_id": 299,
+      "pokeapi_effect_id": 201,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Blaze Kick",
+      "description_sha256": "c4bcedc34af7770876dc439726219f48c566a71c24fd9a60622cca027b50f951",
+      "row_sha256": "3b46fb015dba3645e2230ca5e5f6ab30eb7a6cbc4790fe159a59e3bf93e39cfa",
+      "row": {
+        "Name": "Move.BlazeKick",
+        "Type": "Fire",
+        "Category": "Physical",
+        "Power": 85,
+        "bAlwaysHits": false,
+        "Accuracy": 90,
+        "bUsesPP": true,
+        "BasePP": 10,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "ApplyCondition",
+            "Target": "ResolvedTarget",
+            "ConditionId": "Condition.Burn",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 10,
+            "ChanceDenominator": 100,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.StormThrow",
+      "pokeapi_move_id": 480,
+      "pokeapi_effect_id": 289,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Storm Throw",
+      "description_sha256": "df8fef4cdcd6017ffb531bb79f5725cb7d8bd7aefd0151b08c4a7f3772c83fce",
+      "row_sha256": "874c740c5bb99e6c51181960a40dd5e0c541f3bfb0772e4fb7e7c7ed8b7a2fe9",
+      "row": {
+        "Name": "Move.StormThrow",
+        "Type": "Fighting",
+        "Category": "Physical",
+        "Power": 60,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 10,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect",
+          "AlwaysCritical"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    }
+  ]
+}

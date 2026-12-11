@@ -75,6 +75,66 @@ transient diagnostics and are deleted when the session ends.
   groups passing). Nine spread moves with secondaries are deferred. The Battle
   suite kept its 20 earlier failures. This accepts Batch 11 only; Part 2
   remains incomplete.
+- **2026-11-17 — National Dex 051–150 Part 2, Batch 12 (high critical-hit
+  ratio):** 15 moves and the new `HighCriticalRatio` move flag (critical stage
+  +1, 1/24 to 1/8) were owner-accepted on the automated checks:
+  `PokemonSolarus.Battle.MoveBehavior.*` 6/6 including `HighCritical`, the
+  DataTable import verified (248 moves, 246 presentations), and the Battle
+  suite kept its 20 earlier failures (536 of 556 pass). Razor Wind and Sky
+  Attack are deferred as two-turn moves. This accepts Batch 12 only; Part 2
+  remains incomplete.
+- **2026-11-17 — National Dex 051–150 Part 2, Batch 13 (spread moves with
+  per-target secondaries):** 11 spread moves (Rock Slide, Twister, Icy Wind,
+  Heat Wave, Bulldoze, Muddy Water, Acid, Bubble, Lava Plume, Sludge Wave,
+  Poison Gas) plus Discharge corrected to all-adjacent were owner-accepted on
+  the automated checks: `PokemonSolarus.Battle.MoveBehavior.*` 7/7 including
+  `SpreadSecondary` (Double battle, different forced draws per target), the
+  DataTable import verified (259 moves, 257 presentations), and the Battle
+  suite kept its 20 earlier failures (537 of 557 pass). No engine change. This
+  accepts Batch 13 only; Part 2 remains incomplete.
+- **2026-11-17 — National Dex 051–150 Part 2, Batch 14 (data-only moves on
+  existing descriptors):** 20 moves (Brave Bird, Wood Hammer, Flare Blitz,
+  Draining Kiss, Bind, Clamp, Fire Spin, Sand Tomb, Detect, Bulk Up, Calm Mind,
+  Coil, Cosmic Power, Flame Charge, Charge Beam, Razor Wind, Sky Attack, Bounce,
+  Disarming Voice, Blizzard) were owner-accepted on the automated checks:
+  `PokemonSolarus.Battle.MoveBehavior.*` 10/10 including the new
+  `RecoilDrainTrap`, `ProtectAndSelfStats`, and `TwoTurnAndSpread`, the
+  DataTable import verified (279 moves, 277 presentations), and the Battle
+  suite kept its 20 earlier failures (540 of 560 pass). No engine change;
+  Blizzard's Hail accuracy waits for Hail. This accepts Batch 14 only; Part 2
+  remains incomplete.
+- **2026-11-17 — National Dex 051–150 Part 2, Batch 15 (data-only moves on
+  existing shapes):** 26 moves (Fire Fang, Ice Fang, Thunder Fang, Flame Wheel,
+  Nuzzle, Low Sweep, Moonblast, Superpower, Hammer Arm, Leaf Storm, Hyper Voice,
+  Powder Snow, String Shot, Gust, Sky Uppercut, Hurricane, Giga Impact,
+  Whirlpool, Eerie Impulse, Play Nice, Tickle, Hone Claws, Quiver Dance, Work Up,
+  Shell Smash, Whirlwind) were owner-accepted on the automated checks:
+  `PokemonSolarus.Battle.MoveBehavior.*` 13/13 including the new
+  `SecondariesAndSelfDrops`, `ReachRechargeSwitch`, and `StatusStatsAndSpread`,
+  the DataTable import verified (305 moves, 303 presentations), and the Battle
+  suite kept its 20 earlier failures (543 of 563 pass). No engine change;
+  Whirlpool's Dive doubling and Sky Drop reach wait for those moves. This
+  accepts Batch 15 only; Part 2 remains incomplete.
+- **2026-11-20 — National Dex 051–150 Part 2, Batch 16 (data-only moves with
+  target effects):** 8 moves (Petal Blizzard, Block, Feint, Heal Pulse,
+  Swagger, Flatter, Dragon Tail, Circle Throw) were owner-accepted on the
+  automated checks: `PokemonSolarus.Battle.MoveBehavior.*` 16/16 including the
+  new `TrapAndProtectionBreak`, `HealAndConfusingBoosts`, and
+  `ForcedSwitchAndAllAdjacent`, the DataTable import verified (313 moves, 311
+  presentations), a forced-Unity build, and the Battle suite kept its 20
+  earlier failures (546 of 566 pass). No engine change; first moves to use
+  `BreaksProtection`, Heal on the target, and Switch after a hit. The
+  MoveBehavior harness moved to `BattleMoveBehaviorScenarioTestSupport.*`. This
+  accepts Batch 16 only; Part 2 remains incomplete.
+- **2026-11-20 — National Dex 051–150 Part 2, Batch 17 (Focus Energy):** Focus
+  Energy and `Condition.FocusEnergy` (critical stage +2 while held, Gen VII)
+  were accepted under the owner's choice of the recommended Batch 17 option, on
+  the automated checks: `PokemonSolarus.Battle.MoveBehavior.*` 17/17 including
+  the new `FocusEnergy` group, the DataTable import verified (314 moves, 312
+  presentations, 42 conditions), Python tooling 137 of 139 (two older
+  failures), and the Battle suite kept its 20 earlier failures (547 of 567
+  pass). Laser Focus is deferred; the "is getting pumped!" battle line is a
+  presentation gap. This accepts Batch 17 only; Part 2 remains incomplete.
 
 ## StartTown exterior acceptance
 

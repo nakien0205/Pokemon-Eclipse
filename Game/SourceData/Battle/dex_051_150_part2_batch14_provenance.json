@@ -1,0 +1,1458 @@
+{
+  "batch": "National Dex 051-150 Part 2, Batch 14 (data-only moves on existing descriptors)",
+  "approved": "Owner chose the recommended data-only mix (20 moves) in session on 2026-11-17, gated by PokemonSolarus.Battle.MoveBehavior rows for each new shape.",
+  "ruleset": "Gen VII (USUM) facts for new content per the 2026-11-16 owner decision; existing Gen IX mechanics unchanged.",
+  "engine_rule": "No engine change. Every row reuses descriptors the runtime already executes: Recoil 1/3 (Double-Edge), Drain with any magnitude (now 3/4), certain ApplyCondition Condition.PartialTrap (Wrap), Protect + Condition.Protect (Protect), certain self ModifyStatStage (Dragon Dance), chance self ModifyStatStage (Metal Claw), Charge + Condition.Charging before damage (Solar Beam; also with a spread target and with a secondary), Charge + SemiInvulnerability Condition.FlySemiInvulnerable (Fly), the ThawsUser move flag, and spread damage (Batch 13).",
+  "source_repository": "https://github.com/PokeAPI/pokeapi",
+  "source_commit": "575291cdb197a7e3a320297be276c9de4ef8401a",
+  "version_group_id": 18,
+  "gen7_value_rule": "Each fact is the moves.csv value unless move_changelog.csv records a change after version group 18; then the earliest such changelog value (the pre-change Gen VII value) is used.",
+  "csv_sha256": {
+    "moves": "8aafd37bf78f19471495c05b201545180f50f0a08a2a2a844d69f9837dd39ac9",
+    "move_meta": "93b92d5bddf4fc1536ca0a647c20453bf92e6389010f33ca6fc4c5e9c54363be",
+    "move_meta_stat_changes": "489edd9ee45ea7e60c99c5a860c4c0957b337af21f8ae9bf03dd121fd548d5ab",
+    "move_meta_ailments": "4c6e3ce3afe276478a45730de3d15f65496f646ce927c3e374b32295fbe24ed4",
+    "move_flags": "1ebc43dfcbc635afcf4d34913158dbfd4cccbca0a496055c4a03e7ee5b9bc4d4",
+    "move_flag_map": "399cf005933418f406b94729903bd1528e9088bddc3bc1966be6c442a625da1b",
+    "move_changelog": "86c1511f6a0e29dcc5a885c5b8f125ffd502afbec9f69c7f2b85a3e0e8b001f8",
+    "move_flavor_text": "43177df8d76dac477fc837aa19b2a50d74ee2c94e47fb827506768c58b360087",
+    "move_names": "99e23ee38ea53d1473474d463b87651deac3cd4928750f8186feae66da45c147"
+  },
+  "mapping_rules": {
+    "flags": "contact -> MakesContact; protect -> BlockedByProtect; sound -> BypassesSubstitute; defrost -> ThawsUser (Flare Blitz); crit_rate 1 -> HighCriticalRatio (Razor Wind, Sky Attack).",
+    "recoil_drain": "move_meta drain -33 -> Recoil 1/3 (UsesActualDamage, MinimumOne); drain 75 -> Drain 3/4 (MinimumOne).",
+    "partial_trap": "meta ailment 8 (trap) -> one certain ApplyCondition Condition.PartialTrap after damage, the Wrap shape (4-5 turns, 1/8 HP each end of turn, blocks switching).",
+    "detect": "Hand-mapped: Detect copies Protect's single Protect descriptor (Condition.Protect, User); the consecutive-use chance is shared with Protect.",
+    "self_stats": "Status moves targeting the user apply each stat change certainly (Bulk Up, Calm Mind, Coil, Cosmic Power); damaging moves with meta category 7 apply the user boost at stat_chance/100 (Flame Charge 100, Charge Beam 70).",
+    "two_turn": "Hand-mapped: Razor Wind and Sky Attack prepend Fly's Charge descriptor (Condition.Charging); Bounce prepends Charge and SemiInvulnerability (Condition.FlySemiInvulnerable) and uses Fly's SelectedOtherBattler target class. Effect orders are renumbered from 0.",
+    "spread": "PokeAPI target 11 (all opponents) -> FixedOpponentSpreadSet with AllResolvedTargets (Razor Wind, Disarming Voice, Blizzard). Blizzard's 10% freeze rolls per target."
+  },
+  "deferred": {
+    "Move.Blizzard": "Gen VII Blizzard always hits in Hail; waits for Hail."
+  },
+  "skipped": {},
+  "description_policy": "PokeAPI move_flavor_text rows for version group 18, language 9 (USUM in-game text), soft hyphens removed and line breaks stored as CRLF like earlier rows; hashes are UTF-8 without BOM.",
+  "retained_baseline_sha256": {
+    "moves": "F6961240BA629B92B93DBB53C3EDAFD66A6C76306E277775CBA2FE7485FBCF81",
+    "move_presentations": "EF60C516CBFB3D89EA0F0D1BB0E41C6152CCCA60A72A134BB9926AE017F11A8E"
+  },
+  "result_source_sha256": {
+    "moves": "FF2969695E1D0C79365CF936B773C32A7AC2F44D38984C9ECB09175FA9DA21DB",
+    "move_presentations": "CCA553BF22027C95D8B118E7E959BA943E4C8AEE5AE9AC3C092A8A2879EC63CC"
+  },
+  "expected_counts": {
+    "moves": 279,
+    "move_presentations": 277,
+    "range_referenced_move_ids": 403,
+    "range_defined_move_ids": 250,
+    "range_undefined_move_ids": 153,
+    "range_undefined_unexcluded_move_ids": 152,
+    "all_undefined_move_ids": 184
+  },
+  "import_profile": "dex_part2_descriptor_reuse",
+  "import_families": [
+    "moves",
+    "move_presentations"
+  ],
+  "moves": [
+    {
+      "move_id": "Move.BraveBird",
+      "pokeapi_move_id": 413,
+      "pokeapi_effect_id": 199,
+      "pokeapi_flags": [
+        "contact",
+        "distance",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Brave Bird",
+      "description_sha256": "cf41a8a2a360d0cc5b782a10212290d93ebcec03a8710cc63836278e1bcdd4ef",
+      "row_sha256": "ddbb9231caf73efb2e99fff426c25851561a0afb6bb3aa26d87584da448fc376",
+      "row": {
+        "Name": "Move.BraveBird",
+        "Type": "Flying",
+        "Category": "Physical",
+        "Power": 120,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 15,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "Recoil",
+            "Target": "User",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 1,
+            "MagnitudeDenominator": 3,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": [
+              "UsesActualDamage",
+              "MinimumOne"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.WoodHammer",
+      "pokeapi_move_id": 452,
+      "pokeapi_effect_id": 199,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Wood Hammer",
+      "description_sha256": "4560d48aad7fec5792a05cd5474cfecb59d3ca5eec503278f4fb0833475b489f",
+      "row_sha256": "9a611087c04d18c1e32dc91c6abe08551587eb300055b00637da6a0833871939",
+      "row": {
+        "Name": "Move.WoodHammer",
+        "Type": "Grass",
+        "Category": "Physical",
+        "Power": 120,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 15,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "Recoil",
+            "Target": "User",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 1,
+            "MagnitudeDenominator": 3,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": [
+              "UsesActualDamage",
+              "MinimumOne"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.FlareBlitz",
+      "pokeapi_move_id": 394,
+      "pokeapi_effect_id": 254,
+      "pokeapi_flags": [
+        "contact",
+        "defrost",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Flare Blitz",
+      "description_sha256": "8faf3f34a692669315f1aa6cedc36d51233fbf4be907d4ba4db312797436938e",
+      "row_sha256": "75ca0ba2caafb036482f1412b058460d178b54cc182f1f9ac8f7e4928545870f",
+      "row": {
+        "Name": "Move.FlareBlitz",
+        "Type": "Fire",
+        "Category": "Physical",
+        "Power": 120,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 15,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect",
+          "ThawsUser"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "Recoil",
+            "Target": "User",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 1,
+            "MagnitudeDenominator": 3,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": [
+              "UsesActualDamage",
+              "MinimumOne"
+            ]
+          },
+          {
+            "Order": 2,
+            "Kind": "ApplyCondition",
+            "Target": "ResolvedTarget",
+            "ConditionId": "Condition.Burn",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 10,
+            "ChanceDenominator": 100,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.DrainingKiss",
+      "pokeapi_move_id": 577,
+      "pokeapi_effect_id": 349,
+      "pokeapi_flags": [
+        "contact",
+        "heal",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Draining Kiss",
+      "description_sha256": "1c81ee678a4274f9f87c3d5970819860c990cbaf9dd2e821192f247276794034",
+      "row_sha256": "36382f8308100f0e72be750e1883d1a6e970611385b2c5ee06fc209fd77832a9",
+      "row": {
+        "Name": "Move.DrainingKiss",
+        "Type": "Fairy",
+        "Category": "Special",
+        "Power": 50,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 10,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "Drain",
+            "Target": "User",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 3,
+            "MagnitudeDenominator": 4,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": [
+              "MinimumOne"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.Bind",
+      "pokeapi_move_id": 20,
+      "pokeapi_effect_id": 43,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Bind",
+      "description_sha256": "34583bcb18d8fc426189a0e0b21399b5987837e89ed6429f1e8c535ff4c236ab",
+      "row_sha256": "57de505e657f3cf54e7b5f9f7120d00af9fb6c734ceb8d52503c1586db49abd0",
+      "row": {
+        "Name": "Move.Bind",
+        "Type": "Normal",
+        "Category": "Physical",
+        "Power": 15,
+        "bAlwaysHits": false,
+        "Accuracy": 85,
+        "bUsesPP": true,
+        "BasePP": 20,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "ApplyCondition",
+            "Target": "ResolvedTarget",
+            "ConditionId": "Condition.PartialTrap",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.Clamp",
+      "pokeapi_move_id": 128,
+      "pokeapi_effect_id": 43,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Clamp",
+      "description_sha256": "d3608a4328062fbb18fb91a72f93b4c8664cdd97924c3df85d967ec84bbf4820",
+      "row_sha256": "a4e2a1165502cfa65be5c87fccc3cdfcbb469c8f94dceb783c60edf3d3feab0d",
+      "row": {
+        "Name": "Move.Clamp",
+        "Type": "Water",
+        "Category": "Physical",
+        "Power": 35,
+        "bAlwaysHits": false,
+        "Accuracy": 85,
+        "bUsesPP": true,
+        "BasePP": 15,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "ApplyCondition",
+            "Target": "ResolvedTarget",
+            "ConditionId": "Condition.PartialTrap",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.FireSpin",
+      "pokeapi_move_id": 83,
+      "pokeapi_effect_id": 43,
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Fire Spin",
+      "description_sha256": "b85f8e5c0c981a0038447c2e17f2a914480e890bc8a34fe2ce6e758a45888dd3",
+      "row_sha256": "49f07c5d4ef853d9360fa3cb0f08c89df3319fc90db96ba7be27dbd17075d023",
+      "row": {
+        "Name": "Move.FireSpin",
+        "Type": "Fire",
+        "Category": "Special",
+        "Power": 35,
+        "bAlwaysHits": false,
+        "Accuracy": 85,
+        "bUsesPP": true,
+        "BasePP": 15,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "BlockedByProtect"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "ApplyCondition",
+            "Target": "ResolvedTarget",
+            "ConditionId": "Condition.PartialTrap",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.SandTomb",
+      "pokeapi_move_id": 328,
+      "pokeapi_effect_id": 43,
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Sand Tomb",
+      "description_sha256": "d2379afc5200fe233aaa72c70393442c444e1120ce0357a9e8cbba3b6a3b6c9c",
+      "row_sha256": "1b656cbbc98bb7fb5eb97667af2cd88d4e44bfba588ec29be78be78b3eaef4eb",
+      "row": {
+        "Name": "Move.SandTomb",
+        "Type": "Ground",
+        "Category": "Physical",
+        "Power": 35,
+        "bAlwaysHits": false,
+        "Accuracy": 85,
+        "bUsesPP": true,
+        "BasePP": 15,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "BlockedByProtect"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "ApplyCondition",
+            "Target": "ResolvedTarget",
+            "ConditionId": "Condition.PartialTrap",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.Detect",
+      "pokeapi_move_id": 197,
+      "pokeapi_effect_id": 112,
+      "pokeapi_flags": [],
+      "display_name": "Detect",
+      "description_sha256": "2963f6926f4306dec94101d351607bb60071aafe817e959648d3a1ea5d2e8657",
+      "row_sha256": "c4813b9f433323e1cf9fe4f6c8240ed751d9bc8d3e72108c6ed56b524e77ea1b",
+      "row": {
+        "Name": "Move.Detect",
+        "Type": "Fighting",
+        "Category": "Status",
+        "Power": 0,
+        "bAlwaysHits": true,
+        "Accuracy": 0,
+        "bUsesPP": true,
+        "BasePP": 5,
+        "bAllowsPPBoosts": true,
+        "Priority": 4,
+        "TargetClass": "Self",
+        "Flags": [],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Protect",
+            "Target": "User",
+            "ConditionId": "Condition.Protect",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.BulkUp",
+      "pokeapi_move_id": 339,
+      "pokeapi_effect_id": 209,
+      "pokeapi_flags": [
+        "snatch"
+      ],
+      "display_name": "Bulk Up",
+      "description_sha256": "faf97ad2858145c4f291f0bdd5805a06c1bcf1a53b2c72b75deab721326f9d4d",
+      "row_sha256": "edf3e327cc338a452646345500095e8a0fd0e6ab3b825f4d6859d660e9b7da2e",
+      "row": {
+        "Name": "Move.BulkUp",
+        "Type": "Fighting",
+        "Category": "Status",
+        "Power": 0,
+        "bAlwaysHits": true,
+        "Accuracy": 0,
+        "bUsesPP": true,
+        "BasePP": 20,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "Self",
+        "Flags": [],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "ModifyStatStage",
+            "Target": "User",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "Attack",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 1,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "ModifyStatStage",
+            "Target": "User",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "Defense",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 1,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.CalmMind",
+      "pokeapi_move_id": 347,
+      "pokeapi_effect_id": 212,
+      "pokeapi_flags": [
+        "snatch"
+      ],
+      "display_name": "Calm Mind",
+      "description_sha256": "6586344339d18bc8b5dacca45b5067d9f882a9e5bc8499ee2ca29eacd643fb8c",
+      "row_sha256": "17bb01d552e09c2aec3eafc8fb84a9540c869c05e66caf1f92d4b335dd3754d0",
+      "row": {
+        "Name": "Move.CalmMind",
+        "Type": "Psychic",
+        "Category": "Status",
+        "Power": 0,
+        "bAlwaysHits": true,
+        "Accuracy": 0,
+        "bUsesPP": true,
+        "BasePP": 20,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "Self",
+        "Flags": [],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "ModifyStatStage",
+            "Target": "User",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "SpecialAttack",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 1,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "ModifyStatStage",
+            "Target": "User",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "SpecialDefense",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 1,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.Coil",
+      "pokeapi_move_id": 489,
+      "pokeapi_effect_id": 323,
+      "pokeapi_flags": [
+        "snatch"
+      ],
+      "display_name": "Coil",
+      "description_sha256": "6d6e10582bb386281e9ec24e81df540e87eda9de632317d4cad1875ff8ab5837",
+      "row_sha256": "c00c3470423d289bf97bce1e6c23cfa597d44f1006e7a6504cb261e375f75e36",
+      "row": {
+        "Name": "Move.Coil",
+        "Type": "Poison",
+        "Category": "Status",
+        "Power": 0,
+        "bAlwaysHits": true,
+        "Accuracy": 0,
+        "bUsesPP": true,
+        "BasePP": 20,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "Self",
+        "Flags": [],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "ModifyStatStage",
+            "Target": "User",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "Attack",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 1,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "ModifyStatStage",
+            "Target": "User",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "Defense",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 1,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 2,
+            "Kind": "ModifyStatStage",
+            "Target": "User",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "Accuracy",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 1,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.CosmicPower",
+      "pokeapi_move_id": 322,
+      "pokeapi_effect_id": 207,
+      "pokeapi_flags": [
+        "snatch"
+      ],
+      "display_name": "Cosmic Power",
+      "description_sha256": "d31ba18527fd1dc303bf9929cba16a8573261c0713c961e81e5a6e7c76861350",
+      "row_sha256": "885fc5d904ff6091e6f66c80b77797d19630ca7a7688917e6101ef8a46d5e6b1",
+      "row": {
+        "Name": "Move.CosmicPower",
+        "Type": "Psychic",
+        "Category": "Status",
+        "Power": 0,
+        "bAlwaysHits": true,
+        "Accuracy": 0,
+        "bUsesPP": true,
+        "BasePP": 20,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "Self",
+        "Flags": [],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "ModifyStatStage",
+            "Target": "User",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "Defense",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 1,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "ModifyStatStage",
+            "Target": "User",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "SpecialDefense",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 1,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.FlameCharge",
+      "pokeapi_move_id": 488,
+      "pokeapi_effect_id": 296,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Flame Charge",
+      "description_sha256": "3179a06555aa481df0eaa66d0a31b83f6862a765e2e688b1b99fc82108587d5d",
+      "row_sha256": "50e3fb2576398c76a55d25b51fa493aabbaaeea2f8b1d4c8ca24ffaa8ff19bd6",
+      "row": {
+        "Name": "Move.FlameCharge",
+        "Type": "Fire",
+        "Category": "Physical",
+        "Power": 50,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 20,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "ModifyStatStage",
+            "Target": "User",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "Speed",
+            "ChanceNumerator": 100,
+            "ChanceDenominator": 100,
+            "MagnitudeNumerator": 1,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.ChargeBeam",
+      "pokeapi_move_id": 451,
+      "pokeapi_effect_id": 277,
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Charge Beam",
+      "description_sha256": "8d75f6b3afa9cd093a9863a720cb6e25f3bcc5fddae3481a7db645383a71fe0a",
+      "row_sha256": "cc605c716cd69d66b9d612ca3d59d930df3d77b0a4152b58589abb9ec1a8726c",
+      "row": {
+        "Name": "Move.ChargeBeam",
+        "Type": "Electric",
+        "Category": "Special",
+        "Power": 50,
+        "bAlwaysHits": false,
+        "Accuracy": 90,
+        "bUsesPP": true,
+        "BasePP": 10,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "BlockedByProtect"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "ModifyStatStage",
+            "Target": "User",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "SpecialAttack",
+            "ChanceNumerator": 70,
+            "ChanceDenominator": 100,
+            "MagnitudeNumerator": 1,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.RazorWind",
+      "pokeapi_move_id": 13,
+      "pokeapi_effect_id": 40,
+      "pokeapi_flags": [
+        "charge",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Razor Wind",
+      "description_sha256": "ff65526bcf7ae6280fd78379287aa792e42f75ec75eaa14549fb14d74d53b572",
+      "row_sha256": "b86f9075b4fc4475619b4f9e154b12be281a9cf94751c22b7b703e912e6299f2",
+      "row": {
+        "Name": "Move.RazorWind",
+        "Type": "Normal",
+        "Category": "Special",
+        "Power": 80,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 10,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "FixedOpponentSpreadSet",
+        "Flags": [
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Charge",
+            "Target": "User",
+            "ConditionId": "Condition.Charging",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "Damage",
+            "Target": "AllResolvedTargets",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.SkyAttack",
+      "pokeapi_move_id": 143,
+      "pokeapi_effect_id": 76,
+      "pokeapi_flags": [
+        "charge",
+        "distance",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Sky Attack",
+      "description_sha256": "ffaa44208d2831074cd7c938c986fa9cf25c386ec156248bd7dbbf43701dd41b",
+      "row_sha256": "27a908141fa4497cb1a5b4fdcb0a78907afd386a5b5915524d6cc9ef01d6bffa",
+      "row": {
+        "Name": "Move.SkyAttack",
+        "Type": "Flying",
+        "Category": "Physical",
+        "Power": 140,
+        "bAlwaysHits": false,
+        "Accuracy": 90,
+        "bUsesPP": true,
+        "BasePP": 5,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOpponent",
+        "Flags": [
+          "BlockedByProtect",
+          "HighCriticalRatio"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Charge",
+            "Target": "User",
+            "ConditionId": "Condition.Charging",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 2,
+            "Kind": "ApplyCondition",
+            "Target": "ResolvedTarget",
+            "ConditionId": "Condition.Flinch",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 30,
+            "ChanceDenominator": 100,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.Bounce",
+      "pokeapi_move_id": 340,
+      "pokeapi_effect_id": 264,
+      "pokeapi_flags": [
+        "charge",
+        "contact",
+        "distance",
+        "gravity",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Bounce",
+      "description_sha256": "e83e9afafb137083276cdb59d59496165b6703d61fdf4b8004c6b8fa96dd5772",
+      "row_sha256": "8cc88ee5dcd9f605a0d7ac1e3dd27e8fb645344edc8b5b91b5de513eb502ebf4",
+      "row": {
+        "Name": "Move.Bounce",
+        "Type": "Flying",
+        "Category": "Physical",
+        "Power": 85,
+        "bAlwaysHits": false,
+        "Accuracy": 85,
+        "bUsesPP": true,
+        "BasePP": 5,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "SelectedOtherBattler",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Charge",
+            "Target": "User",
+            "ConditionId": "Condition.Charging",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "SemiInvulnerability",
+            "Target": "User",
+            "ConditionId": "Condition.FlySemiInvulnerable",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 2,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 3,
+            "Kind": "ApplyCondition",
+            "Target": "ResolvedTarget",
+            "ConditionId": "Condition.Paralysis",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 30,
+            "ChanceDenominator": 100,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.DisarmingVoice",
+      "pokeapi_move_id": 574,
+      "pokeapi_effect_id": 381,
+      "pokeapi_flags": [
+        "authentic",
+        "mirror",
+        "protect",
+        "sound"
+      ],
+      "display_name": "Disarming Voice",
+      "description_sha256": "027fbe2b57646d0ec65521b662c1840304075dd35f9427885911814d4cc64890",
+      "row_sha256": "f7ca83466a78ba898607be1419e740eab99f583a642b9ef210799fa4ccc3a5a6",
+      "row": {
+        "Name": "Move.DisarmingVoice",
+        "Type": "Fairy",
+        "Category": "Special",
+        "Power": 40,
+        "bAlwaysHits": true,
+        "Accuracy": 0,
+        "bUsesPP": true,
+        "BasePP": 15,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "FixedOpponentSpreadSet",
+        "Flags": [
+          "BlockedByProtect",
+          "BypassesSubstitute"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "AllResolvedTargets",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.Blizzard",
+      "pokeapi_move_id": 59,
+      "pokeapi_effect_id": 261,
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Blizzard",
+      "description_sha256": "1bf65362a96a0c041813c5350ee93d25c8f4af6fc03189142634856ef4484b24",
+      "row_sha256": "15b0aec534634472dc0337ed392286478e919310c179aad6b3424b830be87788",
+      "row": {
+        "Name": "Move.Blizzard",
+        "Type": "Ice",
+        "Category": "Special",
+        "Power": 110,
+        "bAlwaysHits": false,
+        "Accuracy": 70,
+        "bUsesPP": true,
+        "BasePP": 5,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "FixedOpponentSpreadSet",
+        "Flags": [
+          "BlockedByProtect"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "AllResolvedTargets",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          },
+          {
+            "Order": 1,
+            "Kind": "ApplyCondition",
+            "Target": "AllResolvedTargets",
+            "ConditionId": "Condition.Freeze",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 10,
+            "ChanceDenominator": 100,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    }
+  ]
+}

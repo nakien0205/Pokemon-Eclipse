@@ -66,6 +66,12 @@ DEX_PART2_SELF_HEAL_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_DIRECT_DAMAGE_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_FLINCH_MULTI_HIT_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_SECONDARY_STATUS_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_HIGH_CRITICAL_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_SPREAD_SECONDARY_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_DESCRIPTOR_REUSE_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_EXISTING_SHAPES_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_TARGET_EFFECTS_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_FOCUS_ENERGY_IMPORT_FAMILIES = ("moves", "move_presentations", "conditions")
 DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES = ("move_presentations",)
 DEX_PART1_IMPORT_FAMILIES = ("species_forms", "abilities", "display_names")
 DEBUG_LEARNSETS_IMPORT_FAMILIES = ("move_learnsets",)
@@ -87,6 +93,12 @@ APPROVED_IMPORT_PROFILES = (
     DEX_PART2_DIRECT_DAMAGE_IMPORT_FAMILIES,
     DEX_PART2_FLINCH_MULTI_HIT_IMPORT_FAMILIES,
     DEX_PART2_SECONDARY_STATUS_IMPORT_FAMILIES,
+    DEX_PART2_HIGH_CRITICAL_IMPORT_FAMILIES,
+    DEX_PART2_SPREAD_SECONDARY_IMPORT_FAMILIES,
+    DEX_PART2_DESCRIPTOR_REUSE_IMPORT_FAMILIES,
+    DEX_PART2_EXISTING_SHAPES_IMPORT_FAMILIES,
+    DEX_PART2_TARGET_EFFECTS_IMPORT_FAMILIES,
+    DEX_PART2_FOCUS_ENERGY_IMPORT_FAMILIES,
     DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES,
     DEX_PART1_IMPORT_FAMILIES,
     DEBUG_LEARNSETS_IMPORT_FAMILIES,
@@ -138,6 +150,7 @@ MOVE_FLAGS = {
     "Powder", "PoisonTypeUserBypassesSemiInvulnerabilityAndAccuracy",
     "SkipsChargeInSun", "HalvesPowerInRainSandstormOrSnow",
     "RainAlwaysHitsSunAccuracyFifty", "MinimizedTargetHitAndDamage",
+    "HighCriticalRatio",
 }
 EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent"} | DIRECT_DAMAGE_EFFECT_FLAGS
 HELD_OPERATIONS = {"None", "RemoveCurrent", "ExchangeCurrent", "TransferCurrent", "RestoreLastConsumed"}
@@ -701,7 +714,7 @@ def _direct_damage_shape_is_valid(move: Mapping[str, Any], move_flags: set[str])
     return (
         move.get("Power") == 0
         and not any(isinstance(effect, dict) and effect.get("Kind") == "MultiHit" for effect in move["Effects"])
-        and not move_flags & {"AlwaysCritical", "NeverCritical"}
+        and not move_flags & {"AlwaysCritical", "NeverCritical", "HighCriticalRatio"}
     )
 
 
@@ -733,8 +746,18 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
             _diag(items, "moves", name, "Accuracy", "range.invalid", "Always-hit moves use 0; other moves use 1 through 100.")
         if type(move.get("bUsesPP")) is bool and base_pp_valid and ((move["bUsesPP"] and not 1 <= move["BasePP"] <= 64) or (not move["bUsesPP"] and (move["BasePP"] != 0 or move.get("bAllowsPPBoosts") is not False))):
             _diag(items, "moves", name, "BasePP", "range.invalid", "PP fields are inconsistent.")
+        if ("DoublesPowerAgainstAirborneSemiInvulnerableTarget" in flags
+                and "ReachesAirborneSemiInvulnerableTarget" not in flags):
+            _diag(items, "moves", name, "Flags", "effect.incompatible",
+                  "DoublesPowerAgainstAirborneSemiInvulnerableTarget needs ReachesAirborneSemiInvulnerableTarget.")
         if "AlwaysCritical" in flags and "NeverCritical" in flags:
             _diag(items, "moves", name, "Flags", "effect.incompatible", "AlwaysCritical and NeverCritical conflict.")
+        if "HighCriticalRatio" in flags and (
+            move.get("Category") not in {"Physical", "Special"}
+            or flags & {"AlwaysCritical", "NeverCritical"}
+        ):
+            _diag(items, "moves", name, "Flags", "effect.incompatible",
+                  "HighCriticalRatio needs a damaging move without a fixed critical rule.")
         if "TypelessDamage" in flags:
             _diag(items, "moves", name, "Flags", "effect.incompatible", "TypelessDamage is not approved for canonical content.")
         if "MinimizedTargetHitAndDamage" in flags and (

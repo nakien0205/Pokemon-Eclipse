@@ -58,7 +58,17 @@ Keep this file a short checkpoint (~3 KB). Move finished detail to
   Gen VII rules, existing Gen IX mechanics stay, no Mega/Z-Moves. Batches 9
   (direct damage) and 10 (flinch, multi-hit) accepted 2026-11-17; Batch 11
   (51 secondary/status/drain/recoil moves) accepted the same day on the
-  automated checks; 230 learnset moves remain undefined. Mechanics are proven by
+  automated checks. Batch 12 (15 high-critical-hit moves, new
+  `HighCriticalRatio` flag) and Batch 13 (11 spread moves with per-target
+  secondaries, Discharge corrected to all-adjacent) and Batch 14 (20 data-only
+  moves: recoil, drain, trapping, Detect, self boosts, two-turn, spread) were
+  accepted the same day on the automated checks, as was Batch 15 (26 data-only
+  moves: Fang moves, self drops, spread, airborne reach, Giga Impact, Whirlwind,
+  status stat moves). Batch 16 (8 data-only target-effect moves: Petal
+  Blizzard, Block, Feint, Heal Pulse, Swagger, Flatter, Dragon Tail, Circle
+  Throw) was accepted 2026-11-20 on the automated checks, as was Batch 17
+  (Focus Energy, critical stage +2 volatile); 149 learnset moves remain
+  undefined, all needing engine work. Mechanics are proven by
   `PokemonSolarus.Battle.MoveBehavior.*`; owner PIE only for presentation.
   Continue from `production/session-state/handoff-battle-usum-moves.md`.
 

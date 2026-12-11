@@ -19,7 +19,10 @@ namespace BattleTest
 		{
 			Sequence,
 			Strict,
-			/** Each rule purpose returns its scripted value (clamped); others return the minimum. */
+			/**
+			 * Each rule purpose returns its scripted value (clamped); others return the minimum.
+			 * Several entries for one purpose are used in order, then the last one repeats.
+			 */
 			ByPurpose
 		};
 
@@ -34,6 +37,8 @@ namespace BattleTest
 			bool bMismatch = false;
 			FString Mismatch;
 			TArray<FBattleRandomDraw> Trace;
+			/** ByPurpose only: the rule purpose of every committed or staged draw, in order. */
+			TArray<FDefinitionId> PurposeHistory;
 		};
 
 		inline void RecordMismatch(
@@ -94,14 +99,24 @@ namespace BattleTest
 			if (State.Mode == EScriptedBattleRandomMode::ByPurpose)
 			{
 				Result = InclusiveMinimum;
+				int32 EarlierDraws = 0;
+				for (const FDefinitionId& Earlier : State.PurposeHistory)
+				{
+					EarlierDraws += Earlier == Context.RulePurpose ? 1 : 0;
+				}
+				int32 Matches = 0;
 				for (const FBattleExpectedRandomDraw& Scripted : State.ExpectedDraws)
 				{
 					if (Scripted.RulePurpose == Context.RulePurpose)
 					{
 						Result = FMath::Clamp(Scripted.Result, InclusiveMinimum, InclusiveMaximum);
-						break;
+						if (Matches++ == EarlierDraws)
+						{
+							break;
+						}
 					}
 				}
+				State.PurposeHistory.Add(Context.RulePurpose);
 			}
 			else if (State.Mode == EScriptedBattleRandomMode::Sequence)
 			{
@@ -370,6 +385,7 @@ namespace BattleTest
 			ParentAtStart->State.bMismatch = WorkingState.bMismatch;
 			ParentAtStart->State.Mismatch = WorkingState.Mismatch;
 			ParentAtStart->State.Trace.Append(WorkingState.Trace);
+			ParentAtStart->State.PurposeHistory = WorkingState.PurposeHistory;
 			++ParentAtStart->State.PositionVersion;
 			return true;
 		}
@@ -498,6 +514,7 @@ namespace BattleTest
 			ParentAtStart->State.bMismatch = WorkingState.bMismatch;
 			ParentAtStart->State.Mismatch = WorkingState.Mismatch;
 			ParentAtStart->State.Trace.Append(WorkingState.Trace);
+			ParentAtStart->State.PurposeHistory = WorkingState.PurposeHistory;
 			++ParentAtStart->State.PositionVersion;
 			return true;
 		}

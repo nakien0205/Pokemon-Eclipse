@@ -1153,5 +1153,410 @@
     "Name": "Move.CloseCombat",
     "DisplayName": "Close Combat",
     "ShortDescription": "The user fights the target up close without guarding\r\nitself. This also lowers the user’s Defense and\r\nSp. Def stats."
+  },
+  {
+    "Name": "Move.Slash",
+    "DisplayName": "Slash",
+    "ShortDescription": "The target is attacked with a slash of claws or\r\nblades. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.NightSlash",
+    "DisplayName": "Night Slash",
+    "ShortDescription": "The user slashes the target the instant an\r\nopportunity arises. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.StoneEdge",
+    "DisplayName": "Stone Edge",
+    "ShortDescription": "The user stabs the target from below with\r\nsharpened stones. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.CrossChop",
+    "DisplayName": "Cross Chop",
+    "ShortDescription": "The user delivers a double chop with its forearms\r\ncrossed. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.KarateChop",
+    "DisplayName": "Karate Chop",
+    "ShortDescription": "The target is attacked with a sharp chop. Critical\r\nhits land more easily."
+  },
+  {
+    "Name": "Move.DrillRun",
+    "DisplayName": "Drill Run",
+    "ShortDescription": "The user crashes into its target while rotating its\r\nbody like a drill. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.PsychoCut",
+    "DisplayName": "Psycho Cut",
+    "ShortDescription": "The user tears at the target with blades formed by\r\npsychic power. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.Crabhammer",
+    "DisplayName": "Crabhammer",
+    "ShortDescription": "The target is hammered with a large pincer. Critical\r\nhits land more easily."
+  },
+  {
+    "Name": "Move.ShadowClaw",
+    "DisplayName": "Shadow Claw",
+    "ShortDescription": "The user slashes with a sharp claw made from\r\nshadows. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.LeafBlade",
+    "DisplayName": "Leaf Blade",
+    "ShortDescription": "The user handles a sharp leaf like a sword and\r\nattacks by cutting its target. Critical hits land\r\nmore easily."
+  },
+  {
+    "Name": "Move.RazorLeaf",
+    "DisplayName": "Razor Leaf",
+    "ShortDescription": "Sharp-edged leaves are launched to slash at the\r\nopposing Pokémon. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.AirCutter",
+    "DisplayName": "Air Cutter",
+    "ShortDescription": "The user launches razor-like wind to slash the\r\nopposing Pokémon. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.CrossPoison",
+    "DisplayName": "Cross Poison",
+    "ShortDescription": "A slashing attack with a poisonous blade that may\r\nalso poison the target. Critical hits land more easily."
+  },
+  {
+    "Name": "Move.BlazeKick",
+    "DisplayName": "Blaze Kick",
+    "ShortDescription": "The user launches a kick that lands a critical hit\r\nmore easily. This may also leave the target with\r\na burn."
+  },
+  {
+    "Name": "Move.StormThrow",
+    "DisplayName": "Storm Throw",
+    "ShortDescription": "The user strikes the target with a fierce blow. This\r\nattack always results in a critical hit."
+  },
+  {
+    "Name": "Move.RockSlide",
+    "DisplayName": "Rock Slide",
+    "ShortDescription": "Large boulders are hurled at the opposing Pokémon\r\nto inflict damage. This may also make the opposing\r\nPokémon flinch."
+  },
+  {
+    "Name": "Move.Twister",
+    "DisplayName": "Twister",
+    "ShortDescription": "The user whips up a vicious tornado to tear at the\r\nopposing Pokémon. This may also make them flinch."
+  },
+  {
+    "Name": "Move.IcyWind",
+    "DisplayName": "Icy Wind",
+    "ShortDescription": "The user attacks with a gust of chilled air. This also\r\nlowers the opposing Pokémon’s Speed stats."
+  },
+  {
+    "Name": "Move.HeatWave",
+    "DisplayName": "Heat Wave",
+    "ShortDescription": "The user attacks by exhaling hot breath on the\r\nopposing Pokémon. This may also leave those\r\nPokémon with a burn."
+  },
+  {
+    "Name": "Move.Bulldoze",
+    "DisplayName": "Bulldoze",
+    "ShortDescription": "The user strikes everything around it by stomping\r\ndown on the ground. This lowers the Speed stat of\r\nthose hit."
+  },
+  {
+    "Name": "Move.MuddyWater",
+    "DisplayName": "Muddy Water",
+    "ShortDescription": "The user attacks by shooting muddy water at the\r\nopposing Pokémon. This may also lower\r\ntheir accuracy."
+  },
+  {
+    "Name": "Move.Acid",
+    "DisplayName": "Acid",
+    "ShortDescription": "The opposing Pokémon are attacked with a spray of\r\nharsh acid. This may also lower their Sp. Def stat."
+  },
+  {
+    "Name": "Move.Bubble",
+    "DisplayName": "Bubble",
+    "ShortDescription": "A spray of countless bubbles is jetted at the\r\nopposing Pokémon. This may also lower their\r\nSpeed stat."
+  },
+  {
+    "Name": "Move.LavaPlume",
+    "DisplayName": "Lava Plume",
+    "ShortDescription": "The user torches everything around it in an inferno\r\nof scarlet flames. This may also leave those it hits\r\nwith a burn."
+  },
+  {
+    "Name": "Move.SludgeWave",
+    "DisplayName": "Sludge Wave",
+    "ShortDescription": "The user strikes everything around it by swamping\r\nthe area with a giant sludge wave. This may also\r\npoison those hit."
+  },
+  {
+    "Name": "Move.PoisonGas",
+    "DisplayName": "Poison Gas",
+    "ShortDescription": "A cloud of poison gas is sprayed in the face of\r\nopposing Pokémon, poisoning those hit."
+  },
+  {
+    "Name": "Move.BraveBird",
+    "DisplayName": "Brave Bird",
+    "ShortDescription": "The user tucks in its wings and charges from a low\r\naltitude. This also damages the user quite a lot."
+  },
+  {
+    "Name": "Move.WoodHammer",
+    "DisplayName": "Wood Hammer",
+    "ShortDescription": "The user slams its rugged body into the target to\r\nattack. This also damages the user quite a lot."
+  },
+  {
+    "Name": "Move.FlareBlitz",
+    "DisplayName": "Flare Blitz",
+    "ShortDescription": "The user cloaks itself in fire and charges the target.\r\nThis also damages the user quite a lot. This attack\r\nmay leave the target with a burn."
+  },
+  {
+    "Name": "Move.DrainingKiss",
+    "DisplayName": "Draining Kiss",
+    "ShortDescription": "The user steals the target’s HP with a kiss. The\r\nuser’s HP is restored by over half of the damage\r\ntaken by the target."
+  },
+  {
+    "Name": "Move.Bind",
+    "DisplayName": "Bind",
+    "ShortDescription": "Things such as long bodies or tentacles are used to\r\nbind and squeeze the target for four to five turns."
+  },
+  {
+    "Name": "Move.Clamp",
+    "DisplayName": "Clamp",
+    "ShortDescription": "The target is clamped and squeezed by the user’s\r\nvery thick and sturdy shell for four to five turns."
+  },
+  {
+    "Name": "Move.FireSpin",
+    "DisplayName": "Fire Spin",
+    "ShortDescription": "The target becomes trapped within a fierce vortex\r\nof fire that rages for four to five turns."
+  },
+  {
+    "Name": "Move.SandTomb",
+    "DisplayName": "Sand Tomb",
+    "ShortDescription": "The user traps the target inside a harshly raging\r\nsandstorm for four to five turns."
+  },
+  {
+    "Name": "Move.Detect",
+    "DisplayName": "Detect",
+    "ShortDescription": "Enables the user to evade all attacks. Its chance of\r\nfailing rises if it is used in succession."
+  },
+  {
+    "Name": "Move.BulkUp",
+    "DisplayName": "Bulk Up",
+    "ShortDescription": "The user tenses its muscles to bulk up its body,\r\nraising both its Attack and Defense stats."
+  },
+  {
+    "Name": "Move.CalmMind",
+    "DisplayName": "Calm Mind",
+    "ShortDescription": "The user quietly focuses its mind and calms its\r\nspirit to raise its Sp. Atk and Sp. Def stats."
+  },
+  {
+    "Name": "Move.Coil",
+    "DisplayName": "Coil",
+    "ShortDescription": "The user coils up and concentrates. This raises its\r\nAttack and Defense stats as well as its accuracy."
+  },
+  {
+    "Name": "Move.CosmicPower",
+    "DisplayName": "Cosmic Power",
+    "ShortDescription": "The user absorbs a mystical power from space to\r\nraise its Defense and Sp. Def stats."
+  },
+  {
+    "Name": "Move.FlameCharge",
+    "DisplayName": "Flame Charge",
+    "ShortDescription": "Cloaking itself in flame, the user attacks. Then,\r\nbuilding up more power, the user raises its\r\nSpeed stat."
+  },
+  {
+    "Name": "Move.ChargeBeam",
+    "DisplayName": "Charge Beam",
+    "ShortDescription": "The user attacks with an electric charge. The user\r\nmay use any remaining electricity to raise its\r\nSp. Atk stat."
+  },
+  {
+    "Name": "Move.RazorWind",
+    "DisplayName": "Razor Wind",
+    "ShortDescription": "In this two-turn attack, blades of wind hit opposing\r\nPokémon on the second turn. Critical hits land\r\nmore easily."
+  },
+  {
+    "Name": "Move.SkyAttack",
+    "DisplayName": "Sky Attack",
+    "ShortDescription": "A second-turn attack move where critical hits land\r\nmore easily. This may also make the target flinch."
+  },
+  {
+    "Name": "Move.Bounce",
+    "DisplayName": "Bounce",
+    "ShortDescription": "The user bounces up high, then drops on the target\r\non the second turn. This may also leave the target\r\nwith paralysis."
+  },
+  {
+    "Name": "Move.DisarmingVoice",
+    "DisplayName": "Disarming Voice",
+    "ShortDescription": "Letting out a charming cry, the user does emotional\r\ndamage to opposing Pokémon. This attack\r\nnever misses."
+  },
+  {
+    "Name": "Move.Blizzard",
+    "DisplayName": "Blizzard",
+    "ShortDescription": "A howling blizzard is summoned to strike opposing\r\nPokémon. This may also leave the opposing\r\nPokémon frozen."
+  },
+  {
+    "Name": "Move.FireFang",
+    "DisplayName": "Fire Fang",
+    "ShortDescription": "The user bites with flame-cloaked fangs. This may\r\nalso make the target flinch or leave it with a burn."
+  },
+  {
+    "Name": "Move.IceFang",
+    "DisplayName": "Ice Fang",
+    "ShortDescription": "The user bites with cold-infused fangs. This may\r\nalso make the target flinch or leave it frozen."
+  },
+  {
+    "Name": "Move.ThunderFang",
+    "DisplayName": "Thunder Fang",
+    "ShortDescription": "The user bites with electrified fangs. This may also\r\nmake the target flinch or leave it with paralysis."
+  },
+  {
+    "Name": "Move.FlameWheel",
+    "DisplayName": "Flame Wheel",
+    "ShortDescription": "The user cloaks itself in fire and charges at the\r\ntarget. This may also leave the target with a burn."
+  },
+  {
+    "Name": "Move.Nuzzle",
+    "DisplayName": "Nuzzle",
+    "ShortDescription": "The user attacks by nuzzling its electrified cheeks\r\nagainst the target. This also leaves the target\r\nwith paralysis."
+  },
+  {
+    "Name": "Move.LowSweep",
+    "DisplayName": "Low Sweep",
+    "ShortDescription": "The user makes a swift attack on the target’s legs,\r\nwhich lowers the target’s Speed stat."
+  },
+  {
+    "Name": "Move.Moonblast",
+    "DisplayName": "Moonblast",
+    "ShortDescription": "Borrowing the power of the moon, the user attacks\r\nthe target. This may also lower the target’s\r\nSp. Atk stat."
+  },
+  {
+    "Name": "Move.Superpower",
+    "DisplayName": "Superpower",
+    "ShortDescription": "The user attacks the target with great power.\r\nHowever, this also lowers the user’s Attack and\r\nDefense stats."
+  },
+  {
+    "Name": "Move.HammerArm",
+    "DisplayName": "Hammer Arm",
+    "ShortDescription": "The user swings and hits with its strong, heavy fist.\r\nIt lowers the user’s Speed, however."
+  },
+  {
+    "Name": "Move.LeafStorm",
+    "DisplayName": "Leaf Storm",
+    "ShortDescription": "The user whips up a storm of leaves around the\r\ntarget. The attack’s recoil harshly lowers the user’s\r\nSp. Atk stat."
+  },
+  {
+    "Name": "Move.HyperVoice",
+    "DisplayName": "Hyper Voice",
+    "ShortDescription": "The user lets loose a horribly echoing shout with\r\nthe power to inflict damage."
+  },
+  {
+    "Name": "Move.PowderSnow",
+    "DisplayName": "Powder Snow",
+    "ShortDescription": "The user attacks with a chilling gust of powdery\r\nsnow. This may also freeze the opposing Pokémon."
+  },
+  {
+    "Name": "Move.StringShot",
+    "DisplayName": "String Shot",
+    "ShortDescription": "The opposing Pokémon are bound with silk blown\r\nfrom the user’s mouth that harshly lowers the\r\nSpeed stat."
+  },
+  {
+    "Name": "Move.Gust",
+    "DisplayName": "Gust",
+    "ShortDescription": "A gust of wind is whipped up by wings and launched\r\nat the target to inflict damage."
+  },
+  {
+    "Name": "Move.SkyUppercut",
+    "DisplayName": "Sky Uppercut",
+    "ShortDescription": "The user attacks the target with an uppercut thrown\r\nskyward with force."
+  },
+  {
+    "Name": "Move.Hurricane",
+    "DisplayName": "Hurricane",
+    "ShortDescription": "The user attacks by wrapping its opponent in a\r\nfierce wind that flies up into the sky. This may also\r\nconfuse the target."
+  },
+  {
+    "Name": "Move.GigaImpact",
+    "DisplayName": "Giga Impact",
+    "ShortDescription": "The user charges at the target using every bit of its\r\npower. The user can’t move on the next turn."
+  },
+  {
+    "Name": "Move.Whirlpool",
+    "DisplayName": "Whirlpool",
+    "ShortDescription": "The user traps the target in a violent swirling\r\nwhirlpool for four to five turns."
+  },
+  {
+    "Name": "Move.EerieImpulse",
+    "DisplayName": "Eerie Impulse",
+    "ShortDescription": "The user’s body generates an eerie impulse.\r\nExposing the target to it harshly lowers the target’s\r\nSp. Atk stat."
+  },
+  {
+    "Name": "Move.PlayNice",
+    "DisplayName": "Play Nice",
+    "ShortDescription": "The user and the target become friends, and the\r\ntarget loses its will to fight. This lowers the target’s\r\nAttack stat."
+  },
+  {
+    "Name": "Move.Tickle",
+    "DisplayName": "Tickle",
+    "ShortDescription": "The user tickles the target into laughing, reducing its\r\nAttack and Defense stats."
+  },
+  {
+    "Name": "Move.HoneClaws",
+    "DisplayName": "Hone Claws",
+    "ShortDescription": "The user sharpens its claws to boost its Attack stat\r\nand accuracy."
+  },
+  {
+    "Name": "Move.QuiverDance",
+    "DisplayName": "Quiver Dance",
+    "ShortDescription": "The user lightly performs a beautiful, mystic dance.\r\nThis boosts the user’s Sp. Atk, Sp. Def, and\r\nSpeed stats."
+  },
+  {
+    "Name": "Move.WorkUp",
+    "DisplayName": "Work Up",
+    "ShortDescription": "The user is roused, and its Attack and Sp. Atk\r\nstats increase."
+  },
+  {
+    "Name": "Move.ShellSmash",
+    "DisplayName": "Shell Smash",
+    "ShortDescription": "The user breaks its shell, which lowers Defense and\r\nSp. Def stats but sharply raises its Attack, Sp. Atk,\r\nand Speed stats."
+  },
+  {
+    "Name": "Move.Whirlwind",
+    "DisplayName": "Whirlwind",
+    "ShortDescription": "The target is blown away, and a different Pokémon is\r\ndragged out. In the wild, this ends a battle against a\r\nsingle Pokémon."
+  },
+  {
+    "Name": "Move.PetalBlizzard",
+    "DisplayName": "Petal Blizzard",
+    "ShortDescription": "The user stirs up a violent petal blizzard and attacks\r\neverything around it."
+  },
+  {
+    "Name": "Move.Block",
+    "DisplayName": "Block",
+    "ShortDescription": "The user blocks the target’s way with arms spread\r\nwide to prevent escape."
+  },
+  {
+    "Name": "Move.Feint",
+    "DisplayName": "Feint",
+    "ShortDescription": "This attack hits a target using a move such as\r\nProtect or Detect.\r\nThis also lifts the effects of those moves."
+  },
+  {
+    "Name": "Move.HealPulse",
+    "DisplayName": "Heal Pulse",
+    "ShortDescription": "The user emits a healing pulse that restores the\r\ntarget’s HP by up to half of its max HP."
+  },
+  {
+    "Name": "Move.Swagger",
+    "DisplayName": "Swagger",
+    "ShortDescription": "The user enrages and confuses the target. However,\r\nthis also sharply raises the target’s Attack stat."
+  },
+  {
+    "Name": "Move.Flatter",
+    "DisplayName": "Flatter",
+    "ShortDescription": "Flattery is used to confuse the target. However,\r\nthis also raises the target’s Sp. Atk stat."
+  },
+  {
+    "Name": "Move.DragonTail",
+    "DisplayName": "Dragon Tail",
+    "ShortDescription": "The target is knocked away, and a different Pokémon\r\nis dragged out. In the wild, this ends a battle against\r\na single Pokémon."
+  },
+  {
+    "Name": "Move.CircleThrow",
+    "DisplayName": "Circle Throw",
+    "ShortDescription": "The target is thrown, and a different Pokémon is\r\ndragged out. In the wild, this ends a battle against\r\na single Pokémon."
+  },
+  {
+    "Name": "Move.FocusEnergy",
+    "DisplayName": "Focus Energy",
+    "ShortDescription": "The user takes a deep breath and focuses so that\r\ncritical hits land more easily."
   }
 ]

@@ -235,6 +235,128 @@ Project Pokémon refused automated retrieval (HTTP 403) on 2026-11-17, so the
 eight descriptions are the PokeAPI `move_flavor_text` rows for USUM, with line
 breaks stored as CRLF like earlier rows.
 
+### National Dex 051–150 Part 2, Batch 17
+
+Batch 17 adds Focus Energy and its volatile `Condition.FocusEnergy` (the condition table
+grows to 42 rows). The move reuses Substitute's shape: one certain `ApplyCondition` on the
+user. The volatile is plain: it stays until the holder leaves the field, and a second use
+fails because it is already present. The engine change is one line of the critical
+check: while the user holds the volatile its critical stage is two higher (Gen VII), so
+an ordinary move rolls 1/2 and a `HighCriticalRatio` move always lands a critical hit.
+Laser Focus is deferred: it needs a timed volatile that ends after the next turn. Battle
+text shows only the move announcement for Focus Energy.
+
+At the time of this batch the source had 314 moves, 312 presentations, and 42 conditions. The 100
+in-range learnsets reference 403 move IDs: 128 remain undefined (127 without Ally
+Switch); 149 IDs remain undefined across all learnsets. `dex_part2_focus_energy` imports
+exactly `moves`, `move_presentations`, and `conditions`;
+`dex_051_150_part2_batch17_provenance.json` records the PokeAPI pins, mapping rules, and
+deferrals. Older batch tests read historical bytes with `tests/source_history.py`
+(`before_row` drops rows appended later).
+
+### National Dex 051–150 Part 2, Batch 16
+
+Batch 16 adds 8 moves whose effects land on the target through descriptors the runtime
+already executes; no engine change was needed. Three of those paths were used by no
+earlier move. Block copies Mean Look's `Condition.Trap` (always hits, ignores Protect).
+Feint carries only `BreaksProtection` (priority +2): it hits through Protect and lifts
+it. Heal Pulse heals the selected other battler by half its maximum HP, rounded half up
+(Recover's `Heal` descriptor on `ResolvedTarget`). Swagger (Attack +2) and Flatter (Sp.
+Atk +1) raise the target's stat certainly, then confuse it as a separate descriptor, so
+confusion still lands at +6 (Gen VII). Dragon Tail and Circle Throw (priority -6)
+append Roar's `Switch` on the target after the hit; without a reserve the hit still
+lands. Petal Blizzard is all-adjacent spread damage like Bulldoze, ally included.
+
+At the time of this batch the source had 313 moves and 311 presentations. The 100 in-range learnsets reference 403 move IDs:
+129 remain undefined (128 without Ally Switch); 150 IDs remain undefined across all
+learnsets. `dex_part2_target_effects` imports exactly `moves` and `move_presentations`;
+`dex_051_150_part2_batch16_provenance.json` records the PokeAPI pins, mapping rules, and
+every row.
+
+### National Dex 051–150 Part 2, Batch 15
+
+Batch 15 adds 26 moves built only from shapes the runtime already executes; no engine
+change was needed. Two independent secondaries: Fire Fang, Ice Fang, Thunder Fang (10%
+status, then a separate 10% flinch). Secondaries: Flame Wheel (10% burn, `ThawsUser`),
+Nuzzle (100% paralysis), Low Sweep (100% Speed -1), Moonblast (30% Sp. Atk -1), and
+Hurricane (30% confusion). Certain self drops after the hit, like Close Combat:
+Superpower, Hammer Arm, Leaf Storm. All-opponent spread: Hyper Voice (sound), Powder
+Snow (10% freeze per target), String Shot (Speed -2). Airborne reach: Gust (Twister's
+reach and double-power pair), Sky Uppercut (reach only), Hurricane (Thunder's reach and
+rain/sun accuracy flags). Giga Impact appends Hyper Beam's `Recharge`; Whirlpool traps
+like Wrap (its Dive doubling waits for Dive). Status stat moves: Eerie Impulse, Play
+Nice (always hits, ignores Protect), Tickle, Hone Claws, Quiver Dance, Work Up, Shell
+Smash. Whirlwind copies Roar's `Switch` descriptor.
+
+At the time of this batch the source
+had 305 moves and 303 presentations. The 100 in-range learnsets reference 403 move
+IDs: 135 remain undefined (134 without Ally Switch); 158 IDs remain undefined across all
+learnsets. `dex_part2_existing_shapes` imports exactly `moves` and
+`move_presentations`; `dex_051_150_part2_batch15_provenance.json` records the PokeAPI
+pins, mapping rules, and every row.
+
+### National Dex 051–150 Part 2, Batch 14
+
+Batch 14 adds 20 moves built only from descriptors the runtime already executes; no
+engine change was needed. 1/3 recoil: Brave Bird, Wood Hammer, and Flare Blitz (10%
+burn, `ThawsUser`). 3/4 drain: Draining Kiss. Partial trapping (the Wrap shape): Bind,
+Clamp, Fire Spin, Sand Tomb. Detect copies Protect's descriptor at priority +4. Certain
+self boosts: Bulk Up, Calm Mind, Coil, Cosmic Power; self-boost secondaries: Flame
+Charge (100% Speed +1) and Charge Beam (70% Sp. Atk +1). Two-turn moves reuse Fly's
+`Charge` descriptor: Razor Wind (all opponents, high critical), Sky Attack (high
+critical, 30% flinch), and Bounce (also Fly's `SemiInvulnerability` and target class,
+30% paralysis). All-opponent spread: Disarming Voice (always hits, sound) and Blizzard
+(10% freeze per target; its Hail accuracy waits for Hail).
+
+At the time of this batch the source
+had 279 moves and 277 presentations. The 100 in-range learnsets reference 403 move
+IDs: 153 remain undefined (152 without Ally Switch); 184 IDs remain undefined across all
+learnsets. `dex_part2_descriptor_reuse` imports exactly `moves` and
+`move_presentations`; `dex_051_150_part2_batch14_provenance.json` records the PokeAPI
+pins, mapping rules, and every row.
+
+### National Dex 051–150 Part 2, Batch 13
+
+Batch 13 adds 11 spread moves whose secondaries roll separately for each target.
+All-opponent (`FixedOpponentSpreadSet`): Rock Slide and Twister (30%/20% flinch), Icy
+Wind (100% Speed -1), Heat Wave (10% burn), Muddy Water (30% accuracy -1), Acid (10%
+Sp. Def -1), Bubble (10% Speed -1), and the status move Poison Gas (poisons both foes).
+All adjacent, ally included (`FixedSpreadSet`): Bulldoze (100% Speed -1,
+`ReducedByGrassyTerrain`), Lava Plume (30% burn), and Sludge Wave (10% poison). Twister
+carries the Gust flag pair (`ReachesAirborneSemiInvulnerableTarget` +
+`DoublesPowerAgainstAirborneSemiInvulnerableTarget`); the validator now rejects the
+doubling flag without the reach flag. Every effect targets `AllResolvedTargets`; no
+engine change was needed.
+
+Batch 13 also corrects Discharge in place: Batch 6 authored it single-target, and Gen
+VII hits all adjacent battlers, so it is now `FixedSpreadSet` with both effects on
+`AllResolvedTargets` (facts and text unchanged). Earlier batch tests undo that one
+correction with `tests/source_history.py` before checking their historical bytes.
+
+At the time of this batch the source had 259 moves and 257 presentations. The 100 in-range
+learnsets reference 403 move IDs: 171 remain undefined (170 without Ally Switch); 204
+IDs remain undefined across all learnsets. `dex_part2_spread_secondary` imports exactly
+`moves` and `move_presentations`; `dex_051_150_part2_batch13_provenance.json` records
+the PokeAPI pins, mapping rules, and every row.
+
+### National Dex 051–150 Part 2, Batch 12
+
+Batch 12 adds 15 high-critical-hit moves. Twelve carry only the new
+`HighCriticalRatio` move flag, which raises the standard critical stage by one
+(1/24 becomes 1/8, the same in Gen VII and Gen IX): Slash, Night Slash, Stone Edge,
+Cross Chop, Karate Chop, Drill Run, Psycho Cut, Crabhammer, Shadow Claw, Leaf Blade,
+and the all-opponent spread moves Razor Leaf and Air Cutter (Swift shape). Cross Poison
+and Blaze Kick add a 10% poison or burn secondary. Storm Throw uses the existing
+`AlwaysCritical` flag. `HighCriticalRatio` requires a damaging move and conflicts with
+`AlwaysCritical`, `NeverCritical`, and direct damage. Razor Wind and Sky Attack are
+deferred as two-turn moves.
+
+At the time of this batch the source had 248 moves and 246 presentations. The 100 in-range learnsets reference 403 move IDs:
+182 remain undefined (181 without Ally Switch); 215 IDs remain undefined across all
+learnsets. `dex_part2_high_critical` imports exactly `moves` and `move_presentations`;
+`dex_051_150_part2_batch12_provenance.json` records the PokeAPI pins, mapping rules,
+and every row.
+
 ### National Dex 051–150 Part 2, Batch 11
 
 Batch 11 adds 51 data-only moves on existing descriptors: damaging moves with a
@@ -323,8 +445,17 @@ still recorded so the importer can detect files changing mid-import.
 
 Generates candidate move rows, presentations, and provenance hashes from the pinned
 PokeAPI Gen VII CSVs for the descriptor families the runtime already supports.
-It skips spread and multi-stat moves and reports why. It writes nothing under
-`Initial/`; review the rows before appending them. Batch 11 was produced with it.
+It maps `crit_rate` 1 to `HighCriticalRatio` and 6 to `AlwaysCritical`, flinch
+chances to `Condition.Flinch`, drain 50/75 to Drain 1/2 and 3/4, recoil 25/33 to
+Recoil 1/4 and 1/3, the trap ailment to a certain `Condition.PartialTrap`, freeze to
+`Condition.Freeze`, the `defrost` flag to `ThawsUser`, and all-opponent (target 11) and
+all-adjacent (target 9) spread moves with per-target secondaries, and skips field,
+multi-stat, spread drain, and unsupported moves with the reason. Protect clones and
+two-turn moves still need hand mapping, as do certain self drops (PokeAPI stores them
+as 100% stat chances), airborne-reach flags, Recharge, force-switch moves, trapping,
+protection breaking, target heals, and stat raises paired with confusion. It writes
+nothing under `Initial/`; review the rows before appending them. Batches 11 to 16 were
+produced with it.
 
 ### `Battle/import_initial_battle_data.py`
 
@@ -391,6 +522,26 @@ moves
 move_presentations
 
 National Dex 51-150 Part 2 single stat-stage import profile (`dex_part2_single_stat_stages`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 high-critical-hit import profile (`dex_part2_high_critical`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 spread-secondary import profile (`dex_part2_spread_secondary`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 descriptor-reuse import profile (`dex_part2_descriptor_reuse`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 existing-shapes import profile (`dex_part2_existing_shapes`):
+moves
+move_presentations
+
+National Dex 51-150 Part 2 target-effects import profile (`dex_part2_target_effects`):
 moves
 move_presentations
 

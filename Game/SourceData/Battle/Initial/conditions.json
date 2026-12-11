@@ -162,5 +162,9 @@
   {
     "Name": "Condition.Minimize",
     "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.FocusEnergy",
+    "Kind": "Volatile"
   }
 ]

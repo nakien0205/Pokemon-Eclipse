@@ -41,7 +41,8 @@ namespace BattleEffectExecutorPrivate
 		| static_cast<uint32>(EBattleMoveFlags::SkipsChargeInSun)
 		| static_cast<uint32>(EBattleMoveFlags::HalvesPowerInRainSandstormOrSnow)
 		| static_cast<uint32>(EBattleMoveFlags::RainAlwaysHitsSunAccuracyFifty)
-		| static_cast<uint32>(EBattleMoveFlags::MinimizedTargetHitAndDamage);
+		| static_cast<uint32>(EBattleMoveFlags::MinimizedTargetHitAndDamage)
+		| static_cast<uint32>(EBattleMoveFlags::HighCriticalRatio);
 	constexpr uint32 KnownEffectFlags =
 		static_cast<uint32>(EBattleMoveEffectFlags::BypassesSubstitute)
 		| static_cast<uint32>(EBattleMoveEffectFlags::UsesActualDamage)
@@ -566,6 +567,11 @@ namespace BattleEffectExecutorPrivate
 			|| (static_cast<uint32>(Move.Flags) & ~KnownMoveFlags) != 0
 			|| (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::AlwaysCritical)
 				&& EnumHasAllFlags(Move.Flags, EBattleMoveFlags::NeverCritical))
+			|| (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::HighCriticalRatio)
+				&& (!bDamaging
+					|| EnumHasAnyFlags(
+						Move.Flags,
+						EBattleMoveFlags::AlwaysCritical | EBattleMoveFlags::NeverCritical)))
 			|| !FBattleMoveHitRules::TryValidateMoveDefinition(Move, HitRuleError)
 			|| !FBattleMoveWeatherRules::TryValidateMoveDefinition(Move, WeatherRuleError)
 			|| !FBattleHeldItemMoveEffects::TryValidateMoveDefinition(Move)

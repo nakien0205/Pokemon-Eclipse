@@ -1,0 +1,107 @@
+{
+  "batch": "National Dex 051-150 Part 2, Batch 17 (Focus Energy)",
+  "approved": "Owner choice on 2026-11-20 of the recommended Batch 17 option (Focus Energy) after the 'next batch' go-ahead.",
+  "ruleset": "Gen VII (USUM) facts for new content per the 2026-11-16 owner decision; existing Gen IX mechanics unchanged.",
+  "source_repository": "https://github.com/PokeAPI/pokeapi",
+  "source_commit": "575291cdb197a7e3a320297be276c9de4ef8401a",
+  "version_group_id": 18,
+  "gen7_value_rule": "Each fact is the moves.csv value unless move_changelog.csv records a change after version group 18; Focus Energy has no such record.",
+  "csv_sha256": {
+    "moves": "8aafd37bf78f19471495c05b201545180f50f0a08a2a2a844d69f9837dd39ac9",
+    "move_meta": "93b92d5bddf4fc1536ca0a647c20453bf92e6389010f33ca6fc4c5e9c54363be",
+    "move_flags": "1ebc43dfcbc635afcf4d34913158dbfd4cccbca0a496055c4a03e7ee5b9bc4d4",
+    "move_flag_map": "399cf005933418f406b94729903bd1528e9088bddc3bc1966be6c442a625da1b",
+    "move_changelog": "86c1511f6a0e29dcc5a885c5b8f125ffd502afbec9f69c7f2b85a3e0e8b001f8",
+    "move_flavor_text": "43177df8d76dac477fc837aa19b2a50d74ee2c94e47fb827506768c58b360087",
+    "move_names": "99e23ee38ea53d1473474d463b87651deac3cd4928750f8186feae66da45c147"
+  },
+  "mapping_rules": {
+    "move": "Focus Energy (PokeAPI 116, effect 48): Normal status, PP 30, targets the user, no accuracy check. It reuses Substitute's shape: one certain ApplyCondition on the user, here Condition.FocusEnergy.",
+    "condition": "Condition.FocusEnergy is a plain volatile: it stays until the holder leaves the field, and a second use fails because the volatile is already present.",
+    "critical": "While the user holds Condition.FocusEnergy its critical stage is two higher (Gen VII): ordinary moves 1/2, high-ratio moves always critical.",
+    "flags": "PokeAPI lists only snatch, which the runtime does not model.",
+    "display_names": "DisplayName is the PokeAPI move_names English name."
+  },
+  "deferred": {
+    "laser-focus": "Needs a timed volatile that ends after the next turn and refreshes on reuse; one learnset uses it. Deferred to a batch that adds timed volatiles.",
+    "focus-energy-presentation": "Battle text shows only the move announcement; the in-game 'is getting pumped!' line is a presentation gap for the owner."
+  },
+  "description_policy": "PokeAPI move_flavor_text rows for version group 18, language 9 (USUM in-game text), soft hyphens removed and line breaks stored as CRLF like earlier rows; hashes are UTF-8 without BOM.",
+  "retained_baseline_sha256": {
+    "moves": "2EB2EFAA9AF628D4705415C3194A958EF688D2352D9DE801EF26533BA38CFDA5",
+    "move_presentations": "E179812DDC94B66F39DDA35B61AC3D4D96FB6FD55C2F4533C01D46959120CA74",
+    "conditions": "F08F27D176E333D5E40A7C81199233647C8213D7AC8921FA27802D3A667A934D"
+  },
+  "result_source_sha256": {
+    "moves": "D379C3BDC6F37C5878772D5F76FA5839AE2EB6F07F42AA98EC8C520A1D5E4A55",
+    "move_presentations": "B4A2D7176D9D67717A11B000250E6137CB9547D9514A277258D8409D69EFCEA4",
+    "conditions": "136D190DCAE5A9B150E04CD5F4A455D2FE691C206A85CF5388DAA1F7381C81A1"
+  },
+  "expected_counts": {
+    "moves": 314,
+    "move_presentations": 312,
+    "conditions": 42,
+    "range_referenced_move_ids": 403,
+    "range_defined_move_ids": 275,
+    "range_undefined_move_ids": 128,
+    "range_undefined_unexcluded_move_ids": 127,
+    "all_undefined_move_ids": 149
+  },
+  "import_profile": "dex_part2_focus_energy",
+  "import_families": [
+    "moves",
+    "move_presentations",
+    "conditions"
+  ],
+  "condition": {
+    "Name": "Condition.FocusEnergy",
+    "Kind": "Volatile"
+  },
+  "moves": [
+    {
+      "move_id": "Move.FocusEnergy",
+      "pokeapi_move_id": 116,
+      "pokeapi_effect_id": 48,
+      "pokeapi_flags": [
+        "snatch"
+      ],
+      "display_name": "Focus Energy",
+      "description_sha256": "f8e33df401cbb954fe894a4b03c96339276f6a901cc2c513ab5f2bbf55056dce",
+      "row_sha256": "31f1cf478abd2ba2201a3cf1b5ce1a46d1468f184b232d36bb4050fd7c418f9c",
+      "row": {
+        "Name": "Move.FocusEnergy",
+        "Type": "Normal",
+        "Category": "Status",
+        "Power": 0,
+        "bAlwaysHits": true,
+        "Accuracy": 0,
+        "bUsesPP": true,
+        "BasePP": 30,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "Self",
+        "Flags": [],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "ApplyCondition",
+            "Target": "User",
+            "ConditionId": "Condition.FocusEnergy",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    }
+  ]
+}
