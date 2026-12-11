@@ -15,7 +15,8 @@ file. Apply them to every status ball.
   paralysis ball). Shading is left/right symmetric: the lower shell and the
   status material must match when flipped horizontally. Only the status
   emblem (skull, lightning bolt) may break the symmetry. Poison and Burn were
-  made under the older top-left rule and have not been redone.
+  made under the older top-left rule; Paralysis, Freeze and Sleep keep their
+  source shading (owner choice). None of them have been redone.
 
 ## Shading
 
@@ -35,6 +36,13 @@ file. Apply them to every status ball.
   tip `F`.
 - The skull sits on the slime: slime runs continuously under the jaw. Black
   starts only around the button; the skull never floats over a black gap.
+
+## Lower half
+
+- Every status ball uses the same lower half, pixel for pixel: the Freeze
+  ball's white shell, band and button, with shell colours `O` #F5F4F9, `P`
+  #E5D6EB, `L` #C3B2DA, `R` #A693C5. Only status material that hangs over it
+  (drips, flames) may differ. It is never animated.
 
 ## Geometry
 
