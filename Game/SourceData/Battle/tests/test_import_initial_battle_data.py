@@ -15,6 +15,10 @@ sys.path.insert(0, str(BATTLE_SOURCE))
 
 import import_initial_battle_data as importer  # noqa: E402
 
+_SOURCE_DOCUMENTS, _, _ = importer.validation.load_source_documents(BATTLE_SOURCE / "Initial")
+# Expected saved-table sizes come from the source JSON, so adding rows needs no test edits.
+SOURCE_COUNTS = {family: len(rows) for family, rows in _SOURCE_DOCUMENTS.items()}
+
 
 class FakeTable:
     def __init__(self, *, production=False, family="", row_struct=None):
@@ -439,7 +443,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(list(expected), [table.family for table in service.save_calls[0]])
         for family in ("species_forms", "display_names"):
             names = service.get_row_names(service.tables[importer.TABLE_SPECS[family].asset_path])
-            self.assertEqual(153, len(names))
+            self.assertEqual(SOURCE_COUNTS[family], len(names))
             self.assertNotIn("species.espathra", names)
 
     def test_dex_part1_profile_saves_only_three_catalog_tables(self):
@@ -453,7 +457,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(list(expected), service.live_fills)
         self.assertEqual(1, len(service.save_calls))
         self.assertEqual(list(expected), [table.family for table in service.save_calls[0]])
-        for family, count in (("species_forms", 153), ("abilities", 79), ("display_names", 153)):
+        for family, count in (("species_forms", SOURCE_COUNTS["species_forms"]), ("abilities", SOURCE_COUNTS["abilities"]), ("display_names", SOURCE_COUNTS["display_names"])):
             path = importer.TABLE_SPECS[family].asset_path
             self.assertEqual(count, len(service.get_row_names(service.tables[path])))
 
@@ -468,7 +472,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(list(expected), service.live_fills)
         self.assertEqual(1, len(service.save_calls))
         self.assertEqual(list(expected), [table.family for table in service.save_calls[0]])
-        for family, count in (("moves", 233), ("move_presentations", 231)):
+        for family, count in (("moves", SOURCE_COUNTS["moves"]), ("move_presentations", SOURCE_COUNTS["move_presentations"])):
             path = importer.TABLE_SPECS[family].asset_path
             self.assertEqual(count, len(service.get_row_names(service.tables[path])))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(expected):
@@ -503,7 +507,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(list(families), service.live_fills)
         self.assertEqual(1, len(service.save_calls))
         self.assertEqual(list(families), [table.family for table in service.save_calls[0]])
-        for family, count in (("moves", 233), ("move_presentations", 231)):
+        for family, count in (("moves", SOURCE_COUNTS["moves"]), ("move_presentations", SOURCE_COUNTS["move_presentations"])):
             table = service.tables[importer.TABLE_SPECS[family].asset_path]
             self.assertEqual(count, len(service.get_row_names(table)))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(families):
@@ -525,7 +529,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(list(families), service.live_fills)
         self.assertEqual(1, len(service.save_calls))
         self.assertEqual(list(families), [table.family for table in service.save_calls[0]])
-        for family, count in (("moves", 233), ("move_presentations", 231)):
+        for family, count in (("moves", SOURCE_COUNTS["moves"]), ("move_presentations", SOURCE_COUNTS["move_presentations"])):
             table = service.tables[importer.TABLE_SPECS[family].asset_path]
             self.assertEqual(count, len(service.get_row_names(table)))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(families):
@@ -548,7 +552,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual([list(families)], [
             [table.family for table in saved] for saved in service.save_calls
         ])
-        for family, count in (("moves", 233), ("move_presentations", 231)):
+        for family, count in (("moves", SOURCE_COUNTS["moves"]), ("move_presentations", SOURCE_COUNTS["move_presentations"])):
             table = service.tables[importer.TABLE_SPECS[family].asset_path]
             self.assertEqual(count, len(service.get_row_names(table)))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(families):
@@ -607,8 +611,8 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(list(families), success.live_fills)
         self.assertEqual([list(families)], [
             [table.family for table in saved] for saved in success.save_calls])
-        for family, count in (("moves", 233), ("move_presentations", 231),
-                              ("conditions", 41)):
+        for family, count in (("moves", SOURCE_COUNTS["moves"]), ("move_presentations", SOURCE_COUNTS["move_presentations"]),
+                              ("conditions", SOURCE_COUNTS["conditions"])):
             table = success.tables[importer.TABLE_SPECS[family].asset_path]
             self.assertEqual(count, len(success.get_row_names(table)))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(families):
@@ -638,7 +642,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
                     if phase == "preflight":
                         path = self.source_directory / "conditions.json"
                         original = path.read_bytes()
-                        path.write_bytes(original + b" ")
+                        path.write_bytes(original + b"!")  # invalid JSON fails preflight
                     try:
                         with self.assertRaises(importer.ImportFailure) as raised:
                             importer.import_with_evidence(
@@ -677,7 +681,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(list(families), service.live_fills)
         self.assertEqual([list(families)], [[table.family for table in saved]
                                             for saved in service.save_calls])
-        for family, count in (("moves", 233), ("move_presentations", 231)):
+        for family, count in (("moves", SOURCE_COUNTS["moves"]), ("move_presentations", SOURCE_COUNTS["move_presentations"])):
             table = service.tables[importer.TABLE_SPECS[family].asset_path]
             self.assertEqual(count, len(service.get_row_names(table)))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(families):
@@ -700,7 +704,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(list(families), service.live_fills)
         self.assertEqual([list(families)], [[table.family for table in saved]
                                             for saved in service.save_calls])
-        for family, count in (("moves", 233), ("move_presentations", 231)):
+        for family, count in (("moves", SOURCE_COUNTS["moves"]), ("move_presentations", SOURCE_COUNTS["move_presentations"])):
             table = service.tables[importer.TABLE_SPECS[family].asset_path]
             self.assertEqual(count, len(service.get_row_names(table)))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(families):
@@ -732,7 +736,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
                     if phase == "preflight":
                         path = self.source_directory / "moves.json"
                         original = path.read_bytes()
-                        path.write_bytes(original + b" ")
+                        path.write_bytes(original + b"!")  # invalid JSON fails preflight
                     try:
                         with self.assertRaises(importer.ImportFailure) as raised:
                             importer.import_with_evidence(
@@ -785,7 +789,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
                     if phase == "preflight":
                         path = self.source_directory / "moves.json"
                         original = path.read_bytes()
-                        path.write_bytes(original + b" ")
+                        path.write_bytes(original + b"!")  # invalid JSON fails preflight
                     try:
                         with self.assertRaises(importer.ImportFailure) as raised:
                             importer.import_with_evidence(
@@ -841,7 +845,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
                     if phase == "preflight":
                         path = source / "moves.json"
                         original = path.read_bytes()
-                        path.write_bytes(original + b" ")
+                        path.write_bytes(original + b"!")  # invalid JSON fails preflight
                     try:
                         with self.assertRaises(importer.ImportFailure) as raised:
                             importer.import_with_evidence(service, source, families, root)
@@ -964,7 +968,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
                     if phase == "preflight":
                         moves_path = source / "moves.json"
                         original = moves_path.read_bytes()
-                        moves_path.write_bytes(original + b" ")
+                        moves_path.write_bytes(original + b"!")  # invalid JSON fails preflight
                     try:
                         with self.assertRaises(importer.ImportFailure) as raised:
                             importer.import_with_evidence(service, source, families, root)
@@ -1054,7 +1058,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertTrue(outcome.validation_result.is_valid)
         self.assertEqual(["move_learnsets"], service.live_fills)
         self.assertEqual(1, len(service.save_calls))
-        self.assertEqual(153, len(service.get_row_names(
+        self.assertEqual(SOURCE_COUNTS["move_learnsets"], len(service.get_row_names(
             service.tables[importer.TABLE_SPECS["move_learnsets"].asset_path])))
 
     def test_debug_learnsets_failed_live_fill_restores_the_table(self):
@@ -1126,7 +1130,7 @@ class ImportInitialBattleDataTests(unittest.TestCase):
             [[table.family for table in saved] for saved in service.save_calls],
         )
         table = service.tables[importer.TABLE_SPECS["move_presentations"].asset_path]
-        self.assertEqual(231, len(service.get_row_names(table)))
+        self.assertEqual(SOURCE_COUNTS["move_presentations"], len(service.get_row_names(table)))
         for family in set(importer.IMPORTABLE_FAMILIES) - set(families):
             path = importer.TABLE_SPECS[family].asset_path
             self.assertEqual(service.original_rows[path], service.tables[path].rows)

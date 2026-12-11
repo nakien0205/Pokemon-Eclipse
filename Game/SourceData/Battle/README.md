@@ -246,8 +246,7 @@ Attack secondary); and Close Combat (certain user Defense and Sp. Def drop).
 Spread moves with secondaries and multi-stat secondaries are deferred; the
 provenance lists each skipped move and why.
 
-Rows are pinned by the SHA-256 of their canonical JSON (`DEX_PART2_SECONDARY_STATUS`).
-The source now has 233 moves and 231 presentations. The 100 in-range learnsets
+At the time of Batch 11 the source had 233 moves and 231 presentations. The 100 in-range learnsets
 reference 403 move IDs: 195 remain undefined (194 without Ally Switch); 230 IDs
 remain undefined across all learnsets. `dex_part2_secondary_status` imports
 exactly `moves` and `move_presentations`; `dex_051_150_part2_batch11_provenance.json`
@@ -308,14 +307,21 @@ Start here for:
 * bad IDs or references;
 * enum/flag errors;
 * range or compatibility failures;
-* source-count/hash/manifest validation;
+* the few row counts fixed by game rules (25 natures, 18 types, one runtime scenario);
 * failures that occur before Unreal asset work begins.
 
 It has no Unreal dependency and is also exercised by host-side Python tests.
 
+The validator checks rules, not a frozen snapshot. It does not pin file hashes,
+row counts, per-batch move facts, or description hashes, so adding a species,
+move, Ability, item, or presentation that follows the rules needs no edits here
+or in the Automation tests. Review new content with `git diff`; the batch
+provenance files are historical records and need no upkeep. Source hashes are
+still recorded so the importer can detect files changing mid-import.
+
 ### `Battle/generate_pokeapi_move_batch.py`
 
-Generates candidate move rows, presentations, and pin hashes from the pinned
+Generates candidate move rows, presentations, and provenance hashes from the pinned
 PokeAPI Gen VII CSVs for the descriptor families the runtime already supports.
 It skips spread and multi-stat moves and reports why. It writes nothing under
 `Initial/`; review the rows before appending them. Batch 11 was produced with it.
@@ -483,8 +489,8 @@ after trimming only leading/trailing Unicode whitespace, encoded as UTF-8
 without BOM; punctuation, apostrophes, accents, and Unicode normalization must
 not change. The owner authorized using the archived exact description bytes
 after the source URL repeatedly returned HTTP 502; all seventeen hashes were
-verified before authoring. `ACCEPTED_STEP5_HASHES` pins the resulting source
-bytes and the unchanged learnset. The historical C10A extraction-manifest hash
+verified before authoring. (The validator no longer pins the resulting source
+bytes; git history is the record.) The historical C10A extraction-manifest hash
 remains unchanged and does not attest to the ten Step 5 move additions.
 
 ### Tooling tests

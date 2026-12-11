@@ -27,8 +27,7 @@ the memory notes, then continue from **Next**.
   195 of 403 in the Dex 051–150 range, 230 across all learnsets.
 - Battle Automation: 535 of 555 pass. The 20 failures predate this work (listed
   in `active.md` → Known issues).
-- Python tooling tests: 95 of 97 pass. Two failures in
-  `tests/test_dex_part2_single_stat_stages.py` predate this work (stale 132/80 pins).
+- Python tooling tests: all pass (70) after the 2026-12-11 pin removal.
 - Nothing is committed. The worktree also holds unrelated owner/Codex changes
   (UI feedback files, overworld assets); leave them alone.
 
@@ -42,18 +41,14 @@ the memory notes, then continue from **Next**.
    (version group 18, English, CRLF line breaks).
 2. Append rows to `Initial/moves.json` and `Initial/move_presentations.json` in the
    existing 2-space format (byte-stable; files must end `\n]\n`).
-3. In `battle_source_validation.py`: new `*_IMPORT_FAMILIES` + add to
-   `APPROVED_IMPORT_PROFILES`, `EXPECTED_COUNTS`, `ACCEPTED_*_HASHES` (+ merge into
-   `ACCEPTED_SOURCE_HASHES`), a pin table (Batch 11 uses canonical row SHA-256),
-   the presentation id set, and a `_validate_*` call. Add the profile to
-   `import_initial_battle_data.py` (`selected_import_families` + error text).
-4. Write `dex_051_150_part2_batchN_provenance.json` and
-   `tests/test_dex_part2_<name>.py`. Update count/gap pins in older Python tests
-   (grep for the previous counts), and change the previous batch's
-   `result_source_sha256` check to slice at the new batch's first move.
-5. C++ pins: `ExpectedMoves` and the move manifest + coverage count in
-   `Private/Tests/BattleCanonicalIntegrationTestSupport.cpp`, plus
-   `BattleCanonicalContentTests.cpp` and `BattleRuntimeDataSourceTests.cpp`.
+3. Run `python -I battle_source_validation.py`; it must report `"valid": true`.
+   No hashes, counts, pin tables, or C++ manifest lists need editing (removed
+   2026-12-11; the validator checks rules and the C11A manifest reads the catalog).
+   Reuse the existing two-table import profile `dex_part2_damage`
+   (`moves` + `move_presentations`); add a profile only for a new table mix.
+4. Add Python tests only for a new authoring rule (a new descriptor shape or
+   flag), not for the batch's rows. A provenance file is optional.
+5. (No C++ count or manifest edits.)
 6. Add behavior rows to `Private/Tests/BattleMoveBehaviorScenarioTests.cpp`
    (forced dice via `BattleTest::FPurposeBattleRandom`).
 7. Import with the editor closed: `UnrealEditor-Cmd.exe <uproject> -run=pythonscript

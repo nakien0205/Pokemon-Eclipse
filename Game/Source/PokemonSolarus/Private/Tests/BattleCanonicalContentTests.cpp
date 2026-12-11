@@ -262,7 +262,7 @@ bool Build(FAutomationTestBase& Test, const FTables& Tables, FBattleDefinitionCa
 	return bBuilt && Out.IsValid();
 }
 
-bool CheckDisplay(FAutomationTestBase& Test, const UDataTable* Table)
+bool CheckDisplay(FAutomationTestBase& Test, const UDataTable* Table, const int32 ExpectedRows)
 {
 	static const TPair<const TCHAR*, const TCHAR*> Expected[] = {
 		{TEXT("Species.Charizard"), TEXT("Charizard")}, {TEXT("Species.Venusaur"), TEXT("Venusaur")},
@@ -271,7 +271,7 @@ bool CheckDisplay(FAutomationTestBase& Test, const UDataTable* Table)
 		{TEXT("Species.Pelipper"), TEXT("Pelipper")},
 		{TEXT("Species.Clefable"), TEXT("Clefable")}, {TEXT("Species.Excadrill"), TEXT("Excadrill")}};
 	bool bValid = Test.TestNotNull(TEXT("Display-name table exists"), Table)
-		&& Test.TestEqual(TEXT("153 display-name rows"), Table->GetRowNames().Num(), 153);
+		&& Test.TestEqual(TEXT("One display-name row per species"), Table->GetRowNames().Num(), ExpectedRows);
 	for (const auto& Pair : Expected)
 	{
 		const FBattleDisplayNameTableRow* Row = Table != nullptr
@@ -381,14 +381,16 @@ bool FC10BCatalogEquivalence::RunTest(const FString& Parameters)
 	const FTables ProductionB = ProductionTables(*this);
 	FBattleDefinitionCatalog SourceCatalog, CatalogA, CatalogB;
 	if (!Build(*this, Source, SourceCatalog) || !Build(*this, ProductionA, CatalogA) || !Build(*this, ProductionB, CatalogB)) return false;
-	TestEqual(TEXT("Species inventory"), CatalogA.GetSpeciesForms().Num(), 153);
+	// Production must hold exactly what the source tables hold, however many rows that is.
+	TestTrue(TEXT("Species inventory is not empty"), SourceCatalog.GetSpeciesForms().Num() > 0);
+	TestEqual(TEXT("Species inventory"), CatalogA.GetSpeciesForms().Num(), SourceCatalog.GetSpeciesForms().Num());
 	TestEqual(TEXT("Nature inventory"), CatalogA.GetNatures().Num(), 25);
-	TestEqual(TEXT("Move inventory"), CatalogA.GetMoves().Num(), 233);
-	TestEqual(TEXT("Ability inventory"), CatalogA.GetAbilities().Num(), 79);
-	TestEqual(TEXT("Item inventory"), CatalogA.GetItems().Num(), 14);
-	TestEqual(TEXT("Condition inventory"), CatalogA.GetConditions().Num(), 41);
-	CheckDisplay(*this, Source.Display);
-	CheckDisplay(*this, ProductionA.Display);
+	TestEqual(TEXT("Move inventory"), CatalogA.GetMoves().Num(), SourceCatalog.GetMoves().Num());
+	TestEqual(TEXT("Ability inventory"), CatalogA.GetAbilities().Num(), SourceCatalog.GetAbilities().Num());
+	TestEqual(TEXT("Item inventory"), CatalogA.GetItems().Num(), SourceCatalog.GetItems().Num());
+	TestEqual(TEXT("Condition inventory"), CatalogA.GetConditions().Num(), SourceCatalog.GetConditions().Num());
+	CheckDisplay(*this, Source.Display, SourceCatalog.GetSpeciesForms().Num());
+	CheckDisplay(*this, ProductionA.Display, SourceCatalog.GetSpeciesForms().Num());
 	const FString SourceSummary = CatalogSummary(SourceCatalog);
 	const FString SummaryA = CatalogSummary(CatalogA);
 	const FString SummaryB = CatalogSummary(CatalogB);
