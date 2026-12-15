@@ -1,4 +1,5 @@
 #include "Battle/BattleDefinitionCatalog.h"
+#include "BattleRampage.h"
 #include "Battle/BattleDirectDamage.h"
 #include "Battle/BattleMoveHitRules.h"
 #include "Battle/BattleMoveWeatherRules.h"
@@ -33,7 +34,9 @@ namespace
 		| static_cast<uint32>(EBattleMoveFlags::HalvesPowerInRainSandstormOrSnow)
 		| static_cast<uint32>(EBattleMoveFlags::RainAlwaysHitsSunAccuracyFifty)
 		| static_cast<uint32>(EBattleMoveFlags::MinimizedTargetHitAndDamage)
-		| static_cast<uint32>(EBattleMoveFlags::HighCriticalRatio);
+		| static_cast<uint32>(EBattleMoveFlags::HighCriticalRatio)
+		| static_cast<uint32>(EBattleMoveFlags::UserFaintsOnUse)
+		| static_cast<uint32>(EBattleMoveFlags::RampageLock);
 
 	constexpr uint32 KnownEffectFlags =
 		static_cast<uint32>(EBattleMoveEffectFlags::BypassesSubstitute)
@@ -612,6 +615,20 @@ namespace
 				|| EnumHasAnyFlags(
 					Move.Flags,
 					EBattleMoveFlags::AlwaysCritical | EBattleMoveFlags::NeverCritical)))
+		{
+			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("Flags"));
+		}
+		if (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::UserFaintsOnUse)
+			&& Move.Category == EBattleMoveCategory::Status)
+		{
+			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("Flags"));
+		}
+		if (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::RampageLock)
+			&& (Move.Category == EBattleMoveCategory::Status
+				|| EnumHasAllFlags(Move.Flags, EBattleMoveFlags::UserFaintsOnUse)
+				|| FindConditionDefinition(Conditions, FBattleRampageRules::GetConditionId()) == nullptr
+				|| FindConditionDefinition(Conditions, FBattleRampageRules::GetConditionId())->Kind
+					!= EBattleConditionKind::Volatile))
 		{
 			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("Flags"));
 		}

@@ -21,6 +21,7 @@
 #include "BattleEngineStatusAbilityUpdate.h"
 #include "BattleEngineTriggerRuntime.h"
 #include "BattleAllyActionPowerModifier.h"
+#include "BattleRampage.h"
 #include "BattleResolutionCommit.h"
 #include "Math/NumericLimits.h"
 
@@ -575,6 +576,7 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 	TOptional<FBattleMoveDefinition> PreparedMove;
 	bool bStruggle = false;
 	bool bReleasingCharge = false;
+	bool bRampageLockedTurn = false;
 	FPreMoveCheckpointIdentity CheckpointIdentity;
 	{
 		const FBattleLockedActionState* Action = State->LockedActions.IsValidIndex(
@@ -640,6 +642,10 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 		ActingSlotId = Action->OrderKey.ActingSlotId;
 		PreparedMove = *Move;
 		bReleasingCharge = IsReleasingCharge(*State, *Battler, Move->Id);
+		FMoveId RampageMoveId;
+		bRampageLockedTurn = EnumHasAllFlags(Move->Flags, EBattleMoveFlags::RampageLock)
+			&& FBattleRampageRules::TryGetLockedMove(*Battler, RampageMoveId)
+			&& RampageMoveId == Move->Id;
 		if (!TryCapturePreMoveCheckpointIdentity(
 				*State,
 				ResolutionId,
@@ -1557,6 +1563,7 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 				const bool bChoiceBandDenied = !ChoiceCommitResult.bMoveAllowed;
 				const bool bNoPP = !bStruggle
 					&& !bReleasingCharge
+					&& !bRampageLockedTurn
 					&& MoveSlot->CurrentPP <= 0;
 
 				if (bChoiceBandDenied || bNoPP)
@@ -1615,7 +1622,8 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 						Battler.HeldItem.ChoiceLockedMoveId =
 							ChoiceCommitResult.LockMoveId;
 					}
-					if (MoveSlot != nullptr && !bReleasingCharge)
+					// A locked rampage turn spends no PP (only the first use does).
+					if (MoveSlot != nullptr && !bReleasingCharge && !bRampageLockedTurn)
 					{
 						const int32 PreviousPP = MoveSlot->CurrentPP;
 						--MoveSlot->CurrentPP;

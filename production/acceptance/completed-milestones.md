@@ -135,6 +135,14 @@ transient diagnostics and are deleted when the session ends.
   failures), and the Battle suite kept its 20 earlier failures (547 of 567
   pass). Laser Focus is deferred; the "is getting pumped!" battle line is a
   presentation gap. This accepts Batch 17 only; Part 2 remains incomplete.
+- **2026-12-15 — National Dex 051–150 Part 2, Batch 18 (self-KO and rampage):**
+  Self-Destruct and Explosion (`UserFaintsOnUse`) and Thrash, Petal Dance, and
+  Outrage (`RampageLock`, `Condition.Rampage`, locked Fight menu, final-turn
+  confusion) were accepted: owner PIE passed for the rampage lock, on top of
+  `PokemonSolarus.Battle.MoveBehavior.*` 21/21, Python tooling 98/98, and the
+  Battle suite with only its 20 earlier failures (552 of 572 pass); 319 moves,
+  317 presentations, 43 conditions. Damp and fatigue text are deferred. This
+  accepts Batch 18 only; Part 2 remains incomplete.
 
 ## StartTown exterior acceptance
 

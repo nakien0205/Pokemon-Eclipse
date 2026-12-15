@@ -91,7 +91,8 @@ enum class EBattleMoveDisplayUnavailableReason : uint8
 	Taunted,
 	Encored,
 	Disabled,
-	ChoiceLocked
+	ChoiceLocked,
+	RampageLocked
 };
 
 /** Functional selector surface currently shown by its owner-authored visual asset. */

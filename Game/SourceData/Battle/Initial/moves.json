@@ -14546,5 +14546,175 @@
         "Flags": []
       }
     ]
+  },
+  {
+    "Name": "Move.SelfDestruct",
+    "Type": "Normal",
+    "Category": "Physical",
+    "Power": 200,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 5,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "FixedSpreadSet",
+    "Flags": ["BlockedByProtect", "UserFaintsOnUse"],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "AllResolvedTargets",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Explosion",
+    "Type": "Normal",
+    "Category": "Physical",
+    "Power": 250,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 5,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "FixedSpreadSet",
+    "Flags": ["BlockedByProtect", "UserFaintsOnUse"],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "AllResolvedTargets",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Thrash",
+    "Type": "Normal",
+    "Category": "Physical",
+    "Power": 120,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "RandomLegalOpponent",
+    "Flags": ["MakesContact", "BlockedByProtect", "RampageLock"],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.PetalDance",
+    "Type": "Grass",
+    "Category": "Special",
+    "Power": 120,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "RandomLegalOpponent",
+    "Flags": ["MakesContact", "BlockedByProtect", "RampageLock"],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Outrage",
+    "Type": "Dragon",
+    "Category": "Physical",
+    "Power": 120,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "RandomLegalOpponent",
+    "Flags": ["MakesContact", "BlockedByProtect", "RampageLock"],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
   }
 ]

@@ -134,9 +134,39 @@ namespace
 			OutReason = EBattleMoveDisplayUnavailableReason::NoLegalTarget;
 			OutText = LOCTEXT("MoveNoLegalTarget", "There is no target for a move.");
 			return true;
+		case EBattleOptionUnavailableReason::Taunted:
+			OutReason = EBattleMoveDisplayUnavailableReason::Taunted;
+			OutText = LOCTEXT("MoveTaunted", "This move can't be used after the taunt.");
+			return true;
+		case EBattleOptionUnavailableReason::Encored:
+			OutReason = EBattleMoveDisplayUnavailableReason::Encored;
+			OutText = LOCTEXT("MoveEncored", "This Pokémon can only use its encored move.");
+			return true;
+		case EBattleOptionUnavailableReason::Disabled:
+			OutReason = EBattleMoveDisplayUnavailableReason::Disabled;
+			OutText = LOCTEXT("MoveDisabled", "This move is disabled.");
+			return true;
+		case EBattleOptionUnavailableReason::ChoiceLocked:
+			OutReason = EBattleMoveDisplayUnavailableReason::ChoiceLocked;
+			OutText = LOCTEXT("MoveChoiceLocked", "The held item allows only one move.");
+			return true;
+		case EBattleOptionUnavailableReason::RampageLocked:
+			OutReason = EBattleMoveDisplayUnavailableReason::RampageLocked;
+			OutText = LOCTEXT("MoveRampageLocked", "This Pokémon is locked into its rampage.");
+			return true;
 		default:
 			return false;
 		}
+	}
+
+	/** A rampage lock marks every other option RampageLocked; its locked move stays legal at 0 PP. */
+	bool IsRampageLockedRequest(const FBattleDecisionRequest& Request)
+	{
+		return Request.GetUnavailableOptions().ContainsByPredicate(
+			[](const FBattleUnavailableDecisionOption& Option)
+			{
+				return Option.Reason == EBattleOptionUnavailableReason::RampageLocked;
+			});
 	}
 
 	const FBattleUnavailableDecisionOption* FindUnavailableMove(
@@ -416,7 +446,7 @@ namespace
 		Candidate.bLegal = bLegal;
 		if (bLegal)
 		{
-			if (Move.CurrentPP <= 0)
+			if (Move.CurrentPP <= 0 && !IsRampageLockedRequest(Request))
 			{
 				SetError(OutError, EBattleSelectionErrorCode::ContradictoryMoveData,
 					TEXT("A legal assigned move has no visible PP."),

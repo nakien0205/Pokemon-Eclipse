@@ -235,6 +235,45 @@ Project Pokémon refused automated retrieval (HTTP 403) on 2026-11-17, so the
 eight descriptions are the PokeAPI `move_flavor_text` rows for USUM, with line
 breaks stored as CRLF like earlier rows.
 
+### National Dex 051–150 Part 2, Batch 18b
+
+Batch 18b adds Thrash, Petal Dance, and Outrage: power 120, accuracy 100, PP 10, contact,
+a random opposing target (`RandomLegalOpponent`), one `Damage` descriptor, and the new
+`RampageLock` move flag, plus the plain volatile `Condition.Rampage` (the condition table
+grows to 43 rows). A first use that connects rolls a 2- or 3-turn rampage. While locked,
+the decision request offers only that move (no PP spent, no PP check) and marks every
+other move, Switch, Bag, and Run `RampageLocked` (owner choice: lock the menu). The final
+locked turn always ends the lock and confuses the user; an earlier locked turn that does
+not connect ends it without confusion, and so does a locked turn the user never acts on
+(cleared at the end of turn). Gen VII would still confuse a user that cannot act on its
+final turn; that case is deferred. The generator maps PokeAPI target 8 and effect 28.
+
+At the time of this batch the source had 319 moves, 317 presentations, and 43 conditions. The 100
+in-range learnsets reference 403 move IDs: 124 remain undefined (123 without Ally
+Switch); 144 IDs remain undefined across all learnsets. `dex_part2_rampage` imports
+exactly `moves`, `move_presentations`, and `conditions`;
+`dex_051_150_part2_batch18b_provenance.json` records the Showdown rule reference, mapping rules, and deferrals.
+
+### National Dex 051–150 Part 2, Batch 18a
+
+Batch 18a adds Self-Destruct (power 200) and Explosion (250): Normal physical, accuracy
+100, PP 5, all adjacent (`FixedSpreadSet`, Discharge's shape), and the new
+`UserFaintsOnUse` move flag. The engine faints the user right after the move's effect
+list (`BattleEffectExecutorUserFaint.cpp`), so the user faints even when the move
+misses or every target is protected or immune, but not when it never acts (sleep,
+paralysis, flinch, confusion) or has no target (Gen VII). HP is set to zero, so
+Substitute, Sturdy, Focus Sash, and Magic Guard do not stop it. A self-KO that also
+takes the opponent's last Pokémon is the existing simultaneous faint, which the player
+loses. The flag needs a damaging move. `generate_pokeapi_move_batch.py` maps PokeAPI
+effect 8 to it. Damp (in the data, no rule yet) does not block the moves yet.
+
+At the time of this batch the source had 316
+moves and 314 presentations. The 100 in-range learnsets reference 403 move IDs: 126
+remain undefined (125 without Ally Switch); 147 IDs remain undefined across all
+learnsets. `dex_part2_self_ko` imports exactly `moves` and `move_presentations`;
+`dex_051_150_part2_batch18a_provenance.json` records the PokeAPI pins, mapping rules, and
+deferrals.
+
 ### National Dex 051–150 Part 2, Batch 17
 
 Batch 17 adds Focus Energy and its volatile `Condition.FocusEnergy` (the condition table

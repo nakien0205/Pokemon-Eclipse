@@ -166,5 +166,9 @@
   {
     "Name": "Condition.FocusEnergy",
     "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.Rampage",
+    "Kind": "Volatile"
   }
 ]

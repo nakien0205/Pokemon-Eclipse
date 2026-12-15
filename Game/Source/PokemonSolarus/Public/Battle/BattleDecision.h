@@ -81,7 +81,9 @@ enum class EBattleOptionUnavailableReason : uint8
 	Encored = 20,
 	Disabled = 21,
 	ChoiceLocked = 22,
-	CaptureCapacityFull = 23
+	CaptureCapacityFull = 23,
+	/** The acting battler is locked into a rampage move (Outrage, Thrash, Petal Dance). */
+	RampageLocked = 24
 };
 
 /** One unavailable option and its typed reason. Exactly one identity family is populated. */

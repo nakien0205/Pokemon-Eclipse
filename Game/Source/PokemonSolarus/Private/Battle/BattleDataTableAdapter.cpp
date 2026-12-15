@@ -454,6 +454,14 @@ namespace
 			{
 				Flag = EBattleMoveFlags::HighCriticalRatio;
 			}
+			else if (Name == FName(TEXT("UserFaintsOnUse")))
+			{
+				Flag = EBattleMoveFlags::UserFaintsOnUse;
+			}
+			else if (Name == FName(TEXT("RampageLock")))
+			{
+				Flag = EBattleMoveFlags::RampageLock;
+			}
 			else return false;
 
 			if (EnumHasAnyFlags(OutFlags, Flag))

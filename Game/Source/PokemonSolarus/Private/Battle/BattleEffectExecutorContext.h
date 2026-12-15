@@ -26,6 +26,16 @@ namespace BattleEffectExecutorPrivate
 			FBattleEffectExecutionResult& Result,
 			EBattleEffectExecutorError& OutError);
 
+		/** Starts, continues, or ends a RampageLock move's lock after the move resolves. */
+		bool TryApplyPostMoveRampage(
+			FBattleEffectExecutionResult& Result,
+			EBattleEffectExecutorError& OutError);
+
+		/** Faints a living user of a UserFaintsOnUse move after the move resolves. */
+		bool TryApplyPostMoveUserFaint(
+			FBattleEffectExecutionResult& Result,
+			EBattleEffectExecutorError& OutError);
+
 		bool TryApplyPostMoveLifeOrbRecoil(
 			FBattleEffectExecutionResult& Result,
 			EBattleEffectExecutorError& OutError);

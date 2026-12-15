@@ -24,6 +24,7 @@ namespace BattleMoveBehaviorScenarioPrivate
 	inline constexpr uint64 PlayerBattler = 11;
 	inline constexpr uint64 OpponentBattler = 21;
 	inline constexpr uint64 OpponentReserveBattler = 22;
+	inline constexpr uint64 PlayerReserveBattler = 13;
 	inline constexpr uint32 Maximum = TNumericLimits<uint32>::Max();
 
 	/** One side of a scripted single battle. */
@@ -47,6 +48,10 @@ namespace BattleMoveBehaviorScenarioPrivate
 		uint32 FreezeThaw = Maximum;  // Only 0 thaws a frozen battler naturally.
 		/** When set, the secondary-chance draws in the order the engine asks; the last repeats. */
 		TArray<uint32> SecondaryDraws;
+		/** When set, the accuracy draws in the order the engine asks (replaces Accuracy); the last repeats. */
+		TArray<uint32> AccuracyDraws;
+		/** Rampage length: 0 -> 2 turns in all, Maximum -> 3. */
+		uint32 Rampage = 0;
 	};
 
 	/** Observable outcome of the player's move in its turn. */
@@ -91,6 +96,17 @@ namespace BattleMoveBehaviorScenarioPrivate
 		TArray<FConditionId> PlayerVolatiles;
 		/** EffectFailed events published by the player's move. */
 		int32 PlayerMoveFailures = 0;
+		/** PP of the player's Move spent over the run. */
+		int32 PlayerMovePPSpent = 0;
+		bool bPlayerConfused = false;
+		/** Read only with FScenario::bReadPlayerNextTurn: the player's next-turn request. */
+		TArray<FMoveId> PlayerNextLegalMoves;
+		TArray<EBattleActionKind> PlayerNextLegalKinds;
+		/** Unavailable options of any kind in the player's next request with reason RampageLocked. */
+		int32 PlayerNextRampageLockedOptions = 0;
+		/** Battle outcome and cause after the run (InProgress while the battle continues). */
+		EBattleOutcome BattleOutcome = EBattleOutcome::InProgress;
+		EBattleOutcomeCause OutcomeCause = EBattleOutcomeCause::None;
 		FString EventLog;
 	};
 
@@ -129,6 +145,12 @@ namespace BattleMoveBehaviorScenarioPrivate
 		 * choices to read whether the target may switch (trapping moves).
 		 */
 		bool bReadTargetSwitchLegality = false;
+		/** A move the player knows but never chooses (it shows up in the player's requests). */
+		const TCHAR* PlayerSpareMove = nullptr;
+		/** Give the player a benched Snorlax, so Switch is otherwise legal. */
+		bool bPlayerReserve = false;
+		/** After the outcome is read, resolve the end of turn and lock the next turn's choices to read the player's request. */
+		bool bReadPlayerNextTurn = false;
 	};
 
 	/** Builds the battle, plays the scenario's turns, and reports what the player's move did. */
@@ -195,9 +217,17 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		int32 SecondaryDraws = 0;
 		/** Damage events from the spread move during the first turn, over all targets. */
 		int32 FirstTurnDamageEvents = 0;
+		/** The spread user's HP after the run. */
+		int32 UserHPAfter = 0;
 		FString EventLog;
 
 		FTargetOutcome& For(const uint64 BattlerValue)
+		{
+			return BattlerValue == AllyBattler ? Ally
+				: BattlerValue == OpponentBattler ? OpponentLeft : OpponentRight;
+		}
+
+		const FTargetOutcome& For(const uint64 BattlerValue) const
 		{
 			return BattlerValue == AllyBattler ? Ally
 				: BattlerValue == OpponentBattler ? OpponentLeft : OpponentRight;

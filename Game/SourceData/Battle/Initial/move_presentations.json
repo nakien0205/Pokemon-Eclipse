@@ -1558,5 +1558,30 @@
     "Name": "Move.FocusEnergy",
     "DisplayName": "Focus Energy",
     "ShortDescription": "The user takes a deep breath and focuses so that\r\ncritical hits land more easily."
+  },
+  {
+    "Name": "Move.SelfDestruct",
+    "DisplayName": "Self-Destruct",
+    "ShortDescription": "The user attacks everything around it by causing an\r\nexplosion. The user faints upon using this move."
+  },
+  {
+    "Name": "Move.Explosion",
+    "DisplayName": "Explosion",
+    "ShortDescription": "The user attacks everything around it by causing a\r\ntremendous explosion. The user faints upon using\r\nthis move."
+  },
+  {
+    "Name": "Move.Thrash",
+    "DisplayName": "Thrash",
+    "ShortDescription": "The user rampages and attacks for two to three\r\nturns. The user then becomes confused."
+  },
+  {
+    "Name": "Move.PetalDance",
+    "DisplayName": "Petal Dance",
+    "ShortDescription": "The user attacks the target by scattering petals for\r\ntwo to three turns. The user then becomes confused."
+  },
+  {
+    "Name": "Move.Outrage",
+    "DisplayName": "Outrage",
+    "ShortDescription": "The user rampages and attacks for two to three\r\nturns. The user then becomes confused."
   }
 ]

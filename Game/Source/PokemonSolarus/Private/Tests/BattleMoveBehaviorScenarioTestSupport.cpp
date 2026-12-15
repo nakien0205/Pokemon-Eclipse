@@ -5,6 +5,7 @@
 #include "BattleTestRandom.h"
 #include "Battle/BattleEffectExecutor.h"
 #include "Battle/BattleMajorStatus.h"
+#include "Battle/BattleRampage.h"
 #include "Battle/BattleVolatile.h"
 #include "Misc/AutomationTest.h"
 
@@ -41,6 +42,17 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 		{
 			PlayerSpec.MoveIds.Add(FName(Scenario.PlayerFirstTurnMove));
 		}
+		if (Scenario.PlayerSpareMove != nullptr)
+		{
+			PlayerSpec.MoveIds.Add(FName(Scenario.PlayerSpareMove));
+		}
+		if (Scenario.bPlayerReserve)
+		{
+			const FSide Reserve = {TEXT("Species.Snorlax"), TEXT("Ability.Immunity"), 50, 50};
+			FBattlerSpec Bench = MakeBattler(PlayerTrainer, PlayerReserveBattler, Reserve, TEXT("Move.Harden"));
+			Bench.PartyIndex = 1;
+			Spec.Battlers.Add(Bench);
+		}
 		Spec.Battlers.Add(MakeBattler(
 			OpponentTrainer, OpponentBattler, Scenario.Opponent, Scenario.OpponentMove));
 		if (Scenario.bOpponentReserve)
@@ -59,11 +71,15 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 	TUniquePtr<IBattleRandom> MakeDice(const FDice& Dice)
 	{
 		TArray<BattleTest::FBattleExpectedRandomDraw> Draws{
-			{0, 0, Dice.Accuracy, FBattleEffectExecutor::GetAccuracyRulePurpose()},
+			{0, 0, Dice.Rampage, FBattleRampageRules::GetDurationPurpose()},
 			{0, 0, Dice.Critical, FBattleEffectExecutor::GetCriticalRulePurpose()},
 			{0, 0, Dice.DamageRoll, FBattleEffectExecutor::GetDamageRandomRulePurpose()},
 			{0, 0, Dice.MultiHit, FBattleEffectExecutor::GetMultiHitRulePurpose()},
 			{0, 0, Dice.FreezeThaw, FBattleMajorStatusRules::GetFreezeNaturalThawPurpose()}};
+		for (const uint32 Draw : Dice.AccuracyDraws.IsEmpty() ? TArray<uint32>{Dice.Accuracy} : Dice.AccuracyDraws)
+		{
+			Draws.Add({0, 0, Draw, FBattleEffectExecutor::GetAccuracyRulePurpose()});
+		}
 		for (const uint32 Draw : Dice.SecondaryDraws.IsEmpty() ? TArray<uint32>{Dice.Secondary} : Dice.SecondaryDraws)
 		{
 			Draws.Add({0, 0, Draw, FBattleEffectExecutor::GetSecondaryChanceRulePurpose()});
@@ -210,6 +226,17 @@ namespace BattleMoveBehaviorScenarioPrivate
 		}
 		const int32 HPBefore = Opponent->CurrentHP;
 		OutOutcome.PlayerHPBefore = Player->CurrentHP;
+		const FName PlayerMoveName(Scenario.Move);
+		auto FindMovePP = [&PlayerMoveName](const FBattleBattlerState& Battler)
+		{
+			const FBattleMoveSlotState* Slot = Battler.Moves.FindByPredicate(
+				[&PlayerMoveName](const FBattleMoveSlotState& Candidate)
+				{
+					return Candidate.MoveId.GetDefinitionId().GetName() == PlayerMoveName;
+				});
+			return Slot != nullptr ? Slot->CurrentPP : INDEX_NONE;
+		};
+		const int32 PlayerMovePPBefore = FindMovePP(*Player);
 		OutOutcome.TargetMaxHP = Opponent->PermanentStats.MaxHP;
 		bool bAnyMoveUsed = false;
 		const int32 EventStart = State.OrderedEvents.Num();
@@ -218,16 +245,33 @@ namespace BattleMoveBehaviorScenarioPrivate
 
 		/** Legal action kinds of the opponent's latest decision request. */
 		TArray<EBattleActionKind> OpponentLegalKinds;
+		/** The player's latest decision request facts. */
+		TArray<FMoveId> PlayerLegalMoves;
+		TArray<EBattleActionKind> PlayerLegalKinds;
+		int32 PlayerRampageLockedOptions = 0;
 		int32 CurrentTurn = 0;
-		const FChoiceProvider Provider = [&Scenario, &OpponentLegalKinds, &CurrentTurn](
+		const FChoiceProvider Provider = [&Scenario, &OpponentLegalKinds, &PlayerLegalMoves,
+			&PlayerLegalKinds, &PlayerRampageLockedOptions, &CurrentTurn](
 			const FBattleDecisionRequest& Request, FChoice& Choice, FString&)
 		{
 			const bool bPlayer = Request.GetDecisionOwnerTrainerId()
 				== MakeNumericId<FTrainerId>(PlayerTrainer);
+			const TConstArrayView<EBattleActionKind> Kinds = Request.GetLegalActionKinds();
 			if (!bPlayer)
 			{
-				const TConstArrayView<EBattleActionKind> Kinds = Request.GetLegalActionKinds();
 				OpponentLegalKinds = TArray<EBattleActionKind>(Kinds.GetData(), Kinds.Num());
+			}
+			else
+			{
+				PlayerLegalKinds = TArray<EBattleActionKind>(Kinds.GetData(), Kinds.Num());
+				const TConstArrayView<FMoveId> Moves = Request.GetLegalMoveIds();
+				PlayerLegalMoves = TArray<FMoveId>(Moves.GetData(), Moves.Num());
+				PlayerRampageLockedOptions = 0;
+				for (const FBattleUnavailableDecisionOption& Option : Request.GetUnavailableOptions())
+				{
+					PlayerRampageLockedOptions +=
+						Option.Reason == EBattleOptionUnavailableReason::RampageLocked ? 1 : 0;
+				}
 			}
 			Choice.Kind = EChoiceKind::Fight;
 			const TCHAR* PlayerMove = CurrentTurn == 0 && Scenario.PlayerFirstTurnMove != nullptr
@@ -368,11 +412,28 @@ namespace BattleMoveBehaviorScenarioPrivate
 			[](const FBattleConditionState& Condition)
 			{ return Condition.ConditionId == FBattleVolatileRules::GetPartialTrapId(); });
 		OutOutcome.PlayerStages = PlayerAfter->Stages;
+		OutOutcome.BattleOutcome = Engine->GetSnapshot().GetOutcome();
+		OutOutcome.OutcomeCause = Engine->GetSnapshot().GetOutcomeCause();
 		OutOutcome.TargetStages = OpponentAfter->Stages;
 		OutOutcome.TargetHPLost = HPBefore - OutOutcome.TargetHPAfter;
 		for (const FBattleConditionState& Condition : PlayerAfter->Volatiles)
 		{
 			OutOutcome.PlayerVolatiles.Add(Condition.ConditionId);
+		}
+		OutOutcome.bPlayerConfused = OutOutcome.PlayerVolatiles.Contains(FBattleVolatileRules::GetConfusionId());
+		OutOutcome.PlayerMovePPSpent = PlayerMovePPBefore - FindMovePP(*PlayerAfter);
+		if (Scenario.bReadPlayerNextTurn)
+		{
+			// Selecting the next turn's choices records what the player may do; nothing executes.
+			if ((Engine->GetSnapshot().GetPhase() == EBattlePhase::EndOfTurn
+					&& !ResolveEndTurn(*Engine, Evidence, OutError))
+				|| !LockTurn(*Engine, Provider, Evidence, OutError))
+			{
+				return false;
+			}
+			OutOutcome.PlayerNextLegalMoves = PlayerLegalMoves;
+			OutOutcome.PlayerNextLegalKinds = PlayerLegalKinds;
+			OutOutcome.PlayerNextRampageLockedOptions = PlayerRampageLockedOptions;
 		}
 		if (Scenario.bReadTargetSwitchLegality)
 		{
@@ -557,6 +618,13 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 			Target.MajorStatus = Battler->MajorStatusId;
 			Target.Stages = Battler->Stages;
 		}
+		const FBattleBattlerState* UserAfter = After.FindBattler(UserId);
+		if (UserAfter == nullptr)
+		{
+			OutError = TEXT("The spread user vanished.");
+			return false;
+		}
+		OutOutcome.UserHPAfter = UserAfter->CurrentHP;
 		return true;
 	}
 

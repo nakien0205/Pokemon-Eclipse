@@ -80,6 +80,14 @@ opponent a benched Snorlax for forced switches (`bOpponentReserve`). Batch 15 ro
 Batch 17 rows live in `BattleMoveBehaviorFocusEnergyTests.cpp` (`MoveBehavior.FocusEnergy`);
 a row can have the player use another move on turn 1 (`PlayerFirstTurnMove`) and read the
 player's volatiles (`PlayerVolatiles`) and the move's failed effects (`PlayerMoveFailures`).
+Batch 18a rows live in `BattleMoveBehaviorSelfKOTests.cpp` (`MoveBehavior.SelfKO` and
+`MoveBehavior.SelfKOSpread`); rows read the battle outcome (`BattleOutcome`, `OutcomeCause`)
+and a spread row reads the user's HP (`UserHPAfter`).
+Batch 18b rows live in `BattleMoveBehaviorRampageTests.cpp` (`MoveBehavior.RampageLock` and
+`MoveBehavior.RampageDisruption`); rows can force the rampage length (`Dice.Rampage`) and
+per-turn accuracy draws (`Dice.AccuracyDraws`), give the player a spare move and a bench
+Pokémon (`PlayerSpareMove`, `bPlayerReserve`), and read the player's next-turn request
+(`bReadPlayerNextTurn`), PP spent (`PlayerMovePPSpent`), and confusion (`bPlayerConfused`).
 Put a new batch's rows in their own behavior-family file on the harness. On failure the
 test logs the run's event list. When a move batch lands, add rows here instead of asking the owner
 for a mechanics PIE check; the owner's PIE pass then only covers presentation.

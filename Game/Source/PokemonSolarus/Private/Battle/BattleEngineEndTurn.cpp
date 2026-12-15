@@ -23,6 +23,7 @@
 #include "BattleResolutionCommit.h"
 #include "BattleMoveRedirection.h"
 #include "Math/NumericLimits.h"
+#include "BattleRampage.h"
 
 namespace BattleEngineEndTurnPrivate
 {
@@ -1441,6 +1442,24 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 				{
 					return Condition.ConditionId == FBattleVolatileRules::GetProtectId();
 				});
+		}
+		// A rampage lock its holder never resolved this turn (it could not act) ends
+		// without confusion; a resolved lock is re-armed for the next turn.
+		const FConditionId RampageId = FBattleRampageRules::GetConditionId();
+		for (FBattleBattlerState& Battler : State->Battlers)
+		{
+			Battler.Volatiles.RemoveAll(
+				[&RampageId](const FBattleConditionState& Condition)
+				{
+					return Condition.ConditionId == RampageId && Condition.LayerCount == 0;
+				});
+			for (FBattleConditionState& Condition : Battler.Volatiles)
+			{
+				if (Condition.ConditionId == RampageId)
+				{
+					Condition.LayerCount = 0;
+				}
+			}
 		}
 		DrainTriggerOutputs(*State);
 		State->bEndTurnTriggerPassComplete = true;

@@ -42,7 +42,9 @@ namespace BattleEffectExecutorPrivate
 		| static_cast<uint32>(EBattleMoveFlags::HalvesPowerInRainSandstormOrSnow)
 		| static_cast<uint32>(EBattleMoveFlags::RainAlwaysHitsSunAccuracyFifty)
 		| static_cast<uint32>(EBattleMoveFlags::MinimizedTargetHitAndDamage)
-		| static_cast<uint32>(EBattleMoveFlags::HighCriticalRatio);
+		| static_cast<uint32>(EBattleMoveFlags::HighCriticalRatio)
+		| static_cast<uint32>(EBattleMoveFlags::UserFaintsOnUse)
+		| static_cast<uint32>(EBattleMoveFlags::RampageLock);
 	constexpr uint32 KnownEffectFlags =
 		static_cast<uint32>(EBattleMoveEffectFlags::BypassesSubstitute)
 		| static_cast<uint32>(EBattleMoveEffectFlags::UsesActualDamage)
@@ -572,6 +574,8 @@ namespace BattleEffectExecutorPrivate
 					|| EnumHasAnyFlags(
 						Move.Flags,
 						EBattleMoveFlags::AlwaysCritical | EBattleMoveFlags::NeverCritical)))
+			|| (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::UserFaintsOnUse) && !bDamaging)
+			|| (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::RampageLock) && !bDamaging)
 			|| !FBattleMoveHitRules::TryValidateMoveDefinition(Move, HitRuleError)
 			|| !FBattleMoveWeatherRules::TryValidateMoveDefinition(Move, WeatherRuleError)
 			|| !FBattleHeldItemMoveEffects::TryValidateMoveDefinition(Move)

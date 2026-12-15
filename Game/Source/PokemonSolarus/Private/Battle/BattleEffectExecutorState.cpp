@@ -463,6 +463,8 @@ bool FBattleEffectExecutor::TryPrepareAgainstState(
 	BattleEffectExecutorPrivate::FStateExecutionContext Context(Request, State, Random);
 	Context.BindExecutionResult(OutPlan.Result);
 	if (!TryExecute(Request, Context, Random, OutPlan.Result, OutError)
+		|| !Context.TryApplyPostMoveUserFaint(OutPlan.Result, OutError)
+		|| !Context.TryApplyPostMoveRampage(OutPlan.Result, OutError)
 		|| !Context.TryResolveHeldItemMoveIntents(OutPlan.Result, OutError)
 		|| !Context.TryResolveForcedSwitches(OutPlan.Result, OutError)
 		|| !Context.TryApplyPostMoveLifeOrbRecoil(OutPlan.Result, OutError))

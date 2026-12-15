@@ -69,6 +69,9 @@ namespace
 		case EBattleOptionUnavailableReason::NoLegalTarget:
 			OutText = LOCTEXT("BagNoLegalTarget", "No item can be used right now.");
 			return true;
+		case EBattleOptionUnavailableReason::RampageLocked:
+			OutText = LOCTEXT("BagRampageLocked", "The Bag cannot be used during a rampage.");
+			return true;
 		default:
 			return false;
 		}
@@ -88,6 +91,9 @@ namespace
 			return true;
 		case EBattleOptionUnavailableReason::NoLegalTarget:
 			OutText = LOCTEXT("SwitchNoLegalTarget", "You have no Pokemon left!");
+			return true;
+		case EBattleOptionUnavailableReason::RampageLocked:
+			OutText = LOCTEXT("SwitchRampageLocked", "This Pokémon cannot switch out during a rampage.");
 			return true;
 		default:
 			return false;
@@ -453,6 +459,11 @@ bool FBattlePresentationAdapter::TryMapUnavailableReason(
 		if (Reason == EBattleOptionUnavailableReason::RunRestricted)
 		{
 			OutText = LOCTEXT("RunRestricted", "You cannot run from this battle.");
+			return true;
+		}
+		if (Reason == EBattleOptionUnavailableReason::RampageLocked)
+		{
+			OutText = LOCTEXT("RunRampageLocked", "You cannot run during a rampage.");
 			return true;
 		}
 		return false;

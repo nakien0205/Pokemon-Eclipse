@@ -1,5 +1,7 @@
 #include "BattleEngineQueueBoundary.h"
 
+#include "BattleRampage.h"
+
 namespace BattleEngineQueueBoundaryPrivate
 {
 	using namespace BattleEngineCommonPrivate;
@@ -971,6 +973,15 @@ namespace BattleEngineQueueBoundaryPrivate
 			BuildBattleEngineTargetPositions(State);
 
 		bool bMoveRejectedForNoTarget = false;
+		// A rampage lock offers only the locked move (whatever its PP) and no other action.
+		FMoveId RampageMoveId;
+		const bool bRampageLocked =
+			FBattleRampageRules::TryGetLockedMove(*Battler, RampageMoveId)
+			&& Battler->Moves.ContainsByPredicate(
+				[&RampageMoveId](const FBattleMoveSlotState& Slot)
+				{
+					return Slot.MoveId == RampageMoveId;
+				});
 		for (const FBattleMoveSlotState& Move : Battler->Moves)
 		{
 			const FBattleMoveDefinition* Definition = State.Catalog.FindMove(Move.MoveId);
@@ -979,7 +990,13 @@ namespace BattleEngineQueueBoundaryPrivate
 				AddUnavailableMove(Spec, Move.MoveId, EBattleOptionUnavailableReason::MissingCatalogReference);
 				continue;
 			}
-			if (IsHeldItemActive(*Battler)
+			if (bRampageLocked && Move.MoveId != RampageMoveId)
+			{
+				AddUnavailableMove(Spec, Move.MoveId, EBattleOptionUnavailableReason::RampageLocked);
+				continue;
+			}
+			if (!bRampageLocked
+				&& IsHeldItemActive(*Battler)
 				&& Battler->HeldItem.CurrentItemId == FBattleItemRules::GetChoiceBandId())
 			{
 				FBattleChoiceBandMoveFacts ChoiceFacts;
@@ -1005,13 +1022,13 @@ namespace BattleEngineQueueBoundaryPrivate
 					continue;
 				}
 			}
-			if (Move.CurrentPP <= 0)
+			if (!bRampageLocked && Move.CurrentPP <= 0)
 			{
 				AddUnavailableMove(Spec, Move.MoveId, EBattleOptionUnavailableReason::NoPP);
 				continue;
 			}
 			FBattleVolatileMoveGateResult MoveGate;
-			if (!TryResolveVolatileMoveGate(
+			if (!bRampageLocked && !TryResolveVolatileMoveGate(
 					State,
 					*Battler,
 					*Definition,
@@ -1022,7 +1039,7 @@ namespace BattleEngineQueueBoundaryPrivate
 				OutRejection.Reason = EBattleRejectionReason::InvalidSetup;
 				return false;
 			}
-			if (MoveGate.Outcome != EBattleVolatileMoveGateOutcome::Allowed)
+			if (!bRampageLocked && MoveGate.Outcome != EBattleVolatileMoveGateOutcome::Allowed)
 			{
 				AddUnavailableMove(
 					Spec,
@@ -1116,7 +1133,14 @@ namespace BattleEngineQueueBoundaryPrivate
 		}
 		for (const FBattleSwitchCandidateResult& Candidate : SwitchLegality.GetCandidates())
 		{
-			if (Candidate.bLegal)
+			if (bRampageLocked && Candidate.bLegal)
+			{
+				AddUnavailableSwitch(
+					Spec,
+					Candidate.PartySlotId,
+					EBattleOptionUnavailableReason::RampageLocked);
+			}
+			else if (Candidate.bLegal)
 			{
 				Spec.LegalSwitchPartySlots.Add(Candidate.PartySlotId);
 			}
@@ -1132,6 +1156,13 @@ namespace BattleEngineQueueBoundaryPrivate
 		{
 			Spec.LegalActionKinds.Add(EBattleActionKind::Switch);
 			AddUnique(Spec.LegalActiveTargets, ActingPosition->ActiveSlotId);
+		}
+		else if (bRampageLocked)
+		{
+			AddUnavailableAction(
+				Spec,
+				EBattleActionKind::Switch,
+				EBattleOptionUnavailableReason::RampageLocked);
 		}
 		else
 		{
@@ -1158,7 +1189,11 @@ namespace BattleEngineQueueBoundaryPrivate
 		};
 		const bool bBagAlreadySelected = HasTrainerBagSelection(State.AcceptedSelections)
 			|| HasTrainerBagSelection(AdditionalSelections);
-		if (!TrainerPolicy->bMayUseBag
+		if (bRampageLocked)
+		{
+			AddUnavailableAction(Spec, EBattleActionKind::Bag, EBattleOptionUnavailableReason::RampageLocked);
+		}
+		else if (!TrainerPolicy->bMayUseBag
 			|| !Trainer->ActionAllowance.bBagActionAvailable
 			|| bBagAlreadySelected)
 		{
@@ -1320,7 +1355,11 @@ namespace BattleEngineQueueBoundaryPrivate
 			}
 		}
 
-		if (CanOfferRunAction(State, *Trainer, *Battler))
+		if (bRampageLocked)
+		{
+			AddUnavailableAction(Spec, EBattleActionKind::Run, EBattleOptionUnavailableReason::RampageLocked);
+		}
+		else if (CanOfferRunAction(State, *Trainer, *Battler))
 		{
 			Spec.LegalActionKinds.Add(EBattleActionKind::Run);
 		}
@@ -1329,7 +1368,7 @@ namespace BattleEngineQueueBoundaryPrivate
 			AddUnavailableAction(Spec, EBattleActionKind::Run, EBattleOptionUnavailableReason::RunRestricted);
 		}
 
-		if (CanOfferWildFleeAction(State, *Trainer, *Battler))
+		if (!bRampageLocked && CanOfferWildFleeAction(State, *Trainer, *Battler))
 		{
 			Spec.LegalActionKinds.Add(EBattleActionKind::WildFlee);
 		}

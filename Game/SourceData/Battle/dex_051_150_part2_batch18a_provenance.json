@@ -1,0 +1,153 @@
+{
+  "batch": "National Dex 051-150 Part 2, Batch 18a (self-KO moves)",
+  "approved": "Owner choice on 2026-11-20 of Batch 18 option A (self-KO and locking moves); Batch 18a covers the self-KO half, Batch 18b the locking moves.",
+  "ruleset": "Gen VII (USUM) facts for new content per the 2026-11-16 owner decision; existing Gen IX mechanics unchanged.",
+  "source_repository": "https://github.com/PokeAPI/pokeapi",
+  "source_commit": "575291cdb197a7e3a320297be276c9de4ef8401a",
+  "version_group_id": 18,
+  "gen7_value_rule": "Each fact is the moves.csv value unless move_changelog.csv records a change after version group 18; the Self-Destruct and Explosion changelog rows (version groups 3 and 8) predate it.",
+  "csv_sha256": {
+    "moves": "8aafd37bf78f19471495c05b201545180f50f0a08a2a2a844d69f9837dd39ac9",
+    "move_meta": "93b92d5bddf4fc1536ca0a647c20453bf92e6389010f33ca6fc4c5e9c54363be",
+    "move_flags": "1ebc43dfcbc635afcf4d34913158dbfd4cccbca0a496055c4a03e7ee5b9bc4d4",
+    "move_flag_map": "399cf005933418f406b94729903bd1528e9088bddc3bc1966be6c442a625da1b",
+    "move_changelog": "86c1511f6a0e29dcc5a885c5b8f125ffd502afbec9f69c7f2b85a3e0e8b001f8",
+    "move_flavor_text": "43177df8d76dac477fc837aa19b2a50d74ee2c94e47fb827506768c58b360087",
+    "move_names": "99e23ee38ea53d1473474d463b87651deac3cd4928750f8186feae66da45c147"
+  },
+  "mapping_rules": {
+    "moves": "Self-Destruct (PokeAPI 120) and Explosion (153), effect 8: Normal physical, accuracy 100, PP 5, power 200 and 250, target 9 (all other Pokemon) as FixedSpreadSet with one AllResolvedTargets Damage descriptor, like Discharge.",
+    "self_ko": "The new UserFaintsOnUse move flag faints the user once the move reaches effect execution (Gen VII): even when it misses, or every target is protected or immune. The user does not faint when the move never starts (sleep, paralysis, flinch, confusion) or has no target. HP is set to zero, so Substitute, Sturdy, Focus Sash, and Magic Guard do not stop it.",
+    "simultaneous_faint": "When the self-KO also takes the opponent's last Pokemon, the existing Gen IX simultaneous-faint rule applies: the player loses (Gen VII agrees for the user's side).",
+    "flags": "PokeAPI lists protect (BlockedByProtect) and mirror, which the runtime does not model. Neither move makes contact.",
+    "display_names": "DisplayName is the PokeAPI move_names English name."
+  },
+  "deferred": {
+    "damp": "Ability.Damp (Psyduck, Golduck) should make both moves fail without the user fainting. The ability exists in the data but has no rule yet.",
+    "self-ko-presentation": "Battle text shows the move, the damage, and the faints; there is no dedicated self-KO line."
+  },
+  "description_policy": "PokeAPI move_flavor_text rows for version group 18, language 9 (USUM in-game text), soft hyphens removed and line breaks stored as CRLF like earlier rows; hashes are UTF-8 without BOM.",
+  "retained_baseline_sha256": {
+    "moves": "D379C3BDC6F37C5878772D5F76FA5839AE2EB6F07F42AA98EC8C520A1D5E4A55",
+    "move_presentations": "B4A2D7176D9D67717A11B000250E6137CB9547D9514A277258D8409D69EFCEA4"
+  },
+  "result_source_sha256": {
+    "moves": "CEAACC1B4BE09D5CBEBCADC1878EE302BBE84C0FAD01ECB694CCFF25E9AE4D2F",
+    "move_presentations": "7283BA38BB025B835301282A001334FCE25FCFD41E1811ADE72CA0E9BBBBD555"
+  },
+  "expected_counts": {
+    "moves": 316,
+    "move_presentations": 314,
+    "conditions": 42,
+    "range_referenced_move_ids": 403,
+    "range_defined_move_ids": 277,
+    "range_undefined_move_ids": 126,
+    "range_undefined_unexcluded_move_ids": 125,
+    "all_undefined_move_ids": 147
+  },
+  "import_profile": "dex_part2_self_ko",
+  "import_families": [
+    "moves",
+    "move_presentations"
+  ],
+  "moves": [
+    {
+      "move_id": "Move.SelfDestruct",
+      "pokeapi_move_id": 120,
+      "pokeapi_effect_id": 8,
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Self-Destruct",
+      "description_sha256": "0d220f0ba4379b2e25cc55c7c044041ac6f67e29c43b5a3a689074c8ee9d2575",
+      "row_sha256": "341110f85b37b7b94ee3f966f8b828cd5b17119f4180f657fbab0160e5bd15b4",
+      "row": {
+        "Name": "Move.SelfDestruct",
+        "Type": "Normal",
+        "Category": "Physical",
+        "Power": 200,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 5,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "FixedSpreadSet",
+        "Flags": [
+          "BlockedByProtect",
+          "UserFaintsOnUse"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "AllResolvedTargets",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.Explosion",
+      "pokeapi_move_id": 153,
+      "pokeapi_effect_id": 8,
+      "pokeapi_flags": [
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Explosion",
+      "description_sha256": "fce5a80482df56ff2713487abef9346e0f4f3eaeea93887574e151d782a242f1",
+      "row_sha256": "d2a0b93bcd16e062ecd59fd819b3833fb12de4a7dfd99abd1d5b8260b5afc3ad",
+      "row": {
+        "Name": "Move.Explosion",
+        "Type": "Normal",
+        "Category": "Physical",
+        "Power": 250,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 5,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "FixedSpreadSet",
+        "Flags": [
+          "BlockedByProtect",
+          "UserFaintsOnUse"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "AllResolvedTargets",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    }
+  ]
+}

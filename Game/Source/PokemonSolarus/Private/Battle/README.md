@@ -90,6 +90,8 @@ Important files include:
 * `BattleEffectExecutorItemMoves.cpp` — held-item move operations.
 * `BattleEffectExecutorSwitching.cpp` — forced-switch and switch-related effect execution.
 * `BattleEffectExecutorActionModifiers.cpp` — action-power modifier execution.
+* `BattleEffectExecutorRampage.cpp` — the post-move rampage step of a `RampageLock` move (Outrage, Thrash, Petal Dance): starts, continues, or ends `Condition.Rampage` and applies the final-turn confusion. The pure rules (roll, locked-turn resolution, locked move) live in `BattleRampage.h/.cpp`; `BattleEngineQueueBoundary.cpp` locks the decision request, `BattleEnginePreMove.cpp` skips PP on locked turns, and `BattleEngineEndTurn.cpp` drops a lock its holder never acted on.
+* `BattleEffectExecutorUserFaint.cpp` — the post-move self-KO of a `UserFaintsOnUse` move (Self-Destruct, Explosion), run right after the effect list even when the move missed or was blocked.
 
 Do not read every executor file unless the effect crosses those responsibilities.
 

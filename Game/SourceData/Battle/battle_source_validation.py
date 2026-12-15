@@ -72,6 +72,8 @@ DEX_PART2_DESCRIPTOR_REUSE_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_EXISTING_SHAPES_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_TARGET_EFFECTS_IMPORT_FAMILIES = ("moves", "move_presentations")
 DEX_PART2_FOCUS_ENERGY_IMPORT_FAMILIES = ("moves", "move_presentations", "conditions")
+DEX_PART2_SELF_KO_IMPORT_FAMILIES = ("moves", "move_presentations")
+DEX_PART2_RAMPAGE_IMPORT_FAMILIES = ("moves", "move_presentations", "conditions")
 DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES = ("move_presentations",)
 DEX_PART1_IMPORT_FAMILIES = ("species_forms", "abilities", "display_names")
 DEBUG_LEARNSETS_IMPORT_FAMILIES = ("move_learnsets",)
@@ -99,6 +101,8 @@ APPROVED_IMPORT_PROFILES = (
     DEX_PART2_EXISTING_SHAPES_IMPORT_FAMILIES,
     DEX_PART2_TARGET_EFFECTS_IMPORT_FAMILIES,
     DEX_PART2_FOCUS_ENERGY_IMPORT_FAMILIES,
+    DEX_PART2_SELF_KO_IMPORT_FAMILIES,
+    DEX_PART2_RAMPAGE_IMPORT_FAMILIES,
     DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES,
     DEX_PART1_IMPORT_FAMILIES,
     DEBUG_LEARNSETS_IMPORT_FAMILIES,
@@ -150,7 +154,7 @@ MOVE_FLAGS = {
     "Powder", "PoisonTypeUserBypassesSemiInvulnerabilityAndAccuracy",
     "SkipsChargeInSun", "HalvesPowerInRainSandstormOrSnow",
     "RainAlwaysHitsSunAccuracyFifty", "MinimizedTargetHitAndDamage",
-    "HighCriticalRatio",
+    "HighCriticalRatio", "UserFaintsOnUse", "RampageLock",
 }
 EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent"} | DIRECT_DAMAGE_EFFECT_FLAGS
 HELD_OPERATIONS = {"None", "RemoveCurrent", "ExchangeCurrent", "TransferCurrent", "RestoreLastConsumed"}
@@ -758,6 +762,16 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
         ):
             _diag(items, "moves", name, "Flags", "effect.incompatible",
                   "HighCriticalRatio needs a damaging move without a fixed critical rule.")
+        if "UserFaintsOnUse" in flags and move.get("Category") not in {"Physical", "Special"}:
+            _diag(items, "moves", name, "Flags", "effect.incompatible",
+                  "UserFaintsOnUse needs a damaging move.")
+        if "RampageLock" in flags and (
+            move.get("Category") not in {"Physical", "Special"}
+            or "UserFaintsOnUse" in flags
+            or conditions.get("condition.rampage", {}).get("Kind") != "Volatile"
+        ):
+            _diag(items, "moves", name, "Flags", "effect.incompatible",
+                  "RampageLock needs a damaging move without UserFaintsOnUse and Condition.Rampage.")
         if "TypelessDamage" in flags:
             _diag(items, "moves", name, "Flags", "effect.incompatible", "TypelessDamage is not approved for canonical content.")
         if "MinimizedTargetHitAndDamage" in flags and (

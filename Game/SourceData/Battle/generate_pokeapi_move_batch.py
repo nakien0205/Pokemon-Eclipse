@@ -11,8 +11,9 @@ families the runtime already supports: Damage, secondary ApplyCondition (flinch 
 and ModifyStatStage, Drain 1/2 and 3/4, Recoil 1/4 and 1/3, certain partial trapping
 (Wrap shape), the ThawsUser flag, single-target status or self stat moves,
 all-opponent (FixedOpponentSpreadSet) and all-adjacent (FixedSpreadSet) spread moves whose
-secondaries roll per target, and the HighCriticalRatio (crit_rate 1) and AlwaysCritical
-(crit_rate 6) flags.
+secondaries roll per target, the HighCriticalRatio (crit_rate 1) and AlwaysCritical
+(crit_rate 6) flags, the UserFaintsOnUse flag (effect 8, Self-Destruct and Explosion), and
+random-opponent rampage moves (target 8, effect 28) as RandomLegalOpponent with RampageLock.
 Review every row before appending it to Initial/*.json; multi-hit, direct-damage, and
 move-specific flags still need hand mapping (see the Batch 9, 10, and 13 provenance).
 """
@@ -40,6 +41,8 @@ AILMENT = {'1': 'Condition.Paralysis', '2': 'Condition.Sleep', '4': 'Condition.B
 TRAP_AILMENT = '8'
 DRAIN = {50: (1, 2), 75: (3, 4)}
 RECOIL = {-25: (1, 4), -33: (1, 3)}
+SELF_KO_EFFECT = '8'  # Self-Destruct and Explosion: the user faints.
+RAMPAGE_EFFECT = '28'  # Outrage, Thrash, Petal Dance: 2-3 locked turns, then confusion.
 CANDIDATES = sys.argv[3:]
 
 moves = {r['identifier']: r for r in rows('moves')}
@@ -89,7 +92,8 @@ for ident in CANDIDATES:
     damaging = m['damage_class_id'] in ('2', '3')
     stats = stat_changes[m['id']]
     spread = target in ('11', '9') and (damaging or target == '11')
-    if target not in ('10', '7') and not spread:
+    random_target = target == '8' and damaging
+    if target not in ('10', '7') and not spread and not random_target:
         skipped[ident] = f'target {target} (field or unsupported spread)'
         continue
     if spread and int(mm['drain']) != 0:
@@ -111,6 +115,10 @@ for ident in CANDIDATES:
         flags.append('Powder')
     if 'defrost' in flags_src:
         flags.append('ThawsUser')
+    if g7(m, 'effect_id') == SELF_KO_EFFECT:
+        flags.append('UserFaintsOnUse')
+    if g7(m, 'effect_id') == RAMPAGE_EFFECT:
+        flags.append('RampageLock')
     if mm['crit_rate'] == '1':
         flags.append('HighCriticalRatio')
     elif mm['crit_rate'] == '6':
@@ -173,7 +181,8 @@ for ident in CANDIDATES:
            "bUsesPP": True, "BasePP": int(g7(m, 'pp')), "bAllowsPPBoosts": True,
            "Priority": int(g7(m, 'priority')),
            "TargetClass": "Self" if self_move else (
-               {'11': 'FixedOpponentSpreadSet', '9': 'FixedSpreadSet'}[target] if spread else "SelectedOpponent"),
+               {'11': 'FixedOpponentSpreadSet', '9': 'FixedSpreadSet'}[target] if spread
+               else "RandomLegalOpponent" if random_target else "SelectedOpponent"),
            "Flags": flags, "Effects": effects}
     text = flavor[m['id']].replace('­', '').replace('\n', '\r\n')
     pres = {"Name": row["Name"], "DisplayName": names[m['id']], "ShortDescription": text}

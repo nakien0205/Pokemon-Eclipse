@@ -148,7 +148,17 @@ enum class EBattleMoveFlags : uint32
 	/** Bypasses accuracy and doubles final damage against a Minimize marker. */
 	MinimizedTargetHitAndDamage = 1U << 22,
 	/** Raises the standard critical-hit stage by one (1/24 becomes 1/8). */
-	HighCriticalRatio = 1U << 23
+	HighCriticalRatio = 1U << 23,
+	/**
+	 * The user faints once the move reaches effect execution, even when it misses
+	 * or every target is protected or immune (Self-Destruct, Explosion).
+	 */
+	UserFaintsOnUse = 1U << 24,
+	/**
+	 * A first use that connects locks the user into the move for 2-3 turns in all, then
+	 * confuses it (Gen VII Outrage, Thrash, Petal Dance); see Condition.Rampage.
+	 */
+	RampageLock = 1U << 25
 };
 ENUM_CLASS_FLAGS(EBattleMoveFlags);
 

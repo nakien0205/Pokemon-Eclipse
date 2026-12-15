@@ -703,6 +703,12 @@ namespace BattlePresentationAdapterTests
 				TEXT("You have no Pokemon left!")},
 			{EBattleActionKind::Run, EBattleOptionUnavailableReason::RunRestricted,
 				TEXT("You cannot run from this battle.")},
+			{EBattleActionKind::Bag, EBattleOptionUnavailableReason::RampageLocked,
+				TEXT("The Bag cannot be used during a rampage.")},
+			{EBattleActionKind::Switch, EBattleOptionUnavailableReason::RampageLocked,
+				TEXT("This Pokémon cannot switch out during a rampage.")},
+			{EBattleActionKind::Run, EBattleOptionUnavailableReason::RampageLocked,
+				TEXT("You cannot run during a rampage.")},
 		};
 
 		for (const FSupportedMapping& Mapping : SupportedMappings)
@@ -1280,6 +1286,126 @@ namespace BattlePresentationAdapterTests
 			Resolver.Facts.Accuracy = 100;
 			ExpectFailure(TEXT("Contradictory accuracy typing"),
 				BaseSnapshot, BaseRequest, Resolver);
+		}
+		return true;
+	}
+
+	/** Copies Request with the assigned move made unavailable for Reason. */
+	bool TryMakeLockedMoveRequest(
+		const FBattleDecisionRequest& Request,
+		const EBattleOptionUnavailableReason Reason,
+		FBattleDecisionRequest& OutRequest)
+	{
+		FBattleDecisionRequestSpec Spec = CopyRequestSpec(Request);
+		Spec.LegalActionKinds.Remove(EBattleActionKind::Fight);
+		Spec.LegalMoveIds.Reset();
+		Spec.AutomaticallyTargetedMoveIds.Reset();
+		Spec.LegalMoveTargets.Reset();
+		FBattleUnavailableDecisionOption Unavailable;
+		Unavailable.Kind = EBattleDecisionOptionKind::Move;
+		Unavailable.Reason = Reason;
+		Unavailable.MoveId = MakeDefinitionId<FMoveId>(MoveName);
+		Spec.UnavailableOptions.Add(Unavailable);
+		FBattleRejection Rejection;
+		return FBattleDecisionRequest::TryCreate(Spec, OutRequest, Rejection);
+	}
+
+	IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+		FBattleMoveProjectionLockReasonsTest,
+		"PokemonSolarus.Battle.Step1.Presentation.Adapter.MoveLockReasons",
+		EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+	bool FBattleMoveProjectionLockReasonsTest::RunTest(const FString& Parameters)
+	{
+		(void)Parameters;
+		const FBattleSnapshot BaseSnapshot =
+			MakeSelectingObserverSnapshot(FPresentationScenario());
+		if (!TestEqual(TEXT("One base request is available"),
+			BaseSnapshot.GetPendingDecisionRequests().Num(), 1))
+		{
+			return false;
+		}
+		const FBattleDecisionRequest BaseRequest =
+			BaseSnapshot.GetPendingDecisionRequests()[0];
+
+		struct FLockReason
+		{
+			EBattleOptionUnavailableReason Reason;
+			EBattleMoveDisplayUnavailableReason Display;
+		};
+		const FLockReason Reasons[] = {
+			{EBattleOptionUnavailableReason::Taunted, EBattleMoveDisplayUnavailableReason::Taunted},
+			{EBattleOptionUnavailableReason::Encored, EBattleMoveDisplayUnavailableReason::Encored},
+			{EBattleOptionUnavailableReason::Disabled, EBattleMoveDisplayUnavailableReason::Disabled},
+			{EBattleOptionUnavailableReason::ChoiceLocked, EBattleMoveDisplayUnavailableReason::ChoiceLocked},
+			{EBattleOptionUnavailableReason::RampageLocked, EBattleMoveDisplayUnavailableReason::RampageLocked},
+		};
+		for (const FLockReason& Lock : Reasons)
+		{
+			const FString Context = FString::Printf(TEXT("Reason %d"), static_cast<int32>(Lock.Reason));
+			FBattleDecisionRequest Request;
+			if (!TestTrue(*FString::Printf(TEXT("%s request is valid"), *Context),
+				TryMakeLockedMoveRequest(BaseRequest, Lock.Reason, Request)))
+			{
+				continue;
+			}
+			FBattleSnapshot Snapshot = BaseSnapshot;
+			FBattlePresentationAdapterTestFixture::ReplacePendingRequest(Snapshot, Request);
+			const FPresentationMoveDisplayResolver Resolver;
+			FBattleMoveSelectorProjection Projection;
+			FBattleSelectionError Error;
+			if (!TestTrue(*FString::Printf(TEXT("%s composes the selector"), *Context),
+				FBattlePresentationAdapter::TryBuildMoveSelectorProjection(
+					Snapshot, Request, Resolver, Projection, Error)))
+			{
+				AddError(Error.Diagnostic);
+				continue;
+			}
+			const FBattleMoveSelectorSlotState& Move = Projection.Slots[0];
+			TestFalse(*FString::Printf(TEXT("%s greys out the move"), *Context), Move.bLegal);
+			TestEqual(*FString::Printf(TEXT("%s keeps its typed reason"), *Context),
+				Move.UnavailableReason, Lock.Display);
+			TestFalse(*FString::Printf(TEXT("%s has reason text"), *Context),
+				Move.UnavailableReasonText.IsEmpty());
+		}
+
+		// A rampage keeps its locked move legal even after its first use spent the last PP.
+		FBattleDecisionRequestSpec LockedSpec = CopyRequestSpec(BaseRequest);
+		LockedSpec.LegalActionKinds.Remove(EBattleActionKind::Run);
+		FBattleUnavailableDecisionOption RunLocked;
+		RunLocked.Kind = EBattleDecisionOptionKind::Action;
+		RunLocked.Reason = EBattleOptionUnavailableReason::RampageLocked;
+		RunLocked.ActionKind = EBattleActionKind::Run;
+		LockedSpec.UnavailableOptions.RemoveAll(
+			[](const FBattleUnavailableDecisionOption& Option)
+			{
+				return Option.Kind == EBattleDecisionOptionKind::Action
+					&& Option.ActionKind == EBattleActionKind::Run;
+			});
+		LockedSpec.UnavailableOptions.Add(RunLocked);
+		FBattleDecisionRequest LockedRequest;
+		FBattleRejection Rejection;
+		if (!TestTrue(TEXT("The rampage-locked request is valid"),
+			FBattleDecisionRequest::TryCreate(LockedSpec, LockedRequest, Rejection)))
+		{
+			return false;
+		}
+		for (const bool bLocked : {false, true})
+		{
+			FBattleSnapshot Snapshot = BaseSnapshot;
+			FBattlePresentationAdapterTestFixture::ReplacePendingRequest(
+				Snapshot, bLocked ? LockedRequest : BaseRequest);
+			FBattlePresentationAdapterTestFixture::SetAssignedMovePP(
+				Snapshot, BaseRequest.GetActingBattlerId(), 0, 20);
+			const FPresentationMoveDisplayResolver Resolver;
+			FBattleMoveSelectorProjection Projection;
+			FBattleSelectionError Error;
+			const bool bBuilt = FBattlePresentationAdapter::TryBuildMoveSelectorProjection(
+				Snapshot, bLocked ? LockedRequest : BaseRequest, Resolver, Projection, Error);
+			TestEqual(bLocked
+					? TEXT("A rampage-locked move stays legal at 0 PP")
+					: TEXT("An ordinary legal move at 0 PP is still rejected"),
+				bBuilt, bLocked);
 		}
 		return true;
 	}

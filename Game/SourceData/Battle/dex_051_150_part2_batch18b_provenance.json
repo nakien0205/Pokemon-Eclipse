@@ -1,0 +1,219 @@
+{
+  "batch": "National Dex 051-150 Part 2, Batch 18b (rampage lock)",
+  "approved": "Owner choice on 2026-11-20 of Batch 18 option A; for the lock the owner chose 'Lock the menu' (only the locked move can be chosen; Switch, Bag, and Run are blocked).",
+  "ruleset": "Gen VII (USUM) facts for new content per the 2026-11-16 owner decision; existing Gen IX mechanics unchanged.",
+  "source_repository": "https://github.com/PokeAPI/pokeapi",
+  "source_commit": "575291cdb197a7e3a320297be276c9de4ef8401a",
+  "version_group_id": 18,
+  "gen7_value_rule": "Each fact is the moves.csv value unless move_changelog.csv records a change after version group 18; the Thrash, Petal Dance, and Outrage changelog rows (version groups 8 and 11) predate it.",
+  "csv_sha256": {
+    "moves": "8aafd37bf78f19471495c05b201545180f50f0a08a2a2a844d69f9837dd39ac9",
+    "move_meta": "93b92d5bddf4fc1536ca0a647c20453bf92e6389010f33ca6fc4c5e9c54363be",
+    "move_flags": "1ebc43dfcbc635afcf4d34913158dbfd4cccbca0a496055c4a03e7ee5b9bc4d4",
+    "move_flag_map": "399cf005933418f406b94729903bd1528e9088bddc3bc1966be6c442a625da1b",
+    "move_changelog": "86c1511f6a0e29dcc5a885c5b8f125ffd502afbec9f69c7f2b85a3e0e8b001f8",
+    "move_flavor_text": "43177df8d76dac477fc837aa19b2a50d74ee2c94e47fb827506768c58b360087",
+    "move_names": "99e23ee38ea53d1473474d463b87651deac3cd4928750f8186feae66da45c147"
+  },
+  "rule_reference": "Pokemon Showdown lockedmove condition (data/conditions.ts, MIT): trueDuration random(2, 4), a 2-turn window refreshed only when the move hits, confusion in onEnd only when trueDuration <= 1; no Gen 5-7 mod overrides.",
+  "mapping_rules": {
+    "moves": "Thrash (PokeAPI 37), Petal Dance (80), Outrage (200), effect 28: power 120, accuracy 100, PP 10, contact, target 8 (random opponent) as RandomLegalOpponent, one ResolvedTarget Damage descriptor, and the RampageLock move flag.",
+    "lock": "A first use that connects (damage reached another battler or its Substitute) rolls the rampage length 2 or 3 and adds the plain volatile Condition.Rampage. While locked, the decision request offers only the locked move (no PP check, no PP spent) and marks every other move, Switch, Bag, and Run RampageLocked.",
+    "ending": "The final locked turn always ends the lock and confuses the user (an already confused user, Own Tempo, or Misty Terrain stops the confusion). An earlier locked turn that does not connect (miss, Protect, immunity) ends the lock without confusion.",
+    "not_acting": "A locked turn the user never acts on (sleep, paralysis, flinch, confusion self-hit) ends the lock at the end of turn without confusion.",
+    "flags": "PokeAPI lists contact, protect, and mirror; mirror is not modeled. Petal Dance's dance flag is not modeled.",
+    "display_names": "DisplayName is the PokeAPI move_names English name."
+  },
+  "deferred": {
+    "final-turn-not-acting": "Gen VII still confuses a user that cannot act on its final locked turn; the runtime ends that lock without confusion.",
+    "no-target": "A locked turn with no target (both opponents fainted in a Double battle) keeps the lock and its turn count.",
+    "fatigue-text": "The fatigue confusion uses the ordinary 'became confused!' line; there is no separate 'became confused due to fatigue!' line."
+  },
+  "description_policy": "PokeAPI move_flavor_text rows for version group 18, language 9 (USUM in-game text), soft hyphens removed and line breaks stored as CRLF like earlier rows; hashes are UTF-8 without BOM.",
+  "retained_baseline_sha256": {
+    "moves": "CEAACC1B4BE09D5CBEBCADC1878EE302BBE84C0FAD01ECB694CCFF25E9AE4D2F",
+    "move_presentations": "7283BA38BB025B835301282A001334FCE25FCFD41E1811ADE72CA0E9BBBBD555",
+    "conditions": "136D190DCAE5A9B150E04CD5F4A455D2FE691C206A85CF5388DAA1F7381C81A1"
+  },
+  "result_source_sha256": {
+    "moves": "566EC179646B936369E366BD91C4A787329986B8F98297C82BCFE9FEB3987FBF",
+    "move_presentations": "01C8359BEFA372777104E77E50542054F7FB8150BE360815E65BEF326A1D2135",
+    "conditions": "2CAB062B0EF576B9F2D0417669BEB83AE5F4E89EAC77E73F82A5AF41ED4DE757"
+  },
+  "expected_counts": {
+    "moves": 319,
+    "move_presentations": 317,
+    "conditions": 43,
+    "range_referenced_move_ids": 403,
+    "range_defined_move_ids": 279,
+    "range_undefined_move_ids": 124,
+    "range_undefined_unexcluded_move_ids": 123,
+    "all_undefined_move_ids": 144
+  },
+  "import_profile": "dex_part2_rampage",
+  "import_families": [
+    "moves",
+    "move_presentations",
+    "conditions"
+  ],
+  "condition": {
+    "Name": "Condition.Rampage",
+    "Kind": "Volatile"
+  },
+  "moves": [
+    {
+      "move_id": "Move.Thrash",
+      "pokeapi_move_id": 37,
+      "pokeapi_effect_id": 28,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Thrash",
+      "description_sha256": "68de466388c55af0b7c0c47c746cfa5e89d4fbdbed80ac571bec47e24488e451",
+      "row_sha256": "3ec89f47373dc1e2af8c9bc86cbe777ccaece664b38e89ad245aba11844ff502",
+      "row": {
+        "Name": "Move.Thrash",
+        "Type": "Normal",
+        "Category": "Physical",
+        "Power": 120,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 10,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "RandomLegalOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect",
+          "RampageLock"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.PetalDance",
+      "pokeapi_move_id": 80,
+      "pokeapi_effect_id": 28,
+      "pokeapi_flags": [
+        "contact",
+        "dance",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Petal Dance",
+      "description_sha256": "872a719a3cc1c400f86f510b3490de736740d4bb3e6ee4d77108ae6c45c5fa6f",
+      "row_sha256": "8295448d27f3980a10e8ff703d2e51e369728f00396232f98f79234c9a609809",
+      "row": {
+        "Name": "Move.PetalDance",
+        "Type": "Grass",
+        "Category": "Special",
+        "Power": 120,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 10,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "RandomLegalOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect",
+          "RampageLock"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    },
+    {
+      "move_id": "Move.Outrage",
+      "pokeapi_move_id": 200,
+      "pokeapi_effect_id": 28,
+      "pokeapi_flags": [
+        "contact",
+        "mirror",
+        "protect"
+      ],
+      "display_name": "Outrage",
+      "description_sha256": "68de466388c55af0b7c0c47c746cfa5e89d4fbdbed80ac571bec47e24488e451",
+      "row_sha256": "2d310f20d9e42f11bb6d4a129ad57b7b4566e4bec046935ea6da81fc83df7b1e",
+      "row": {
+        "Name": "Move.Outrage",
+        "Type": "Dragon",
+        "Category": "Physical",
+        "Power": 120,
+        "bAlwaysHits": false,
+        "Accuracy": 100,
+        "bUsesPP": true,
+        "BasePP": 10,
+        "bAllowsPPBoosts": true,
+        "Priority": 0,
+        "TargetClass": "RandomLegalOpponent",
+        "Flags": [
+          "MakesContact",
+          "BlockedByProtect",
+          "RampageLock"
+        ],
+        "Effects": [
+          {
+            "Order": 0,
+            "Kind": "Damage",
+            "Target": "ResolvedTarget",
+            "ConditionId": "None",
+            "ItemId": "None",
+            "HeldItemOperation": "None",
+            "Stat": "None",
+            "ChanceNumerator": 1,
+            "ChanceDenominator": 1,
+            "MagnitudeNumerator": 0,
+            "MagnitudeDenominator": 1,
+            "MinimumCount": 0,
+            "MaximumCount": 0,
+            "DurationTurns": 0,
+            "LayerCount": 0,
+            "Flags": []
+          }
+        ]
+      }
+    }
+  ]
+}
