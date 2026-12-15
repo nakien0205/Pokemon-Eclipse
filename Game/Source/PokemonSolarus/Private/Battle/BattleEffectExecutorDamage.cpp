@@ -873,8 +873,9 @@ namespace BattleEffectExecutorPrivate
 				bAttackerTerrainEffectSkippedByLevitate =
 					GroundedPowerModifierQ12 != PowerModifierQ12;
 			}
+			// Grassy/Misty Terrain weaken the move's base power (Showdown onBasePower), not final damage.
 			int32 TerrainDamageModifierQ12 = FBattleFinalDamageCalculator::Q12Neutral;
-			if (!FBattleFieldSideConditionRules::TryGetTerrainFinalDamageModifierQ12(
+			if (!FBattleFieldSideConditionRules::TryGetTerrainTargetPowerModifierQ12(
 					TerrainId,
 					Move.Type,
 					bDefenderGrounded,
@@ -885,7 +886,7 @@ namespace BattleEffectExecutorPrivate
 			}
 			if (TerrainDamageModifierQ12 != FBattleFinalDamageCalculator::Q12Neutral)
 			{
-				OutInput.FinalModifiers.Add({
+				OutInput.PowerModifiers.Add({
 					TerrainId.GetDefinitionId(),
 					TerrainDamageModifierQ12,
 					false});
@@ -894,7 +895,7 @@ namespace BattleEffectExecutorPrivate
 			{
 				int32 GroundedDamageModifierQ12 =
 					FBattleFinalDamageCalculator::Q12Neutral;
-				if (!FBattleFieldSideConditionRules::TryGetTerrainFinalDamageModifierQ12(
+				if (!FBattleFieldSideConditionRules::TryGetTerrainTargetPowerModifierQ12(
 						TerrainId,
 						Move.Type,
 						true,

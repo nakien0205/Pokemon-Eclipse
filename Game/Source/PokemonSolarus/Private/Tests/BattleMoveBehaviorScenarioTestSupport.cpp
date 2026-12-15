@@ -34,6 +34,8 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 			Spec.Level = Side.Level;
 			Spec.CurrentHP = Side.CurrentHP;
 			Spec.MoveIds = {FName(Move)};
+			Spec.OriginalHeldItemId = Side.HeldItem != nullptr ? FName(Side.HeldItem) : NAME_None;
+			Spec.CurrentHeldItemId = Spec.OriginalHeldItemId;
 			return Spec;
 		};
 		FBattlerSpec& PlayerSpec = Spec.Battlers.Add_GetRef(
@@ -84,6 +86,14 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 		{
 			Draws.Add({0, 0, Draw, FBattleEffectExecutor::GetSecondaryChanceRulePurpose()});
 		}
+		for (const TPair<const TCHAR*, uint32>& Other : Dice.OtherDraws)
+		{
+			FDefinitionId Purpose;
+			if (FDefinitionId::TryCreate(FName(Other.Key), Purpose))
+			{
+				Draws.Add({0, 0, Other.Value, Purpose});
+			}
+		}
 		return MakeUnique<BattleTest::FPurposeBattleRandom>(MoveTemp(Draws));
 	}
 
@@ -115,26 +125,26 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 				EBattleDecisionController::Human, {}},
 			{OpponentTrainer, EBattleSide::Opponent, EBattleTrainerRole::Opponent,
 				EBattleDecisionController::EnemyAI, {}}};
-		auto MakeBattler = [](uint64 Trainer, uint64 Battler, int32 PartyIndex, const TCHAR* Species,
-			const TCHAR* Ability, const TCHAR* Move)
+		auto MakeBattler = [](uint64 Trainer, uint64 Battler, int32 PartyIndex, const FSide& Side, const TCHAR* Move)
 		{
 			FBattlerSpec Spec;
 			Spec.TrainerValue = Trainer;
 			Spec.BattlerValue = Battler;
 			Spec.PartyIndex = PartyIndex;
-			Spec.SpeciesId = FName(Species);
-			Spec.AbilityId = FName(Ability);
+			Spec.SpeciesId = FName(Side.Species);
+			Spec.AbilityId = FName(Side.Ability);
+			Spec.Level = Side.Level;
 			Spec.MoveIds = {FName(Move)};
+			Spec.OriginalHeldItemId = Side.HeldItem != nullptr ? FName(Side.HeldItem) : NAME_None;
+			Spec.CurrentHeldItemId = Spec.OriginalHeldItemId;
 			return Spec;
 		};
-		const TCHAR* Water = TEXT("Species.Blastoise");
-		const TCHAR* Torrent = TEXT("Ability.Torrent");
 		const TCHAR* Harden = TEXT("Move.Harden");
 		Spec.Battlers = {
-			MakeBattler(PlayerTrainer, PlayerBattler, 0, TEXT("Species.Charizard"), TEXT("Ability.Blaze"), Scenario.Move),
-			MakeBattler(PlayerTrainer, AllyBattler, 1, Water, Torrent, Harden),
-			MakeBattler(OpponentTrainer, OpponentBattler, 0, Water, Torrent, Harden),
-			MakeBattler(OpponentTrainer, OpponentRightBattler, 1, Water, Torrent, Harden)};
+			MakeBattler(PlayerTrainer, PlayerBattler, 0, Scenario.User, Scenario.Move),
+			MakeBattler(PlayerTrainer, AllyBattler, 1, Scenario.Others, Harden),
+			MakeBattler(OpponentTrainer, OpponentBattler, 0, Scenario.Others, Harden),
+			MakeBattler(OpponentTrainer, OpponentRightBattler, 1, Scenario.Others, Harden)};
 		Spec.Active = {
 			{EBattleSide::Player, EBattlePosition::Left, PlayerTrainer, PlayerBattler},
 			{EBattleSide::Player, EBattlePosition::Right, PlayerTrainer, AllyBattler},
@@ -144,9 +154,10 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 	}
 
 	/** Always hits, never crits, maximum damage roll, no natural thaw; secondary draws follow the scenario. */
-	TUniquePtr<IBattleRandom> MakeSpreadDice(const TArray<uint32>& SecondaryDraws)
+	TUniquePtr<IBattleRandom> MakeSpreadDice(const TArray<uint32>& SecondaryDraws, const uint32 DamageRoll)
 	{
-		const FDice Fixed;
+		FDice Fixed;
+		Fixed.DamageRoll = DamageRoll;
 		TArray<BattleTest::FBattleExpectedRandomDraw> Draws{
 			{0, 0, Fixed.Accuracy, FBattleEffectExecutor::GetAccuracyRulePurpose()},
 			{0, 0, Fixed.Critical, FBattleEffectExecutor::GetCriticalRulePurpose()},
@@ -206,6 +217,14 @@ namespace BattleMoveBehaviorScenarioPrivate
 		{
 			(void)Opponent->Stages.ApplyChange(Start.Stat, Start.Stage);
 		}
+		for (const FStartStage& Start : Scenario.PlayerStartStages)
+		{
+			(void)Player->Stages.ApplyChange(Start.Stat, Start.Stage);
+		}
+		if (Scenario.PlayerHPDivisor > 0)
+		{
+			Player->CurrentHP = FMath::Max(1, Player->PermanentStats.MaxHP / Scenario.PlayerHPDivisor);
+		}
 		if (Scenario.PlayerStatus.IsValid())
 		{
 			// A seeded status needs its trigger registrations, as if it had been applied in battle.
@@ -238,6 +257,7 @@ namespace BattleMoveBehaviorScenarioPrivate
 		};
 		const int32 PlayerMovePPBefore = FindMovePP(*Player);
 		OutOutcome.TargetMaxHP = Opponent->PermanentStats.MaxHP;
+		OutOutcome.PlayerMaxHP = Player->PermanentStats.MaxHP;
 		bool bAnyMoveUsed = false;
 		const int32 EventStart = State.OrderedEvents.Num();
 		/** First event index of each turn after the first. */
@@ -333,6 +353,8 @@ namespace BattleMoveBehaviorScenarioPrivate
 			switch (Event.GetType())
 			{
 			case EBattleEventType::Damage:
+				OutOutcome.TargetDamageDealt += bFromPlayerMove && bTargetsOpponent
+					? static_cast<int32>(FMath::Abs(Event.GetNumericDelta().Get(0))) : 0;
 				OutOutcome.DamageEvents += bFromPlayerMove && bTargetsOpponent ? 1 : 0;
 				OutOutcome.DamageEventsByTurn[Turn] += bFromPlayerMove && bTargetsOpponent ? 1 : 0;
 				break;
@@ -341,6 +363,9 @@ namespace BattleMoveBehaviorScenarioPrivate
 				break;
 			case EBattleEventType::Missed:
 				OutOutcome.bMissed |= bFromPlayerMove;
+				break;
+			case EBattleEventType::Unreachable:
+				OutOutcome.bUnreachable |= bFromPlayerMove;
 				break;
 			case EBattleEventType::Switched:
 				++OutOutcome.SwitchEvents;
@@ -421,6 +446,17 @@ namespace BattleMoveBehaviorScenarioPrivate
 			OutOutcome.PlayerVolatiles.Add(Condition.ConditionId);
 		}
 		OutOutcome.bPlayerConfused = OutOutcome.PlayerVolatiles.Contains(FBattleVolatileRules::GetConfusionId());
+		for (const FBattleConditionState& Condition : OpponentAfter->Volatiles)
+		{
+			OutOutcome.TargetVolatiles.Add(Condition.ConditionId);
+		}
+		auto HoldsItem = [](const FBattleBattlerState& Battler)
+		{
+			return Battler.HeldItem.CurrentItemId.IsValid() && !Battler.HeldItem.bConsumed
+				&& !Battler.HeldItem.bTemporarilyRemoved;
+		};
+		OutOutcome.bTargetHoldsItem = HoldsItem(*OpponentAfter);
+		OutOutcome.bPlayerHoldsItem = HoldsItem(*PlayerAfter);
 		OutOutcome.PlayerMovePPSpent = PlayerMovePPBefore - FindMovePP(*PlayerAfter);
 		if (Scenario.bReadPlayerNextTurn)
 		{
@@ -500,7 +536,7 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		}
 		TUniquePtr<FBattleEngine> Engine;
 		FBattleRejection Rejection;
-		TUniquePtr<IBattleRandom> Dice = BattleMoveBehaviorScenarioSupportPrivate::MakeSpreadDice(Scenario.SecondaryDraws);
+		TUniquePtr<IBattleRandom> Dice = BattleMoveBehaviorScenarioSupportPrivate::MakeSpreadDice(Scenario.SecondaryDraws, Scenario.DamageRoll);
 		const IBattleRandom* DiceView = Dice.Get(); // Owned by the engine from here on.
 		if (!FBattleEngine::TryCreate(Setup, Catalog, MoveTemp(Dice), Engine, Rejection))
 		{
@@ -515,7 +551,7 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 			OutError = TEXT("The spread user is missing.");
 			return false;
 		}
-		User->PermanentStats.Speed = 200;
+		User->PermanentStats.Speed = Scenario.User.Speed;
 		TMap<uint64, int32> HPBefore;
 		for (const uint64 Value : OtherBattlers)
 		{
@@ -525,7 +561,7 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 				OutError = TEXT("A scenario battler is missing.");
 				return false;
 			}
-			Battler->PermanentStats.Speed = 50;
+			Battler->PermanentStats.Speed = Scenario.Others.Speed;
 			HPBefore.Add(Value, Battler->CurrentHP);
 		}
 		const int32 EventStart = State.OrderedEvents.Num();
@@ -615,6 +651,7 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 			}
 			FTargetOutcome& Target = OutOutcome.For(Value);
 			Target.HPLost = HPBefore[Value] - Battler->CurrentHP;
+			Target.MaxHP = Battler->PermanentStats.MaxHP;
 			Target.MajorStatus = Battler->MajorStatusId;
 			Target.Stages = Battler->Stages;
 		}

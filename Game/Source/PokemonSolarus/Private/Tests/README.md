@@ -96,6 +96,18 @@ for a mechanics PIE check; the owner's PIE pass then only covers presentation.
 Game/Tools/Validation/Invoke-Validation.ps1 -Filter PokemonSolarus.Battle.MoveBehavior
 ```
 
+### Move interaction sweep
+
+`BattleMoveSweepTests.cpp` (`PokemonSolarus.Battle.MoveSweep.Plan`) plays every case of the
+plan that `Game/Tools/MoveSweep/move_sweep_plan.py` writes (one case per interaction class of a
+move) on the same harness, twice each, and writes `Game/Tools/MoveSweep/out/engine.json`. It
+fails only on engine faults (a case that cannot run, HP/PP/stages out of range, a replay that
+differs); the Python side judges behavior against the plan and the damage oracle. Without a
+plan it passes with a note. `BattleMoveSweepPlan.*` reads the plan. The harness options it uses:
+`FSide::HeldItem`, `PlayerStartStages`, `PlayerHPDivisor`, `Dice.OtherDraws` (named rule
+purposes such as contact abilities), the spread scenario's `User`/`Others`/`DamageRoll`, and the
+outcome fields `TargetDamageDealt`, `bUnreachable`, `TargetVolatiles`, and `b*HoldsItem`.
+
 ### National Dex Ability batches
 
 `BattleAbilityContactBatch3Tests.cpp`, `BattleAbilityFlashFireBatch3Tests.cpp`,

@@ -793,7 +793,7 @@ bool FBattleFieldSideConditionRules::TryGetTerrainPowerModifierQ12(
 	return true;
 }
 
-bool FBattleFieldSideConditionRules::TryGetTerrainFinalDamageModifierQ12(
+bool FBattleFieldSideConditionRules::TryGetTerrainTargetPowerModifierQ12(
 	const FConditionId& TerrainId,
 	const EPokemonType MoveType,
 	const bool bDefenderGrounded,

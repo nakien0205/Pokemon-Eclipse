@@ -65,10 +65,16 @@ and the memory notes, then continue from **Next**.
    -script=<import_initial_battle_data.py>` with `C10B_IMPORT_PROFILE=<profile>`,
    `C10B_EVIDENCE_ROOT=Game/Saved/AutomationReports/<unique>`, and
    `C10B_IMPORT_MODE` = `probe`, then `import`, then `verify`.
-8. Validate: `Invoke-Validation.ps1 -Filter PokemonSolarus.Battle.MoveBehavior`, then
+8. Sweep the batch's interactions: `Game/Tools/MoveSweep/Invoke-MoveSweep.ps1 -Changed`
+   (or `-Moves ...` after committing). Every FAIL or FAULT in `out/report.md` must be
+   fixed or explained; GAP rows name abilities/items the engine lacks (2026-12-15:
+   Sturdy, Battle/Shell Armor, Pressure, Cursed Body, Flame Body, Damp, Scrappy). The
+   sweep's first finding, Grassy/Misty Terrain halving final damage instead of base
+   power, was fixed 2026-12-15 (`TryGetTerrainTargetPowerModifierQ12`).
+9. Validate: `Invoke-Validation.ps1 -Filter PokemonSolarus.Battle.MoveBehavior`, then
    `-Filter PokemonSolarus.Battle` (expect only the 20 known failures). The test step
    now runs fine when launched by Claude.
-9. Update `Game/SourceData/Battle/README.md`, then record acceptance in
+10. Update `Game/SourceData/Battle/README.md`, then record acceptance in
    `production/acceptance/completed-milestones.md` and `active.md`.
 
 ## Gotchas

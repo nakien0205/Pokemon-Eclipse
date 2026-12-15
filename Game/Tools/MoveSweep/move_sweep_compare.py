@@ -1,0 +1,244 @@
+"""Judges every engine run of the move sweep and writes the report.
+
+Reads out/plan.json, out/oracle.json, and out/engine.json; writes out/report.md and prints a
+summary. Each case gets one verdict:
+  PASS     the engine did what the case's check expects
+  FAIL     it did not (a bug in the move or the engine)
+  GAP      it did not, and the case needs an ability/item the engine has no rule for yet
+  FAULT    the engine run itself broke (could not run, out-of-range state, replay differs)
+  NOTE     the check could not be observed (for example, the hit was too weak to test Sturdy)
+Exit code: 0 when nothing is FAIL or FAULT, else 1.
+
+Usage: python move_sweep_compare.py [--out DIR]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from move_sweep_catalog import load_catalog
+from move_sweep_move_facts import MoveFacts, move_facts
+
+DEFAULT_OUT = Path(__file__).resolve().parent / "out"
+CONTACT_STATUS = {
+    "Ability.Static": {"Condition.Paralysis"},
+    "Ability.PoisonPoint": {"Condition.Poison"},
+    "Ability.FlameBody": {"Condition.Burn"},
+    "Ability.EffectSpore": {"Condition.Poison", "Condition.Paralysis", "Condition.Sleep"},
+}
+MAJOR_STATUS = {"Condition.Burn", "Condition.Paralysis", "Condition.Sleep", "Condition.Freeze",
+                "Condition.Poison", "Condition.Toxic"}
+
+
+def _damage(result: dict) -> int:
+    return result.get("damage_dealt", 0)
+
+
+def effect_landed(move: MoveFacts, result: dict) -> bool:
+    """Whether any of the move's target effects shows on the target after the run."""
+    for effect in move.target_effects:
+        if effect.kind == "ApplyCondition":
+            condition = effect.condition
+            if condition == "Condition.Flinch" and result.get("target_flinched"):
+                return True
+            if condition == "Condition.Confusion" and result.get("target_confused"):
+                return True
+            if condition in MAJOR_STATUS and result.get("target_status") == condition:
+                return True
+            if condition == "Condition.Poison" and result.get("target_status") == "Condition.Toxic":
+                return True
+            if condition in result.get("target_volatiles", []):
+                return True
+        elif effect.kind == "ModifyStatStage" and result.get("target_stages", {}).get(effect.stat, 0) != 0:
+            return True
+    return False
+
+
+def _expected_damage(case: dict, oracle: dict) -> int | None:
+    entry = oracle.get(case["id"])
+    if not entry or "error" in entry:
+        return None
+    value = entry["min"] if case["roll"] == "min" else entry["max"]
+    return min(value, entry["defender_max_hp"])
+
+
+def _would_ko(case: dict, oracle: dict) -> bool | None:
+    entry = oracle.get(case["id"])
+    if not entry or "error" in entry:
+        return None
+    value = entry["min"] if case["roll"] == "min" else entry["max"]
+    return value >= entry["defender_max_hp"]
+
+
+def judge(case: dict, result: dict, move: MoveFacts, oracle: dict) -> tuple[str, str]:
+    """Returns (PASS/FAIL/NOTE, reason) for one case, before engine-gap and fault handling."""
+    check = case["check"]
+    damage = _damage(result)
+
+    if check == "damage":
+        if "targets" in result:
+            expected = _expected_damage(case, oracle)
+            got = {t["slot"]: t["hp_lost"] for t in result["targets"]}
+            want = {"opponent_left": expected, "opponent_right": expected,
+                    "ally": expected if move.hits_ally else 0}
+            ok = expected is not None and got == want
+            return ("PASS" if ok else "FAIL"), f"spread HP lost {got}, expected {want}"
+        if result.get("missed") or result.get("unreachable") or result.get("immune"):
+            return "FAIL", "the move did not connect"
+        if case["setup"].get("secondary") == "hit" and move.secondary and not effect_landed(move, result):
+            return "FAIL", "the forced secondary effect did not land"
+        if case["setup"].get("secondary") == "miss" and move.secondary and effect_landed(move, result):
+            return "FAIL", "the secondary effect landed although its roll was forced to fail"
+        expected = _expected_damage(case, oracle)
+        if expected is None:
+            return ("PASS" if damage > 0 else "FAIL"), f"dealt {damage} (no oracle for this move)"
+        return ("PASS" if damage == expected else "FAIL"), f"dealt {damage}, oracle {expected}"
+
+    if check == "effect_applied":
+        if move.target_effects:
+            ok = effect_landed(move, result)
+            return ("PASS" if ok else "FAIL"), "effect landed" if ok else "the effect did not land"
+        ok = result.get("move_failures", 0) == 0
+        return ("PASS" if ok else "FAIL"), "the move ran" if ok else "the move failed"
+
+    if check == "immune":
+        ok = damage == 0 and not effect_landed(move, result)
+        return ("PASS" if ok else "FAIL"), f"dealt {damage}, effect {'landed' if effect_landed(move, result) else 'absent'}"
+
+    if check == "blocked":
+        ok = damage == 0 and not effect_landed(move, result)
+        return ("PASS" if ok else "FAIL"), f"dealt {damage} through Protect" if not ok else "blocked"
+
+    if check == "hits_substitute":
+        cost = result["target_max_hp"] // 4
+        ok = result["target_hp_after"] == result["target_max_hp"] - cost and not effect_landed(move, result)
+        return ("PASS" if ok else "FAIL"), (f"target HP {result['target_hp_after']}/{result['target_max_hp']} "
+                                           f"(only the {cost} HP Substitute cost expected)")
+
+    if check == "misses":
+        ok = damage == 0 and (result.get("missed") or result.get("unreachable")) and not effect_landed(move, result)
+        return ("PASS" if ok else "FAIL"), "missed" if ok else f"connected (dealt {damage})"
+
+    if check == "survives_at_1":
+        ko = _would_ko(case, oracle)
+        if ko is False:
+            return "NOTE", "the hit would not knock out the target, so the survival rule is not exercised"
+        ok = result["target_hp_after"] == 1
+        return ("PASS" if ok else "FAIL"), f"target HP {result['target_hp_after']}, expected 1"
+
+    if check == "no_critical":
+        ok = not result.get("critical")
+        return ("PASS" if ok else "FAIL"), "no critical hit" if ok else "a critical hit happened"
+
+    if check in {"secondary_blocked", "status_blocked"}:
+        ok = not effect_landed(move, result)
+        return ("PASS" if ok else "FAIL"), "blocked" if ok else "the effect landed"
+
+    if check == "stat_drop_blocked":
+        lowered = [k for k, v in result.get("target_stages", {}).items() if v < 0]
+        return ("PASS" if not lowered else "FAIL"), f"lowered stats: {lowered or 'none'}"
+
+    if check == "pp_cost_2":
+        return ("PASS" if result.get("pp_spent") == 2 else "FAIL"), f"spent {result.get('pp_spent')} PP"
+
+    if check == "attacker_affected":
+        ability = case["defender"]["ability"]
+        if ability == "Ability.CursedBody":
+            ok = "Condition.Disable" in result.get("player_volatiles", [])
+            return ("PASS" if ok else "FAIL"), "attacker's move disabled" if ok else "no Disable on the attacker"
+        status = result.get("player_status", "")
+        ok = status in CONTACT_STATUS.get(ability, set())
+        return ("PASS" if ok else "FAIL"), f"attacker status '{status or 'none'}'"
+
+    if check == "move_fails":
+        ok = result.get("move_failures", 0) > 0 and damage == 0
+        return ("PASS" if ok else "FAIL"), "the move failed" if ok else f"the move ran (dealt {damage})"
+
+    if check == "attacker_loses_hp":
+        ok = result["player_hp_after"] < result["player_hp_before"]
+        return ("PASS" if ok else "FAIL"), f"attacker HP {result['player_hp_before']} -> {result['player_hp_after']}"
+
+    if check == "no_recoil":
+        ok = result["player_hp_after"] == result["player_hp_before"]
+        return ("PASS" if ok else "FAIL"), f"attacker HP {result['player_hp_before']} -> {result['player_hp_after']}"
+
+    return "NOTE", f"no judge for check '{check}'"
+
+
+def verdict(case: dict, result: dict | None, move: MoveFacts, oracle: dict) -> tuple[str, str]:
+    if result is None:
+        return "FAULT", "the engine did not report this case (rebuild or re-import data?)"
+    if result.get("problems"):
+        return "FAULT", "; ".join(result["problems"])
+    entry = oracle.get(case["id"], {})
+    if "error" in entry:
+        return "FAULT", f"oracle error: {entry['error']}"
+    status, reason = judge(case, result, move, oracle)
+    if status == "FAIL" and not case["engine_rule"]:
+        return "GAP", reason
+    return status, reason
+
+
+def _short(side: dict) -> str:
+    return f"{side['species'].split('.')[1]}({side['ability'].split('.')[1]})"
+
+
+def build_report(plan_doc: dict, oracle: dict, engine: dict, catalog) -> tuple[str, Counter]:
+    results = {r["id"]: r for r in engine.get("cases", [])}
+    totals: Counter = Counter()
+    lines = ["# Move sweep report", ""]
+    gaps_by_subject: dict[str, set] = defaultdict(set)
+    for plan in plan_doc["plans"]:
+        move = move_facts(catalog.moves[plan["move"]])
+        rows, counts = [], Counter()
+        for case in plan["cases"]:
+            status, reason = verdict(case, results.get(case["id"]), move, oracle)
+            counts[status] += 1
+            if status == "GAP":
+                gaps_by_subject[case["class"].split("+")[0]].add(plan["move"])
+            if status != "PASS":
+                rows.append(f"| {status} | `{case['class']}` ({case['roll']}) | {case['check']} | "
+                            f"{_short(case['attacker'])} -> {_short(case['defender'])} | {reason} |")
+        totals.update(counts)
+        summary = ", ".join(f"{counts[k]} {k}" for k in ("PASS", "FAIL", "FAULT", "GAP", "NOTE") if counts[k])
+        lines += [f"## {plan['move']}: {summary}", ""]
+        if rows:
+            lines += ["| Verdict | Class | Check | Attacker -> Defender | Detail |", "| --- | --- | --- | --- | --- |",
+                      *rows, ""]
+        for item in plan["skipped"]:
+            lines.append(f"- Skipped `{item['class']}`: {item['reason']}")
+        lines.append("")
+    if gaps_by_subject:
+        lines += ["## Engine rules missing (GAP)", ""]
+        lines += [f"- `{subject}`: {len(moves)} move(s)" for subject, moves in sorted(gaps_by_subject.items())]
+        lines.append("")
+    unclassified = plan_doc["plans"][0]["unclassified"] if plan_doc["plans"] else []
+    if unclassified:
+        lines += ["## Unclassified catalog content", "",
+                  "Give each a rule in `move_sweep_rules.py` or mark it neutral:", "",
+                  *[f"- `{item}`" for item in unclassified], ""]
+    return "\n".join(lines), totals
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    args = parser.parse_args(argv)
+    plan_doc = json.loads((args.out / "plan.json").read_text(encoding="utf-8"))
+    oracle_path = args.out / "oracle.json"
+    oracle = json.loads(oracle_path.read_text(encoding="utf-8"))["results"] if oracle_path.exists() else {}
+    engine = json.loads((args.out / "engine.json").read_text(encoding="utf-8"))
+    report, totals = build_report(plan_doc, oracle, engine, load_catalog())
+    (args.out / "report.md").write_text(report, encoding="utf-8")
+    moves = len(plan_doc["plans"])
+    print(f"Move sweep: {moves} move(s), " + ", ".join(f"{totals[k]} {k}" for k in
+          ("PASS", "FAIL", "FAULT", "GAP", "NOTE") if totals[k]) + f" -> {args.out / 'report.md'}")
+    return 1 if totals["FAIL"] or totals["FAULT"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -228,7 +228,8 @@ public:
 		EPokemonType MoveType,
 		bool bAttackerGrounded,
 		int32& OutModifierQ12);
-	[[nodiscard]] static bool TryGetTerrainFinalDamageModifierQ12(
+	/** Base-power modifier from the defender's side of terrain: Grassy halves flagged moves, Misty halves Dragon. */
+	[[nodiscard]] static bool TryGetTerrainTargetPowerModifierQ12(
 		const FConditionId& TerrainId,
 		EPokemonType MoveType,
 		bool bDefenderGrounded,

@@ -35,6 +35,8 @@ namespace BattleMoveBehaviorScenarioPrivate
 		int32 Level = 50;
 		int32 Speed = 100;
 		int32 CurrentHP = INDEX_NONE;
+		/** Held item the battler starts with, or none. */
+		const TCHAR* HeldItem = nullptr;
 	};
 
 	/** Forced dice: accuracy, critical, damage roll, secondary chance, multi-hit count. */
@@ -52,6 +54,8 @@ namespace BattleMoveBehaviorScenarioPrivate
 		TArray<uint32> AccuracyDraws;
 		/** Rampage length: 0 -> 2 turns in all, Maximum -> 3. */
 		uint32 Rampage = 0;
+		/** Draws for other rule purposes by name (for example contact abilities); unnamed ones draw their minimum. */
+		TArray<TPair<const TCHAR*, uint32>> OtherDraws;
 	};
 
 	/** Observable outcome of the player's move in its turn. */
@@ -62,6 +66,8 @@ namespace BattleMoveBehaviorScenarioPrivate
 		int32 DamageEvents = 0;
 		bool bImmune = false;
 		bool bMissed = false;
+		/** The player's move could not reach the target (semi-invulnerable). */
+		bool bUnreachable = false;
 		bool bTargetFlinched = false;
 		bool bTargetUsedMove = false;
 		bool bPlayerMovedFirst = false;
@@ -84,6 +90,14 @@ namespace BattleMoveBehaviorScenarioPrivate
 		/** Target HP after the last turn's actions, before any end-of-turn effects. */
 		int32 TargetHPBeforeEndTurn = 0;
 		int32 TargetMaxHP = 0;
+		int32 PlayerMaxHP = 0;
+		/** HP the player's move removed from the target or its Substitute (each Damage event's size). */
+		int32 TargetDamageDealt = 0;
+		/** Volatile conditions the target holds after the run. */
+		TArray<FConditionId> TargetVolatiles;
+		/** Whether each battler still holds a usable item after the run. */
+		bool bTargetHoldsItem = false;
+		bool bPlayerHoldsItem = false;
 		bool bTargetPartiallyTrapped = false;
 		FConditionId PlayerMajorStatus;
 		/** Secondary-chance draws the run made. */
@@ -140,6 +154,10 @@ namespace BattleMoveBehaviorScenarioPrivate
 		bool bOpponentReserve = false;
 		/** Stat stages the opponent starts with. */
 		TArray<FStartStage> OpponentStartStages;
+		/** Stat stages the player starts with. */
+		TArray<FStartStage> PlayerStartStages;
+		/** When above 0, the player starts at MaxHP / PlayerHPDivisor. */
+		int32 PlayerHPDivisor = 0;
 		/**
 		 * After the outcome is read, resolve the end of turn and lock the next turn's
 		 * choices to read whether the target may switch (trapping moves).
@@ -189,6 +207,7 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 	struct FTargetOutcome
 	{
 		int32 HPLost = 0;
+		int32 MaxHP = 0;
 		int32 DamageEvents = 0;
 		bool bFlinched = false;
 		FConditionId MajorStatus;
@@ -207,6 +226,11 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		TArray<uint32> SecondaryDraws = {0};
 		/** Turns played with the same moves; a two-turn move releases on turn 2. */
 		int32 Turns = 1;
+		/** The spread user and every other battler (ally and both opponents). */
+		FSide User = {TEXT("Species.Charizard"), TEXT("Ability.Blaze"), 50, 200};
+		FSide Others = {TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), 50, 50};
+		/** Damage roll draw: 0 is the 100% roll, 15 the 85% roll. */
+		uint32 DamageRoll = Maximum;
 	};
 
 	struct FSpreadOutcome

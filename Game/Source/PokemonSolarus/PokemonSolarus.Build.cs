@@ -21,6 +21,7 @@ public class PokemonSolarus : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
 			"EnhancedInput",
+			"Json",
 			"Paper2D",
 			"Slate",
 			"SlateCore"

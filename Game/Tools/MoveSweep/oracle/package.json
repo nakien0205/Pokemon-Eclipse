@@ -1,0 +1,9 @@
+{
+  "name": "pokemon-solarus-move-sweep-oracle",
+  "private": true,
+  "description": "Damage oracle for the move interaction sweep (dev tool only; never shipped).",
+  "type": "module",
+  "dependencies": {
+    "@smogon/calc": "0.12.0"
+  }
+}

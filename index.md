@@ -136,6 +136,7 @@ Only read QA, gate, or epic records when the task depends on them.
 ## Codex and workflow
 
 - `Game/Tools/Validation/Invoke-Validation.ps1` — one-command build + headless Automation + `index.json` summary.
+- `Game/Tools/MoveSweep/` — move interaction sweep: plans one case per interaction class and predicts damage with `@smogon/calc` (see its README).
 - `.claude/` — Claude settings and hooks (`hooks/claude-hooks.ps1`).
 - `.codex/` — Codex config, hooks, MCP setup, and skills.
 - `AGENTS.md` — shared agent rules (Codex and Claude); detail in `workflow-guide.md`.

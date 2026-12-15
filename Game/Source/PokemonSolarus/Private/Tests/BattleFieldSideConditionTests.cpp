@@ -1786,7 +1786,7 @@ bool FBattleC07DTerrainGroundedRulesPriorityExpiryTest::RunTest(const FString& P
 			Modifier));
 	TestEqual(TEXT("Airborne attackers receive no terrain boost"), Modifier, 4096);
 	TestTrue(TEXT("Grassy Terrain Ground reduction resolves"),
-		FBattleFieldSideConditionRules::TryGetTerrainFinalDamageModifierQ12(
+		FBattleFieldSideConditionRules::TryGetTerrainTargetPowerModifierQ12(
 			FBattleFieldSideConditionRules::GetGrassyTerrainId(),
 			EPokemonType::Ground,
 			true,
@@ -1795,7 +1795,7 @@ bool FBattleC07DTerrainGroundedRulesPriorityExpiryTest::RunTest(const FString& P
 	TestEqual(TEXT("Affected Ground moves are halved against grounded defenders"),
 		Modifier, 2048);
 	TestTrue(TEXT("Misty Terrain Dragon reduction resolves"),
-		FBattleFieldSideConditionRules::TryGetTerrainFinalDamageModifierQ12(
+		FBattleFieldSideConditionRules::TryGetTerrainTargetPowerModifierQ12(
 			FBattleFieldSideConditionRules::GetMistyTerrainId(),
 			EPokemonType::Dragon,
 			true,
