@@ -199,16 +199,14 @@ namespace BattleEffectExecutorPrivate
 			return Outcome(EBattleEffectExecutionOutcome::Unreachable);
 		}
 		FBattleFlyReachabilityFacts Facts;
-		Facts.bTargetFlySemiInvulnerable = IsVolatileActiveForPhase(
-			Battler->BattlerId,
-			FBattleVolatileRules::GetFlySemiInvulnerableId(),
-			EBattleTriggerPhase::BeforeHit);
-		Facts.bMoveReachesFlyTarget = EnumHasAllFlags(
+		const FConditionId SemiInvulnerableState =
+			GetActiveSemiInvulnerableState(Battler->BattlerId);
+		Facts.bTargetFlySemiInvulnerable = SemiInvulnerableState.IsValid();
+		FBattleVolatileRules::GetSemiInvulnerableMoveReach(
+			SemiInvulnerableState,
 			Move.Flags,
-			EBattleMoveFlags::ReachesAirborneSemiInvulnerableTarget);
-		Facts.bMoveDoublesPowerAgainstFlyTarget = EnumHasAllFlags(
-			Move.Flags,
-			EBattleMoveFlags::DoublesPowerAgainstAirborneSemiInvulnerableTarget);
+			Facts.bMoveReachesFlyTarget,
+			Facts.bMoveDoublesPowerAgainstFlyTarget);
 		if (Facts.bTargetFlySemiInvulnerable
 			&& EnumHasAllFlags(
 				Move.Flags,
@@ -220,6 +218,14 @@ namespace BattleEffectExecutorPrivate
 				return Outcome(EBattleEffectExecutionOutcome::Failed);
 			}
 			Facts.bMoveReachesFlyTarget |= Qualifiers.bBypassSemiInvulnerability;
+		}
+		const FBattleBattlerState* MoveUser = FindBattler(Request.UserBattlerId);
+		if (Facts.bTargetFlySemiInvulnerable && MoveUser != nullptr
+			&& FBattleAbilityRules::ShouldNoGuardGuaranteeHit(
+				MoveUser->AbilityId, MoveUser->bAbilitySuppressed,
+				Battler->AbilityId, Battler->bAbilitySuppressed))
+		{
+			Facts.bMoveReachesFlyTarget = true;  // No Guard reaches a semi-invulnerable target.
 		}
 		FBattleFlyReachabilityResult Reachability;
 		if (!FBattleVolatileRules::TryResolveFlyReachability(Facts, Reachability))
@@ -307,6 +313,11 @@ namespace BattleEffectExecutorPrivate
 		bool& OutShouldSkip)
 	{
 		OutShouldSkip = false;
+		if (Effect.Target == EBattleEffectTarget::User && !IsSourceAbleToContinue())
+		{
+			OutShouldSkip = true;  // Aftermath already knocked the user out.
+			return true;
+		}
 		if (EnumHasAllFlags(Effect.Flags, EBattleMoveEffectFlags::OptionalIfPresent))
 		{
 			const FBattleActivePositionState* Position = State.FindActivePosition(Request.UserSlotId);
@@ -513,8 +524,18 @@ namespace BattleEffectExecutorPrivate
 		const bool bSecondary = Effect.ChanceDenominator == 100
 			&& Effect.ChanceNumerator >= 1
 			&& Effect.ChanceNumerator <= 100;
+		if (bBeforeChance && IsSecondaryRemovedBySheerForce(Effect))
+		{
+			OutSkip = true;  // Sheer Force: the secondary is never rolled.
+			return true;
+		}
 		if (!bBeforeChance && bSecondary
 			&& !TryPreventStatusAbilityEffect(Effect, Target, false, OutSkip))
+		{
+			return false;
+		}
+		if (!OutSkip && !bBeforeChance && bSecondary
+			&& !TryPreventStatDropByAbility(Effect, Target, false, OutSkip))
 		{
 			return false;
 		}
@@ -609,6 +630,26 @@ namespace BattleEffectExecutorPrivate
 			}
 			if (Effect.Kind == EBattleMoveEffectKind::Recoil
 				&& Target.GetBattler().BattlerId == Request.UserBattlerId
+				&& FBattleAbilityRules::ShouldMagicGuardPreventRecoil(
+					Battler->AbilityId,
+					Request.Move->Id == FBattleBuiltInMoveDefinitions::GetStruggleMoveId(),
+					Battler->bAbilitySuppressed))
+			{
+				FBattleAbilityItemEffectRequest AbilityRequest;
+				if (!TryGetAbilityEffectRequest(*Battler,
+						EBattleTriggerPhase::AfterDamage,
+						EBattleAbilityItemHookPoint::AfterDamage,
+						AbilityRequest)
+					|| !TryRecordAbilityActivation(
+						AbilityRequest, EBattleAbilityItemActivationOutcome::Applied, *Battler))
+				{
+					SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
+					return Outcome(EBattleEffectExecutionOutcome::Failed);
+				}
+				return Outcome(EBattleEffectExecutionOutcome::Prevented);
+			}
+			if (Effect.Kind == EBattleMoveEffectKind::Recoil
+				&& Target.GetBattler().BattlerId == Request.UserBattlerId
 				&& FBattleAbilityRules::GetKind(Battler->AbilityId)
 					== EBattleAbilityKind::RockHead)
 			{
@@ -648,13 +689,10 @@ namespace BattleEffectExecutorPrivate
 			}
 			const bool bEffectFromOpponent = Target.GetBattler().ActiveSlotId.GetSide()
 				!= Request.UserSlotId.GetSide();
-			const bool bBypassesSubstitute = EnumHasAllFlags(
-				Request.Move->Flags,
-				EBattleMoveFlags::BypassesSubstitute)
-				|| EnumHasAllFlags(
-					Effect.Flags,
-					EBattleMoveEffectFlags::BypassesSubstitute);
-			if (FBattleVolatileRules::ShouldSubstituteBlockEffect(
+			const bool bBypassesSubstitute = MoveBypassesSubstitute(*Request.Move, &Effect);
+			// A Substitute stops Transform even from an Infiltrator, so its own rule decides.
+			if (Effect.Kind != EBattleMoveEffectKind::Transform
+				&& FBattleVolatileRules::ShouldSubstituteBlockEffect(
 					HasVolatile(*Battler, FBattleVolatileRules::GetSubstituteId())
 						|| SubstituteProtectedTargets.Contains(Battler->BattlerId),
 					bEffectFromOpponent,
@@ -689,8 +727,7 @@ namespace BattleEffectExecutorPrivate
 					if (!TryEvaluateMajorStatusEligibility(
 							Effect.ConditionId, Target,
 							Request.UserSlotId.GetSide(),
-							EnumHasAllFlags(Request.Move->Flags,
-								EBattleMoveFlags::BypassesSideProtection),
+							MoveInfiltrates(*Request.Move),
 							ShouldIgnoreLevitateForCurrentMove(*Battler),
 							StatusOutcome))
 					{
@@ -750,12 +787,26 @@ namespace BattleEffectExecutorPrivate
 				if (FBattleFieldSideConditionRules::ShouldMistPreventStatDrop(
 						bMistTriggerActive,
 						bAppliedByOpponent,
-						EnumHasAllFlags(
-							Request.Move->Flags,
-							EBattleMoveFlags::BypassesSideProtection),
+						MoveInfiltrates(*Request.Move),
 						Effect.MagnitudeNumerator))
 				{
 					return Outcome(EBattleEffectExecutionOutcome::Prevented);
+				}
+				if (Effect.ChanceNumerator == 1 && Effect.ChanceDenominator == 1)
+				{
+					bool bAbilityPrevented = false;
+					if (!TryPreventStatDropByAbility(Effect, Target, true, bAbilityPrevented))
+					{
+						SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
+						return Outcome(EBattleEffectExecutionOutcome::Failed);
+					}
+					if (bAbilityPrevented)
+					{
+						FBattleEffectHookResult Result = Outcome(
+							EBattleEffectExecutionOutcome::Prevented);
+						Result.RuleId = Battler->AbilityId.GetDefinitionId();
+						return Result;
+					}
 				}
 				int32 Stage = 0;
 				if (!Battler->Stages.TryGetStage(Effect.Stat, Stage))
@@ -881,6 +932,8 @@ namespace BattleEffectExecutorPrivate
 				Facts.ExistingLayers = Existing != nullptr ? Existing->LayerCount : 0;
 				Facts.bSnowActive = GetWeatherId()
 					== FBattleFieldSideConditionRules::GetSnowId();
+				Facts.bHailActive = GetWeatherId()
+					== FBattleFieldSideConditionRules::GetHailId();
 				Facts.bDurationExtensionActive = Effect.DurationTurns == 8;
 				FBattleFieldSideApplicationResult Application;
 				if (!FBattleFieldSideConditionRules::TryEvaluateApplication(Facts, Application))
@@ -957,6 +1010,8 @@ namespace BattleEffectExecutorPrivate
 					|| (Family == EBattleConditionKind::Room && HasRoom(Effect.ConditionId));
 				Facts.bSnowActive = GetWeatherId()
 					== FBattleFieldSideConditionRules::GetSnowId();
+				Facts.bHailActive = GetWeatherId()
+					== FBattleFieldSideConditionRules::GetHailId();
 				Facts.bDurationExtensionActive = Effect.DurationTurns == 8;
 				FBattleFieldSideApplicationResult Application;
 				if (!FBattleFieldSideConditionRules::TryEvaluateApplication(Facts, Application))
@@ -1028,6 +1083,8 @@ namespace BattleEffectExecutorPrivate
 			return ApplyTargetRedirectionRegistration(Target);
 		case EBattleMoveEffectKind::RegisterAllyActionPowerModifier:
 			return ApplyAllyActionPowerModifierRegistration(Effect, Target);
+		case EBattleMoveEffectKind::Transform:
+			return ApplyTransform(Target);
 		case EBattleMoveEffectKind::Charge:
 			return ApplyCharge(Effect, Target);
 		case EBattleMoveEffectKind::Recharge:
@@ -1041,7 +1098,9 @@ namespace BattleEffectExecutorPrivate
 			return ApplySimpleSpecialVolatile(
 				Effect,
 				Target,
-				FBattleVolatileRules::GetFlySemiInvulnerableId());
+				FBattleVolatileRules::IsSemiInvulnerable(Effect.ConditionId)
+					? Effect.ConditionId
+					: FBattleVolatileRules::GetFlySemiInvulnerableId());
 		case EBattleMoveEffectKind::Switch:
 		case EBattleMoveEffectKind::ChangeItem:
 			return Outcome(EBattleEffectExecutionOutcome::Deferred);
@@ -1288,9 +1347,7 @@ namespace BattleEffectExecutorPrivate
 		{
 			return Outcome(EBattleEffectExecutionOutcome::Failed);
 		}
-		Facts.bBypassesSafeguard = EnumHasAllFlags(
-			Request.Move->Flags,
-			EBattleMoveFlags::BypassesSideProtection);
+		Facts.bBypassesSafeguard = MoveInfiltrates(*Request.Move);
 		Facts.bTargetAlreadyActed = HasActedThisTurn(Battler.BattlerId);
 		Facts.LastMoveId = Battler.LastMoveId;
 		Facts.LastMoveCurrentPP = GetCurrentPP(Battler, Battler.LastMoveId);
@@ -1384,7 +1441,9 @@ namespace BattleEffectExecutorPrivate
 		}
 		else if (Kind == EBattleVolatileKind::Disable)
 		{
-			RemainingTurns = FBattleVolatileRules::GetDisableDuration();
+			RemainingTurns = Battler.BattlerId == Request.UserBattlerId
+				? FBattleVolatileRules::GetDisableDurationDuringOwnMove()
+				: FBattleVolatileRules::GetDisableDuration();
 		}
 		else if (Kind == EBattleVolatileKind::Substitute)
 		{
@@ -1520,19 +1579,19 @@ namespace BattleEffectExecutorPrivate
 			return Outcome(EBattleEffectExecutionOutcome::Failed);
 		}
 
-		const FBattleMoveEffectDescriptor* FlyDescriptor = Request.Move->Effects.FindByPredicate(
+		const FBattleMoveEffectDescriptor* SemiInvulnerableDescriptor = Request.Move->Effects.FindByPredicate(
 			[](const FBattleMoveEffectDescriptor& Candidate)
 			{
 				return Candidate.Kind == EBattleMoveEffectKind::SemiInvulnerability;
 			});
-		if (FlyDescriptor != nullptr)
+		if (SemiInvulnerableDescriptor != nullptr)
 		{
-			const FBattleConditionDefinition* FlyDefinition = State.Catalog.FindCondition(
-				FlyDescriptor->ConditionId);
-			if (FlyDescriptor->ConditionId != FBattleVolatileRules::GetFlySemiInvulnerableId()
-				|| FlyDefinition == nullptr
-				|| FlyDefinition->Kind != EBattleConditionKind::Volatile
-				|| HasVolatile(*Battler, FlyDescriptor->ConditionId))
+			const FBattleConditionDefinition* SemiInvulnerableDefinition = State.Catalog.FindCondition(
+				SemiInvulnerableDescriptor->ConditionId);
+			if (!FBattleVolatileRules::IsSemiInvulnerable(SemiInvulnerableDescriptor->ConditionId)
+				|| SemiInvulnerableDefinition == nullptr
+				|| SemiInvulnerableDefinition->Kind != EBattleConditionKind::Volatile
+				|| HasVolatile(*Battler, SemiInvulnerableDescriptor->ConditionId))
 			{
 				return Outcome(EBattleEffectExecutionOutcome::Failed);
 			}
@@ -1576,11 +1635,11 @@ namespace BattleEffectExecutorPrivate
 				LockedTargets,
 				TOptional<int32>(),
 				1)
-			|| (FlyDescriptor != nullptr
+			|| (SemiInvulnerableDescriptor != nullptr
 				&& !TryRegisterVolatile(
 					*Battler,
-					FlyDescriptor->ConditionId,
-					FlyDescriptor->ConditionId.GetDefinitionId(),
+					SemiInvulnerableDescriptor->ConditionId,
+					SemiInvulnerableDescriptor->ConditionId.GetDefinitionId(),
 					Source,
 					TArray<FBattleTriggerSubject>(),
 					TOptional<int32>(),
@@ -1872,6 +1931,8 @@ namespace BattleEffectExecutorPrivate
 				|| (Family == EBattleConditionKind::Room && HasRoom(Effect.ConditionId));
 			Facts.bSnowActive = GetWeatherId()
 				== FBattleFieldSideConditionRules::GetSnowId();
+			Facts.bHailActive = GetWeatherId()
+				== FBattleFieldSideConditionRules::GetHailId();
 			Facts.bDurationExtensionActive = Effect.DurationTurns == 8;
 			FBattleFieldSideApplicationResult Application;
 			if (!FBattleFieldSideConditionRules::TryEvaluateApplication(Facts, Application))
@@ -2065,6 +2126,8 @@ namespace BattleEffectExecutorPrivate
 			Facts.ExistingLayers = Existing != nullptr ? Existing->LayerCount : 0;
 			Facts.bSnowActive = GetWeatherId()
 				== FBattleFieldSideConditionRules::GetSnowId();
+			Facts.bHailActive = GetWeatherId()
+				== FBattleFieldSideConditionRules::GetHailId();
 			Facts.bDurationExtensionActive = Effect.DurationTurns == 8;
 			FBattleFieldSideApplicationResult Application;
 			if (!FBattleFieldSideConditionRules::TryEvaluateApplication(Facts, Application))

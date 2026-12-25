@@ -93,7 +93,8 @@ existing slot asset; the original editor-only creation script remains for
 initial setup, not this redesign. Inspect the
 Project Settings toggle and the input assets; the closed Arrow/C/X/V Battle
 mapping is unchanged. Run the focused `PokemonSolarus.Battle.DebugNextBattle.`
-Automation filter and affected DataSource filters without starting PIE. Read
+Automation filter (with `-Rendered`, so the layout test runs) and affected
+DataSource filters without starting PIE. Read
 the exported `index.json` counters, not merely the process exit code.
 
 ## Owner PIE check

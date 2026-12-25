@@ -14,7 +14,7 @@ import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any, Mapping, Sequence
+from typing import Any, Collection, Mapping, Sequence
 
 
 SOURCE_FILES = MappingProxyType(
@@ -117,6 +117,18 @@ DIRECT_DAMAGE_EFFECT_FLAGS = frozenset({
     "FixedDamageAmount", "UserLevelDamage", "TargetCurrentHPFractionDamage", "OneHitKnockOut",
 })
 
+# Move power rules (EBattleMovePowerRule). These keep the authored power as their base.
+BASE_POWER_RULES = frozenset({
+    "DoubleIfTargetAtHalfHPOrLess", "DoubleIfTargetAsleep", "DoubleIfTargetHasMajorStatus",
+    "DoubleIfTargetPoisoned", "DoubleIfUserHasNoItem", "UserRaisedStages",
+    "DoubleIfTargetAlreadyActed", "DoubleIfTargetDamagedThisTurn", "DoubleIfDamagedByTargetThisTurn",
+    "DoubleIfLastMoveFailed", "DoubleIfPartyMemberFaintedLastTurn",
+})
+# These compute the whole power, so their rows author Power 0.
+WHOLE_POWER_RULES = frozenset({
+    "SlowerUser", "FasterUser", "TargetRemainingHP", "UserMissingHP", "TargetRaisedStages",
+})
+
 TYPES = (
     "Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting",
     "Poison", "Ground", "Flying", "Psychic", "Bug", "Rock", "Ghost",
@@ -142,7 +154,7 @@ EFFECT_KINDS = {
     "Damage", "ApplyCondition", "ModifyStatStage", "Heal", "Drain", "Recoil",
     "MultiHit", "SetFieldCondition", "SetSideCondition", "Switch", "ChangeItem",
     "Charge", "Recharge", "Protect", "SemiInvulnerability", "RemoveCondition",
-    "RegisterTargetRedirection", "RegisterAllyActionPowerModifier",
+    "RegisterTargetRedirection", "RegisterAllyActionPowerModifier", "Transform",
 }
 EFFECT_TARGETS = {"User", "ResolvedTarget", "AllResolvedTargets", "UserSide", "TargetSide", "BothSides", "Field"}
 MOVE_FLAGS = {
@@ -154,9 +166,11 @@ MOVE_FLAGS = {
     "Powder", "PoisonTypeUserBypassesSemiInvulnerabilityAndAccuracy",
     "SkipsChargeInSun", "HalvesPowerInRainSandstormOrSnow",
     "RainAlwaysHitsSunAccuracyFifty", "MinimizedTargetHitAndDamage",
-    "HighCriticalRatio", "UserFaintsOnUse", "RampageLock",
+    "HighCriticalRatio", "UserFaintsOnUse", "RampageLock", "Sound", "Punch",
+    "AlwaysHitsInHail",
+    "HitsUndergroundTargetForDoublePower", "HitsUnderwaterTargetForDoublePower",
 }
-EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent"} | DIRECT_DAMAGE_EFFECT_FLAGS
+EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent", "SharesPreviousChance"} | DIRECT_DAMAGE_EFFECT_FLAGS
 HELD_OPERATIONS = {"None", "RemoveCurrent", "ExchangeCurrent", "TransferCurrent", "RestoreLastConsumed"}
 ITEM_KINDS = {"Held", "Battle", "Capture"}
 CONDITION_KINDS = {"MajorStatus", "Volatile", "Weather", "Terrain", "Hazard", "Screen", "Room", "SideCondition"}
@@ -182,6 +196,8 @@ ROW_FIELDS = {
     "move_learnsets": {"Name", "SpeciesFormId", "RulesetId", "LevelUpMoves", "EvolutionMoves"},
     "single_battle_move_exclusions": {"Name", "Reason"},
 }
+# Fields a source row may leave out, with the value the imported DataTable row then holds.
+OPTIONAL_ROW_FIELDS = MappingProxyType({"moves": MappingProxyType({"PowerRule": "None"})})
 EFFECT_FIELDS = {"Order", "Kind", "Target", "ConditionId", "ItemId", "HeldItemOperation", "Stat", "ChanceNumerator", "ChanceDenominator", "MagnitudeNumerator", "MagnitudeDenominator", "MinimumCount", "MaximumCount", "DurationTurns", "LayerCount", "Flags"}
 ID_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$")
 
@@ -224,16 +240,16 @@ def _is_int(value: object) -> bool:
     return type(value) is int
 
 
-def _check_fields(items: list[Diagnostic], family: str, row_name: object, value: object, expected: set[str], field: str = "row") -> bool:
+def _check_fields(items: list[Diagnostic], family: str, row_name: object, value: object, expected: set[str], field: str = "row", optional: Collection[str] = ()) -> bool:
     if not isinstance(value, dict):
         _diag(items, family, row_name, field, "field.type", "Expected an object.")
         return False
     prefix = "" if field == "row" else f"{field}."
     for missing in sorted(expected - set(value)):
         _diag(items, family, row_name, f"{prefix}{missing}", "field.missing", "Required field is missing.")
-    for extra in sorted(set(value) - expected):
+    for extra in sorted(set(value) - expected - set(optional)):
         _diag(items, family, row_name, f"{prefix}{extra}", "field.extra", "Unknown field is not allowed.")
-    return set(value) == expected
+    return set(value) - set(optional) == expected
 
 
 def _check_enum(items: list[Diagnostic], family: str, row: object, field: str, value: object, allowed: set[str] | Sequence[str]) -> bool:
@@ -340,7 +356,8 @@ def _validate_simple_families(items: list[Diagnostic], docs: Mapping[str, object
         indexes[family] = _index_names(items, family, rows)
         if family != "runtime_scenario":
             for index, row in enumerate(rows):
-                _check_fields(items, family, row.get("Name", index), row, ROW_FIELDS[family])
+                _check_fields(items, family, row.get("Name", index), row, ROW_FIELDS[family],
+                              optional=OPTIONAL_ROW_FIELDS.get(family, ()))
     return indexes
 
 
@@ -520,6 +537,17 @@ def _validate_move_rule_flags(
         or "UsesPerHitAccuracy" in flags
     ):
         _diag(items, "moves", name, "Flags", "effect.incompatible", "The weather accuracy rule requires an ordinary 70-accuracy battler-targeting damaging move.")
+    if "AlwaysHitsInHail" in flags and (
+        not damaging
+        or target_class not in BATTLER_TARGET_CLASSES
+        or move.get("bAlwaysHits") is not False
+        or "UsesPerHitAccuracy" in flags
+    ):
+        _diag(items, "moves", name, "Flags", "effect.incompatible", "AlwaysHitsInHail requires an accuracy-checked battler-targeting damaging move.")
+    if flags & {
+        "HitsUndergroundTargetForDoublePower", "HitsUnderwaterTargetForDoublePower",
+    } and (not damaging or target_class not in BATTLER_TARGET_CLASSES):
+        _diag(items, "moves", name, "Flags", "effect.incompatible", "Double power against an underground or underwater target requires a battler-targeting damaging move.")
 
 
 def _validate_held_item_operations(
@@ -632,7 +660,7 @@ def _validate_effect(items: list[Diagnostic], move: dict[str, Any], effect: obje
         "Drain": "User", "Recoil": "User", "Charge": "User", "Recharge": "User",
         "Protect": "User", "SemiInvulnerability": "User",
         "RegisterTargetRedirection": "User", "RegisterAllyActionPowerModifier": "ResolvedTarget",
-        "SetFieldCondition": "Field",
+        "SetFieldCondition": "Field", "Transform": "ResolvedTarget",
     }
     if kind in required_targets and target_valid and target != required_targets[kind]:
         _diag(items, "moves", name, f"{field}.Target", "target.incompatible", f"{kind} requires target {required_targets[kind]}.")
@@ -722,6 +750,34 @@ def _direct_damage_shape_is_valid(move: Mapping[str, Any], move_flags: set[str])
     )
 
 
+def _shared_chance_shape_is_valid(effects: Sequence[object]) -> bool:
+    """Mirror BattleMoveSharedChance::IsMoveDefinitionValid for authored source rows."""
+    def has_flag(effect: object, flag: str) -> bool:
+        flags = effect.get("Flags") if isinstance(effect, dict) else None
+        return isinstance(flags, list) and flag in flags
+
+    def is_self_stat_secondary(effect: object) -> bool:
+        return (
+            isinstance(effect, dict)
+            and effect.get("Kind") == "ModifyStatStage"
+            and effect.get("Target") == "User"
+            and effect.get("ChanceDenominator") == 100
+            and not has_flag(effect, "PerHit")
+        )
+
+    for index, effect in enumerate(effects):
+        if not has_flag(effect, "SharesPreviousChance"):
+            continue
+        previous = effects[index - 1] if index else None
+        if (
+            not is_self_stat_secondary(effect)
+            or not is_self_stat_secondary(previous)
+            or previous.get("ChanceNumerator") != effect.get("ChanceNumerator")
+        ):
+            return False
+    return True
+
+
 def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditions: Mapping[str, dict[str, Any]], item_ids: set[str]) -> None:
     for index, move in enumerate(rows):
         name = move.get("Name", index)
@@ -736,13 +792,21 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
         base_pp_valid = _check_int(items, "moves", name, "BasePP", move.get("BasePP"), 0, 64)
         _check_int(items, "moves", name, "Priority", move.get("Priority"), -7, 5)
         direct_damage = _direct_damage_flags(move)
+        power_rule = move.get("PowerRule", "None")
+        if not _check_enum(items, "moves", name, "PowerRule", power_rule,
+                           BASE_POWER_RULES | WHOLE_POWER_RULES | {"None"}):
+            power_rule = "None"
+        if power_rule != "None" and (move.get("Category") not in {"Physical", "Special"} or direct_damage):
+            _diag(items, "moves", name, "PowerRule", "effect.incompatible",
+                  "A power rule needs a damaging move that uses the damage formula.")
         if category_valid and power_valid and (
             (move.get("Category") == "Status" and move.get("Power") != 0)
             or (move.get("Category") in {"Physical", "Special"}
-                and (move["Power"] != 0 if direct_damage else move["Power"] < 1))
+                and (move["Power"] != 0 if direct_damage or power_rule in WHOLE_POWER_RULES
+                     else move["Power"] < 1))
         ):
             _diag(items, "moves", name, "Power", "range.invalid",
-                  "Status and direct-damage power must be zero; other damaging power must be positive.")
+                  "Status, direct-damage, and whole-power-rule moves use zero; other damaging power must be positive.")
         if not _direct_damage_shape_is_valid(move, flags):
             _diag(items, "moves", name, "Effects.DirectDamage", "effect.incompatible",
                   "Direct damage needs one flag on the Damage descriptor, a matching magnitude, no MultiHit, and no fixed critical rule.")
@@ -772,6 +836,12 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
         ):
             _diag(items, "moves", name, "Flags", "effect.incompatible",
                   "RampageLock needs a damaging move without UserFaintsOnUse and Condition.Rampage.")
+        if "Sound" in flags and "BypassesSubstitute" not in flags:
+            _diag(items, "moves", name, "Flags", "effect.incompatible",
+                  "Sound needs BypassesSubstitute.")
+        if "Punch" in flags and move.get("Category") not in {"Physical", "Special"}:
+            _diag(items, "moves", name, "Flags", "effect.incompatible",
+                  "Punch needs a damaging move.")
         if "TypelessDamage" in flags:
             _diag(items, "moves", name, "Flags", "effect.incompatible", "TypelessDamage is not approved for canonical content.")
         if "MinimizedTargetHitAndDamage" in flags and (
@@ -788,6 +858,9 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
             continue
         for effect_index, effect in enumerate(effects):
             _validate_effect(items, move, effect, effect_index, conditions, item_ids)
+        if not _shared_chance_shape_is_valid(effects):
+            _diag(items, "moves", name, "Effects.SharesPreviousChance", "effect.incompatible",
+                  "SharesPreviousChance must directly follow a self stat change with the same percentage chance.")
         _validate_move_rule_flags(items, move, flags)
         _validate_held_item_operations(items, move, effects)
         orders = [effect.get("Order") for effect in effects if isinstance(effect, dict)]
@@ -810,6 +883,14 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
                 )
             ):
                 _diag(items, "moves", name, f"Effects.{special}", "effect.incompatible", f"{special} move shape is not canonical.")
+        transforms = any(isinstance(effect, dict) and effect.get("Kind") == "Transform" for effect in effects)
+        if transforms and (
+            len(effects) != 1
+            or move.get("Category") != "Status"
+            or not _primary_chance(effects[0])
+            or move.get("TargetClass") not in {"SelectedOpponent", "SelectedOtherBattler"}
+        ):
+            _diag(items, "moves", name, "Effects.Transform", "effect.incompatible", "Transform must be the only effect of a status move that selects one other battler.")
         multi = [effect for effect in effects if isinstance(effect, dict) and effect.get("Kind") == "MultiHit"]
         charge = [effect for effect in effects if isinstance(effect, dict) and effect.get("Kind") == "Charge"]
         semi = [effect for effect in effects if isinstance(effect, dict) and effect.get("Kind") == "SemiInvulnerability"]

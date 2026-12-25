@@ -4,12 +4,18 @@
 #include "BattleEngineCommon.h"
 #include "BattleEngineEvents.h"
 #include "BattleEngineTriggerRuntime.h"
+#include "BattleEngineAbilityDownload.h"
+#include "BattleEngineAbilityScouting.h"
+#include "BattleEngineAbilityImposter.h"
+#include "BattleEngineAbilityTrace.h"
+#include "BattleEngineAbilitySwitchOut.h"
 #include "BattleEngineAbilityTrapping.h"
 #include "BattleEngineStatusAbilityUpdate.h"
 #include "BattleEngineStatDropAbilityReaction.h"
 #include "BattleEntryHazardPrevention.h"
 #include "BattleFaintOutcomeResolver.h"
 #include "BattleMoveRedirection.h"
+#include "BattleUnnerve.h"
 
 namespace BattleEngineSwitchPipelinePrivate
 {
@@ -84,6 +90,11 @@ namespace BattleEngineSwitchPipelinePrivate
 			return true;
 		}
 		const FItemId ItemId = Battler->HeldItem.CurrentItemId;
+		if (FBattleItemRules::IsBerry(ItemId)
+			&& BattleUnnerve::IsActiveAgainst(State.ActivePositions, State.Battlers, BattlerId))
+		{
+			return true;
+		}
 		if (ItemId == FBattleItemRules::GetSitrusBerryId())
 		{
 			FBattleItemRecoveryFacts Facts;
@@ -244,6 +255,41 @@ namespace BattleEngineSwitchPipelinePrivate
 		return true;
 	}
 
+	/** Eats Berries that an Unnerve holder no longer holds back; a no-op while nothing changed. */
+	template <typename TState>
+	bool TryRecheckBerriesAfterUnnerve(
+		TState& State,
+		const FResolutionId ResolutionId,
+		const EBattleActionKind ActionKind,
+		TArray<FBattleEvent>& Events)
+	{
+		if (State.Phase == EBattlePhase::Terminal
+			|| !BattleUnnerve::IsPresentInBattle(State.Battlers))
+		{
+			return true;
+		}
+		TArray<FBattlerId> BerryHolders;
+		for (const FBattleActivePositionState& Active : State.ActivePositions)
+		{
+			const FBattleBattlerState* Battler = State.FindBattler(Active.BattlerId);
+			if (Active.bAvailable && Battler != nullptr && Battler->CurrentHP > 0
+				&& !Battler->bFainted && IsHeldItemActive(*Battler)
+				&& FBattleItemRules::IsBerry(Battler->HeldItem.CurrentItemId))
+			{
+				BerryHolders.Add(Active.BattlerId);
+			}
+		}
+		for (const FBattlerId BattlerId : BerryHolders)
+		{
+			if (!TryResolveImmediateHeldItem(
+					State, BattlerId, ResolutionId, FActionId(), ActionKind, Events))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
 	template <typename TState>
 	bool TryRevealAirBalloonOnEntry(
 		TState& State,
@@ -298,8 +344,9 @@ namespace BattleEngineSwitchPipelinePrivate
 		return true;
 	}
 
+	/** Resolves the entry abilities of the given battlers in effective-speed order. */
 	template <typename TState>
-	bool TryResolveAbilityEntries(
+	bool TryResolveEntrantAbilities(
 		TState& State,
 		const TConstArrayView<FBattlerId> Entrants,
 		const FResolutionId ResolutionId,
@@ -384,12 +431,16 @@ namespace BattleEngineSwitchPipelinePrivate
 					Facts.bSubstituteActive = HasVolatile(
 						*Target,
 						FBattleVolatileRules::GetSubstituteId());
+					// Clear Body and Hyper Cutter also stop Intimidate (Mold Breaker does not apply).
 					Facts.bStatStageDropPrevented =
 						FBattleFieldSideConditionRules::ShouldMistPreventStatDrop(
 							bMistActive,
 							true,
 							false,
-							-1);
+							-1)
+						|| FBattleAbilityRules::ShouldPreventStatDropByAbility(
+							Target->AbilityId, Target->bAbilitySuppressed, false,
+							true, EBattleStat::Attack, -1);
 					if (!Target->Stages.TryGetStage(
 							EBattleStat::Attack,
 							Facts.CurrentAttackStage))
@@ -458,7 +509,7 @@ namespace BattleEngineSwitchPipelinePrivate
 						Mutation.Change.PreviousStage,
 						Mutation.Change.NewStage,
 						Mutation.Change.AppliedDelta));
-					if (!BattleEngineStatDropAbilityReaction::TryApplyCompetitiveAfterDrop(
+					if (!BattleEngineStatDropAbilityReaction::TryApplyAfterDrop(
 							State, Mutation.Target.BattlerId,
 							Mutation.Change.AppliedDelta,
 							OwnerActive->ActiveSlotId.GetSide(),
@@ -470,27 +521,27 @@ namespace BattleEngineSwitchPipelinePrivate
 				continue;
 			}
 
-			if (Kind == EBattleAbilityKind::Drizzle)
+			if (Kind == EBattleAbilityKind::Drizzle || Kind == EBattleAbilityKind::Drought)
 			{
 				const FConditionId ExistingWeather = State.Field.Weather.IsSet()
 					? State.Field.Weather.GetValue().ConditionId
 					: FConditionId();
-				FBattleDrizzleEntryResult Drizzle;
-				if (!FBattleAbilityRules::TryEvaluateDrizzleEntry(
+				FBattleWeatherEntryResult Entry;
+				if (!FBattleAbilityRules::TryEvaluateWeatherEntry(
 						Owner->AbilityId,
 						ExistingWeather,
 						Owner->bAbilitySuppressed,
-						Drizzle))
+						Entry))
 				{
 					return false;
 				}
-				if (Drizzle.Outcome != EBattleAbilityItemActivationOutcome::Applied)
+				if (Entry.Outcome != EBattleAbilityItemActivationOutcome::Applied)
 				{
 					TOptional<FBattleAbilityItemActivationFact> IgnoredFact;
 					if (!TryRecordAbilityActivation(
 							State,
 							Request,
-							Drizzle.Outcome,
+							Entry.Outcome,
 							IgnoredFact))
 					{
 						return false;
@@ -499,12 +550,12 @@ namespace BattleEngineSwitchPipelinePrivate
 				}
 
 				FBattleFieldSideApplicationFacts ApplicationFacts;
-				ApplicationFacts.RequestedConditionId = Drizzle.RainId;
+				ApplicationFacts.RequestedConditionId = Entry.WeatherId;
 				if (ExistingWeather.IsValid())
 				{
 					ApplicationFacts.ExistingExclusiveConditionId = ExistingWeather;
 				}
-				ApplicationFacts.bRequestedAlreadyActive = ExistingWeather == Drizzle.RainId;
+				ApplicationFacts.bRequestedAlreadyActive = ExistingWeather == Entry.WeatherId;
 				FBattleFieldSideApplicationResult Application;
 				if (!FBattleFieldSideConditionRules::TryEvaluateApplication(
 						ApplicationFacts,
@@ -531,11 +582,11 @@ namespace BattleEngineSwitchPipelinePrivate
 					return false;
 				}
 				FBattleFieldSideTriggerRegistrationFacts TriggerFacts;
-				TriggerFacts.ConditionId = Drizzle.RainId;
-				TriggerFacts.PayloadId = Drizzle.RainId.GetDefinitionId();
+				TriggerFacts.ConditionId = Entry.WeatherId;
+				TriggerFacts.PayloadId = Entry.WeatherId.GetDefinitionId();
 				TriggerFacts.Owner = FBattleTriggerSubject::CreateField();
 				TriggerFacts.Source = SourceSubject;
-				TriggerFacts.RemainingTurns = Drizzle.DurationTurns;
+				TriggerFacts.RemainingTurns = Entry.DurationTurns;
 				TriggerFacts.Layers = 1;
 				EBattleTriggerError TriggerError = EBattleTriggerError::None;
 				if (!FBattleFieldSideConditionRules::TryRegisterTriggers(
@@ -546,13 +597,13 @@ namespace BattleEngineSwitchPipelinePrivate
 					return false;
 				}
 				DrainTriggerOutputs(State);
-				FBattleConditionState Rain;
-				Rain.ConditionId = Drizzle.RainId;
-				Rain.RemainingTurns = Drizzle.DurationTurns;
-				Rain.LayerCount = 1;
-				Rain.CreationOrdinal = State.NextConditionCreationOrdinal++;
-				Rain.SourceBattlerId = Owner->BattlerId;
-				State.Field.Weather = Rain;
+				FBattleConditionState Weather;
+				Weather.ConditionId = Entry.WeatherId;
+				Weather.RemainingTurns = Entry.DurationTurns;
+				Weather.LayerCount = 1;
+				Weather.CreationOrdinal = State.NextConditionCreationOrdinal++;
+				Weather.SourceBattlerId = Owner->BattlerId;
+				State.Field.Weather = Weather;
 
 				TOptional<FBattleAbilityItemActivationFact> Fact;
 				if (!TryRecordAbilityActivation(
@@ -591,7 +642,72 @@ namespace BattleEngineSwitchPipelinePrivate
 				continue;
 			}
 
-			if (Kind == EBattleAbilityKind::MoldBreaker)
+			if (Kind == EBattleAbilityKind::Download)
+			{
+				if (!BattleEngineAbilityDownload::TryResolveEntry(
+						State, Request, *Owner, *OwnerActive,
+						ResolutionId, ActionKind, Events))
+				{
+					return false;
+				}
+				continue;
+			}
+
+			if (Kind == EBattleAbilityKind::Trace)
+			{
+				bool bCopied = false;
+				if (!BattleEngineAbilityTrace::TryResolveEntry(
+						State, Request, *Owner, *OwnerActive,
+						ResolutionId, ActionKind, Events, bCopied))
+				{
+					return false;
+				}
+				// The copied ability enters now; it is never Trace or Imposter, so this recurses once.
+				const FBattlerId CopyOwner[] = {Owner->BattlerId};
+				if (bCopied && !TryResolveEntrantAbilities(
+						State, CopyOwner, ResolutionId, ActionKind, Events))
+				{
+					return false;
+				}
+				continue;
+			}
+
+			if (Kind == EBattleAbilityKind::Imposter)
+			{
+				bool bAbilityChanged = false;
+				if (!BattleEngineAbilityImposter::TryResolveEntry(
+						State, Request, *Owner, *OwnerActive,
+						ResolutionId, ActionKind, Events, bAbilityChanged))
+				{
+					return false;
+				}
+				// The copied ability enters now. It may be Trace, which copies once more.
+				const FBattlerId FormOwner[] = {Owner->BattlerId};
+				if (bAbilityChanged && !TryResolveEntrantAbilities(
+						State, FormOwner, ResolutionId, ActionKind, Events))
+				{
+					return false;
+				}
+				continue;
+			}
+
+			if (Kind == EBattleAbilityKind::Frisk
+				|| Kind == EBattleAbilityKind::Forewarn
+				|| Kind == EBattleAbilityKind::Anticipation)
+			{
+				if (!BattleEngineAbilityScouting::TryResolveEntry(
+						State, Request, *Owner, *OwnerActive,
+						ResolutionId, ActionKind, Events))
+				{
+					return false;
+				}
+				continue;
+			}
+
+			if (Kind == EBattleAbilityKind::MoldBreaker
+				|| Kind == EBattleAbilityKind::CloudNine
+				|| Kind == EBattleAbilityKind::Pressure
+				|| Kind == EBattleAbilityKind::Unnerve)
 			{
 				TOptional<FBattleAbilityItemActivationFact> Fact;
 				const EBattleAbilityItemActivationOutcome Outcome = Owner->bAbilitySuppressed
@@ -614,6 +730,34 @@ namespace BattleEngineSwitchPipelinePrivate
 			}
 		}
 		return true;
+	}
+
+	/** Resolves everything the abilities on the field do when the given battlers enter. */
+	template <typename TState>
+	bool TryResolveAbilityEntries(
+		TState& State,
+		const TConstArrayView<FBattlerId> Entrants,
+		const FResolutionId ResolutionId,
+		const EBattleActionKind ActionKind,
+		TArray<FBattleEvent>& Events)
+	{
+		if (!TryResolveEntrantAbilities(State, Entrants, ResolutionId, ActionKind, Events))
+		{
+			return false;
+		}
+		// A Trace holder that found nothing to copy may copy an entrant. Each pass removes one Trace.
+		for (FBattlerId Holder = BattleEngineAbilityTrace::FindReadyHolder(State);
+			Holder.IsValid();
+			Holder = BattleEngineAbilityTrace::FindReadyHolder(State))
+		{
+			const FBattlerId Holders[] = {Holder};
+			if (!TryResolveEntrantAbilities(State, Holders, ResolutionId, ActionKind, Events)
+				|| State.FindBattler(Holder)->AbilityId == FBattleAbilityRules::GetTraceId())
+			{
+				return false;
+			}
+		}
+		return TryRecheckBerriesAfterUnnerve(State, ResolutionId, ActionKind, Events);
 	}
 
 	template <typename TState>
@@ -963,14 +1107,14 @@ namespace BattleEngineSwitchPipelinePrivate
 						Change.PreviousStage,
 						Change.NewStage,
 						Change.AppliedDelta));
-					TOptional<EBattleSide> CompetitiveSourceSide;
+					TOptional<EBattleSide> DropSourceSide;
 					if (HazardSourceTrainer != nullptr)
 					{
-						CompetitiveSourceSide = HazardSourceTrainer->Side;
+						DropSourceSide = HazardSourceTrainer->Side;
 					}
-					if (!BattleEngineStatDropAbilityReaction::TryApplyCompetitiveAfterDrop(
+					if (!BattleEngineStatDropAbilityReaction::TryApplyAfterDrop(
 							State, Incoming->BattlerId, Change.AppliedDelta,
-							CompetitiveSourceSide, ResolutionId, FActionId(),
+							DropSourceSide, ResolutionId, FActionId(),
 							EBattleActionKind::Switch, Events))
 					{
 						return false;
@@ -1087,7 +1231,7 @@ namespace BattleEngineSwitchPipelinePrivate
 					{
 						return false;
 					}
-					Incoming->bAbilitySuppressed = false;
+					Incoming->ResetFieldForm();
 					Incoming->EnteredActiveOnTurnId = FTurnId();
 					for (const FConditionId& VolatileId : PendingVolatiles)
 					{
@@ -1231,13 +1375,13 @@ namespace BattleEngineSwitchPipelinePrivate
 		}
 		if (Kind == EBattleSwitchKind::Voluntary && Battler != nullptr)
 		{
-			bool bArenaTrapped = false;
-			if (!BattleEngineAbilityTrapping::TryIsTrappedByArenaTrap(
-					State, *Battler, bArenaTrapped))
+			bool bAbilityTrapped = false;
+			if (!BattleEngineAbilityTrapping::TryIsTrappedByAbility(
+					State, *Battler, bAbilityTrapped))
 			{
 				return false;
 			}
-			if (bArenaTrapped)
+			if (bAbilityTrapped)
 			{
 				Spec.Blockers.bTrapped = true;
 				Spec.Blockers.TrappingRuleId =
@@ -1279,7 +1423,7 @@ namespace BattleEngineSwitchPipelinePrivate
 						true))
 				{
 					Spec.Blockers.bTrapped = true;
-					if (!bArenaTrapped)
+					if (!bAbilityTrapped)
 					{
 						Spec.Blockers.TrappingRuleId = Condition.ConditionId.GetDefinitionId();
 					}
@@ -1348,7 +1492,8 @@ namespace BattleEngineSwitchPipelinePrivate
 		{
 			return false;
 		}
-		if (!TryRunToxicSwitchOut(State, *Outgoing))
+		if (!BattleEngineAbilitySwitchOut::TryApply(State, *Outgoing)
+			|| !TryRunToxicSwitchOut(State, *Outgoing))
 		{
 			return false;
 		}
@@ -1383,7 +1528,7 @@ namespace BattleEngineSwitchPipelinePrivate
 		Outgoing->Stages = FBattleStatStages();
 		Outgoing->Volatiles.Reset();
 		Outgoing->LastMoveId = FMoveId();
-		Outgoing->bAbilitySuppressed = false;
+		Outgoing->ResetFieldForm();
 		Outgoing->HeldItem.ChoiceLockedMoveId = FMoveId();
 		Outgoing->EnteredActiveOnTurnId = FTurnId();
 		FBattleMoveRedirection::RemoveForOccupant(
@@ -1393,8 +1538,9 @@ namespace BattleEngineSwitchPipelinePrivate
 			State.AllyActionPowerModifierRegistrations,
 			{Active->ActiveSlotId, Outgoing->BattlerId});
 		Active->BattlerId = Incoming->BattlerId;
-		Incoming->bAbilitySuppressed = false;
+		Incoming->ResetFieldForm();
 		Incoming->EnteredActiveOnTurnId = State.TurnId;
+		Incoming->bLostHeldItemSinceEntry = false;
 		return TryRegisterAbilityTriggers(State, Incoming->BattlerId)
 			&& TryRegisterItemTriggers(State, Incoming->BattlerId);
 	}

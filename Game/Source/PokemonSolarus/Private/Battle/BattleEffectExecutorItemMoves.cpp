@@ -43,6 +43,8 @@ namespace BattleEffectExecutorPrivate
 		Battler.HeldItem.bRevealed = OutFact.PrimaryAfter.bRevealed;
 		Battler.HeldItem.bTemporarilyRemoved =
 			OutFact.PrimaryAfter.bTemporarilyRemoved;
+		Battler.bLostHeldItemSinceEntry |= Kind == EBattleHeldItemOperationKind::Consume
+			|| Kind == EBattleHeldItemOperationKind::Remove;
 		const bool bItemLost = !Battler.HeldItem.CurrentItemId.IsValid()
 			|| Battler.HeldItem.bConsumed
 			|| Battler.HeldItem.bTemporarilyRemoved;
@@ -215,6 +217,7 @@ namespace BattleEffectExecutorPrivate
 			Battler.HeldItem.bRevealed = false;
 			Battler.HeldItem.bTemporarilyRemoved = false;
 			Battler.HeldItem.ChoiceLockedMoveId = FMoveId();
+			Battler.bLostHeldItemSinceEntry = true;
 		};
 		auto ApplyHeldItemMirror = [](FBattleBattlerState& Battler,
 			const FBattleHeldItemInstanceState& Item)
@@ -357,6 +360,18 @@ namespace BattleEffectExecutorPrivate
 			return FailInternal();
 		}
 
+		bool bTargetKeepsItem = false;
+		if (bTargetHasItem && !TryIsItemKeptByStickyHold(*Target, bTargetKeepsItem))
+		{
+			return FailInternal();
+		}
+		// The failure result comes first: the activation event may move the deferred event.
+		auto ResolveKeptItem = [&](const EBattleEffectExecutionOutcome Outcome)
+		{
+			return ResolveGameplayFailure(Outcome)
+				&& (TryRecordStickyHoldActivation(*Target) || FailInternal());
+		};
+
 		TArray<FBattleEffectExecutionEvent> MutationEvents;
 		TArray<FBattlerId> ImmediateHolderIds;
 		switch (Intent.Operation)
@@ -367,6 +382,10 @@ namespace BattleEffectExecutorPrivate
 			{
 				return ResolveGameplayFailure(
 					EBattleEffectExecutionOutcome::Prevented);
+			}
+			if (bTargetKeepsItem)
+			{
+				return ResolveKeptItem(EBattleEffectExecutionOutcome::Prevented);
 			}
 			const FItemId ItemId = TargetItem.CurrentItemId;
 			if (!TryCleanupItemHooks(
@@ -410,6 +429,10 @@ namespace BattleEffectExecutorPrivate
 			{
 				return ResolveGameplayFailure(
 					EBattleEffectExecutionOutcome::Prevented);
+			}
+			if (bTargetKeepsItem)
+			{
+				return ResolveKeptItem(EBattleEffectExecutionOutcome::Prevented);
 			}
 			const FItemId ItemId = TargetItem.CurrentItemId;
 			if (!TryCleanupItemHooks(
@@ -463,6 +486,10 @@ namespace BattleEffectExecutorPrivate
 				|| (bTargetHasItem && !IsTakeable(TargetItem, TargetItemDefinition)))
 			{
 				return ResolveGameplayFailure(EBattleEffectExecutionOutcome::Failed);
+			}
+			if (bTargetKeepsItem)
+			{
+				return ResolveKeptItem(EBattleEffectExecutionOutcome::Failed);
 			}
 			if ((bUserHasItem
 					&& !TryCleanupItemHooks(

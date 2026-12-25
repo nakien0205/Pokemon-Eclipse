@@ -380,7 +380,7 @@ namespace BattleEngineCommonPrivate
 		const FBattleWildFleePolicyState* Exact = State.WildFleePolicies.FindByPredicate(
 			[&Battler, &IsSupportedPolicy](const FBattleWildFleePolicyState& Policy)
 			{
-				return Policy.SpeciesFormId == Battler.SpeciesFormId
+				return Policy.SpeciesFormId == Battler.GetOwnSpeciesFormId()
 					&& IsSupportedPolicy(Policy);
 			});
 		if (Exact != nullptr)
@@ -402,10 +402,10 @@ namespace BattleEngineCommonPrivate
 		const FBattleBattlerState* WildOpponent = FindLeftmostLivingWildOpponent(State);
 		const FBattleTrainerEncounterPolicy* TrainerPolicy =
 			FindTrainerEncounterPolicy(State, Trainer.TrainerId);
-		bool bArenaTrapped = false;
+		bool bAbilityTrapped = false;
 		if (FindActiveForBattler(State, Battler.BattlerId) == nullptr
-			|| !BattleEngineAbilityTrapping::TryIsTrappedByArenaTrap(
-				State, Battler, bArenaTrapped))
+			|| !BattleEngineAbilityTrapping::TryIsTrappedByAbility(
+				State, Battler, bAbilityTrapped))
 		{
 			return false;
 		}
@@ -413,7 +413,7 @@ namespace BattleEngineCommonPrivate
 			Battler.AbilityId, Battler.bAbilitySuppressed, true);
 		return TrainerPolicy != nullptr
 			&& TrainerPolicy->bMayRun
-			&& (!bArenaTrapped || bRunAway)
+			&& (!bAbilityTrapped || bRunAway)
 			&& IsLivingSelectableBattler(&Battler)
 			&& FindActiveForBattler(State, Battler.BattlerId) != nullptr
 			&& WildOpponent != nullptr
@@ -429,15 +429,15 @@ namespace BattleEngineCommonPrivate
 	{
 		const FBattleTrainerEncounterPolicy* TrainerPolicy =
 			FindTrainerEncounterPolicy(State, Trainer.TrainerId);
-		bool bArenaTrapped = false;
+		bool bAbilityTrapped = false;
 		if (FindActiveForBattler(State, Battler.BattlerId) == nullptr
-			|| !BattleEngineAbilityTrapping::TryIsTrappedByArenaTrap(
-				State, Battler, bArenaTrapped))
+			|| !BattleEngineAbilityTrapping::TryIsTrappedByAbility(
+				State, Battler, bAbilityTrapped))
 		{
 			return false;
 		}
 		return State.CompiledEncounterPolicies.IsWildFleeConfigured()
-			&& !bArenaTrapped
+			&& !bAbilityTrapped
 			&& TrainerPolicy != nullptr
 			&& TrainerPolicy->Side == EBattleSide::Opponent
 			&& TrainerPolicy->Role == EBattleTrainerRole::Opponent

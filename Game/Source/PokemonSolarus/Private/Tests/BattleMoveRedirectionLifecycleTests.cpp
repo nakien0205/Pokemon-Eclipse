@@ -653,8 +653,9 @@ namespace BattleMoveRedirectionLifecycleTestsPrivate
 			First.bRandomExact
 				&& Second.bRandomExact
 				&& First.ReplayBytes == Second.ReplayBytes);
-		bValid &= TestTrue(TEXT("Schema 6 remains the exact replay contract"),
-			First.ReplaySchema == 6 && Second.ReplaySchema == 6);
+		bValid &= TestTrue(TEXT("Both replays use the current schema"),
+			First.ReplaySchema == FBattleReplayRecord::CurrentSchemaVersion
+				&& Second.ReplaySchema == FBattleReplayRecord::CurrentSchemaVersion);
 
 		FRegistrationFormatEvidence Single;
 		FRegistrationFormatEvidence PartnerDouble;

@@ -20,6 +20,7 @@ struct FCase
 	int32 Accuracy;
 	int32 Priority;
 	bool bContact;
+	bool bPunch = false;
 };
 
 const FCase Cases[] = {
@@ -28,13 +29,13 @@ const FCase Cases[] = {
 	{TEXT("Move.FeintAttack"), EPokemonType::Dark, EBattleMoveCategory::Physical, 60, 20, true, 0, 0, true},
 	{TEXT("Move.MagicalLeaf"), EPokemonType::Grass, EBattleMoveCategory::Special, 60, 20, true, 0, 0, false},
 	{TEXT("Move.MagnetBomb"), EPokemonType::Steel, EBattleMoveCategory::Physical, 60, 20, true, 0, 0, false},
-	{TEXT("Move.ShadowPunch"), EPokemonType::Ghost, EBattleMoveCategory::Physical, 60, 20, true, 0, 0, true},
+	{TEXT("Move.ShadowPunch"), EPokemonType::Ghost, EBattleMoveCategory::Physical, 60, 20, true, 0, 0, true, true},
 	{TEXT("Move.ShockWave"), EPokemonType::Electric, EBattleMoveCategory::Special, 60, 20, true, 0, 0, false},
 	{TEXT("Move.AquaJet"), EPokemonType::Water, EBattleMoveCategory::Physical, 40, 20, false, 100, 1, true},
-	{TEXT("Move.BulletPunch"), EPokemonType::Steel, EBattleMoveCategory::Physical, 40, 30, false, 100, 1, true},
+	{TEXT("Move.BulletPunch"), EPokemonType::Steel, EBattleMoveCategory::Physical, 40, 30, false, 100, 1, true, true},
 	{TEXT("Move.ExtremeSpeed"), EPokemonType::Normal, EBattleMoveCategory::Physical, 80, 5, false, 100, 2, true},
 	{TEXT("Move.IceShard"), EPokemonType::Ice, EBattleMoveCategory::Physical, 40, 30, false, 100, 1, false},
-	{TEXT("Move.MachPunch"), EPokemonType::Fighting, EBattleMoveCategory::Physical, 40, 30, false, 100, 1, true},
+	{TEXT("Move.MachPunch"), EPokemonType::Fighting, EBattleMoveCategory::Physical, 40, 30, false, 100, 1, true, true},
 	{TEXT("Move.VacuumWave"), EPokemonType::Fighting, EBattleMoveCategory::Special, 40, 30, false, 100, 1, false},
 	{TEXT("Move.VitalThrow"), EPokemonType::Fighting, EBattleMoveCategory::Physical, 70, 10, true, 0, -1, true},
 };
@@ -145,9 +146,9 @@ int32 CountAccuracyDraws(const FBattleReplayRecord& Replay, FActionId ActionId)
 
 bool CheckDefinition(FAutomationTestBase& Test, const FBattleMoveDefinition& Move, const FCase& Case)
 {
-	const EBattleMoveFlags ExpectedFlags = Case.bContact
-		? EBattleMoveFlags::BlockedByProtect | EBattleMoveFlags::MakesContact
-		: EBattleMoveFlags::BlockedByProtect;
+	const EBattleMoveFlags ExpectedFlags = EBattleMoveFlags::BlockedByProtect
+		| (Case.bContact ? EBattleMoveFlags::MakesContact : EBattleMoveFlags::None)
+		| (Case.bPunch ? EBattleMoveFlags::Punch : EBattleMoveFlags::None);
 	bool bValid = Test.TestTrue(FString(Case.Id) + TEXT(" exact catalog facts"),
 		Move.Type == Case.Type && Move.Category == Case.Category
 		&& Move.Power == Case.Power && Move.BasePP == Case.PP

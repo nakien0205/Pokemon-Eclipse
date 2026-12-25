@@ -248,10 +248,11 @@ namespace BattleRuntimeDataSourceTests
 		Test.TestEqual(Prefix + TEXT(" secondary type"), Species->SecondaryType, SecondaryType);
 		TestBaseStats(Test, Prefix, Species->BaseStats, ExpectedStats);
 		Test.TestEqual(Prefix + TEXT(" catch rate"), Species->CatchRate, ExpectedCatchRate);
-		Test.TestEqual(Prefix + TEXT(" has one Ability choice"), Species->AbilityChoices.Num(), 1);
-		if (Species->AbilityChoices.Num() == 1)
+		// Hidden abilities are appended after the regular ones; check the first choice only.
+		Test.TestTrue(Prefix + TEXT(" has an Ability choice"), Species->AbilityChoices.Num() >= 1);
+		if (Species->AbilityChoices.Num() >= 1)
 		{
-			Test.TestEqual(Prefix + TEXT(" Ability choice"),
+			Test.TestEqual(Prefix + TEXT(" first Ability choice"),
 				Species->AbilityChoices[0], MakeDefinitionId<FAbilityId>(AbilityName));
 		}
 	}

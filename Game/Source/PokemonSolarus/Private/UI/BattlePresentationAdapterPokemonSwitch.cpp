@@ -123,11 +123,11 @@ bool FBattlePresentationAdapter::TryBuildPokemonSwitchProjection(
 		const FBattleObservedBattler& Battler = *OrderedParty[Index];
 		FText PokemonName;
 		if (!Battler.BattlerId.IsValid() || !Battler.PartySlotId.IsValid()
-			|| !Battler.SpeciesFormId.IsValid() || Battler.MaxHP <= 0
+			|| !Battler.OwnSpeciesFormId.IsValid() || Battler.MaxHP <= 0
 			|| Battler.CurrentHP < 0 || Battler.CurrentHP > Battler.MaxHP
 			|| Battler.bFainted != (Battler.CurrentHP == 0)
 			|| !DisplayNameResolver.TryResolveSpeciesName(
-				Battler.SpeciesFormId, PokemonName)
+				Battler.OwnSpeciesFormId, PokemonName)
 			|| PokemonName.IsEmptyOrWhitespace())
 		{
 			OutError = TEXT("A visible party battler has invalid switch presentation facts.");
@@ -135,7 +135,7 @@ bool FBattlePresentationAdapter::TryBuildPokemonSwitchProjection(
 		}
 		FBattlePokemonCardDisplayState& Card = Candidate.Cards[Index];
 		Card.bOccupied = true;
-		Card.PokemonSpriteId = Battler.SpeciesFormId.GetDefinitionId().GetName();
+		Card.PokemonSpriteId = Battler.OwnSpeciesFormId.GetDefinitionId().GetName();
 		Card.PokemonName = PokemonName;
 		Card.Level = Battler.Level;
 		Card.CurrentHP = Battler.CurrentHP;

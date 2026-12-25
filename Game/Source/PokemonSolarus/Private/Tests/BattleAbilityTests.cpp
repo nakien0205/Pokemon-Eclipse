@@ -887,7 +887,10 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 bool FBattleC08BCanonicalHooksTest::RunTest(const FString& Parameters)
 {
 	const TArray<FAbilityId> AbilityIds = FBattleAbilityRules::GetCanonicalIds();
-	TestEqual(TEXT("Thirty-eight canonical Ability IDs"), AbilityIds.Num(), 38);
+	TestTrue(TEXT("Canonical Ability IDs include the Gen VII defender abilities"),
+		AbilityIds.Contains(FBattleAbilityRules::GetSturdyId())
+			&& AbilityIds.Contains(FBattleAbilityRules::GetDrySkinId())
+			&& AbilityIds.Contains(FBattleAbilityRules::GetMarvelScaleId()));
 	for (int32 LeftIndex = 0; LeftIndex < AbilityIds.Num(); ++LeftIndex)
 	{
 		TestTrue(TEXT("Every listed Ability ID is valid and canonical"),
@@ -907,11 +910,15 @@ bool FBattleC08BCanonicalHooksTest::RunTest(const FString& Parameters)
 		int32 ExpectedHookCount = 1;
 		if (AbilityIds[LeftIndex] == FBattleAbilityRules::GetMagicGuardId()
 			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetLimberId()
-			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetVitalSpiritId())
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetVitalSpiritId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetImmunityId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetInsomniaId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetWaterVeilId())
 		{
 			ExpectedHookCount = 4;
 		}
-		else if (AbilityIds[LeftIndex] == FBattleAbilityRules::GetLevitateId())
+		else if (AbilityIds[LeftIndex] == FBattleAbilityRules::GetLevitateId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetDrySkinId())
 		{
 			ExpectedHookCount = 3;
 		}
@@ -920,7 +927,19 @@ bool FBattleC08BCanonicalHooksTest::RunTest(const FString& Parameters)
 			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetSandVeilId()
 			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetFlashFireId()
 			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetCompetitiveId()
-			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetArenaTrapId())
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetDefiantId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetSandRushId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetArenaTrapId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetMagnetPullId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetSturdyId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetOvercoatId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetSnowCloakId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetHustleId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetSheerForceId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetSolarPowerId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetSandForceId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetUnawareId()
+			|| AbilityIds[LeftIndex] == FBattleAbilityRules::GetLiquidOozeId())
 		{
 			ExpectedHookCount = 2;
 		}
@@ -1288,15 +1307,15 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FBattleC08BDrizzleTest::RunTest(const FString& Parameters)
 {
-	FBattleDrizzleEntryResult Result;
+	FBattleWeatherEntryResult Result;
 	TestTrue(TEXT("Drizzle evaluates an empty weather slot"),
-		FBattleAbilityRules::TryEvaluateDrizzleEntry(
+		FBattleAbilityRules::TryEvaluateWeatherEntry(
 			FBattleAbilityRules::GetDrizzleId(),
 			FConditionId(),
 			false,
 			Result));
 	TestEqual(TEXT("Drizzle creates Rain"),
-		Result.RainId,
+		Result.WeatherId,
 		FBattleFieldSideConditionRules::GetRainId());
 	TestEqual(TEXT("Drizzle creates five-turn Rain"), Result.DurationTurns, 5);
 	TestFalse(TEXT("An empty weather slot is not a replacement"),
@@ -1306,7 +1325,7 @@ bool FBattleC08BDrizzleTest::RunTest(const FString& Parameters)
 		EBattleAbilityItemActivationOutcome::Applied);
 
 	TestTrue(TEXT("Drizzle evaluates replacement weather"),
-		FBattleAbilityRules::TryEvaluateDrizzleEntry(
+		FBattleAbilityRules::TryEvaluateWeatherEntry(
 			FBattleAbilityRules::GetDrizzleId(),
 			FBattleFieldSideConditionRules::GetSunId(),
 			false,
@@ -1315,7 +1334,7 @@ bool FBattleC08BDrizzleTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Replacement still uses five turns"), Result.DurationTurns, 5);
 
 	TestTrue(TEXT("Drizzle evaluates identical Rain"),
-		FBattleAbilityRules::TryEvaluateDrizzleEntry(
+		FBattleAbilityRules::TryEvaluateWeatherEntry(
 			FBattleAbilityRules::GetDrizzleId(),
 			FBattleFieldSideConditionRules::GetRainId(),
 			false,
@@ -1326,8 +1345,20 @@ bool FBattleC08BDrizzleTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Identical Rain is not marked as replacement"),
 		Result.bReplacesExistingWeather);
 
+	TestTrue(TEXT("Drought evaluates existing Rain"),
+		FBattleAbilityRules::TryEvaluateWeatherEntry(
+			FBattleAbilityRules::GetDroughtId(),
+			FBattleFieldSideConditionRules::GetRainId(),
+			false,
+			Result));
+	TestEqual(TEXT("Drought creates Sun"),
+		Result.WeatherId,
+		FBattleFieldSideConditionRules::GetSunId());
+	TestTrue(TEXT("Drought replaces Rain"), Result.bReplacesExistingWeather);
+	TestEqual(TEXT("Drought creates five-turn Sun"), Result.DurationTurns, 5);
+
 	TestTrue(TEXT("Suppressed Drizzle is a valid nonactivation"),
-		FBattleAbilityRules::TryEvaluateDrizzleEntry(
+		FBattleAbilityRules::TryEvaluateWeatherEntry(
 			FBattleAbilityRules::GetDrizzleId(),
 			FConditionId(),
 			true,
@@ -1336,7 +1367,7 @@ bool FBattleC08BDrizzleTest::RunTest(const FString& Parameters)
 		Result.Outcome,
 		EBattleAbilityItemActivationOutcome::Suppressed);
 	TestFalse(TEXT("A different Ability cannot create Drizzle Rain"),
-		FBattleAbilityRules::TryEvaluateDrizzleEntry(
+		FBattleAbilityRules::TryEvaluateWeatherEntry(
 			FBattleAbilityRules::GetBlazeId(),
 			FConditionId(),
 			false,

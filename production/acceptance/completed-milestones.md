@@ -143,6 +143,42 @@ transient diagnostics and are deleted when the session ends.
   Battle suite with only its 20 earlier failures (552 of 572 pass); 319 moves,
   317 presentations, 43 conditions. Damp and fatigue text are deferred. This
   accepts Batch 18 only; Part 2 remains incomplete.
+- **2026-12-24 — National Dex 051–150 Part 2, Batch 19 (Hail, Dig, Dive):**
+  Hail with its own Gen VII weather (`Condition.Hail`), Blizzard's sure hit in Hail,
+  Dig and Dive with their semi-invulnerable states, and Surf were recorded as
+  complete at the owner's request, on automated checks only: 323 moves, 321
+  presentations, 46 conditions. Weather battle text and Icy Rock are not
+  implemented, and nothing was checked on screen. Part 2 remains incomplete.
+- **2026-12-24 — Gen VII Ability Batch 8:** Soundproof, Iron Fist, Trace, Ice Body,
+  Snow Cloak, and Overcoat's hail part were recorded as complete at the owner's
+  request, on automated checks only. By owner decision, Ice Body and Snow Cloak
+  also work in the Gen IX Snow. This ends the planned ability batches; Rivalry,
+  Cute Charm, and Oblivious's infatuation part wait for gender, and Imposter waits
+  for Transform. This entry covers Batch 8 only.
+- **2026-12-24 — Battle test baseline:** The 20 older failing Battle tests were
+  outdated and were corrected without engine changes. Results with both batches in:
+  Battle suite 633 of 633 (MoveBehavior 81 of 81), the 6 debug-menu tests with
+  `-Rendered`, and Python tooling 122 of 122 (SourceData 103, MoveSweep 19).
+- **2026-12-24 — National Dex 051–150 Part 2, Batch 20 (state-based power):**
+  Ancient Power, Silver Wind, and Ominous Wind (one roll raises all stats or none) and
+  twelve moves whose power depends on HP, Speed, status, held item, or raised stats
+  are complete on automated checks only and uncommitted; the owner has not reviewed
+  the result. 338 moves, 336 presentations. Battle suite 641 of 641 (MoveBehavior
+  87 of 87), Python tooling 127 of 127. Nothing was checked on screen. Part 2
+  remains incomplete.
+- **2026-12-24 — Gen VII Ability Batch 9 (Transform and Imposter):** The move Transform,
+  Ditto's Imposter, the public own-species fact with one battle message, and the removal
+  of a false immunity line for Static, Poison Point, and Effect Spore are complete by
+  automated checks, uncommitted, and not owner-accepted. 339 moves, 337 presentations,
+  115 abilities. Battle suite 656 of 656 (MoveBehavior 97 of 97), the debug-menu tests
+  with `-Rendered`, and Python tooling 127 of 127. Nothing was checked on screen. The owner
+  also decided that a mutual last knockout stays a Defeat.
+- **2026-12-24 — National Dex 051–150 Part 2, Batch 21 (turn-history power):** Payback,
+  Assurance, Revenge, Avalanche, Stomping Tantrum, and Retaliate are complete by automated
+  checks, uncommitted, and not owner-accepted. 345 moves, 343 presentations. Battle suite
+  665 of 665 (MoveBehavior 102 of 102), the debug-menu tests with `-Rendered`, Python tooling
+  128 of 128, and a move sweep without FAIL or FAULT. Nothing was checked on screen. Six
+  rule choices wait for the owner's review (handoff, "Batch 21 facts").
 
 ## StartTown exterior acceptance
 

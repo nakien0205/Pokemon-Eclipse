@@ -1,6 +1,6 @@
-# Handoff: Battle engine toward USUM — move batches
+# Handoff: Battle engine toward USUM — move and ability batches
 
-**Written:** 2026-11-17, updated 2026-12-11 (pin removal, Batches 12-18 on this branch). Read this, `active.md`,
+**Written:** 2026-11-17, updated 2026-12-24 (Ability Batches 1-9 and Move Batches 19-21 complete, uncommitted). Read this, `active.md`,
 and the memory notes, then continue from **Next**.
 
 ## Owner decisions (settled; do not reopen)
@@ -9,9 +9,14 @@ and the memory notes, then continue from **Next**.
   Z-Moves, Primal Reversion, and Ultra Burst.
 - Mechanics that already exist keep their Gen IX rules. Everything newly added
   follows Gen VII (USUM) rules.
-- Hail is wanted. My reading (not yet confirmed): add Gen VII Hail as its own
-  weather with chip damage and leave the existing Gen IX Snow untouched. Confirm
-  before implementing.
+- Hail is wanted: Gen VII Hail becomes its own weather with chip damage; the
+  existing Gen IX Snow stays untouched (confirmed 2026-12-16). Ice Body and Snow Cloak
+  work in both (2026-12-24).
+- Abilities (2026-12-16): every Gen VII ability of the 153 frozen species, hidden
+  ones included (appended to the species' `AbilityIds`, no schema change); a batch
+  also fixes the species rows of the abilities it implements. Gender is deferred
+  (Rivalry, Cute Charm stay NEUTRAL). Ability Batches 1-9 are complete.
+  A Gen VII rule that collides with an existing Gen IX one is the owner's call.
 - Mechanics are proven by automated scenario tests; ask the owner for PIE only
   when on-screen presentation changes. PIE itself stays the owner's.
 
@@ -30,15 +35,22 @@ and the memory notes, then continue from **Next**.
 | 17 | Focus Energy + `Condition.FocusEnergy` (critical stage +2 while held); first batch with engine work since 12 (profile `dex_part2_focus_energy`, imports conditions too) | Accepted (automated checks) |
 | 18a | Self-Destruct, Explosion + new `UserFaintsOnUse` move flag (user faints after the effect list, even on a miss, Protect, or immunity) (profile `dex_part2_self_ko`) | Owner-accepted (automated checks) |
 | 18b | Thrash, Petal Dance, Outrage + `RampageLock` flag + `Condition.Rampage` (2-3 locked turns, menu locked, final-turn confusion) (profile `dex_part2_rampage`, imports conditions) | Owner-accepted (PIE, 2026-12-15) |
+| 19a | Hail + `Condition.Hail` (Gen VII chip damage) + `AlwaysHitsInHail` flag on Blizzard (reuses import profile `dex_part2_focus_energy`) | Complete (automated checks, 2026-12-24) |
+| 19b | Dig, Dive, Surf + `Condition.DigSemiInvulnerable`, `Condition.DiveSemiInvulnerable`; double power for Earthquake (Dig), Surf and Whirlpool (Dive) (same import profile) | Complete (automated checks, 2026-12-24) |
+| 20a | Ancient Power, Silver Wind, Ominous Wind + `SharesPreviousChance` effect flag (one roll for all stats) (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-24) |
+| 20b | 12 moves with state-based power + optional `PowerRule` key and `BattleMovePower` rules (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-24) |
+| Ability 9 | Transform (new effect kind) + Imposter, public facts and one message, no false immunity text (profiles `dex_part2_damage`, `dex_part1`) | Complete (automated checks, 2026-12-24) |
+| 21 | 6 moves whose power depends on turn history + 5 `PowerRule` names and `BattleTurnHistory` (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-24); six rule choices await owner review |
 
-- Source catalog: 319 moves, 317 presentations, 43 conditions. Undefined learnset
-  moves: 124 of 403 in the Dex 051–150 range, 144 across all learnsets.
+- Source catalog: 345 moves, 343 presentations, 46 conditions, 115 abilities. Undefined learnset
+  moves: 103 of 403 in the Dex 051–150 range, 119 across all learnsets.
 - Batches 9-17 are committed on `battle/usum-moves-batch9-11` with the content pins
   removed (2026-12-11). Batch 18 was ported here from the old worktree without its
   pins and committed after owner PIE (2026-12-15). Continue on this branch; the old
   worktree `.claude/worktrees/battle-usum-moves-next-ba50e9` is superseded.
-- Battle Automation: 552 of 572 pass (MoveBehavior 21/21). The 20 failures predate
-  this work (listed in `active.md` → Known issues). Python tooling tests: all 98 pass.
+- Battle Automation: 665 of 665 pass (MoveBehavior 102/102, 2026-12-24), plus the 6 debug-menu tests with
+  `-Rendered`. The 20 older failures named below were outdated tests, fixed on 2026-12-24. Python
+  tooling tests: 128 of 128 (SourceData 107, MoveSweep 21).
 
 ## How a move batch is done (recipe)
 
@@ -72,7 +84,7 @@ and the memory notes, then continue from **Next**.
    sweep's first finding, Grassy/Misty Terrain halving final damage instead of base
    power, was fixed 2026-12-15 (`TryGetTerrainTargetPowerModifierQ12`).
 9. Validate: `Invoke-Validation.ps1 -Filter PokemonSolarus.Battle.MoveBehavior`, then
-   `-Filter PokemonSolarus.Battle` (expect only the 20 known failures). The test step
+   `-Filter PokemonSolarus.Battle` (expect no failures). The test step
    now runs fine when launched by Claude.
 10. Update `Game/SourceData/Battle/README.md`, then record acceptance in
    `production/acceptance/completed-milestones.md` and `active.md`.
@@ -85,8 +97,6 @@ and the memory notes, then continue from **Next**.
   turn, and seed the player's major status; seeding a status needs its trigger
   registration (`FBattleMajorStatusRules::TryRegisterTriggers`) or the action is rejected.
   A frozen battler thaws naturally on a 0 draw, so scenarios force the thaw draw high.
-- Shell Armor and Battle Armor are in the data, but nothing sets
-  `bDefenderBlocksCritical`, so they do not block critical hits yet.
 
 - Bash heredocs containing backticks or some quote patterns get mangled by the
   tool; write scripts with the Write tool and run them with `python -I`.
@@ -98,8 +108,8 @@ and the memory notes, then continue from **Next**.
 - `DoublesPowerAgainstAirborneSemiInvulnerableTarget` only works with
   `ReachesAirborneSemiInvulnerableTarget` (the move fails otherwise); the validator
   now enforces the pair.
-- Multi-stat secondaries (Ancient Power, Silver Wind, Ominous Wind) roll once for all
-  stats; separate descriptors would roll separately, so they need engine support.
+- Multi-stat secondaries (Ancient Power) roll once for all stats: every boost after the first
+  needs `SharesPreviousChance`, or it rolls separately.
 - Battle text has no "Hit N times!" message for multi-hit moves (a presentation gap).
 - The opponent AI scores direct-damage moves with stand-in power (see
   `GetDirectDamageScoringPower` in `BattleOpponentStrategicSelector.cpp`).
@@ -121,11 +131,468 @@ and the memory notes, then continue from **Next**.
 - Recharge does not change the decision request: the recharging user still picks its
   move, and the action is denied at action start, so a two-turn scenario covers it.
 
-## Next: Batch 19
+## Ability batches (Gen VII, 2026-12)
 
-Batch 18 (18a Self-Destruct, Explosion; 18b Thrash, Petal Dance, Outrage) is accepted and
-committed (owner PIE passed 2026-12-15). Propose Batch 19 with a recommendation and
-multiple-choice options.
+Plan (approved 2026-12-16; H = hidden):
+1. Defender immunity, crit block, KO survival, damage taken: Battle Armor, Shell Armor,
+   Sturdy, Water Absorb, Volt Absorb, Dry Skin, Damp, Multiscale H, Marvel Scale H. **Done,
+   uncommitted.**
+2. Status and stat-drop prevention (Limber/Keen Eye patterns): Immunity, Insomnia, Water
+   Veil, Own Tempo, Oblivious (Taunt part), Leaf Guard, Clear Body, Hyper Cutter, Big Pecks H,
+   Overcoat H (powder and sandstorm parts). **Done, uncommitted, awaiting owner review.**
+3. Attacker power/accuracy/rules: Hustle H, Sheer Force H, Solar Power H, Sand Force,
+   Analytic H, Skill Link, Serene Grace, No Guard, Scrappy, Unaware H, Infiltrator H, Wonder Skin H. **Done,
+   uncommitted.**
+4. On-hit/contact reactions (Static pattern): Flame Body, Poison Touch H, Cursed Body,
+   Aftermath H, Liquid Ooze, Stench, Synchronize. **Done,
+   uncommitted.**
+5. Stat-stage/speed reactions (Competitive pattern): Defiant H, Justified H, Rattled H,
+   Weak Armor H, Steadfast H, Moxie H, Download, Quick Feet H, Sand Rush. **Done,
+   uncommitted, awaiting owner review.**
+6. Residual, switching, cures, field: Natural Cure, Shed Skin, Hydration, Regenerator H,
+   Rain Dish H, Early Bird, Drought H, Cloud Nine, Magnet Pull, Pressure. **Done,
+   uncommitted, awaiting owner review.**
+7. Items, information, doubles: Sticky Hold, Unburden H, Harvest H, Unnerve H, Gluttony H,
+   Pickup, Frisk H, Forewarn, Anticipation H, Illuminate, Friend Guard H, Healer H.
+8. Soundproof, Iron Fist, Trace, Ice Body H, Snow Cloak H, Overcoat (hail). **Complete
+   (2026-12-24), uncommitted.** Deferred: Rivalry, Cute Charm, Oblivious (infatuation)
+   need gender.
+9. Imposter, with the move Transform. **Complete (2026-12-24), uncommitted.**
+
+**Ability batch recipe:** enum + `Get<Name>Id` + `GetCanonicalIds` + `GetKind` + hook
+definitions in `BattleAbility.h/.cpp`; pure rules in a focused `BattleAbility<Family>.cpp`;
+application in a focused `BattleEffectExecutorAbility<Family>.cpp` declared on
+`FStateExecutionContext`. Data: scratchpad-style script appends `abilities.json` rows and
+species `AbilityIds` (round-trip byte check, LF, max 3 per species), then
+`C10B_IMPORT_PROFILE=dex_part1` probe/import/verify. Sweep: every new ability gets a rule
+or a NEUTRAL entry in `move_sweep_rules.py`. Tests: a behavior-family file on the MoveBehavior
+harness (compare the holder against the same species with a neutral ability).
+
+**Batch 1 facts:**
+- Battle/Shell Armor set `bDefenderBlocksCritical` (`TryBuildCriticalInput`); the critical
+  draw still happens and the outcome becomes Blocked.
+- Sturdy: `TryApplySturdyFaintPrevention` (in `ApplyHpDelta`, before Focus Sash) leaves a
+  full-HP holder at 1 HP against direct move damage; one-hit KO moves are blocked as Immune
+  in `TryApplyAbilityMoveImmunity`.
+- Water/Volt Absorb, Dry Skin (Water): `TryApplyAbilityMoveImmunity`, called from
+  `TryApplyPreTypeAbilityImmunity` for non-Lightning-Rod/Flash-Fire defenders; records the
+  activation, heals max(1, MaxHP/4) with Healing + HPChanged events (Cause Rule, source the
+  ability), outcome Immune (also at full HP).
+- Dry Skin Fire 1.25x (Power), Marvel Scale 1.5x Defense under any major status vs physical
+  (DefensiveStat), Multiscale 0.5x at full HP (FinalDamage) are appended by
+  `TryAppendDefenderDamageTakenModifiers` at the end of `TryBuildDamageInput`; activations are
+  recorded only on actual hits.
+- Dry Skin weather: `BattleEngineEndTurn.cpp` ability branch, order 1/1; rain heals 1/8,
+  sun deals 1/8 (Gen IX residual order kept: it runs before the weather counter ends).
+- Damp: `TryApplyDampPrevention` in `TryPrepareAgainstState` stops a `UserFaintsOnUse` move
+  before execution (no damage, the user keeps its HP) and publishes an Immunity event on the
+  holder sourced to Damp.
+- Every Batch 1 hook is breakable (Mold Breaker ignores it), except Dry Skin's residual.
+- Harness: `FScenario::OpponentStatus`; sweep: `defender_status` setup key (planner, runner,
+  oracle), `MoveFacts.one_hit_knockout`, split rules `defender.Sturdy.ohko` and
+  `defender.DrySkin.water`. Judges: a Damage check ignores an Immunity event when damage
+  landed (a secondary status the target's type blocks); `move_fails` = no damage, no effect,
+  user HP unchanged.
+- Import tool: `verify` now decodes display-name FText (it failed on `display_names` before).
+- Text gaps (presentation, no UI code changed): Damp shows "It doesn't affect <holder>...",
+  not the Damp message; absorbs show the immunity line and the HP bar rises; no Sturdy
+  "endured the hit" or Dry Skin weather line.
+- Limber+MoldBreaker: paralysis lands, then Limber cures it right after the move (correct
+  Gen VII behavior); the sweep now judges it with `landed_then_cured` (Batch 2).
+
+**Batch 2 facts:**
+- Data: new rows `Ability.BigPecks` (Pidgey line) and `Ability.Overcoat` (Shellder, Cloyster);
+  83 ability rows.
+- Immunity (Poison/Toxic), Insomnia (Sleep), Water Veil (Burn) join Limber/Vital Spirit in
+  `ShouldPreventMajorStatusByAbility` and share its 4 hooks (prevent + entry/action/immediate
+  cure). Leaf Guard (`ShouldLeafGuardPreventMajorStatus`) blocks major status only while sun
+  is effective (`TryIsSunEffectiveFor`); it does not cure.
+- Own Tempo (Confusion) and Oblivious (Taunt): `ShouldPreventVolatileByAbility`, applied in
+  `TryPreventStatusAbilityEffect`; `TryCureVolatileByAbility` removes the volatile right
+  after a Mold Breaker hit (AfterHit only), with a StatusChanged event sourced to the ability.
+- Clear Body (any stat), Hyper Cutter (Attack), Big Pecks (Defense):
+  `ShouldPreventStatDropByAbility` (`BattleAbilityStatDrop.cpp`), applied by
+  `TryPreventStatDropByAbility` (`BattleEffectExecutorAbilityStatDrop.cpp`) on primary drops
+  (Prevented, RuleId the ability) and silently on secondaries; only drops from another
+  battler. Intimidate checks the same rule (`BattleEngineSwitchPipeline.h`).
+- Toxic Spikes respect Immunity and Leaf Guard in sun (`TryApplyEntryHazards`).
+- Overcoat: powder moves are blocked as Immune in `TryApplyAbilityMoveImmunity` (the pre-type
+  immunity path now also runs for Powder moves); sandstorm chip is prevented next to Sand
+  Veil in `BattleEngineEndTurn.cpp`. The hail part came with Batch 8.
+- Every Batch 2 hook is breakable except Overcoat's sandstorm residual.
+- Tests: `BattleMoveBehaviorStatusAbilityTests.cpp` (MajorStatusPrevention,
+  VolatilePrevention, StatDropPrevention, Overcoat).
+- Sweep fixes: the opponent's idle move is Agility (not Harden) when the swept move lowers
+  Defense; defender holders prefer species whose type lets the effect land, and a Mold
+  Breaker variant that needs the effect is skipped when every holder's type blocks it
+  (Leaf Guard: only Tangela, Grass vs powder; Flash Fire vs burn); Toxic-style moves
+  (`PoisonTypeUserBypassesSemiInvulnerabilityAndAccuracy`) use a non-Poison attacker; no
+  forced-secondary expectation on a fainted target; new check `landed_then_cured` for
+  `CURE_ABILITIES` under Mold Breaker. Sweep of 19 representative moves: 696 PASS, 0 FAIL,
+  37 GAP (No Guard, Scrappy, Cursed Body, Flame Body, Pressure: later batches).
+- Text gaps (presentation unchanged): no dedicated lines for the blocks or cures; Intimidate
+  blocked by Clear Body/Hyper Cutter records no target-ability activation (no reveal).
+
+**Batch 3 facts:**
+- Data: new rows Hustle, Sheer Force, Solar Power, Sand Force, Analytic, Unaware,
+  Infiltrator, Wonder Skin (91 ability rows); Skill Link, Serene Grace, No Guard, Scrappy
+  rows existed. Species gained their hidden abilities (Excadrill: Mold Breaker, Sand Force).
+- Damage: `BattleAbilityAttackerModifiers.cpp` (Hustle physical Atk 1.5x; Solar Power
+  special SpA 1.5x in effective sun; Sheer Force power 1.3x when the move has secondaries;
+  Sand Force Rock/Ground/Steel power 1.3x in sandstorm; Analytic power 1.3x when no other
+  unstarted Fight action remains), applied by `TryAppendAttackerAbilityModifiers`.
+- Sheer Force removes chance 1-100 secondaries before the roll and suppresses Life Orb
+  recoil (`bSheerForceBoostAppliedThisMove`).
+- Serene Grace doubles chance secondaries (cap 100); Skill Link forces the maximum
+  multi-hit count (per-hit accuracy still rolls, Gen VII). Both go through new
+  `IBattleEffectExecutionContext` virtuals with defaults.
+- Accuracy: Hustle 0.8x on physical moves; Wonder Skin sets status moves to 50 (breakable);
+  No Guard (user or target) makes every move hit and reaches Fly.
+- Scrappy: Normal/Fighting damaging moves ignore the Ghost type (status-move type immunity
+  unchanged). Infiltrator bypasses Reflect/Light Screen, Substitute, Safeguard, and Mist.
+  Unaware ignores the target's defensive stages and evasion when attacking, and the
+  attacker's offensive stages and accuracy when defending (breakable).
+- Solar Power loses 1/8 max HP at end of turn in sun (Dry Skin branch); Sand Force is
+  immune to sandstorm chip.
+- Tests: `BattleMoveBehaviorAttackerAbilityTests.cpp` (AttackerModifiers, MoveRolls,
+  Accuracy, Bypass); MoveBehavior 35/35.
+- Gaps: Sand Force's sandstorm immunity is unobservable (every holder is Ground/Steel);
+  Infiltrator's Mist/Safeguard bypass shares the screen helper and has no own row; Serene
+  Grace, Skill Link, No Guard, Scrappy, Unaware, Infiltrator, and Wonder Skin record no
+  activation (no reveal). Wonder Skin is a sweep blind spot (forced draws are only hit/miss).
+- `Runtime.DataSource.ProductionCatalogEquivalence` pinned one ability per species; it now
+  checks only the first choice (Charizard gained Solar Power).
+- Sweep fixes: Sturdy/Focus Sash skip multi-hit moves and judge the move's own damage (Dynamic
+  Punch's confusion self-hit fainted the 1-HP target); the oracle doubles damage against a
+  minimized target (Body Slam); holders the move's type cannot affect no longer count as able
+  to receive its effect (Thunder Wave vs Lightning Rod Rhydon under Excadrill's new Mold
+  Breaker). Sweep of 16 moves: 1069 PASS, 0 FAIL, 30 GAP (Cursed Body, Flame Body, Pressure),
+  2 NOTE; No Guard and Scrappy GAPs now PASS.
+- Presentation unchanged: no PIE needed for this batch.
+
+**Batch 4 facts:**
+- Data: new rows Poison Touch, Aftermath (93 ability rows); species gained Flame Body (Ponyta,
+  Rapidash, Moltres), Poison Touch (Grimer, Muk), Aftermath (Voltorb, Electrode), Stench
+  (Gloom). Imported into the DataTables and verified.
+- Rolls are 0-99, success below 30: `Rule.Ability.FlameBody.Contact`,
+  `Rule.Ability.PoisonTouch.Contact`, `Rule.Ability.CursedBody.Hit`.
+- `TryInflictStatusByAbility` (`BattleEffectExecutorAbilityInflictStatus.cpp`) is the shared
+  path for Static, Poison Point, Effect Spore, Flame Body, Poison Touch, and Synchronize.
+- Cursed Body: any damaging hit but Struggle, also on a knockout, not through a Substitute;
+  Disable lasts 4 (`GetDisableDurationDuringOwnMove`, the hit's turn counts), while the move
+  Disable keeps the engine's 5; the volatile trigger validation accepts exactly those two.
+- Aftermath: contact knockout costs the attacker max(1, MaxHP/4); Damp (shared holder search
+  `TryFindActiveDampHolder`) and Magic Guard stop it. A knocked-out user skips its own
+  remaining effects, drain, and recoil.
+- Liquid Ooze: drain moves (`IsDrainReversed`/`TryApplyReversedDrain`) and Leech Seed
+  (`BattleEngineEndTurn.cpp`) cost the drainer the HP, also at full HP; Magic Guard stops it.
+- Stench: `TryGetAddedSecondaryEffect` adds a 10% flinch to damaging moves without one (per
+  hit for multi-hit moves), through the ordinary secondary path; no reveal.
+- Synchronize: burn, paralysis, poison, toxic from another battler (move, contact ability,
+  Poison Touch); not sleep, freeze, or Toxic Spikes.
+- No ability publishes anything when its status cannot land. Until Ability Batch 9, Static, Poison
+  Point, and Effect Spore published an Immunity event, which the battle text showed as "It doesn't
+  affect <attacker>...".
+- Mutual last knockout through Aftermath keeps the engine's Defeat/SimultaneousFaint rule. In
+  Gen VII the attacker's side wins instead; the owner decided on 2026-12-24 that it stays a Defeat.
+- Tests: `BattleMoveBehaviorHitReactionAbilityTests.cpp`. Sweep: rules for all seven, new
+  checks `attacker_hurt_by_knockout`, `target_poisoned`, `target_flinches`,
+  `status_passed_back`; Python tests pass (MoveSweep 12, SourceData 98).
+- Harness: when `bReadPlayerNextTurn` reads a turn on which `Move` is blocked, the provider
+  selects `PlayerSpareMove`.
+- Results 2026-12-22: MoveBehavior 41/41; Battle suite 573/593 (the same 20 known failures);
+  sweep of 26 moves: 1792 PASS, 1 FAIL, 26 GAP (all Pressure), 7 NOTE.
+- The FAIL was an older engine gap, fixed on owner request: Magic Guard now stops its holder's
+  move recoil except Struggle's (`ShouldMagicGuardPreventRecoil`, applied in
+  `CheckEffectEligibility` next to Rock Head). Test `MoveBehavior.Ability.MagicGuardRecoil`;
+  the Struggle exception is a row in `AbilityBatch1.ForcedStruggleAbilitiesFieldsAndReplay`.
+  After the fix: MoveBehavior 42/42, Battle suite 574/594 (same 20 known failures), sweep of
+  all 7 recoil moves: 624 PASS, 0 FAIL, 7 GAP (Pressure), 4 NOTE.
+- Presentation unchanged: no PIE needed for this batch.
+
+**Batch 5 facts:**
+- Data: 8 new rows (101 ability rows; Download already existed); 21 species gained their
+  ability. Imported into the DataTables and verified.
+- None of the nine is ignored by Mold Breaker. None uses a random roll.
+- Defiant: +2 Attack per stat an opponent lowers (Tickle triggers twice), also for Intimidate
+  and an opponent's Sticky Web; never for the holder's own drops.
+- Justified, Rattled, Weak Armor: once per damaging hit the living holder takes, not through a
+  Substitute. Rattled does not answer Intimidate (that is Gen VIII). Weak Armor is -1 Defense,
+  +2 Speed.
+- Steadfast: only when the flinch really stops the holder's action.
+- Moxie: +1 Attack per battler (allies too) the move's own damage knocked out, given as one
+  boost after the faints; nothing when the user is gone or the battle has ended.
+- Download: opponents' Defense total >= Sp. Def total gives Sp. Atk, otherwise Attack; counts
+  stat stages and Wonder Room. It reads the active positions itself, because entry triggers
+  register only their owner as target (Intimidate is the one exception).
+- Quick Feet also ignores the paralysis Speed drop. Sand Rush takes no sandstorm damage.
+- Tests: `BattleMoveBehaviorStatBoostAbilityTests.cpp`. Sweep: check `ability_stat_change`;
+  Quick Feet and Sand Rush are NEUTRAL there (turn order is covered by the tests). The
+  `stat_drop_blocked` check now looks only at the stat a one-stat guard protects (Tickle).
+- Battle text: `BattleGameModeSpecialEffectFeedback.cpp` refused any action whose target ended
+  with more than one changed stat, or one stat changed twice (Growl into Defiant, Dragon Dance),
+  which would stop the turn. It now follows the action's stat events and names each change the
+  move made. Test `Step6.SpecialEffectFeedback.SeveralStatChanges`. Owner PIE is deferred
+  (2026-12-24: the owner's current PC cannot run it) and does not block the next batch; the
+  on-screen turn flow itself is unchecked.
+  Abilities' own boosts still show no text, as before for Competitive.
+- Results 2026-12-22: MoveBehavior 48/48; Battle suite 581/601 (the same 20 known failures);
+  sweep of 27 moves: 1500 PASS, 0 FAIL, 26 GAP (Pressure), 8 NOTE; Python tests MoveSweep 16,
+  SourceData 98.
+
+**Batch 6 facts:**
+- Data: 3 new rows (Regenerator, Rain Dish, Drought; 104 ability rows); 14 species gained an
+  ability, and Pelipper's missing Keen Eye was filled in with its Rain Dish. Imported and verified.
+- Natural Cure and Regenerator (1/3 of maximum HP) act on every way of leaving the field: own
+  switch, pivot, and forced out. They publish no event. Natural Cure's cure at the end of the
+  battle is not implemented (status persistence is out of scope).
+- Shed Skin draws 1 of 3 (0 cures) under `Rule.Ability.ShedSkin`; it and Hydration act before the
+  burn or poison damage of the same end of turn. Hydration does not act on the turn rain ends.
+- Early Bird takes two sleep turns off per action.
+- Drought and Drizzle share `TryEvaluateWeatherEntry`; the slower holder's weather stays.
+- Cloud Nine turns every weather effect off while its holder is active; the weather still counts
+  down and comes back when the holder leaves. Ask `BattleWeatherSuppression::IsActive`, never the
+  raw weather. `BattleOpponentStrategicSelector.cpp` (the opponent AI) still scores the raw weather.
+- Magnet Pull traps opposing Steel types through `BattleEngineAbilityTrapping`, next to Arena
+  Trap; Ghost types and Run Away are exempt.
+- Pressure: +1 PP per opposing holder among the resolved targets, and per opposing holder for
+  field moves, Spikes, Toxic Spikes, and Stealth Rock. Sticky Web, own-side and self moves, a
+  charge move's second turn, and locked rampage turns cost nothing extra. The extra cost is a
+  second `PPConsumed` event right after `TargetsResolved` and stops at 0 PP.
+- Tests: `BattleMoveBehaviorRecoveryAbilityTests.cpp`, `BattleMoveBehaviorFieldControlAbilityTests.cpp`.
+- Sweep: Pressure's rule now covers field moves and hazards but not Sticky Web (no GAPs left);
+  Cloud Nine has a rain damage rule; Drizzle, Drought, and Cloud Nine holders are never picked as
+  ordinary battlers (`FIELD_CHANGERS`).
+- Results 2026-12-24: MoveBehavior 57/57; Battle suite 590/610 (the same 20 known failures);
+  sweep of 34 moves: 1677 PASS, 0 FAIL, 0 GAP, 4 NOTE; Python tests MoveSweep 18, SourceData 98.
+  Solar Beam and Dragon Tail were swept too and give 109 FAILs that come from the tester, not
+  the engine (see the MoveSweep README, known limits).
+- Presentation unchanged: these abilities show no battle text. Not seen on screen.
+- Species rows still missing an ability from an earlier batch: Static on Zapdos; Lightning Rod on
+  Pikachu, Raichu, Goldeen, and Seaking.
+
+**Batch 7 facts:**
+- Data: 8 new rows (Unburden, Harvest, Unnerve, Gluttony, Frisk, Anticipation, Friend Guard,
+  Healer; 112 ability rows); 18 species gained one ability. Imported and verified.
+- Illuminate and Gluttony are data only: neither changes a battle with the current items.
+- Sticky Hold: another battler's Knock Off, Thief, or Trick cannot take a living holder's item.
+  Knock Off keeps its 1.5x, the holder's own Trick works, Mold Breaker ignores it.
+- Unburden reads `FBattleBattlerState::bLostHeldItemSinceEntry`: set wherever an item is consumed,
+  removed, stolen, or swapped away, cleared on entry. Speed doubles only while no item is held.
+- Harvest: the Berry the holder ate last, always in effective sun, otherwise 1 of 2
+  (`Rule.Ability.Harvest`, 0 succeeds). Pickup: an item another active battler consumed this turn;
+  several candidates are drawn between (`Rule.Ability.Pickup`). A popped Air Balloon does not count.
+  Both run at end-of-turn order 28 and the gained item works at once if its condition holds.
+- Unnerve: ask `BattleUnnerve::IsActiveAgainst` before a Berry is eaten. Berries are rechecked after
+  every entry, every move, and at the end of the turn, only when some battler has Unnerve. A new
+  Berry must be added to `FBattleItemRules::IsBerry`.
+- Frisk and Forewarn publish the new events `ItemRevealed` (59) and `MoveRevealed` (58), which make
+  the item or move known in the public snapshot. Forewarn: one-hit KO 150, no fixed power 80, status
+  never; ties are drawn (`Rule.Ability.Forewarn`). Its special 120 for Counter, Mirror Coat, and
+  Metal Burst is not implemented because those moves are not in the catalog.
+- An entry ability may now draw inside a switch: `BattleEngineEntryRandom.h` stages the draw, and only
+  Forewarn opens it. The pivot-move path uses the same code but has no scenario test, because the
+  catalog has no pivot move yet; add one with U-turn or Volt Switch.
+- `ItemRestored` and `ItemTransferred` may now be actionless `Residual` events (Harvest, Pickup).
+- Friend Guard: 0.75x on move damage to the holder's ally, also from the holder's own spread move;
+  Mold Breaker ignores it. Healer: 30 of 100 (`Rule.Ability.Healer`) per ally with a major status.
+- Tests: `BattleMoveBehaviorItemAbilityTests.cpp`, `BattleMoveBehaviorScoutingAbilityTests.cpp`,
+  `BattleMoveBehaviorAllySupportAbilityTests.cpp`. Sweep: all new abilities are NEUTRAL, and Unnerve
+  is a `FIELD_CHANGERS` ability.
+- Results 2026-12-24: MoveBehavior 67/67; Battle suite 600/620 (the same 20 failures with the same
+  messages); sweep of 18 moves: 999 PASS, 6 FAIL, 7 NOTE; Python tests MoveSweep 18, SourceData 98.
+  The 6 FAILs come from the tester, not the engine: Trick with no items, Roar with no reserve,
+  Ice Beam's freeze in sun, and Seismic Toss that cannot knock out (see the MoveSweep README).
+- Presentation unchanged: these abilities show no battle text. Not seen on screen.
+- Species rows filled in afterwards (2026-12-24, imported and verified; Battle suite unchanged at
+  600/620): Static on Zapdos; Lightning Rod on Pikachu, Raichu, Goldeen, and Seaking; Sniper on Spearow
+  and Fearow; Inner Focus on Drowzee and Hypno.
+- All 153 rows were then checked against PokeAPI and 32 more species got the ability they lacked
+  (2026-12-24, imported and verified; Battle suite still 600/620). Every species now has all of its
+  Gen VII abilities except those with no row yet: Ice Body (Seel, Dewgong), Imposter (Ditto), and
+  Snow Cloak (Articuno). PokeAPI also lists Stench on Koffing and Weezing; that is Gen VIII, so it
+  is left out.
+
+**Batch 8 facts:**
+- Data: 2 new ability rows (Ice Body, Snow Cloak); Ice Body on Seel and Dewgong, Snow Cloak on Articuno.
+  Every species now has all of its Gen VII abilities except Ditto (Imposter).
+- New move flags `Sound` (bit 26) and `Punch` (bit 27), set on 9 sound and 13 punching moves. The
+  validator needs `BypassesSubstitute` with `Sound` and a damaging move with `Punch`; the batch generator
+  writes both. `test_dex_part2_move_flags.py` holds the full Gen VII lists, so a new move that belongs
+  on them fails the test until it has its flag. PokeAPI marks Howl as sound; that is Gen VIII.
+- Soundproof makes its holder immune in `TryApplyAbilityMoveImmunity`; Mold Breaker ignores it. Iron
+  Fist is one more attacker modifier (1.2x power).
+- Trace: `FBattleBattlerState::AbilityId` is the ability that works now; `ReplacedAbilityId` keeps the
+  battler's own while a copy replaces it. Use `ResetFieldForm()` (Batch 9 renamed it) wherever a battler enters or leaves the
+  field, and `GetOwnAbilityId()` for anything that outlives the battle or checks the species.
+- Trace copies on entry (`BattleEngineAbilityTrace.h`), publishes `AbilityActivated` and the new event
+  `AbilityRevealed` (60) for both battlers, and then runs the copied ability's own entry effect. Two
+  copyable opponents are drawn between (`Rule.Ability.Trace`). A holder with nothing to copy keeps
+  waiting and copies when a copyable ability enters. The uncopyable list is in `BattleAbilityTrace.cpp`.
+- `BattleEngineEntryRandom.h` now also opens for a Trace entrant or a waiting Trace holder on the field.
+- Hail: Ice Body heals 1/16, Snow Cloak lowers accuracy to 0.8x (Mold Breaker ignores it), and both and
+  Overcoat stop hail damage. Ice Body's healing and Snow Cloak's accuracy drop also work in the Gen IX
+  Snow (owner decision 2026-12-24); Snow deals no damage, so Overcoat has nothing to block there.
+- Tests: `BattleMoveBehaviorMoveFlagAbilityTests.cpp`, `BattleMoveBehaviorHailAbilityTests.cpp`,
+  `BattleMoveBehaviorTraceAbilityTests.cpp`. Sweep: Soundproof and Iron Fist have rules; Ice Body, Snow
+  Cloak, and Trace are NEUTRAL, and Trace is a `FIELD_CHANGERS` ability.
+- Two older tests pin exact move flags (`BattleDexPart2AlwaysHitPriorityTests.cpp`,
+  `BattleDexPart2EvasionSpreadStatStagesTests.cpp`); they now expect the new flags too.
+- The scenario harness now sends in the first reserve after a knockout between turns, and
+  `FAbilityObservations::RevealedAbilities` lists what Trace made public.
+- Results 2026-12-24, together with Move Batch 19: MoveBehavior 81/81; Battle suite 614/634 (the same
+  20 failures); sweep of 25 moves: 1654 PASS, 21 FAIL, 7 NOTE; Python tests MoveSweep 19, SourceData 103.
+  Every FAIL is a tester limit listed in the MoveSweep README: Roar with no reserve, a freeze in sun,
+  priority moves that strike before the target's setup, and Sky Uppercut reaching a flying target.
+- The Snow behavior and the 20 test fixes came later the same day: Battle suite 633/633.
+- Presentation unchanged: these abilities show no battle text. Not seen on screen.
+
+**Batch 9 facts (Transform and Imposter):**
+- Data: `Move.Transform` (effect kind 18) and `Ability.Imposter` on Ditto. Every species now has all of
+  its Gen VII abilities, and Abra is the only species with no defined learnset move (Teleport).
+- A transformed battler holds the copied values in its ordinary fields and its own species, stats, and moves
+  in `FBattleBattlerState::OwnForm`; `ResetFieldForm()` puts them back. Damage, Speed, type, PP, and
+  decision code need no special case. Capture, party projection, catch rate, and flee policy read the
+  `GetOwn*` accessors. MaxHP is never copied.
+- `BattleTransform.h` holds the rules for both: fails when either battler is transformed or the target has a
+  Substitute (Infiltrator too); copies species, five stats, stages, Ability, Focus Energy, and moves with at
+  most 5 PP; clears the Choice lock. A changed Ability starts at once; an equal one does not start again.
+- Imposter tries once per entry against the position directly opposite: Left faces Left and Right faces
+  Right (owner decision), in `FindOppositeBattler`. It draws nothing itself, but a copied Forewarn or Trace
+  can, so `BattleEngineEntryRandom.h` opens for it. The copied Ability resolves its own entry; at most two
+  levels (Imposter, then Trace).
+- Event `Transformed` (61): source is the user, target the battler copied. It has an action for the move and
+  none for Imposter. Replay schema version is 8 (`FBattleObservedBattler::OwnSpeciesFormId`).
+- Screen: names use the own species (owner decision: Ditto stays "Ditto"); the field sprite and Battle Info
+  use the current form. The sprite changes at the next decision; there is no animation. The move shows
+  "Ditto transformed into Blastoise!" or "But it failed!". Imposter shows no text, like every other entry
+  ability.
+- Known simplification: a level-up while transformed updates the own stats and the live MaxHP; the copied
+  stats are not recalculated for the new level.
+- Encore never meets a transformed user through its own moves: an encored battler can only use the encored
+  move, and Transform cannot be encored.
+- Tests: `BattleMoveBehaviorTransformTests.cpp`, `BattleMoveBehaviorImposterAbilityTests.cpp`,
+  `BattleTransformRuntimeTests.cpp`, and one row in `BattleActionFeedbackTests.cpp`.
+- Results 2026-12-24: MoveBehavior 97/97; Battle suite 656/656; Python tests SourceData 107,
+  MoveSweep 20. Sweep of 150 moves (all 125 contact moves and 25 others):
+  11111 PASS, 567 FAIL, 71 FAULT, 102 NOTE. Every FAIL and FAULT is a tester limit listed in the MoveSweep README.
+- Not seen on screen. Deferred check: pick Ditto in the debug menu and use Transform; expect the message,
+  the opponent's sprite at the next decision, the name still "Ditto", and four moves at 5 PP. A stuck turn or
+  an error text is a failure.
+
+## Next: move batches (wait for the owner's go-ahead)
+
+The planned ability batches are complete. The move batches below are next.
+
+Validation runs one headless editor at a time: each peaks near 2.7 GB on this 8 GB PC, and
+the sweep and the Battle suite both write `Game/Tools/MoveSweep/out/engine.json`. Editing
+`Public/Battle/BattleAbility.h` rebuilds 68 files (10 minutes): make all header edits for a
+batch at once and build in the background.
+
+## Move batches: Next is Batch 22 (owner chooses)
+
+Batches 19 (Hail, Dig, Dive, Surf), 20 (state-based power), and 21 (turn-history power) are complete and
+uncommitted. Suggested next: healing and field. Nothing is approved yet.
+
+**Batch 21 facts (turn-history power, 2026-12-24; spec and sources in `plan-move-batch-21.md`):**
+- Payback, Assurance, Revenge, Avalanche, Stomping Tantrum, and Retaliate use five new `PowerRule` names
+  (enum values 12-16). `BattleTurnHistory.h/.cpp` answers each question from `OrderedEvents` and
+  `LockedActions`. No battle state, event, snapshot field, or random draw was added, and the plan's fallback
+  field was not needed. History ends when the battler leaves or enters the field; Retaliate's does not.
+- Damage of any kind is a `Damage` event directly followed by its `HPChanged`. The cost of a Substitute has no
+  `Damage` and a hit on a Substitute has no `HPChanged`, so neither counts. A new HP-losing effect must
+  publish the pair in that order. Only a move's own hits carry a `HitIndex`.
+- When a status move's effect has its own event type, add that type to `IsMoveChange`
+  (`BattleTurnHistory.cpp`). Otherwise Stomping Tantrum can count a use that worked as failed, for example when it
+  affected one target and missed another.
+- Built with these defaults, **not reviewed by the owner**: (1) Payback doubles after the target's trainer used a
+  Bag item; (2) Stomping Tantrum doubles after disobedience; (3) Retaliate counts only the user's own party,
+  not a partner trainer's; (4) the opponent AI scores the undoubled power; (5) no battle text was added;
+  (6) a status move blocked by a Substitute is a failure for Stomping Tantrum (a reading of Showdown's code).
+- Proven only on hand-built events: a Bag action before Payback, disobedience, and mixed spread results.
+- Harness: `OpponentSwitchTurn`, `PlayerReserveMove`, `OpponentReserveMove`, `LastUseDamage`, spread
+  `Actions`; a knockout at the end of a turn is replaced before the next turn.
+  `BattleMoveBehaviorScenarioTestSupport.cpp` is near 1,000 lines: split it before adding much more.
+- Sweep: Payback and Analytic use the runner's turn order, negative-priority moves meet Agility instead of
+  Harden, and they skip Stench. The six moves plus Vital Throw, Dragon Tail, Circle Throw, Gyro Ball,
+  Electro Ball, and Tackle: 1028 PASS, 8 NOTE, no FAIL or FAULT. The sweep never reaches the doubled power
+  except for Payback.
+- Tests: `BattleTurnHistoryTests.cpp`, `BattleMoveBehaviorTurnHistoryTests.cpp`, `BattleMovePowerTests.cpp`.
+
+**Batch 20 facts (state-based power, 2026-12-24):**
+- 20a: the effect flag `SharesPreviousChance` (bit 11). An unflagged effect starts a new roll; a flagged one
+  reuses it, so the group draws once, on its first effect that can apply (a capped Attack does not stop the
+  others). A failed roll skips the rest. Sheer Force skips every boost with no draw; Serene Grace doubles
+  the one chance. `BattleMoveSharedChance` holds the authoring rule: directly after a self stat change with
+  the same chance.
+- 20b: `PowerRule` on the move row (optional key, default `None`), `EBattleMovePowerRule`, pure rules in
+  `BattleMovePower.h/.cpp`, battle facts in `BattleEffectExecutorMovePower.cpp`. The rule replaces the move's
+  base power before every modifier, so Technician and terrain read the resolved power. Speed is the
+  effective Speed the turn order uses.
+- Sources: PokeAPI commit in the recipe for values, Pokemon Showdown's Gen VII data for formulas. They differ
+  in four places and Showdown was followed: Flail and Reversal use 48ths of HP; Wring Out is 120 x the HP
+  fraction, at least 1; Stored Power and Punishment also count accuracy and evasion.
+- Wake-Up Slap doubles against a sleeping target behind a Substitute but does not wake it. Acrobatics treats
+  a suppressed held item as held.
+- The opponent AI scores these moves with `GetNeutralPower` (equal Speed, full HP, no boosts, no status, item
+  held), so it does not value the condition itself.
+- A stat already at +6 still reports that it cannot go higher when the roll fails, as Metal Claw does.
+- Sweep: the oracle uses the runner's Speeds for Gyro Ball and Electro Ball; Technician is always checked for
+  a move with a `PowerRule`.
+- Tests: `BattleMovePowerTests.cpp`, `BattleMoveBehaviorPowerRuleTests.cpp`,
+  `BattleMoveBehaviorSharedChanceTests.cpp`, `tests/test_dex_part2_state_power.py`.
+
+**Not in Batches 20 and 21:** power from weight (Low Kick, Heavy Slam; species rows have no weight).
+
+**Other choices for the owner** (species that learn at least one):
+- Healing and field: Roost, Growth, Water Sport, Haze, Mud Sport, Rest, Aqua Ring, Moonlight, Synthesis,
+  Aromatherapy, Refresh, Ingrain (12 moves, 50 species).
+- Small damage rules: Chip Away, Magnitude, Smack Down, Flame Burst, False Swipe, Tri Attack, Psyshock, Dream
+  Eater, Clear Smog, Sheer Cold, Psystrike, Freeze-Dry, Twineedle, Fell Stinger, Burn Up (15 moves, 42 species).
+- Turn timing: Pursuit, Rollout, Sucker Punch, Fury Cutter, Fake Out, Jump Kick, Mirror Coat, High Jump Kick,
+  Counter, Focus Punch (10 moves, 35 species).
+
+**Batch 19 facts (19a, Hail):**
+- `EBattleFieldSideConditionKind::Hail` is 22, after Mist, so weather kinds are no longer one
+  numeric range: ask `GetConditionFamily(...) == Weather`, never `Sun..Snow`.
+- Hail registers at BeforeAccuracy (Blizzard), BeforeDamage (Solar Beam), and EndTurn order 1
+  like Sandstorm: 1/16 of max HP, Ice types immune, five turns. Icy Rock is not in the catalog;
+  the engine's generic 8-turn extension covers Hail when the item arrives.
+- `AlwaysHitsInHail` (bit 28) skips only the accuracy check. Snow still leaves Blizzard at 70%.
+- Solar Beam charges as usual and has half power in Hail: the flag
+  `HalvesPowerInRainSandstormOrSnow` covers Hail too (its name is older). Aurora Veil works in
+  Hail or Snow (`bHailActive`). Thunder and Hurricane keep 70%.
+- Ability checks against weather damage are in `DoesAbilityPreventWeatherResidual`
+  (`BattleEngineEndTurn.cpp`); its Hail case holds Ice Body, Snow Cloak, and Overcoat (Batch 8).
+- No battle text exists for any weather starting, hurting, or ending; Hail has the same gap.
+- Sweep: `Condition.Hail` setup (Move.Hail) and the `hail_accuracy` state.
+- Tests: `BattleMoveBehaviorHailTests.cpp`, `tests/test_dex_part2_hail.py`.
+
+**Batch 19 facts (19b, Dig and Dive):**
+- Two canonical volatiles on the Fly pattern (`EBattleVolatileKind` 14 and 15). Ask
+  `FBattleVolatileRules::IsSemiInvulnerable`, `IsShelteredFromWeather` (Dig and Dive only), and
+  `GetChargeStateIds` (what ends with a two-turn move) instead of naming a state.
+- Bits 29 and 30, `HitsUndergroundTargetForDoublePower` (Earthquake) and
+  `HitsUnderwaterTargetForDoublePower` (Surf, Whirlpool), mean both "reaches" and "double base
+  power". `GetSemiInvulnerableMoveReach` maps a state to its flags. No Guard and a Poison type's
+  Toxic reach the new states through the same code as Fly.
+- Sandstorm and Hail do not damage a battler underground or underwater; a flying one is hurt.
+- Terrain ignores every semi-invulnerable battler (`FBattleGroundedFacts::bSemiInvulnerable`,
+  renamed from `bAirborneSemiInvulnerable`): no Grassy healing, no halved Earthquake.
+- Surf was not in the catalog; it was added because it is the main move that hits a Dive user.
+  No learnset uses it (the learnsets hold only level-up and evolution moves).
+- Magnitude is not in the catalog; give it bit 29 when it arrives. Fissure still misses a Dig
+  user: Bulbapedia says it hits, Showdown says it misses. If the owner wants the hit, add bit 29
+  to its row (a one-hit KO has no power to double).
+- Sweep: Dig and Dive setups, two "misses" states, and two double-power states (the oracle
+  doubles base power). Dig and Dive themselves are charge moves, which the sweep cannot judge.
+- Tests: `BattleMoveBehaviorSemiInvulnerableTests.cpp`,
+  `tests/test_dex_part2_semi_invulnerable.py`.
+- A new field condition also needs a row in the C11A coverage manifest
+  (`BattleCanonicalIntegrationTestSupport.cpp`) and a proof in the C11A test that the row names.
+- Validation (2026-12-24): MoveBehavior 78 of 78. Battle 609 of 631: the 20 known failures, plus
+  `DexPart2.AlwaysHitPriority` and `DexPart2.EvasionSpreadStatStages`, whose exact-flag checks do
+  not expect Ability Batch 8's new `Punch` and `Sound` flags. Batch 8 then updated both.
 
 **Batch 18b facts:** `RampageLock` (bit 25) and the plain volatile `Condition.Rampage`. Pure
 rules in `Private/Battle/BattleRampage.h/.cpp` (roll 2-3 via
@@ -166,22 +633,12 @@ volatile (cleared on switch-out, a second use fails). `TryBuildCriticalInput` ad
 (needs a timed volatile ending after the next turn and refreshing on reuse; one learnset)
 and the "is getting pumped!" battle line (a presentation gap; Minimize has the same gap).
 
-**Remaining options after Batch 18** (every remaining move needs engine work): (B) Dig and
-Dive (new semi-invulnerable conditions hit by Earthquake and Surf, plus Whirlpool's Dive
-doubling); (C) Hail (confirm the reading under Owner decisions first), then Blizzard's
-hail accuracy; (D) timed volatiles (Laser Focus, plus other turn-limited self effects);
-(E) fix the 20 stale failing Battle tests first for a clean regression baseline.
-
-**The rest need engine work.** Largest groups: about 60 single-target damage
-moves with special rules (variable power: Gyro Ball, Low Kick, Flail, Reversal, Electro
-Ball, Heavy Slam; conditional power: Hex, Brine, Payback, Assurance, Venoshock, Wake-Up
-Slap, Acrobatics; Fake Out, Sucker Punch, Pursuit, Counter, Mirror Coat, Focus Punch,
+**All 119 undefined learnset moves need engine work.** Laser Focus waits for timed volatiles. Largest groups: about 50 single-target damage
+moves with special rules (weight power: Low Kick, Heavy Slam; Fake Out, Sucker Punch, Pursuit, Counter, Mirror Coat, Focus Punch,
 Rollout, Fury Cutter, crash damage for Jump Kick and High Jump Kick, Psyshock and
 Psystrike, Freeze-Dry, Twineedle, Tri Attack); about 45 unique moves (Rest, Endure, Baton Pass, Belly Drum, Stockpile/Spit Up/Swallow, Curse, Substitute-like
 and copy moves, Transform, Soak, Psych Up, Spite); heal moves (Roost, Moonlight,
-Synthesis); field moves (Haze, Hail, Mud Sport, Water Sport, Gravity, Wide Guard, Quick
-Guard); Dream Eater; Sheer Cold (Gen VII Ice immunity); multi-stat secondaries (Ancient
-Power, Silver Wind, Ominous Wind roll once for all stats).
+Synthesis); field moves (Haze, Mud Sport, Water Sport, Gravity, Wide Guard, Quick
+Guard); Dream Eater; Sheer Cold (Gen VII Ice immunity).
 
-**Later batches (new engine work), in suggested order:** Dig and Dive; Hail; multi-stat secondaries; then the variable- and
-conditional-power families.
+**Suggested order after Batch 21:** healing and field, small damage rules, then turn timing.

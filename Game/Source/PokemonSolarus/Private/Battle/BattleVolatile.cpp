@@ -52,6 +52,8 @@ namespace BattleVolatilePrivate
 		case EBattleVolatileKind::Charging: return TEXT("Charging");
 		case EBattleVolatileKind::Recharge: return TEXT("Recharge");
 		case EBattleVolatileKind::FlySemiInvulnerable: return TEXT("FlySemiInvulnerable");
+		case EBattleVolatileKind::DigSemiInvulnerable: return TEXT("DigSemiInvulnerable");
+		case EBattleVolatileKind::DiveSemiInvulnerable: return TEXT("DiveSemiInvulnerable");
 		default: return TEXT("Invalid");
 		}
 	}
@@ -100,6 +102,8 @@ namespace BattleVolatilePrivate
 		case EBattleVolatileKind::Recharge:
 			return Phase == EBattleTriggerPhase::BeforeAction;
 		case EBattleVolatileKind::FlySemiInvulnerable:
+		case EBattleVolatileKind::DigSemiInvulnerable:
+		case EBattleVolatileKind::DiveSemiInvulnerable:
 			return Phase == EBattleTriggerPhase::BeforeHit;
 		default:
 			return false;
@@ -157,7 +161,10 @@ namespace BattleVolatilePrivate
 		case EBattleVolatileKind::Encore:
 			return RemainingTurns.IsSet() && RemainingTurns.GetValue() == 3;
 		case EBattleVolatileKind::Disable:
-			return RemainingTurns.IsSet() && RemainingTurns.GetValue() == 5;
+			return RemainingTurns.IsSet()
+				&& (RemainingTurns.GetValue() == FBattleVolatileRules::GetDisableDuration()
+					|| RemainingTurns.GetValue()
+						== FBattleVolatileRules::GetDisableDurationDuringOwnMove());
 		default:
 			return !RemainingTurns.IsSet();
 		}
@@ -262,6 +269,18 @@ FConditionId FBattleVolatileRules::GetFlySemiInvulnerableId()
 		TEXT("Condition.FlySemiInvulnerable"));
 }
 
+FConditionId FBattleVolatileRules::GetDigSemiInvulnerableId()
+{
+	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(
+		TEXT("Condition.DigSemiInvulnerable"));
+}
+
+FConditionId FBattleVolatileRules::GetDiveSemiInvulnerableId()
+{
+	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(
+		TEXT("Condition.DiveSemiInvulnerable"));
+}
+
 TArray<FConditionId> FBattleVolatileRules::GetCanonicalIds()
 {
 	return {
@@ -277,8 +296,62 @@ TArray<FConditionId> FBattleVolatileRules::GetCanonicalIds()
 		GetSubstituteId(),
 		GetChargingId(),
 		GetRechargeId(),
-		GetFlySemiInvulnerableId()
+		GetFlySemiInvulnerableId(),
+		GetDigSemiInvulnerableId(),
+		GetDiveSemiInvulnerableId()
 	};
+}
+
+bool FBattleVolatileRules::IsSemiInvulnerable(const FConditionId& VolatileId)
+{
+	const EBattleVolatileKind Kind = GetKind(VolatileId);
+	return Kind == EBattleVolatileKind::FlySemiInvulnerable
+		|| Kind == EBattleVolatileKind::DigSemiInvulnerable
+		|| Kind == EBattleVolatileKind::DiveSemiInvulnerable;
+}
+
+bool FBattleVolatileRules::IsShelteredFromWeather(const FConditionId& VolatileId)
+{
+	const EBattleVolatileKind Kind = GetKind(VolatileId);
+	return Kind == EBattleVolatileKind::DigSemiInvulnerable
+		|| Kind == EBattleVolatileKind::DiveSemiInvulnerable;
+}
+
+TArray<FConditionId> FBattleVolatileRules::GetChargeStateIds()
+{
+	return {
+		GetChargingId(),
+		GetFlySemiInvulnerableId(),
+		GetDigSemiInvulnerableId(),
+		GetDiveSemiInvulnerableId()
+	};
+}
+
+void FBattleVolatileRules::GetSemiInvulnerableMoveReach(
+	const FConditionId& StateId,
+	const EBattleMoveFlags MoveFlags,
+	bool& bOutReaches,
+	bool& bOutDoublesPower)
+{
+	switch (GetKind(StateId))
+	{
+	case EBattleVolatileKind::DigSemiInvulnerable:
+		bOutReaches = EnumHasAllFlags(
+			MoveFlags, EBattleMoveFlags::HitsUndergroundTargetForDoublePower);
+		bOutDoublesPower = bOutReaches;
+		return;
+	case EBattleVolatileKind::DiveSemiInvulnerable:
+		bOutReaches = EnumHasAllFlags(
+			MoveFlags, EBattleMoveFlags::HitsUnderwaterTargetForDoublePower);
+		bOutDoublesPower = bOutReaches;
+		return;
+	default:
+		bOutReaches = EnumHasAllFlags(
+			MoveFlags, EBattleMoveFlags::ReachesAirborneSemiInvulnerableTarget);
+		bOutDoublesPower = EnumHasAllFlags(
+			MoveFlags, EBattleMoveFlags::DoublesPowerAgainstAirborneSemiInvulnerableTarget);
+		return;
+	}
 }
 
 EBattleVolatileKind FBattleVolatileRules::GetKind(const FConditionId& VolatileId)
@@ -299,6 +372,14 @@ EBattleVolatileKind FBattleVolatileRules::GetKind(const FConditionId& VolatileId
 	if (VolatileId == GetFlySemiInvulnerableId())
 	{
 		return EBattleVolatileKind::FlySemiInvulnerable;
+	}
+	if (VolatileId == GetDigSemiInvulnerableId())
+	{
+		return EBattleVolatileKind::DigSemiInvulnerable;
+	}
+	if (VolatileId == GetDiveSemiInvulnerableId())
+	{
+		return EBattleVolatileKind::DiveSemiInvulnerable;
 	}
 	return EBattleVolatileKind::Invalid;
 }
@@ -945,6 +1026,8 @@ bool FBattleVolatileRules::TryBuildTriggerRegistrationSpecs(
 		Add(EBattleTriggerPhase::BeforeAction);
 		break;
 	case EBattleVolatileKind::FlySemiInvulnerable:
+	case EBattleVolatileKind::DigSemiInvulnerable:
+	case EBattleVolatileKind::DiveSemiInvulnerable:
 		Add(EBattleTriggerPhase::BeforeHit, -1);
 		break;
 	default:

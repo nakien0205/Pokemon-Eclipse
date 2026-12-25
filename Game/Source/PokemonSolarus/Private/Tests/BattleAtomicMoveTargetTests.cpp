@@ -65,8 +65,8 @@ bool FBattleADR00023E5DeterministicResolvedAtomicTest::RunTest(
 		State.StateVersion, Before.Action.StateVersion + 1);
 	bValid &= TestTrue(TEXT("Accepted target resolution is published exactly once"),
 		IsReturnedResolutionAppendedExactlyOnce(*Engine, Resolved));
-	bValid &= TestEqual(TEXT("Accepted target replay remains schema 6"),
-		Engine->ExportReplayRecord().GetSchemaVersion(), static_cast<uint32>(6));
+	bValid &= TestEqual(TEXT("Accepted target replay uses the current schema"),
+		Engine->ExportReplayRecord().GetSchemaVersion(), FBattleReplayRecord::CurrentSchemaVersion);
 	return bValid;
 }
 
@@ -199,8 +199,8 @@ bool FBattleADR00023E5EmptyRandomTest::RunTest(const FString& Parameters)
 		GetPreMovePP(*Engine, ActorId, MoveId), PPBefore);
 	bValid &= TestTrue(TEXT("Empty random no-target publishes exactly once"),
 		IsReturnedResolutionAppendedExactlyOnce(*Engine, NoTarget));
-	bValid &= TestEqual(TEXT("Empty random replay remains schema 6"),
-		Engine->ExportReplayRecord().GetSchemaVersion(), static_cast<uint32>(6));
+	bValid &= TestEqual(TEXT("Empty random replay uses the current schema"),
+		Engine->ExportReplayRecord().GetSchemaVersion(), FBattleReplayRecord::CurrentSchemaVersion);
 	return bValid;
 }
 
@@ -1114,9 +1114,9 @@ bool FBattleC10TargetAtomicRollbackInjectionTest::RunTest(const FString& Paramet
 		TEXT("The injected SelectedOther rejection consumes no target RNG"),
 		Random->IsExact() && Random->GetTrace().IsEmpty());
 	bValid &= TestEqual(
-		TEXT("The injected rollback replay remains schema 6"),
+		TEXT("The injected rollback replay uses the current schema"),
 		Engine->ExportReplayRecord().GetSchemaVersion(),
-		static_cast<uint32>(6));
+		FBattleReplayRecord::CurrentSchemaVersion);
 	return bValid;
 }
 

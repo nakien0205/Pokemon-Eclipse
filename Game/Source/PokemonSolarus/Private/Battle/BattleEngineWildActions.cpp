@@ -273,7 +273,7 @@ namespace BattleEngineWildActionsPrivate
 			Battler->Stages = FBattleStatStages();
 			Battler->Volatiles.Reset();
 			Battler->LastMoveId = FMoveId();
-			Battler->bAbilitySuppressed = false;
+			Battler->ResetFieldForm();
 			Battler->FlashFireCharge.bCharged = false;
 			Battler->HeldItem.ChoiceLockedMoveId = FMoveId();
 			Battler->EnteredActiveOnTurnId = FTurnId();

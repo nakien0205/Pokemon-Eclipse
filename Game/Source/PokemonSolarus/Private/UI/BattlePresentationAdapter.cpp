@@ -342,7 +342,7 @@ namespace
 		}
 
 		FBattleHUDHealthDisplayState Candidate;
-		if (!Resolver.TryResolveSpeciesName(Battler->SpeciesFormId, Candidate.PokemonName)
+		if (!Resolver.TryResolveSpeciesName(Battler->OwnSpeciesFormId, Candidate.PokemonName)
 			|| Candidate.PokemonName.IsEmptyOrWhitespace())
 		{
 			OutError = FString::Printf(TEXT("%s species display name is unavailable."), DisplayLabel);

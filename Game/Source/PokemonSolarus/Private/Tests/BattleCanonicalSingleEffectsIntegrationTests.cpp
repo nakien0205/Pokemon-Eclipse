@@ -93,7 +93,8 @@ namespace BattleCanonicalSingleEffectsPrivate
 				case EBattleEventType::EffectPrevented: case EBattleEventType::EffectDeferred:
 				case EBattleEventType::TargetRedirectionRegistered: case EBattleEventType::ActionPowerModifierRegistered:
 				case EBattleEventType::ItemRemoved: case EBattleEventType::ItemRestored: case EBattleEventType::ItemTransferred:
-				case EBattleEventType::Switched: case EBattleEventType::ActionCanceled: return true;
+				case EBattleEventType::Switched: case EBattleEventType::ActionCanceled:
+				case EBattleEventType::Transformed: return true;
 				default: break;
 				}
 			}
@@ -686,8 +687,7 @@ namespace BattleCanonicalSingleEffectsPrivate
 			&& EntryEvidence.Replay.GetFinalSnapshot().GetWeather().IsSet()
 			&& EntryEvidence.Replay.GetFinalSnapshot().GetWeather()->ConditionId == MakeDefinitionId<FConditionId>(TEXT("Condition.Rain")));
 
-		FSetupSpec Residual = InteractionSpec(11251, {TEXT("Move.SwordsDance")}, {TEXT("Move.Sandstorm")}, TEXT("Ability.SpeedBoost"), TEXT("Ability.MagicGuard"));
-		Residual.Battlers[0].SpeciesId = TEXT("Species.Clefable"); Residual.Battlers[1].SpeciesId = TEXT("Species.Clefable");
+		FSetupSpec Residual = InteractionSpec(11251, {TEXT("Move.SwordsDance")}, {TEXT("Move.Sandstorm")}, TEXT("Ability.Blaze"), TEXT("Ability.MagicGuard"));
 		FBattleSetup ResidualSetup;
 		if (!TryBuildSetup(Fixture.Catalog, Residual, ResidualSetup, Error)) { Test.AddError(Error); return false; }
 		const FDriveFunction ResidualDrive = [](FBattleEngine& Engine, FRunEvidence& Evidence, FString& DriveError)
@@ -695,11 +695,12 @@ namespace BattleCanonicalSingleEffectsPrivate
 			return RunTurn(Engine, Evidence, DriveError, TEXT("Move.SwordsDance"), TEXT("Move.Sandstorm"), true);
 		};
 		FRunEvidence ResidualEvidence;
-		bValid &= RunDeterministicTwins(Test, TEXT("Speed Boost and Magic Guard residual"), Fixture.Catalog, ResidualSetup, ResidualDrive, &ResidualEvidence);
-		const FBattleObservedBattler* SpeedUser = ResidualEvidence.Replay.GetFinalSnapshot().FindObservedBattler(MakeNumericId<FBattlerId>(11));
-		int32 SpeedStage = 0;
-		bValid &= Test.TestTrue(TEXT("Speed Boost raises Speed after one active turn"), SpeedUser != nullptr && SpeedUser->StatStages.TryGetStage(EBattleStat::Speed, SpeedStage)
-			&& SpeedStage == 1 && HasSourceDefinition(ResidualEvidence.Replay, EBattleEventType::AbilityActivated, TEXT("Ability.SpeedBoost")));
+		bValid &= RunDeterministicTwins(Test, TEXT("Magic Guard residual with a damaged control"), Fixture.Catalog, ResidualSetup, ResidualDrive, &ResidualEvidence);
+		// No production species has Speed Boost; C08B.Integration.SpeedBoostAndMagicGuardResidualRuntime covers it.
+		const FBattlePartyEntrySetup* ControlBefore = ResidualSetup.FindBattler(MakeNumericId<FBattlerId>(11));
+		const FBattlePartyEntrySetup* ControlAfter = ResidualEvidence.Replay.GetFinalSnapshot().FindBattler(MakeNumericId<FBattlerId>(11));
+		bValid &= Test.TestTrue(TEXT("Sandstorm damages the battler without Magic Guard"), ControlBefore != nullptr && ControlAfter != nullptr
+			&& ControlAfter->CurrentHP == ControlBefore->CurrentHP - ControlBefore->Stats.MaxHP / 16);
 		const FBattlePartyEntrySetup* MagicBefore = ResidualSetup.FindBattler(MakeNumericId<FBattlerId>(21));
 		const FBattlePartyEntrySetup* MagicAfter = ResidualEvidence.Replay.GetFinalSnapshot().FindBattler(MakeNumericId<FBattlerId>(21));
 		bValid &= Test.TestTrue(TEXT("Magic Guard prevents Sandstorm HP loss"), MagicBefore != nullptr && MagicAfter != nullptr

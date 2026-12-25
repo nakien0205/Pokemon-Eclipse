@@ -174,9 +174,11 @@ namespace BattleEngineCommonPrivate
 				Battler.HeldItem.CurrentItemId,
 				Battler.HeldItem.bSuppressed);
 		Facts.bItemSuppressed = Battler.HeldItem.bSuppressed;
-		Facts.bAirborneSemiInvulnerable = HasVolatile(
-			Battler,
-			FBattleVolatileRules::GetFlySemiInvulnerableId());
+		Facts.bSemiInvulnerable = Battler.Volatiles.ContainsByPredicate(
+			[](const FBattleConditionState& Condition)
+			{
+				return FBattleVolatileRules::IsSemiInvulnerable(Condition.ConditionId);
+			});
 		if (!FBattleFieldSideConditionRules::TryResolveGrounded(Facts, bOutGrounded))
 		{
 			return false;

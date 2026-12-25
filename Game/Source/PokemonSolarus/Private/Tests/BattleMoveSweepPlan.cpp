@@ -116,11 +116,13 @@ namespace BattleMoveSweepPlan
 				Out.OpponentMove = E->GetStringField(TEXT("opponent_move"));
 				Out.bOpponentFirst = E->GetBoolField(TEXT("opponent_first"));
 				Out.AttackerStatus = E->GetStringField(TEXT("attacker_status"));
+				Out.DefenderStatus = E->GetStringField(TEXT("defender_status"));
 				Out.AttackerHPDivisor = static_cast<int32>(E->GetNumberField(TEXT("attacker_hp_divisor")));
 				Out.bCritical = E->GetBoolField(TEXT("critical"));
 				Out.bMaxRoll = E->GetStringField(TEXT("damage_roll")) == TEXT("max");
 				Out.bSecondaryHits = E->GetStringField(TEXT("secondary")) == TEXT("hit");
 				Out.bAccuracyMisses = E->GetStringField(TEXT("accuracy")) == TEXT("miss");
+				Out.bOpponentReserve = E->GetBoolField(TEXT("opponent_reserve"));
 			}
 		}
 		return true;

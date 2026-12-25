@@ -80,7 +80,43 @@ enum class EBattleMoveEffectKind : uint8
 	RemoveCondition = 15,
 	RegisterTargetRedirection = 16,
 	RegisterAllyActionPowerModifier = 17,
+	/** The user takes the target's form until it leaves the field; see FBattleTransformRules. */
+	Transform = 18,
 	Invalid = 255
+};
+
+/** How a move's power depends on the battle state; see FBattleMovePowerRules. */
+enum class EBattleMovePowerRule : uint8
+{
+	/** The authored power applies unchanged. */
+	None = 0,
+	DoubleIfTargetAtHalfHPOrLess = 1,
+	DoubleIfTargetAsleep = 2,
+	DoubleIfTargetHasMajorStatus = 3,
+	DoubleIfTargetPoisoned = 4,
+	DoubleIfUserHasNoItem = 5,
+	/** Grows with the target's Speed over the user's; the row authors no power. */
+	SlowerUser = 6,
+	/** Steps up with the user's Speed over the target's; the row authors no power. */
+	FasterUser = 7,
+	/** Grows with the target's remaining HP; the row authors no power. */
+	TargetRemainingHP = 8,
+	/** Steps up as the user's HP falls; the row authors no power. */
+	UserMissingHP = 9,
+	/** Grows with the target's raised stat stages; the row authors no power. */
+	TargetRaisedStages = 10,
+	/** Adds the authored power once per raised stat stage of the user. */
+	UserRaisedStages = 11,
+	/** The target has no action left this turn and did not enter this turn. */
+	DoubleIfTargetAlreadyActed = 12,
+	/** The target lost HP to damage this turn. */
+	DoubleIfTargetDamagedThisTurn = 13,
+	/** The target damaged the user with a move this turn. */
+	DoubleIfDamagedByTargetThisTurn = 14,
+	/** The user's action failed last turn. */
+	DoubleIfLastMoveFailed = 15,
+	/** A member of the user's party fainted last turn. */
+	DoubleIfPartyMemberFaintedLastTurn = 16
 };
 
 /** Data-driven held-item mutation requested by a ChangeItem descriptor. */
@@ -141,7 +177,7 @@ enum class EBattleMoveFlags : uint32
 	PoisonTypeUserBypassesSemiInvulnerabilityAndAccuracy = 1U << 18,
 	/** Skips an authored primary charge descriptor while active Sun is dispatched. */
 	SkipsChargeInSun = 1U << 19,
-	/** Halves authored move power under active Rain, Sandstorm, or Snow. */
+	/** Halves authored move power under active Rain, Sandstorm, Snow, or Hail. */
 	HalvesPowerInRainSandstormOrSnow = 1U << 20,
 	/** Uses literal always-hit in active Rain and numeric accuracy 50 in active Sun. */
 	RainAlwaysHitsSunAccuracyFifty = 1U << 21,
@@ -158,7 +194,17 @@ enum class EBattleMoveFlags : uint32
 	 * A first use that connects locks the user into the move for 2-3 turns in all, then
 	 * confuses it (Gen VII Outrage, Thrash, Petal Dance); see Condition.Rampage.
 	 */
-	RampageLock = 1U << 25
+	RampageLock = 1U << 25,
+	/** A sound move: a Soundproof target is not affected by it. */
+	Sound = 1U << 26,
+	/** A punching move: Iron Fist raises its power. */
+	Punch = 1U << 27,
+	/** Uses literal always-hit in active Hail (Gen VII Blizzard). */
+	AlwaysHitsInHail = 1U << 28,
+	/** Reaches a target underground (Dig) and has double power against it. */
+	HitsUndergroundTargetForDoublePower = 1U << 29,
+	/** Reaches a target underwater (Dive) and has double power against it. */
+	HitsUnderwaterTargetForDoublePower = 1U << 30
 };
 ENUM_CLASS_FLAGS(EBattleMoveFlags);
 
@@ -181,7 +227,9 @@ enum class EBattleMoveEffectFlags : uint32
 	/** Damage descriptor removes the authored fraction of the target's current HP. */
 	TargetCurrentHPFractionDamage = 1U << 9,
 	/** Damage descriptor removes all target HP using level-based accuracy. */
-	OneHitKnockOut = 1U << 10
+	OneHitKnockOut = 1U << 10,
+	/** Reuses the previous descriptor's secondary roll instead of drawing (all stats or none). */
+	SharesPreviousChance = 1U << 11
 };
 ENUM_CLASS_FLAGS(EBattleMoveEffectFlags);
 
@@ -240,6 +288,7 @@ struct POKEMONSOLARUS_API FBattleMoveDefinition
 	EBattleTargetClass TargetClass = static_cast<EBattleTargetClass>(255);
 	EBattleMoveFlags Flags = EBattleMoveFlags::None;
 	TArray<FBattleMoveEffectDescriptor> Effects;
+	EBattleMovePowerRule PowerRule = EBattleMovePowerRule::None;
 };
 
 /** Ability identity record; later packages add rule payloads without replacing the ID. */

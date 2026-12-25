@@ -128,7 +128,7 @@ namespace BattleEffectExecutorPrivate
 			Intent.SelectedPartySlotId = Resolution.GetSelectedPartySlotId();
 			Intent.IncomingBattlerId = Incoming->BattlerId;
 
-			if (!TryRunSwitchOutStatus(*Outgoing))
+			if (!TryApplySwitchOutAbility(*Outgoing) || !TryRunSwitchOutStatus(*Outgoing))
 			{
 				OutError = EBattleEffectExecutorError::InvalidHookResult;
 				return false;
@@ -154,7 +154,7 @@ namespace BattleEffectExecutorPrivate
 			Outgoing->Volatiles.Reset();
 			Outgoing->LastMoveId = FMoveId();
 			Outgoing->HeldItem.ChoiceLockedMoveId = FMoveId();
-			Outgoing->bAbilitySuppressed = false;
+			Outgoing->ResetFieldForm();
 			Outgoing->FlashFireCharge.bCharged = false;
 			Outgoing->EnteredActiveOnTurnId = FTurnId();
 			FBattleMoveRedirection::RemoveForOccupant(
@@ -164,8 +164,9 @@ namespace BattleEffectExecutorPrivate
 				AllyActionPowerModifierRegistrations,
 				ForcedTarget);
 			Active->BattlerId = Incoming->BattlerId;
-			Incoming->bAbilitySuppressed = false;
+			Incoming->ResetFieldForm();
 			Incoming->EnteredActiveOnTurnId = Request.TurnId;
+			Incoming->bLostHeldItemSinceEntry = false;
 			if (!TryRegisterAbilityHooks(*Incoming, *Active)
 				|| !TryResolveHeldItemSwitchIn(*Incoming, *Active)
 				|| !TryApplyEntryHazards(*Incoming, *Active))
@@ -306,6 +307,17 @@ namespace BattleEffectExecutorPrivate
 					bSafeguardTriggerActive,
 					bHazardAppliedByOpponent,
 					false);
+			bool bSunEffective = false;
+			if (Incoming.AbilityId == FBattleAbilityRules::GetLeafGuardId()
+				&& !TryIsSunEffectiveFor(Active, bSunEffective))
+			{
+				return false;
+			}
+			StatusFacts.Prevention.bAbilityPrevents =
+				FBattleAbilityRules::ShouldPreventMajorStatusByAbility(
+					Incoming.AbilityId, HazardStatusId, Incoming.bAbilitySuppressed, false)
+				|| FBattleAbilityRules::ShouldLeafGuardPreventMajorStatus(
+					Incoming.AbilityId, Incoming.bAbilitySuppressed, false, bSunEffective);
 			FBattleMajorStatusApplicationResult StatusApplication;
 			if (!FBattleMajorStatusRules::TryEvaluateApplication(
 				StatusFacts,
@@ -510,14 +522,14 @@ namespace BattleEffectExecutorPrivate
 					Event.NumericBefore = Change.PreviousStage;
 					Event.NumericAfter = Change.NewStage;
 					Event.NumericDelta = Change.AppliedDelta;
-					TOptional<EBattleSide> CompetitiveSourceSide;
+					TOptional<EBattleSide> DropSourceSide;
 					if (SourceTrainer != nullptr)
 					{
-						CompetitiveSourceSide = SourceTrainer->Side;
+						DropSourceSide = SourceTrainer->Side;
 					}
-					if (!TryApplyCompetitiveAfterExternalDrop(
+					if (!TryApplyStatDropReactionAfterExternalDrop(
 							ResolvedIncoming, Change.AppliedDelta,
-							CompetitiveSourceSide, EBattleTriggerPhase::SwitchIn, 0))
+							DropSourceSide, EBattleTriggerPhase::SwitchIn, 0))
 					{
 						return false;
 					}

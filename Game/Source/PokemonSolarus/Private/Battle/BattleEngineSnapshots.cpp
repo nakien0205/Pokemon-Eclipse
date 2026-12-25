@@ -146,7 +146,9 @@ namespace BattleEngineSnapshotsPrivate
 		const FBattleTrainerState* Observer = State.FindTrainer(ObserverTrainerId);
 		// The current Enemy AI can identify the species already on the field. This
 		// grants no knowledge of a submitted Switch or an inactive party member.
-		return (Observer != nullptr
+		// A transformation is public, so everyone knows the copied form.
+		return ActiveTarget.IsTransformed()
+			|| (Observer != nullptr
 				&& Observer->Role == EBattleTrainerRole::Opponent
 				&& Observer->Controller == EBattleDecisionController::EnemyAI)
 			|| IsDefinitionKnown(
@@ -354,6 +356,7 @@ FBattleSnapshot FBattleEngine::BuildSnapshot(const FTrainerId* ObserverTrainerId
 			Projection.PartySlotId = Battler.PartySlotId;
 		}
 		Projection.SpeciesFormId = Battler.SpeciesFormId;
+		Projection.OwnSpeciesFormId = Battler.GetOwnSpeciesFormId();
 		Projection.Level = Battler.Level;
 		Projection.CurrentHP = Battler.CurrentHP;
 		Projection.MaxHP = Battler.PermanentStats.MaxHP;

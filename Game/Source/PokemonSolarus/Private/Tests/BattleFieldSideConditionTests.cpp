@@ -1192,7 +1192,7 @@ bool FBattleC07DCanonicalCatalogTriggerLifecycleTest::RunTest(const FString& Par
 	using namespace BattleFieldSideConditionTests;
 	(void)Parameters;
 	const TArray<FConditionId> Ids = FBattleFieldSideConditionRules::GetCanonicalIds();
-	TestEqual(TEXT("Exactly 21 approved C07D conditions exist"), Ids.Num(), 21);
+	TestEqual(TEXT("Exactly 22 approved field and side conditions exist"), Ids.Num(), 22);
 	const FBattleDefinitionCatalog Catalog = MakeCatalog();
 	const FBattleMoveDefinition* HookMove = Catalog.FindMove(
 		MakeDefinitionId<FMoveId>(MoveName));
@@ -1223,7 +1223,8 @@ bool FBattleC07DCanonicalCatalogTriggerLifecycleTest::RunTest(const FString& Par
 		FName(TEXT("Condition.WonderRoom")),
 		FName(TEXT("Condition.Tailwind")),
 		FName(TEXT("Condition.Safeguard")),
-		FName(TEXT("Condition.Mist"))
+		FName(TEXT("Condition.Mist")),
+		FName(TEXT("Condition.Hail"))
 	};
 	for (int32 Index = 0; Index < Ids.Num(); ++Index)
 	{
@@ -1764,10 +1765,10 @@ bool FBattleC07DTerrainGroundedRulesPriorityExpiryTest::RunTest(const FString& P
 		FBattleFieldSideConditionRules::TryResolveGrounded(GroundedFacts, bGrounded));
 	TestFalse(TEXT("An unsuppressed airborne item prevents grounding"), bGrounded);
 	GroundedFacts.bItemSuppressed = true;
-	GroundedFacts.bAirborneSemiInvulnerable = true;
+	GroundedFacts.bSemiInvulnerable = true;
 	TestTrue(TEXT("Semi-invulnerable grounding resolves"),
 		FBattleFieldSideConditionRules::TryResolveGrounded(GroundedFacts, bGrounded));
-	TestFalse(TEXT("Airborne semi-invulnerability prevents grounding"), bGrounded);
+	TestFalse(TEXT("Semi-invulnerability prevents grounding"), bGrounded);
 
 	int32 Modifier = 0;
 	TestTrue(TEXT("Electric Terrain power modifier resolves"),

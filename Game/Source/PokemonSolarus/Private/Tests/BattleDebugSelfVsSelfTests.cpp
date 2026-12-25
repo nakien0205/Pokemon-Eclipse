@@ -132,6 +132,8 @@ bool FBattleDebugSelfVsSelfDecisionsTest::RunTest(const FString&)
 		Bundle.Engine->GetPendingDecisionRequests().IsEmpty());
 
 	FBattleDebugNextBattleSelection Switching = Selection();
+	// Arena Trap would keep the grounded opponent from switching.
+	Switching.Player.Members[0].AbilityId = FName(TEXT("Ability.SandVeil"));
 	const FBattleDebugPokemonChoice ExtraPlayer = Switching.Player.Members[0];
 	const FBattleDebugPokemonChoice ExtraOpponent = Switching.Opponent.Members[0];
 	Switching.Player.Members.Add(ExtraPlayer);

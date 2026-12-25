@@ -73,14 +73,15 @@ class DexPart2ExistingShapesTests(unittest.TestCase):
         self.assertIn("BypassesSubstitute", self.row("Move.HyperVoice")["Flags"])
         twister = self.row("Move.Twister")["Flags"]
         self.assertEqual(twister[1:], self.row("Move.Gust")["Flags"][1:])
-        self.assertEqual(["MakesContact", "BlockedByProtect", "ReachesAirborneSemiInvulnerableTarget"],
+        self.assertEqual(["MakesContact", "BlockedByProtect", "ReachesAirborneSemiInvulnerableTarget", "Punch"],
                          self.row("Move.SkyUppercut")["Flags"])
         self.assertEqual(self.row("Move.Thunder")["Flags"], self.row("Move.Hurricane")["Flags"])
         self.assertEqual(70, self.row("Move.Hurricane")["Accuracy"])
         self.assertEqual(self.row("Move.HyperBeam")["Effects"], self.row("Move.GigaImpact")["Effects"])
         self.assertEqual(self.row("Move.Wrap")["Effects"][1], self.row("Move.Whirlpool")["Effects"][1])
         roar, whirlwind = self.row("Move.Roar"), self.row("Move.Whirlwind")
-        for field in ("Effects", "Flags", "Priority", "bAlwaysHits", "TargetClass"):
+        self.assertEqual(roar["Flags"], whirlwind["Flags"] + ["Sound"])
+        for field in ("Effects", "Priority", "bAlwaysHits", "TargetClass"):
             self.assertEqual(roar[field], whirlwind[field], field)
 
     def test_status_stat_moves(self):

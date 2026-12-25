@@ -179,7 +179,7 @@ namespace BattleEffectExecutorPrivate
 		EBattleFieldSideConditionKind WeatherKind =
 			FBattleFieldSideConditionRules::GetKind(WeatherId);
 		bool bWeatherTriggerActive = false;
-		bool bSandstormEffectiveForAbility = false;
+		bool bWeatherEffectiveForAbility = false;
 		const bool bCanonicalWeather =
 			FBattleFieldSideConditionRules::IsCanonical(WeatherId);
 		if (bCanonicalWeather)
@@ -197,13 +197,15 @@ namespace BattleEffectExecutorPrivate
 			{
 				return false;
 			}
-			if (WeatherKind == EBattleFieldSideConditionKind::Sandstorm
+			if ((WeatherKind == EBattleFieldSideConditionKind::Sandstorm
+					|| WeatherKind == EBattleFieldSideConditionKind::Hail
+					|| WeatherKind == EBattleFieldSideConditionKind::Snow)
 				&& !TryIsFieldSideConditionActiveForPhase(
 					WeatherId,
 					TOptional<EBattleSide>(),
 					EBattleTriggerPhase::BeforeDamage,
 					ActiveSlotId,
-					bSandstormEffectiveForAbility))
+					bWeatherEffectiveForAbility))
 			{
 				return false;
 			}
@@ -238,13 +240,16 @@ namespace BattleEffectExecutorPrivate
 			}
 		}
 		OutInput.AttackerStages = User->Stages;
+		bool bNoGuard = false;
 		const EBattleAbilityKind AttackerAbility = FBattleAbilityRules::GetKind(User->AbilityId);
 		if (AttackerAbility == EBattleAbilityKind::CompoundEyes
-			|| AttackerAbility == EBattleAbilityKind::KeenEye)
+			|| AttackerAbility == EBattleAbilityKind::KeenEye
+			|| AttackerAbility == EBattleAbilityKind::Hustle)
 		{
 			FBattleAbilityAccuracyFacts Facts;
 			Facts.AbilityId = User->AbilityId;
 			Facts.bSuppressed = User->bAbilitySuppressed;
+			Facts.MoveCategory = Move.Category;
 			FBattleAbilityAccuracyResult AbilityResult;
 			if (!FBattleAbilityRules::TryGetAccuracyModifier(Facts, AbilityResult)
 				|| !AbilityResult.bValid)
@@ -274,7 +279,8 @@ namespace BattleEffectExecutorPrivate
 			const EBattleAbilityKind DefenderAbility =
 				FBattleAbilityRules::GetKind(TargetBattler->AbilityId);
 			if (DefenderAbility == EBattleAbilityKind::TangledFeet
-				|| DefenderAbility == EBattleAbilityKind::SandVeil)
+				|| DefenderAbility == EBattleAbilityKind::SandVeil
+				|| DefenderAbility == EBattleAbilityKind::SnowCloak)
 			{
 				TArray<FBattleAbilityItemHookDefinition> Hooks;
 				if (!FBattleAbilityRules::TryGetHookDefinitionsForPhase(
@@ -300,7 +306,11 @@ namespace BattleEffectExecutorPrivate
 					TargetBattler->AbilityId, *AccuracyHook);
 				Facts.bConfused = HasVolatile(*TargetBattler,
 					FBattleVolatileRules::GetConfusionId());
-				Facts.bSandstormEffective = bSandstormEffectiveForAbility;
+				Facts.bSandstormEffective = bWeatherEffectiveForAbility
+					&& WeatherId == FBattleFieldSideConditionRules::GetSandstormId();
+				Facts.bHailOrSnowEffective = bWeatherEffectiveForAbility
+					&& (WeatherId == FBattleFieldSideConditionRules::GetHailId()
+						|| WeatherId == FBattleFieldSideConditionRules::GetSnowId());
 				FBattleAbilityAccuracyResult AbilityResult;
 				if (!FBattleAbilityRules::TryGetAccuracyModifier(Facts, AbilityResult)
 					|| !AbilityResult.bValid)
@@ -318,6 +328,31 @@ namespace BattleEffectExecutorPrivate
 				OutInput.bAlwaysHits = true;
 				OutInput.BaseAccuracy = 0;
 			}
+			if (FBattleAbilityRules::GetKind(TargetBattler->AbilityId)
+				== EBattleAbilityKind::WonderSkin)
+			{
+				bool bWonderSkinIgnored = false;
+				if (!TryIsDefenderAbilityHookIgnored(*User, *TargetBattler,
+						EBattleTriggerPhase::BeforeAccuracy,
+						EBattleAbilityItemHookPoint::Accuracy, bWonderSkinIgnored))
+				{
+					return false;
+				}
+				if (!OutInput.bAlwaysHits && FBattleAbilityRules::ShouldWonderSkinLowerAccuracy(
+						TargetBattler->AbilityId, TargetBattler->bAbilitySuppressed,
+						bWonderSkinIgnored, Move.Category == EBattleMoveCategory::Status))
+				{
+					OutInput.BaseAccuracy = 50;
+				}
+			}
+			if (!TryApplyUnawareStages(*User, *TargetBattler,
+					OutInput.AttackerStages, OutInput.DefenderStages))
+			{
+				return false;
+			}
+			bNoGuard = FBattleAbilityRules::ShouldNoGuardGuaranteeHit(
+				User->AbilityId, User->bAbilitySuppressed,
+				TargetBattler->AbilityId, TargetBattler->bAbilitySuppressed);
 		}
 		if (!OutInput.bAlwaysHits
 			&& FBattleDirectDamageRules::GetMoveKind(Move)
@@ -338,6 +373,12 @@ namespace BattleEffectExecutorPrivate
 			OutInput.DefenderStages = FBattleStatStages();
 			OutInput.AccuracyModifiersQ12.Reset();
 		}
+		if (bNoGuard)
+		{
+			// No Guard: the move cannot miss, one-hit knockouts included.
+			OutInput.bAlwaysHits = true;
+			OutInput.BaseAccuracy = 0;
+		}
 		return true;
 	}
 
@@ -346,8 +387,11 @@ namespace BattleEffectExecutorPrivate
 		const FBattleResolvedTarget& Target,
 		FBattleCriticalCheckInput& OutInput)
 	{
-		(void)Target;
 		OutInput = FBattleCriticalCheckInput();
+		if (!TryIsCriticalBlockedByAbility(Target, OutInput.bDefenderBlocksCritical))
+		{
+			return false;
+		}
 		if (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::AlwaysCritical))
 		{
 			OutInput.Mode = EBattleCriticalCheckMode::Always;
@@ -445,13 +489,17 @@ namespace BattleEffectExecutorPrivate
 				}
 			}
 		}
+		if (!TryApplyUnawareStages(*User, *TargetBattler,
+				OutInput.AttackerStages, OutInput.DefenderStages))
+		{
+			return false;
+		}
 		OutInput.MoveCategory = Move.Category;
-		// Direct-damage moves author no power and never reach the calculator, but
-		// their pre-accuracy type-immunity probe still needs a positive power.
-		OutInput.MovePower = FBattleDirectDamageRules::GetMoveKind(Move)
-				!= EBattleDirectDamageKind::None
-			? 1
-			: Move.Power;
+		if (!TryResolveMovePower(Move, *User, *TargetBattler,
+				Target.GetBattler().ActiveSlotId, OutInput.MovePower))
+		{
+			return false;
+		}
 		const bool bBuiltInStruggle = Move.Id
 			== FBattleBuiltInMoveDefinitions::GetStruggleMoveId();
 		const bool bTypelessDamage = EnumHasAllFlags(
@@ -465,13 +513,16 @@ namespace BattleEffectExecutorPrivate
 		{
 			return false;
 		}
-		if (IsVolatileActiveForPhase(
-				TargetBattler->BattlerId,
-				FBattleVolatileRules::GetFlySemiInvulnerableId(),
-				EBattleTriggerPhase::BeforeHit)
-			&& EnumHasAllFlags(
-				Move.Flags,
-				EBattleMoveFlags::DoublesPowerAgainstAirborneSemiInvulnerableTarget))
+		const FConditionId SemiInvulnerableState =
+			GetActiveSemiInvulnerableState(TargetBattler->BattlerId);
+		bool bReachesSemiInvulnerable = false;
+		bool bDoublesPowerAgainstSemiInvulnerable = false;
+		FBattleVolatileRules::GetSemiInvulnerableMoveReach(
+			SemiInvulnerableState,
+			Move.Flags,
+			bReachesSemiInvulnerable,
+			bDoublesPowerAgainstSemiInvulnerable);
+		if (SemiInvulnerableState.IsValid() && bDoublesPowerAgainstSemiInvulnerable)
 		{
 			if (OutInput.MovePower > TNumericLimits<int32>::Max() / 2)
 			{
@@ -812,6 +863,11 @@ namespace BattleEffectExecutorPrivate
 					User->AbilityId.GetDefinitionId(), Result.ModifierQ12, false});
 			}
 		}
+		if (!TryAppendAttackerAbilityModifiers(Move, *User,
+				Target.GetBattler().ActiveSlotId, bActualDamageBuild, OutInput))
+		{
+			return false;
+		}
 		if (!FBattleAllyActionPowerModifier::AppendMatchingPowerModifiers(
 				Request.TurnId,
 				Request.ActionId,
@@ -1008,7 +1064,7 @@ namespace BattleEffectExecutorPrivate
 				Move.Category,
 				State.Format != EBattleFormat::Single,
 				false,
-				EnumHasAllFlags(Move.Flags, EBattleMoveFlags::BypassesSideProtection),
+				MoveInfiltrates(Move),
 				ScreenModifierQ12))
 		{
 			return false;
@@ -1048,17 +1104,8 @@ namespace BattleEffectExecutorPrivate
 			{
 				OutInput.StabModifierQ12 = 6144;
 			}
-			const bool bTypeFound = TargetSpecies->SecondaryType == EPokemonType::Invalid
-				? State.Catalog.GetTypeChart().TryGetEffectiveness(
-					Move.Type,
-					TargetSpecies->PrimaryType,
-					OutInput.TypeEffectiveness)
-				: State.Catalog.GetTypeChart().TryGetDualEffectiveness(
-					Move.Type,
-					TargetSpecies->PrimaryType,
-					TargetSpecies->SecondaryType,
-					OutInput.TypeEffectiveness);
-			if (!bTypeFound)
+			if (!TryGetMoveEffectivenessForUser(
+					Move, *User, *TargetSpecies, OutInput.TypeEffectiveness))
 			{
 				return false;
 			}
@@ -1115,7 +1162,9 @@ namespace BattleEffectExecutorPrivate
 					TargetBattler->AbilityId.GetDefinitionId(), Result.ModifierQ12, false});
 			}
 		}
-		return true;
+		return TryAppendDefenderDamageTakenModifiers(
+				Move, *TargetBattler, bActualDamageBuild, OutInput)
+			&& TryAppendFriendGuardModifiers(*TargetBattler, bActualDamageBuild, OutInput);
 	}
 
 	bool FStateExecutionContext::TryBuildActualCriticalDamageInput(
@@ -1253,9 +1302,7 @@ namespace BattleEffectExecutorPrivate
 			FBattleVolatileRules::GetSubstituteId());
 		const bool bOpposingMoveDamage = Target.GetBattler().ActiveSlotId.GetSide()
 			!= Request.UserSlotId.GetSide();
-		const bool bBypassesSubstitute = EnumHasAllFlags(
-			Request.Move->Flags,
-			EBattleMoveFlags::BypassesSubstitute);
+		const bool bBypassesSubstitute = MoveBypassesSubstitute(*Request.Move, nullptr);
 		if (Substitute != nullptr && bOpposingMoveDamage && !bBypassesSubstitute)
 		{
 			FBattleSubstituteDamageFacts Facts;
@@ -1315,6 +1362,10 @@ namespace BattleEffectExecutorPrivate
 		int32 AdjustedDamage = static_cast<int32>(FMath::Min<int64>(
 			RequestedDamage,
 			TNumericLimits<int32>::Max()));
+		if (!TryApplySturdyFaintPrevention(*Battler, AdjustedDamage))
+		{
+			return Outcome(EBattleEffectExecutionOutcome::Failed);
+		}
 		const FItemId ItemId = Battler->HeldItem.CurrentItemId;
 		if (!Battler->HeldItem.bConsumed
 			&& !Battler->HeldItem.bTemporarilyRemoved

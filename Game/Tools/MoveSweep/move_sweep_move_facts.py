@@ -35,6 +35,9 @@ class MoveFacts:
     effect_kinds: frozenset[str]
     target_effects: tuple[TargetEffect, ...]
     fixed_damage: bool
+    one_hit_knockout: bool
+    power_rule: str
+    priority: int
 
     @property
     def damaging(self) -> bool:
@@ -98,4 +101,7 @@ def move_facts(row: dict) -> MoveFacts:
         effect_kinds=frozenset(e["Kind"] for e in row["Effects"]),
         target_effects=target_effects,
         fixed_damage=any(set(e["Flags"]) & _FIXED_DAMAGE for e in row["Effects"]),
+        power_rule=row.get("PowerRule", "None"),
+        priority=row["Priority"],
+        one_hit_knockout=any("OneHitKnockOut" in e["Flags"] for e in row["Effects"]),
     )

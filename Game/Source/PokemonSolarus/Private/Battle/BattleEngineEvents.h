@@ -270,13 +270,17 @@ namespace BattleEngineEventsPrivate
 		const FBattleEventTarget& Target,
 		const int64 NumericBefore,
 		const int64 NumericAfter,
-		const int64 NumericDelta)
+		const int64 NumericDelta,
+		const TOptional<EBattleStat> AffectedStat = TOptional<EBattleStat>(),
+		const FActionId ActionId = FActionId())
 	{
 		FBattleEventSpec Spec;
 		Spec.EventOrdinal = State.NextEventOrdinal;
 		Spec.BattleId = State.Setup.GetBattleId();
 		Spec.TurnId = State.TurnId;
+		Spec.ActionId = ActionId;
 		Spec.ResolutionId = ResolutionId;
+		Spec.AffectedStat = AffectedStat;
 		Spec.Type = Type;
 		Spec.Cause = EBattleEventCause::Rule;
 		Spec.CauseActionKind = ActionKind;

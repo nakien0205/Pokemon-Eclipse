@@ -18,8 +18,9 @@ from pathlib import Path
 
 from move_sweep_catalog import REPO, Catalog, load_catalog
 from move_sweep_move_facts import MoveFacts, move_facts
-from move_sweep_rules import (ALL_RULES, BLIND_SPOTS, MOLD_BREAKER, NEUTRAL_ABILITIES, NEUTRAL_ITEMS,
-                              Rule)
+from move_sweep_rules import (ALL_RULES, BLIND_SPOTS, CURE_ABILITIES, FIELD_CHANGERS, MOLD_BREAKER,
+                              NEUTRAL_ABILITIES, NEUTRAL_ITEMS,
+                              SYNCHRONIZED_STATUS, Rule)
 
 DEFAULT_OUT = Path(__file__).resolve().parent / "out"
 INVARIANTS = (
@@ -32,9 +33,12 @@ INVARIANTS = (
 # The target sets these up with a faster move on turn 1, before the player's move.
 _SETUP_MOVES = {
     "Condition.Substitute": "Move.Substitute", "Condition.FlySemiInvulnerable": "Move.Fly",
+    "Condition.DigSemiInvulnerable": "Move.Dig", "Condition.DiveSemiInvulnerable": "Move.Dive",
     "Condition.Minimize": "Move.Minimize", "Condition.Reflect": "Move.Reflect",
     "Condition.LightScreen": "Move.LightScreen", "Condition.Sun": "Move.SunnyDay",
-    "Condition.Rain": "Move.RainDance", "Condition.GrassyTerrain": "Move.GrassyTerrain",
+    "Condition.Rain": "Move.RainDance", "Condition.Sandstorm": "Move.Sandstorm",
+    "Condition.Hail": "Move.Hail",
+    "Condition.GrassyTerrain": "Move.GrassyTerrain",
     "Condition.ElectricTerrain": "Move.ElectricTerrain", "Condition.PsychicTerrain": "Move.PsychicTerrain",
     "Condition.MistyTerrain": "Move.MistyTerrain",
 }
@@ -45,6 +49,16 @@ _CONTACT_IMMUNITY = {
     "Ability.FlameBody": ({"Fire"}, {"Ability.WaterVeil"}),
     "Ability.EffectSpore": ({"Grass", "Poison", "Steel", "Electric"},
                             {"Ability.Limber", "Ability.Immunity", "Ability.Insomnia", "Ability.VitalSpirit"}),
+    "Ability.Aftermath": (set(), {"Ability.MagicGuard", "Ability.Damp"}),
+    "Ability.LiquidOoze": (set(), {"Ability.MagicGuard"}),
+}
+_STATUS_IMMUNE_ABILITIES = {"Ability.Limber", "Ability.Immunity", "Ability.WaterVeil"}
+# Checks whose expected result is something happening to the attacker.
+_ATTACKER_CHECKS = {"attacker_affected", "attacker_loses_hp", "attacker_hurt_by_knockout", "status_passed_back"}
+# Attacker abilities that add an effect: target types and abilities that would stop it.
+_ADDED_EFFECT_IMMUNITY = {
+    "target_poisoned": ({"Poison", "Steel"}, {"Ability.Immunity", "Ability.ShieldDust"}),
+    "target_flinches": (set(), {"Ability.InnerFocus", "Ability.ShieldDust"}),
 }
 _TYPE_STATUS_IMMUNITY = {
     "Condition.Burn": {"Fire"}, "Condition.Paralysis": {"Electric"}, "Condition.Freeze": {"Ice"},
@@ -52,11 +66,11 @@ _TYPE_STATUS_IMMUNITY = {
 }
 
 
-def engine_setup(setup: dict, roll: str) -> dict:
+def engine_setup(setup: dict, roll: str, idle_move: str = "Move.Harden") -> dict:
     """Translates a case's setup into what the engine runner does: sides' extras, setup move, dice."""
     setup_condition = next((setup[k] for k in ("defender_condition", "defender_side", "weather", "terrain")
                             if k in setup), None)
-    opponent_move = setup.get("opponent_move") or _SETUP_MOVES.get(setup_condition, "Move.Harden")
+    opponent_move = setup.get("opponent_move") or _SETUP_MOVES.get(setup_condition, idle_move)
     return {
         "format": setup.get("format", "Single"),
         "opponent_move": opponent_move,
@@ -66,11 +80,13 @@ def engine_setup(setup: dict, roll: str) -> dict:
         "attacker_stages": setup.get("attacker_stages", {}),
         "defender_stages": setup.get("defender_stages", {}),
         "attacker_status": setup.get("attacker_status", ""),
+        "defender_status": setup.get("defender_status", ""),
         "attacker_hp_divisor": 3 if setup.get("attacker_hp") == "1/3" else 0,
         "critical": bool(setup.get("critical")),
         "damage_roll": roll,
         "secondary": setup.get("secondary", "miss"),
         "accuracy": setup.get("accuracy", "hit"),
+        "opponent_reserve": bool(setup.get("opponent_reserve")),
     }
 
 
@@ -97,7 +113,7 @@ class _Planner:
     # -- representatives -------------------------------------------------------------------
     def _neutral_ability(self, species: str, interacting: set[str]) -> str | None:
         for ability in self.catalog.species[species]["AbilityIds"]:
-            if ability not in interacting and ability != MOLD_BREAKER:
+            if ability not in interacting and ability != MOLD_BREAKER and ability not in FIELD_CHANGERS:
                 return ability
         return None
 
@@ -152,6 +168,10 @@ class _Planner:
     def _susceptible_attacker(self, contact_ability: str) -> dict | None:
         """Median-attack neutral attacker that the contact ability's status can affect."""
         immune_types, immune_abilities = _CONTACT_IMMUNITY.get(contact_ability, (set(), set()))
+        if contact_ability == "Ability.Synchronize":
+            passed = [c for c in SYNCHRONIZED_STATUS if self.move.applies_condition(c)]
+            immune_types = set().union(*(_TYPE_STATUS_IMMUNITY[c] for c in passed))
+            immune_abilities = _STATUS_IMMUNE_ABILITIES
         candidates = []
         for species in sorted(self.catalog.species):
             if set(self.catalog.types(species)) & immune_types:
@@ -164,6 +184,16 @@ class _Planner:
         candidates.sort()
         _, species, ability = candidates[len(candidates) // 2]
         return self._side(species, ability)
+
+    def _receptive_target(self, check: str) -> dict | None:
+        """Bulkiest neutral target the attacker ability's added effect can land on."""
+        immune_types, immune_abilities = _ADDED_EFFECT_IMMUNITY[check]
+        candidates = []
+        for species in sorted(self.catalog.species):
+            ability = self._neutral_ability(species, self.defender_abilities | immune_abilities)
+            if ability and self._effective(species) > 0 and not set(self.catalog.types(species)) & immune_types:
+                candidates.append((-_bulk(self.catalog, species, self.move), species, ability))
+        return self._side(*min(candidates)[1:]) if candidates else None
 
     # -- cases -------------------------------------------------------------------------------
     def _add(self, class_id: str, check: str, note: str, attacker: dict, defender: dict,
@@ -181,9 +211,27 @@ class _Planner:
                 "class": class_id, "check": check, "note": note,
                 "attacker": attacker, "defender": defender,
                 "setup": dict(setup or {}), "roll": roll,
-                "engine": engine_setup(setup or {}, roll),
-                "engine_rule": engine_rule,
+                "engine": engine_setup(setup or {}, roll, self._idle_move()),
+                "engine_rule": engine_rule, "subject": subject,
             })
+
+    def _idle_move(self) -> str:
+        """The opponent's do-nothing move. Agility when Harden would change the result: it hides a
+        Defense drop, and it comes before a negative-priority move strikes."""
+        harden_matters = self.move.lowers_target_stat("Defense") or self.move.priority < 0
+        return "Move.Agility" if harden_matters else "Move.Harden"
+
+    def _effect_can_land(self, species: str) -> bool:
+        """False when the species' type alone stops the move's target effects (powder, status types)."""
+        types = set(self.catalog.types(species))
+        if self._effective(species) == 0:
+            return False
+        if "Powder" in self.move.flags and "Grass" in types:
+            return False
+        effects = self.move.target_effects
+        return not effects or any(
+            e.kind != "ApplyCondition" or not (_TYPE_STATUS_IMMUNITY.get(e.condition, set()) & types)
+            for e in effects)
 
     def _skip(self, class_id: str, reason: str):
         self.skipped.append({"class": class_id, "reason": reason})
@@ -192,6 +240,8 @@ class _Planner:
         move = self.move
         stab = self._pick_attacker(True)
         attacker = stab or self._pick_attacker(False)
+        if "PoisonTypeUserBypassesSemiInvulnerabilityAndAccuracy" in move.flags:
+            attacker = self._pick_attacker(False) or attacker  # a Poison user would never miss
         buckets = self._type_buckets()
         defender = buckets.get(Fraction(1)) or next(iter(buckets.values()))
 
@@ -246,20 +296,28 @@ class _Planner:
             wanted = {"super_effective": lambda s: self._effective(s) > 1,
                       "not_very_effective": lambda s: 0 < self._effective(s) < 1}.get(
                 rule.observable_if, lambda s: self._effective(s) > 0 or not move.damaging)
-            knockout = rule.check == "survives_at_1"
+            knockout = rule.check in {"survives_at_1", "attacker_hurt_by_knockout"}
             if knockout:
                 wanted = lambda s: self._effective(s) >= 1
-            holder = self._holder(rule.subject, wanted, frail=knockout)
+            holder = (self._holder(rule.subject, lambda s: wanted(s) and self._effect_can_land(s), frail=knockout)
+                      or self._holder(rule.subject, wanted, frail=knockout))
             if holder is None and knockout:  # every holder resists: a +6 hit can still knock out
                 holder = self._holder(rule.subject, lambda s: self._effective(s) > 0, frail=True)
             if holder is None:
                 return self._skip(rule.id, "no catalog species with this ability makes it observable")
-            if rule.check == "attacker_affected":
+            if rule.check in _ATTACKER_CHECKS:
                 attacker = self._susceptible_attacker(rule.subject) or attacker
             self._add(rule.id, rule.check, rule.note, attacker, holder, setup, rule.subject)
             if rule.breakable:
                 breaker = self._holder(MOLD_BREAKER, lambda s: True)
-                if breaker:
+                needs_effect = move.target_effects and (not move.formula_damage or setup.get("secondary") == "hit")
+                if breaker and needs_effect and not self._effect_can_land(holder["species"]):
+                    self._skip(f"{rule.id}+MoldBreaker", "every holder's type blocks the effect")
+                elif breaker and rule.subject in CURE_ABILITIES and needs_effect:
+                    self._add(f"{rule.id}+MoldBreaker", "landed_then_cured",
+                              f"Mold Breaker lets the effect land; {rule.subject} then cures it.",
+                              breaker, holder, setup, MOLD_BREAKER)
+                elif breaker:
                     self._add(f"{rule.id}+MoldBreaker", "damage" if move.formula_damage else "effect_applied",
                               f"Mold Breaker ignores {rule.subject}.", breaker, holder,
                               setup, MOLD_BREAKER)
@@ -267,6 +325,10 @@ class _Planner:
 
         if rule.role == "attacker" and rule.subject.startswith("Ability."):
             target = defender
+            if rule.check in _ADDED_EFFECT_IMMUNITY:
+                target = self._receptive_target(rule.check)
+            if setup.get("opponent_reserve"):  # the ability needs a knockout that does not end the battle
+                target = self._frail_defender() or defender
             if rule.observable_if == "not_very_effective":
                 target = next((rep for key, rep in buckets.items() if 0 < key < 1), None)
             if setup.pop("defender_type", None) == "Ghost":

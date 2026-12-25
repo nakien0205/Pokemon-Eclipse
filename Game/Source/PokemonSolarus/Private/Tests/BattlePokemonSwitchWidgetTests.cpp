@@ -238,7 +238,7 @@ bool FBattlePokemonSwitchWidgetTest::RunTest(const FString& Parameters)
 			{
 				TestEqual(TEXT("The dedicated image uses the Fainted texture"),
 					FaintedImage->GetBrush().GetResourceObject()->GetPathName(),
-					FString(TEXT("/Game/UI/Battle/assets/fainted.fainted")));
+					FString(TEXT("/Game/UI/Battle/assets/Others/fainted.fainted")));
 			}
 			TestEqual(TEXT("The dedicated fainted image is visible"),
 				FaintedImage->GetVisibility(), ESlateVisibility::Visible);

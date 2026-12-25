@@ -27,7 +27,10 @@ namespace BattleMoveSweepTestsPrivate
 	const TCHAR* const ContactPurposes[] = {
 		TEXT("Rule.Ability.Static.Contact"),
 		TEXT("Rule.Ability.PoisonPoint.Contact"),
-		TEXT("Rule.Ability.EffectSpore.Contact")};
+		TEXT("Rule.Ability.EffectSpore.Contact"),
+		TEXT("Rule.Ability.FlameBody.Contact"),
+		TEXT("Rule.Ability.PoisonTouch.Contact"),
+		TEXT("Rule.Ability.CursedBody.Hit")};
 
 	const TCHAR* const StatNames[] = {
 		TEXT("Attack"), TEXT("Defense"), TEXT("SpecialAttack"), TEXT("SpecialDefense"),
@@ -80,10 +83,17 @@ namespace BattleMoveSweepTestsPrivate
 		OutScenario.PlayerStartStages = MakeStages(Case.Attacker);
 		OutScenario.OpponentStartStages = MakeStages(Case.Defender);
 		OutScenario.PlayerHPDivisor = Case.AttackerHPDivisor;
+		OutScenario.bOpponentReserve = Case.bOpponentReserve;
 		if (!Case.AttackerStatus.IsEmpty()
 			&& !FConditionId::TryCreate(FName(*Case.AttackerStatus), OutScenario.PlayerStatus))
 		{
 			OutError = FString::Printf(TEXT("Unknown status %s"), *Case.AttackerStatus);
+			return false;
+		}
+		if (!Case.DefenderStatus.IsEmpty()
+			&& !FConditionId::TryCreate(FName(*Case.DefenderStatus), OutScenario.OpponentStatus))
+		{
+			OutError = FString::Printf(TEXT("Unknown status %s"), *Case.DefenderStatus);
 			return false;
 		}
 		return true;

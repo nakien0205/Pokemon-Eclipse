@@ -58,11 +58,8 @@ depends on it.
 - Build and test with one command:
   `Game/Tools/Validation/Invoke-Validation.ps1 -Filter <PokemonSolarus.Area>`
   (`-SkipBuild`, `-BuildOnly`, `-ForceUnity`, `-SummarizeOnly <run dir>`). It
-  never starts PIE and judges by `index.json`; exit 0 = pass. Known issue
-  (2026-11-14): when Claude launches it, the build works but the headless
-  editor hangs (its internal `Build.bat` call is refused with "requires
-  elevation"). Claude should ask the user to run the test step in their own
-  terminal and paste the `RESULT` lines; it passes there.
+  never starts PIE and judges by `index.json`; exit 0 = pass. The
+  agent runs it directly, one headless editor at a time.
 - Create an ADR or let a review block work only under the triggers in
   `workflow-guide.md` → Architecture Decisions and Review Rules. Review once, fix, confirm
   once.

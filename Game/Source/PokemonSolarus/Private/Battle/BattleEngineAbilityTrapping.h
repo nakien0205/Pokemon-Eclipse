@@ -5,11 +5,12 @@
 namespace BattleEngineAbilityTrapping
 {
 	// Evaluates the current active holders; no trap state is persisted.
-	bool IsLiveArenaTrapHolder(const FBattleBattlerState& Holder);
+	bool IsLiveTrapHolder(const FBattleBattlerState& Holder);
 	FDefinitionId GetSelectionTrapRuleId();
 
+	/** Arena Trap holds grounded opponents and Magnet Pull Steel types; Ghost types always leave. */
 	template <typename TState>
-	bool TryIsTrappedByArenaTrap(
+	bool TryIsTrappedByAbility(
 		const TState& State,
 		const FBattleBattlerState& Target,
 		bool& bOutTrapped)
@@ -31,6 +32,8 @@ namespace BattleEngineAbilityTrapping
 		}
 		const bool bGhost = Species->PrimaryType == EPokemonType::Ghost
 			|| Species->SecondaryType == EPokemonType::Ghost;
+		const bool bSteel = Species->PrimaryType == EPokemonType::Steel
+			|| Species->SecondaryType == EPokemonType::Steel;
 		for (const FBattleActivePositionState& Active : State.ActivePositions)
 		{
 			if (!Active.bAvailable || !Active.BattlerId.IsValid()
@@ -46,7 +49,10 @@ namespace BattleEngineAbilityTrapping
 			}
 			if (FBattleAbilityRules::ShouldArenaTrapPreventExit(
 					Holder->AbilityId, Holder->bAbilitySuppressed,
-					IsLiveArenaTrapHolder(*Holder), true, bGrounded, bGhost))
+					IsLiveTrapHolder(*Holder), true, bGrounded, bGhost)
+				|| FBattleAbilityRules::ShouldMagnetPullPreventExit(
+					Holder->AbilityId, Holder->bAbilitySuppressed,
+					IsLiveTrapHolder(*Holder), true, bSteel, bGhost))
 			{
 				bOutTrapped = true;
 				return true;

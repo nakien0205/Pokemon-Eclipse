@@ -50,8 +50,9 @@ namespace BattleEngineSwitchPipelinePrivate
 
 		Active->TrainerId = Trainer->TrainerId;
 		Active->BattlerId = Incoming->BattlerId;
-		Incoming->bAbilitySuppressed = false;
+		Incoming->ResetFieldForm();
 		Incoming->EnteredActiveOnTurnId = State.TurnId;
+		Incoming->bLostHeldItemSinceEntry = false;
 		OutIncomingTarget.TrainerId = Incoming->TrainerId;
 		OutIncomingTarget.BattlerId = Incoming->BattlerId;
 		OutIncomingTarget.ActiveSlotId = Active->ActiveSlotId;

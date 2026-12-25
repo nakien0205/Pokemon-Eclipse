@@ -15,6 +15,7 @@ namespace BattleEngineCheckpointStatePrivate
 		Identity.HeldItemInstanceId = Battler.HeldItem.InstanceId;
 		Identity.CurrentHeldItemId = Battler.HeldItem.CurrentItemId;
 		Identity.AbilityId = Battler.AbilityId;
+		Identity.ReplacedAbilityId = Battler.ReplacedAbilityId;
 		Identity.MajorStatusId = Battler.MajorStatusId;
 		Identity.LastMoveId = Battler.LastMoveId;
 		Identity.EnteredActiveOnTurnId = Battler.EnteredActiveOnTurnId;
@@ -27,6 +28,8 @@ namespace BattleEngineCheckpointStatePrivate
 		Identity.bEgg = Battler.bEgg;
 		Identity.bAbilitySuppressed = Battler.bAbilitySuppressed;
 		Identity.bFlashFireCharged = Battler.FlashFireCharge.bCharged;
+		Identity.bLostHeldItemSinceEntry = Battler.bLostHeldItemSinceEntry;
+		Identity.bTransformed = Battler.IsTransformed();
 		return Identity;
 	}
 
@@ -41,6 +44,7 @@ namespace BattleEngineCheckpointStatePrivate
 			&& Battler.HeldItem.InstanceId == Identity.HeldItemInstanceId
 			&& Battler.HeldItem.CurrentItemId == Identity.CurrentHeldItemId
 			&& Battler.AbilityId == Identity.AbilityId
+			&& Battler.ReplacedAbilityId == Identity.ReplacedAbilityId
 			&& Battler.MajorStatusId == Identity.MajorStatusId
 			&& Battler.LastMoveId == Identity.LastMoveId
 			&& Battler.EnteredActiveOnTurnId == Identity.EnteredActiveOnTurnId
@@ -52,7 +56,9 @@ namespace BattleEngineCheckpointStatePrivate
 			&& Battler.bFaintTransitionPending == Identity.bFaintTransitionPending
 			&& Battler.bEgg == Identity.bEgg
 			&& Battler.bAbilitySuppressed == Identity.bAbilitySuppressed
-			&& Battler.FlashFireCharge.bCharged == Identity.bFlashFireCharged;
+			&& Battler.FlashFireCharge.bCharged == Identity.bFlashFireCharged
+			&& Battler.bLostHeldItemSinceEntry == Identity.bLostHeldItemSinceEntry
+			&& Battler.IsTransformed() == Identity.bTransformed;
 	}
 
 	bool ArePivotDecisionsIdentical(

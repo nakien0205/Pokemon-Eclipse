@@ -11,6 +11,7 @@
 #include "CoreMinimal.h"
 #include "BattleCanonicalIntegrationTestSupport.h"
 #include "Battle/BattleStatStages.h"
+#include "Battle/BattleState.h"
 #include "Templates/Function.h"
 
 class FAutomationTestBase;
@@ -58,9 +59,37 @@ namespace BattleMoveBehaviorScenarioPrivate
 		TArray<TPair<const TCHAR*, uint32>> OtherDraws;
 	};
 
+	/** Ability activations and reveals published over the whole battle, entries included. */
+	struct FAbilityObservations
+	{
+		/** Holder and ability of each AbilityActivated event. */
+		TArray<TPair<uint64, FName>> Activations;
+		/** Moves and held items an ability made public without using them. */
+		TArray<FName> RevealedMoves;
+		TArray<FName> RevealedItems;
+		/** Battler and ability of each AbilityRevealed event. */
+		TArray<TPair<uint64, FName>> RevealedAbilities;
+
+		int32 CountActivations(uint64 BattlerValue, const TCHAR* Ability) const;
+		int32 CountReveals(uint64 BattlerValue, const TCHAR* Ability) const;
+	};
+
+	/** Every battler's full state after a run, and the transformations the run published. */
+	struct FFormObservations
+	{
+		TArray<FBattleBattlerState> Battlers;
+		/** User and copied battler of each Transformed event. */
+		TArray<TPair<uint64, uint64>> Transformations;
+
+		/** The battler's state after the run; every scenario value names an existing battler. */
+		const FBattleBattlerState& Get(uint64 BattlerValue) const;
+		int32 CountTransformations(uint64 BattlerValue) const;
+	};
+
 	/** Observable outcome of the player's move in its turn. */
 	struct FOutcome
 	{
+		FFormObservations Forms;
 		int32 TargetHPLost = 0;
 		int32 TargetHPAfter = 0;
 		int32 DamageEvents = 0;
@@ -71,6 +100,8 @@ namespace BattleMoveBehaviorScenarioPrivate
 		bool bTargetFlinched = false;
 		bool bTargetUsedMove = false;
 		bool bPlayerMovedFirst = false;
+		/** Who used the first move of the last played turn. */
+		bool bPlayerMovedFirstLastTurn = false;
 		int32 PlayerHPBefore = 0;
 		int32 PlayerHPAfter = 0;
 		FConditionId TargetMajorStatus;
@@ -93,11 +124,17 @@ namespace BattleMoveBehaviorScenarioPrivate
 		int32 PlayerMaxHP = 0;
 		/** HP the player's move removed from the target or its Substitute (each Damage event's size). */
 		int32 TargetDamageDealt = 0;
+		/** Damage the last use of Move by any battler of the player's side dealt, over all its hits. */
+		int32 LastUseDamage = 0;
 		/** Volatile conditions the target holds after the run. */
 		TArray<FConditionId> TargetVolatiles;
 		/** Whether each battler still holds a usable item after the run. */
 		bool bTargetHoldsItem = false;
 		bool bPlayerHoldsItem = false;
+		/** The usable held item after the run, or None. */
+		FName TargetItem;
+		FName PlayerItem;
+		FAbilityObservations Abilities;
 		bool bTargetPartiallyTrapped = false;
 		FConditionId PlayerMajorStatus;
 		/** Secondary-chance draws the run made. */
@@ -150,6 +187,8 @@ namespace BattleMoveBehaviorScenarioPrivate
 		bool bResolveLastEndTurn = false;
 		/** Major status the player starts with, or none. */
 		FConditionId PlayerStatus;
+		/** Major status the opponent starts with, or none. */
+		FConditionId OpponentStatus;
 		/** Give the opponent a benched Snorlax, so a forced switch has a replacement. */
 		bool bOpponentReserve = false;
 		/** Stat stages the opponent starts with. */
@@ -158,17 +197,45 @@ namespace BattleMoveBehaviorScenarioPrivate
 		TArray<FStartStage> PlayerStartStages;
 		/** When above 0, the player starts at MaxHP / PlayerHPDivisor. */
 		int32 PlayerHPDivisor = 0;
+		/** When above 0, the opponent starts at MaxHP / OpponentHPDivisor. */
+		int32 OpponentHPDivisor = 0;
 		/**
 		 * After the outcome is read, resolve the end of turn and lock the next turn's
 		 * choices to read whether the target may switch (trapping moves).
 		 */
 		bool bReadTargetSwitchLegality = false;
-		/** A move the player knows but never chooses (it shows up in the player's requests). */
+		/**
+		 * A move the player knows but never plays (it shows up in the player's requests). It is
+		 * selected only when bReadPlayerNextTurn reads a turn on which Move is not legal.
+		 */
 		const TCHAR* PlayerSpareMove = nullptr;
+		/** A move the opponent knows but never plays. */
+		const TCHAR* OpponentSpareMove = nullptr;
 		/** Give the player a benched Snorlax, so Switch is otherwise legal. */
 		bool bPlayerReserve = false;
 		/** After the outcome is read, resolve the end of turn and lock the next turn's choices to read the player's request. */
 		bool bReadPlayerNextTurn = false;
+		/** 0-based turn on which the player switches to its reserve instead of using a move (needs bPlayerReserve). */
+		int32 PlayerSwitchTurn = INDEX_NONE;
+		/** 0-based later turn on which the player switches back to its first battler. */
+		int32 PlayerSwitchBackTurn = INDEX_NONE;
+		/** 0-based turn on which the opponent switches to its reserve instead of using a move (needs bOpponentReserve). */
+		int32 OpponentSwitchTurn = INDEX_NONE;
+		/** Replace the benched Snorlax of bPlayerReserve or bOpponentReserve. A reserve keeps its natural Speed. */
+		TOptional<FSide> PlayerReserve;
+		TOptional<FSide> OpponentReserve;
+		/** The one move each reserve knows and uses. */
+		const TCHAR* PlayerReserveMove = TEXT("Move.Harden");
+		const TCHAR* OpponentReserveMove = TEXT("Move.Harden");
+		/**
+		 * When set, the move the first player battler uses on each turn, replacing Move; the last one
+		 * repeats. A move it does not start with must be one it copied by then.
+		 */
+		TArray<const TCHAR*> PlayerTurnMoves;
+		/** When set, the move the first opponent uses on each turn, replacing OpponentMove; the last one repeats. */
+		TArray<const TCHAR*> OpponentTurnMoves;
+		/** When set, the PP the player's Move starts with. */
+		int32 PlayerMoveStartPP = INDEX_NONE;
 	};
 
 	/** Builds the battle, plays the scenario's turns, and reports what the player's move did. */
@@ -209,14 +276,28 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		int32 HPLost = 0;
 		int32 MaxHP = 0;
 		int32 DamageEvents = 0;
+		/** Damage the move dealt to this battler, other battlers' damage left out. */
+		int32 DamageDealt = 0;
 		bool bFlinched = false;
 		FConditionId MajorStatus;
 		FBattleStatStages Stages;
+		/** The usable held item after the run, or None. */
+		FName HeldItem;
+	};
+
+	/** A move and Speed that replace Harden and Others' Speed for one battler of a spread scenario. */
+	struct FSpreadAction
+	{
+		uint64 Battler = 0;
+		/** A single-target move strikes the left battler of the other side. */
+		const TCHAR* Move = TEXT("Move.Harden");
+		int32 Speed = 50;
 	};
 
 	/**
 	 * A Double battle: the player's left battler (fastest) uses Move, the other three use
-	 * Harden. Every other battler is a Blastoise, which none of the batch's effects skip.
+	 * Harden unless Actions names them. Every other battler is a Blastoise, which none of
+	 * the batch's effects skip.
 	 */
 	struct FSpreadScenario
 	{
@@ -231,18 +312,37 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		FSide Others = {TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), 50, 50};
 		/** Damage roll draw: 0 is the 100% roll, 15 the 85% roll. */
 		uint32 DamageRoll = Maximum;
+		/** Replaces Others for the right opponent when set. */
+		TOptional<FSide> OpponentRight;
+		/** Major statuses the user, its ally, and the left opponent start with. */
+		FConditionId UserStatus;
+		FConditionId AllyStatus;
+		FConditionId OpponentLeftStatus;
+		/** Resolve the last turn's end-of-turn effects too (earlier turns always resolve). */
+		bool bResolveLastEndTurn = false;
+		/** Draws for other rule purposes by name; unnamed ones draw their minimum. */
+		TArray<TPair<const TCHAR*, uint32>> OtherDraws;
+		/** Moves and Speeds of single battlers other than the user. */
+		TArray<FSpreadAction> Actions;
 	};
 
 	struct FSpreadOutcome
 	{
+		FFormObservations Forms;
 		FTargetOutcome Ally;
 		FTargetOutcome OpponentLeft;
 		FTargetOutcome OpponentRight;
 		int32 SecondaryDraws = 0;
 		/** Damage events from the spread move during the first turn, over all targets. */
 		int32 FirstTurnDamageEvents = 0;
-		/** The spread user's HP after the run. */
+		/** PP of the spread move spent over the run. */
+		int32 UserMovePPSpent = 0;
+		/** The spread user's HP and stat stages after the run. */
 		int32 UserHPAfter = 0;
+		FBattleStatStages UserStages;
+		FConditionId UserMajorStatus;
+		FName UserItem;
+		FAbilityObservations Abilities;
 		FString EventLog;
 
 		FTargetOutcome& For(const uint64 BattlerValue)

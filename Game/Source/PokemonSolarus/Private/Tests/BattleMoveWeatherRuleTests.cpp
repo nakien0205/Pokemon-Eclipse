@@ -1056,7 +1056,8 @@ bool FBattleC10WeatherMoveRulesPowerTest::RunTest(const FString& Parameters)
 	for (const EBattleFieldSideConditionKind Kind :
 		{EBattleFieldSideConditionKind::Rain,
 		 EBattleFieldSideConditionKind::Sandstorm,
-		 EBattleFieldSideConditionKind::Snow})
+		 EBattleFieldSideConditionKind::Snow,
+		 EBattleFieldSideConditionKind::Hail})
 	{
 		bValid &= TestTrue(TEXT("A supported weather resolves exact named half power"),
 			FBattleMoveWeatherRules::TryResolvePowerModifier(Move, Kind, Rule)

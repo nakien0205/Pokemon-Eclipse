@@ -22,6 +22,10 @@ enum class EBattleVolatileKind : uint8
 	Charging = 11,
 	Recharge = 12,
 	FlySemiInvulnerable = 13,
+	/** Underground during Dig's charge turn. */
+	DigSemiInvulnerable = 14,
+	/** Underwater during Dive's charge turn. */
+	DiveSemiInvulnerable = 15,
 	Invalid = 255
 };
 
@@ -251,7 +255,10 @@ struct POKEMONSOLARUS_API FBattleChargeActionResult
 	bool bRemoveCharge = false;
 };
 
-/** Fly-style reachability and power change represented entirely by move flags. */
+/**
+ * Reachability and power change against a semi-invulnerable target (Fly, Dig, or Dive),
+ * represented entirely by move flags; see GetSemiInvulnerableMoveReach for the state's flags.
+ */
 struct POKEMONSOLARUS_API FBattleFlyReachabilityFacts
 {
 	bool bTargetFlySemiInvulnerable = false;
@@ -298,6 +305,20 @@ public:
 	[[nodiscard]] static FConditionId GetChargingId();
 	[[nodiscard]] static FConditionId GetRechargeId();
 	[[nodiscard]] static FConditionId GetFlySemiInvulnerableId();
+	[[nodiscard]] static FConditionId GetDigSemiInvulnerableId();
+	[[nodiscard]] static FConditionId GetDiveSemiInvulnerableId();
+	/** Whether the condition puts its holder out of reach: airborne, underground, or underwater. */
+	[[nodiscard]] static bool IsSemiInvulnerable(const FConditionId& VolatileId);
+	/** Whether the condition also shelters its holder from sandstorm and hail damage (Dig, Dive). */
+	[[nodiscard]] static bool IsShelteredFromWeather(const FConditionId& VolatileId);
+	/** Charging plus every semi-invulnerable state: what ends when a two-turn move ends. */
+	[[nodiscard]] static TArray<FConditionId> GetChargeStateIds();
+	/** Reads the move flags that reach one semi-invulnerable state and double power against it. */
+	static void GetSemiInvulnerableMoveReach(
+		const FConditionId& StateId,
+		EBattleMoveFlags MoveFlags,
+		bool& bOutReaches,
+		bool& bOutDoublesPower);
 	[[nodiscard]] static TArray<FConditionId> GetCanonicalIds();
 
 	[[nodiscard]] static EBattleVolatileKind GetKind(const FConditionId& VolatileId);
@@ -352,6 +373,8 @@ public:
 	[[nodiscard]] static int32 GetTauntDuration(bool bTargetAlreadyActed);
 	[[nodiscard]] static constexpr int32 GetEncoreDuration() { return 3; }
 	[[nodiscard]] static constexpr int32 GetDisableDuration() { return 5; }
+	/** Disable a battler receives during its own move (Cursed Body): the current turn counts. */
+	[[nodiscard]] static constexpr int32 GetDisableDurationDuringOwnMove() { return 4; }
 	[[nodiscard]] static bool TryResolveMoveGate(
 		const FBattleVolatileMoveGateFacts& Facts,
 		FBattleVolatileMoveGateResult& OutResult);

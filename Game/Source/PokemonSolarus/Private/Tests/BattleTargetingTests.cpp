@@ -1617,7 +1617,7 @@ namespace BattleTargetingTests
 		TestTrue(
 			TEXT("Replay keeps the explicit decision and one canonical SelectedOther target fact"),
 			Replay.IsValid()
-				&& Replay.GetSchemaVersion() == 6
+				&& Replay.GetSchemaVersion() == FBattleReplayRecord::CurrentSchemaVersion
 				&& bHasSubmittedDecision
 				&& MatchingReplayResolutionCount == 1
 				&& ReplayTargetsEvent != nullptr
@@ -2177,7 +2177,7 @@ namespace BattleTargetingTests
 
 		const FBattleReplayRecord FirstRecord = FirstEngine->ExportReplayRecord();
 		TestTrue(TEXT("The integration replay record is valid"), FirstRecord.IsValid());
-		TestEqual(TEXT("C04B exports the current replay schema"), FirstRecord.GetSchemaVersion(), 6U);
+		TestEqual(TEXT("C04B exports the current replay schema"), FirstRecord.GetSchemaVersion(), FBattleReplayRecord::CurrentSchemaVersion);
 		TArray<uint8> FirstBytes;
 		TestTrue(
 			TEXT("The first C04B replay serializes canonically"),

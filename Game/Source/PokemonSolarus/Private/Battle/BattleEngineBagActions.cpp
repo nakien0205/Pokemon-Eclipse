@@ -473,13 +473,13 @@ namespace BattleEngineBagActionsPrivate
 		OutRecord.OriginalTrainerId = TargetBattler.TrainerId;
 		OutRecord.BattlerId = TargetBattler.BattlerId;
 		OutRecord.SourcePokemonId = TargetBattler.SourcePokemonId;
-		OutRecord.SpeciesFormId = TargetBattler.SpeciesFormId;
+		OutRecord.SpeciesFormId = TargetBattler.GetOwnSpeciesFormId();
 		OutRecord.SpeciesClassification = TargetBattler.CaptureClassification;
 		OutRecord.Level = TargetBattler.Level;
 		OutRecord.CurrentHP = TargetBattler.CurrentHP;
 		OutRecord.MaxHP = TargetBattler.PermanentStats.MaxHP;
 		OutRecord.MajorStatusId = TargetBattler.MajorStatusId;
-		for (const FBattleMoveSlotState& Move : TargetBattler.Moves)
+		for (const FBattleMoveSlotState& Move : TargetBattler.GetOwnMoves())
 		{
 			FBattleCapturedMoveFact& MoveFact = OutRecord.Moves.AddDefaulted_GetRef();
 			MoveFact.SlotIndex = Move.SlotIndex;
@@ -494,8 +494,10 @@ namespace BattleEngineBagActionsPrivate
 		OutRecord.HeldItem.bRevealed = TargetBattler.HeldItem.bRevealed;
 		OutRecord.HeldItem.bTemporarilyRemoved =
 			TargetBattler.HeldItem.bTemporarilyRemoved;
-		OutRecord.HeldItem.ChoiceLockedMoveId =
-			TargetBattler.HeldItem.ChoiceLockedMoveId;
+		// A lock on a copied move means nothing for the battler's own moves.
+		OutRecord.HeldItem.ChoiceLockedMoveId = TargetBattler.IsTransformed()
+			? FMoveId()
+			: TargetBattler.HeldItem.ChoiceLockedMoveId;
 		return OutRecord.IsValid();
 	}
 
@@ -1319,7 +1321,7 @@ FBattleResolution FBattleEngine::ExecuteCurrentBagItem()
 			static_cast<int64>(State->CaptureCapacity.PartySlotsRemaining)
 			+ static_cast<int64>(State->CaptureCapacity.StorageSlotsRemaining);
 		const FBattleSpeciesFormDefinition* Species = State->Catalog.FindSpeciesForm(
-			TargetBattler->SpeciesFormId);
+			TargetBattler->GetOwnSpeciesFormId());
 		CaptureInput.BallItemId = Action->Decision.GetItemId();
 		CaptureInput.BallMultiplierQ12 = FBattleCaptureCalculator::Q12Neutral;
 		CaptureInput.SpeciesClassification = TargetBattler->CaptureClassification;
@@ -1553,7 +1555,7 @@ FBattleResolution FBattleEngine::ExecuteCurrentBagItem()
 			BagDelta.TargetBattler.Stages = FBattleStatStages();
 			BagDelta.TargetBattler.Volatiles.Reset();
 			BagDelta.TargetBattler.LastMoveId = FMoveId();
-			BagDelta.TargetBattler.bAbilitySuppressed = false;
+			BagDelta.TargetBattler.ResetFieldForm();
 			BagDelta.TargetBattler.HeldItem.ChoiceLockedMoveId = FMoveId();
 			BagDelta.TargetBattler.EnteredActiveOnTurnId = FTurnId();
 			EffectEventTypes = {
@@ -1849,7 +1851,7 @@ FBattleResolution FBattleEngine::ExecuteCurrentBagItem()
 			CaptureDelta.TargetBattler.Stages = FBattleStatStages();
 			CaptureDelta.TargetBattler.Volatiles.Reset();
 			CaptureDelta.TargetBattler.LastMoveId = FMoveId();
-			CaptureDelta.TargetBattler.bAbilitySuppressed = false;
+			CaptureDelta.TargetBattler.ResetFieldForm();
 			CaptureDelta.TargetBattler.FlashFireCharge.bCharged = false;
 			CaptureDelta.TargetBattler.HeldItem.ChoiceLockedMoveId = FMoveId();
 			CaptureDelta.TargetBattler.EnteredActiveOnTurnId = FTurnId();

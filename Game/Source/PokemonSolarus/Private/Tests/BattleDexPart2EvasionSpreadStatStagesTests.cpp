@@ -21,7 +21,7 @@ struct FCase
 
 const FCase Cases[] = {
 	{TEXT("Move.DoubleTeam"), 15, true, EBattleMoveFlags::None, EBattleStat::Evasion, 1},
-	{TEXT("Move.Growl"), 40, false, EBattleMoveFlags::BlockedByProtect | EBattleMoveFlags::BypassesSubstitute, EBattleStat::Attack, -1},
+	{TEXT("Move.Growl"), 40, false, EBattleMoveFlags::BlockedByProtect | EBattleMoveFlags::BypassesSubstitute | EBattleMoveFlags::Sound, EBattleStat::Attack, -1},
 	{TEXT("Move.SweetScent"), 20, false, EBattleMoveFlags::BlockedByProtect, EBattleStat::Evasion, -2},
 };
 

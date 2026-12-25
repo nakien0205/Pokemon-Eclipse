@@ -58,9 +58,25 @@ critical on draw 0; secondary and contact-ability rolls hit or miss per case). A
   not interact with the move.
 - Abilities: one holder of the ability, preferring one where the interaction is visible (not
   masked by a type immunity; Filter needs a super-effective target).
-- Breakable defender abilities are paired with a Mold Breaker attacker.
+- Abilities: holders whose type lets the move's effect land come first (no Grass holder
+  against powder, no Fire holder against burn, no holder the move's type cannot affect).
+- Breakable defender abilities are paired with a Mold Breaker attacker. Against a holder that
+  cures the condition at once (`CURE_ABILITIES`), the check is `landed_then_cured`; a variant
+  that needs the effect is skipped when every holder's type blocks it.
+- The opponent's idle move is Harden, or Agility when the move lowers Defense or has negative
+  priority (it would strike after Harden raised Defense).
+- A Poison-user-never-misses move (Toxic) uses a non-Poison attacker.
 - Items and states use the neutral baseline attacker and defender.
 - Knockout checks (Sturdy, Focus Sash) use the frailest suitable target and a +6 attacker.
+  They skip multi-hit moves (later hits knock out) and judge the move's own damage, so a later
+  confusion self-hit does not count. The oracle doubles damage for Minimize-punishing moves
+  against a minimized target (@smogon/calc does not model it).
+- Poison Touch and Stench cases use a target the added effect can land on; an added-effect or
+  Aftermath case whose hit gives the wrong knockout state is a NOTE.
+- Abilities that change their holder's own stats use the check `ability_stat_change`: it sums only
+  the stage changes the ability itself published and compares their direction with
+  `ABILITY_STAT_CHANGES`. Moxie gets a frail target with a benched replacement
+  (`opponent_reserve`), because a knockout that ends the battle gives no boost.
 - Contact-ability checks use an attacker that can receive the status (no Electric attacker
   against Static, no Limber, and so on).
 - Damage cases run at the lowest and highest damage roll.
@@ -73,10 +89,37 @@ Expect it to differ from the oracle until it is implemented.
 The planner reports every catalog ability or held item that has no rule in
 `move_sweep_rules.py` and is not listed as neutral. When new abilities or items are added, give
 each one a rule or mark it neutral. Known limits are listed in `BLIND_SPOTS` (for example,
-Soundproof needs a Sound move flag the data does not have yet).
+Wonder Skin sets an accuracy the forced hit and miss draws cannot show).
+
+Charge moves give false FAILs, because every case is one turn: Dig and Dive never land their hit, nor does
+Solar Beam outside sun. Check those with MoveBehavior tests instead.
+
+Four more false FAILs come from the setup: item swaps (no case gives both sides an item), forced
+switches (the target has no reserve), a freeze forced in harsh sunlight, and fixed or level damage
+against Sturdy or Focus Sash (the hit cannot knock out).
+
+The sweep cannot judge Transform: it deals no damage and replaces the user, which the plan and the
+oracle do not model. `MoveBehavior.Transform.*` covers it. No case uses an Imposter holder as an
+ordinary battler, because it would transform on entry.
+
+A sweep of every contact move (2026-12-24) added these:
+Encore and Disable strike before the target has used a move; Thunder, Fire, and Ice Fang have two added
+effects, and the check for one sees the other; Oblivious ignores Intimidate in the oracle's Gen IX rules but
+not in the engine's Gen VII ones; and Vice Grip is a FAULT, because the calculator spells it Vise Grip.
+
+Two more come from the state cases: a positive-priority move (Quick Attack, Mach Punch) strikes
+before the target sets up its Substitute, Reflect, Fly, Dig, Dive, or weather, and a move that reaches a flying
+target by rule (Gust, Sky Uppercut) connects where the case expects a miss.
 
 ## Oracle rules
 
 The calculator gets the catalog's base stats, types, and move power/type/category as overrides.
 It runs Gen IX mechanics by default, because the engine keeps Gen IX rules for mechanics it
 already had. Use `--gen 7` to compare against Gen VII.
+
+For Gyro Ball and Electro Ball the oracle uses the Speeds the engine runner gives both sides (100
+against 50, or 50 against 200 when the opponent acts first), not the species' own. Payback and an
+Analytic attacker get the same Speeds, because the calculator reads the turn order from them (a
+negative-priority move counts as acting last). No case damages either side before the move or plays an earlier turn, so
+Assurance, Revenge, Avalanche, Stomping Tantrum, and Retaliate are only checked undoubled;
+`MoveBehavior.TurnHistory.*` covers the doubled power.

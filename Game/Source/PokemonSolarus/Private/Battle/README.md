@@ -84,6 +84,7 @@ Important files include:
 * `BattleEffectExecutor.cpp` — core executor behavior and coordination.
 * `BattleEffectExecutorState.cpp` — staged execution-state/context behavior.
 * `BattleEffectExecutorDamage.cpp` — hit/damage and damage-rule integration.
+* `BattleEffectExecutorMovePower.cpp` — resolves a move's power from the staged battle state before the damage modifiers.
 * `BattleEffectExecutorConditions.cpp` — condition-related effect execution.
 * `BattleEffectExecutorAbilityItems.cpp` — Ability/item behavior during effect execution.
 * `BattleEffectExecutorTriggers.cpp` — executor-side trigger registration, dispatch, and cleanup.
@@ -123,6 +124,9 @@ Start with the narrowest matching implementation:
 * `BattleMoveHitRules.cpp`
 * `BattleMoveWeatherRules.cpp`
 * `BattleDirectDamage.cpp` — pure direct-damage rules (fixed amount, user level, current-HP fraction, one-hit knockout). The executor hit loop calls them instead of the calculator; focused tests are `Private/Tests/BattleDirectDamageTests.cpp`.
+* `BattleMovePower.cpp` — pure power rules for moves whose power depends on HP, Speed, status, held item, raised stats, or turn history (`EBattleMovePowerRule`). `BattleEffectExecutorMovePower.cpp` collects the battle facts and calls them; focused tests are `Private/Tests/BattleMovePowerTests.cpp`.
+* `BattleTurnHistory.cpp` — read-only questions about this turn and last turn (has the target acted, was it damaged, did the user's last action fail, did a party member faint), answered from the ordered events and locked actions. It stores nothing; Payback, Assurance, Revenge, Avalanche, Stomping Tantrum, and Retaliate use it. Focused tests are `Private/Tests/BattleTurnHistoryTests.cpp`.
+* `BattleMoveSharedChance.cpp` — the authoring rule for effects that share one chance roll (`SharesPreviousChance`: Ancient Power, Silver Wind, Ominous Wind). `BattleEffectExecutor.cpp` reuses the roll.
 
 For a basic damage-formula bug, do not begin in `BattleEngine*`.
 
@@ -165,6 +169,84 @@ Start with the matching behavior family:
   `BattleEffectExecutorCriticalAbility.cpp` apply those rules at the existing
   transaction boundaries. `BattleEngineAbilityTrapping.cpp` answers voluntary
   switch and wild Run eligibility without publishing an Ability reveal.
+  The Gen VII ability expansion (Batch 1, 2026-12) adds pure rules in
+  `BattleAbilityDamageTaken.cpp` (Battle/Shell Armor, Sturdy, Multiscale,
+  Marvel Scale), `BattleAbilityTypeAbsorb.cpp` (Water/Volt Absorb, Dry Skin),
+  and `BattleAbilityDamp.cpp`, applied by
+  `BattleEffectExecutorAbilityMoveImmunity.cpp` (absorb and one-hit-KO
+  immunity), `BattleEffectExecutorAbilityDamageTaken.cpp` (critical block,
+  Sturdy survival, defender damage modifiers), and
+  `BattleEffectExecutorAbilityDamp.cpp` (pre-execution prevention). Dry Skin's
+  weather residual runs in `BattleEngineEndTurn.cpp`. Batch 2 adds
+  `BattleAbilityStatDrop.cpp` (Clear Body, Hyper Cutter, Big Pecks) applied by
+  `BattleEffectExecutorAbilityStatDrop.cpp`, and `BattleAbilityOvercoat.cpp`
+  (powder immunity, sandstorm residual); Immunity, Insomnia, Water Veil, Leaf
+  Guard, Own Tempo, and Oblivious extend `BattleAbilityStatus.cpp` and
+  `BattleEffectExecutorStatusAbilities.cpp`. Batch 3 adds
+  `BattleAbilityAttackerModifiers.cpp` (Hustle, Solar Power, Sheer Force, Sand
+  Force, Analytic), `BattleAbilityMoveRolls.cpp` (Serene Grace, Skill Link,
+  Sheer Force secondary removal), `BattleAbilityBypass.cpp` (Scrappy,
+  Infiltrator, Unaware), and `BattleAbilityWeatherResidual.cpp` (Solar Power
+  sun loss, Sand Force sandstorm immunity); Hustle, Wonder Skin, and No Guard
+  extend `BattleAbilityAccuracy.cpp`. They are applied by
+  `BattleEffectExecutorAbilityAttacker.cpp` (attacker damage modifiers, turn
+  order for Analytic), `BattleEffectExecutorAbilityMoveRolls.cpp` (secondary
+  chance, forced multi-hit count, Sheer Force skip),
+  `BattleEffectExecutorAbilityBypass.cpp` (screens, Substitute, Unaware
+  stages, Scrappy effectiveness), and
+  `BattleEffectExecutorAbilityMoldBreaker.cpp` (finds whether Mold Breaker
+  ignores a defender hook). Batch 4 adds `BattleAbilityHitReaction.cpp`
+  (Cursed Body, Aftermath, Liquid Ooze) applied by
+  `BattleEffectExecutorAbilityHitReaction.cpp`; Flame Body and Poison Touch
+  extend `BattleAbilityContact.cpp` and `BattleEffectExecutorAbilityContact.cpp`;
+  Stench extends the `*AbilityMoveRolls.cpp` pair. Every ability that gives
+  another battler a major status, and Synchronize, goes through
+  `BattleEffectExecutorAbilityInflictStatus.cpp`. Liquid Ooze's Leech Seed part
+  runs in `BattleEngineEndTurn.cpp`. Batch 5 adds `BattleAbilityStatBoost.cpp`
+  (Justified, Rattled, Weak Armor, Steadfast, Moxie, Download); Defiant extends
+  `BattleAbilityStatReaction.cpp`, Quick Feet and Sand Rush extend
+  `BattleAbilitySpeed.cpp`, and Sand Rush's sandstorm immunity extends
+  `BattleAbilityWeatherResidual.cpp`. `BattleEffectExecutorAbilityHitStatReaction.cpp`
+  applies the per-hit stat changes. Outside move execution,
+  `BattleEngineAbilityStatChange.h` is the shared path that applies one ability
+  stat change and publishes its activation and stage events; it is used by
+  `BattleEngineStatDropAbilityReaction.h` (Competitive, Defiant),
+  `BattleEngineAbilityMoxie.h` (after a move's faints),
+  `BattleEngineAbilityDownload.h` (entry), and Steadfast in
+  `BattleEnginePreMove.cpp`. Batch 6 adds `BattleAbilitySwitchOut.cpp` (Natural
+  Cure, Regenerator), `BattleAbilityEndTurnCure.cpp` (Shed Skin, Hydration),
+  `BattleAbilityWeatherSuppression.cpp` (Cloud Nine), `BattleAbilityPressure.cpp`,
+  and `BattleAbilityMagnetPull.cpp`; Rain Dish extends
+  `BattleAbilityWeatherResidual.cpp` and Early Bird extends
+  `BattleAbilityStatus.cpp`. Leaving the field goes through
+  `BattleEngineAbilitySwitchOut.h` (switches) and
+  `BattleEffectExecutorAbilitySwitchOut.cpp` (moves).
+  `BattleEngineAbilityEndTurnCure.cpp` applies the end-of-turn cures,
+  `BattleEngineAbilityPressure.cpp` counts the extra PP, and
+  `BattleWeatherSuppression.h` is the one place that asks whether Cloud Nine is
+  active. Drizzle and Drought share `TryEvaluateWeatherEntry`. Batch 7 adds
+  `BattleAbilityHeldItem.cpp` (Sticky Hold, Unnerve, Harvest, Pickup),
+  `BattleAbilityScouting.cpp` (Forewarn, Anticipation), and
+  `BattleAbilityAllySupport.cpp` (Friend Guard, Healer); Unburden extends
+  `BattleAbilitySpeed.cpp`. They are applied by
+  `BattleEffectExecutorAbilityStickyHold.cpp`,
+  `BattleEffectExecutorAbilityFriendGuard.cpp`,
+  `BattleEngineAbilityScouting.h` (entry: Frisk, Forewarn, Anticipation),
+  `BattleEngineAbilityHealer.cpp`, and `BattleEngineAbilityItemRecovery.cpp`
+  (end of turn: Harvest, Pickup). `BattleUnnerve.h` is the one place that asks
+  whether a battler may eat its Berry, and `BattleEngineEntryRandom.h` lets a
+  switch checkpoint stage the random draw of an entry ability. Batch 8 adds
+  `BattleAbilitySoundproof.cpp` and `BattleAbilityTrace.cpp`; Iron Fist extends
+  `BattleAbilityAttackerModifiers.cpp`, Snow Cloak `BattleAbilityAccuracy.cpp`, and
+  Ice Body and the hail immunities `BattleAbilityWeatherResidual.cpp`.
+  `BattleEngineAbilityTrace.h` copies an opponent's ability on entry;
+  `FBattleBattlerState::ResetFieldForm` restores the battler's own one. Batch 9 adds
+  `BattleTransform.h/.cpp`, the pure rules for taking another battler's form (the battler's own
+  species, stats, and moves wait in `FBattleBattlerState::OwnForm`), used by
+  `BattleEffectExecutorTransform.cpp` (the move Transform) and
+  `BattleEngineAbilityImposter.h` (Imposter's entry and the rule for which positions face each
+  other). Read `GetOwnSpeciesFormId`, `GetOwnStats`, `GetOwnMoves`, and `GetOwnAbilityId` for
+  anything that outlives the battle.
 * `BattleAbilityItemContracts*`
 * `BattleItem*`
 * `BattleBagItem*`

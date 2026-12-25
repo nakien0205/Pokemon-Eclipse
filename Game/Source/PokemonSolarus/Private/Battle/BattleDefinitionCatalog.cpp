@@ -2,10 +2,12 @@
 #include "BattleRampage.h"
 #include "Battle/BattleDirectDamage.h"
 #include "Battle/BattleMoveHitRules.h"
+#include "Battle/BattleMovePower.h"
 #include "Battle/BattleMoveWeatherRules.h"
 #include "BattleAllyActionPowerModifier.h"
 #include "BattleHeldItemMoveEffects.h"
 #include "BattleMoveRedirection.h"
+#include "BattleMoveSharedChance.h"
 
 namespace
 {
@@ -36,7 +38,12 @@ namespace
 		| static_cast<uint32>(EBattleMoveFlags::MinimizedTargetHitAndDamage)
 		| static_cast<uint32>(EBattleMoveFlags::HighCriticalRatio)
 		| static_cast<uint32>(EBattleMoveFlags::UserFaintsOnUse)
-		| static_cast<uint32>(EBattleMoveFlags::RampageLock);
+		| static_cast<uint32>(EBattleMoveFlags::RampageLock)
+		| static_cast<uint32>(EBattleMoveFlags::Sound)
+		| static_cast<uint32>(EBattleMoveFlags::Punch)
+		| static_cast<uint32>(EBattleMoveFlags::AlwaysHitsInHail)
+		| static_cast<uint32>(EBattleMoveFlags::HitsUndergroundTargetForDoublePower)
+		| static_cast<uint32>(EBattleMoveFlags::HitsUnderwaterTargetForDoublePower);
 
 	constexpr uint32 KnownEffectFlags =
 		static_cast<uint32>(EBattleMoveEffectFlags::BypassesSubstitute)
@@ -49,7 +56,8 @@ namespace
 		| static_cast<uint32>(EBattleMoveEffectFlags::FixedDamageAmount)
 		| static_cast<uint32>(EBattleMoveEffectFlags::UserLevelDamage)
 		| static_cast<uint32>(EBattleMoveEffectFlags::TargetCurrentHPFractionDamage)
-		| static_cast<uint32>(EBattleMoveEffectFlags::OneHitKnockOut);
+		| static_cast<uint32>(EBattleMoveEffectFlags::OneHitKnockOut)
+		| static_cast<uint32>(EBattleMoveEffectFlags::SharesPreviousChance);
 
 	FConditionId GetMinimizeConditionId()
 	{
@@ -105,8 +113,7 @@ namespace
 	bool IsKnownEffectKind(const EBattleMoveEffectKind Value)
 	{
 		return static_cast<uint8>(Value)
-			<= static_cast<uint8>(
-				EBattleMoveEffectKind::RegisterAllyActionPowerModifier);
+			<= static_cast<uint8>(EBattleMoveEffectKind::Transform);
 	}
 
 	bool IsKnownEffectTarget(const EBattleEffectTarget Value)
@@ -440,6 +447,18 @@ namespace
 				EBattleCatalogDiagnosticCode::IncompatibleEffect,
 				TEXT("Effects.Target"));
 		}
+		if (Effect.Kind == EBattleMoveEffectKind::Transform
+			&& (Effect.Target != EBattleEffectTarget::ResolvedTarget
+				|| Move.Category != EBattleMoveCategory::Status
+				|| Move.Effects.Num() != 1
+				|| !bPrimaryChance
+				|| (Move.TargetClass != EBattleTargetClass::SelectedOpponent
+					&& Move.TargetClass != EBattleTargetClass::SelectedOtherBattler)))
+		{
+			AddEffectDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects.Target"));
+		}
 		if (Effect.Kind == EBattleMoveEffectKind::SetFieldCondition
 			&& (Effect.Target != EBattleEffectTarget::Field || Move.TargetClass != EBattleTargetClass::Field))
 		{
@@ -651,23 +670,23 @@ namespace
 				TEXT("Effects.HeldItemOperation"));
 		}
 
-		if (Move.Category == EBattleMoveCategory::Status)
+		// An unknown category is already reported and has no power rule to check.
+		if ((Move.Category == EBattleMoveCategory::Status
+				|| Move.Category == EBattleMoveCategory::Physical
+				|| Move.Category == EBattleMoveCategory::Special)
+			&& !FBattleMovePowerRules::IsAuthoredPowerValid(Move))
 		{
-			if (Move.Power != 0)
-			{
-				AddMoveDiagnostic(EBattleCatalogDiagnosticCode::InvalidRange, TEXT("Power"));
-			}
+			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::InvalidRange, TEXT("Power"));
 		}
-		else if (Move.Category == EBattleMoveCategory::Physical
-			|| Move.Category == EBattleMoveCategory::Special)
+		if (!FBattleMovePowerRules::IsRuleShapeValid(Move))
 		{
-			// Direct-damage moves author no power; every other damaging move needs one.
-			const bool bDirectDamage = FBattleDirectDamageRules::GetMoveKind(Move)
-				!= EBattleDirectDamageKind::None;
-			if (bDirectDamage ? Move.Power != 0 : (Move.Power < 1 || Move.Power > 1000))
-			{
-				AddMoveDiagnostic(EBattleCatalogDiagnosticCode::InvalidRange, TEXT("Power"));
-			}
+			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("PowerRule"));
+		}
+		if (!BattleMoveSharedChance::IsMoveDefinitionValid(Move))
+		{
+			AddMoveDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects.SharesPreviousChance"));
 		}
 		if (!FBattleDirectDamageRules::IsMoveDefinitionValid(Move))
 		{

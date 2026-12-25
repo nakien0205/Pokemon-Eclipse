@@ -54,13 +54,13 @@ public:
 		EBattleFieldSideConditionKind WeatherKind,
 		FBattleMoveWeatherChargeSkipResult& OutResult);
 
-	/** Resolves Rain's literal always-hit route and Sun's numeric 50 accuracy. */
+	/** Resolves the literal always-hit route in Rain or Hail and Sun's numeric 50 accuracy. */
 	[[nodiscard]] static bool TryResolveAccuracy(
 		const FBattleMoveDefinition& Move,
 		EBattleFieldSideConditionKind WeatherKind,
 		FBattleMoveWeatherAccuracyResult& OutResult);
 
-	/** Resolves the named half-power modifier for Rain, Sandstorm, and Snow. */
+	/** Resolves the named half-power modifier for Rain, Sandstorm, Snow, and Hail. */
 	[[nodiscard]] static bool TryResolvePowerModifier(
 		const FBattleMoveDefinition& Move,
 		EBattleFieldSideConditionKind WeatherKind,

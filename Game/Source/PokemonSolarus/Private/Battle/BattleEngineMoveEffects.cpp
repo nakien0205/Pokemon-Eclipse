@@ -13,10 +13,12 @@
 #include "Battle/BattleSwitching.h"
 #include "Battle/BattleVolatile.h"
 #include "Battle/BattleWildFlow.h"
+#include "BattleEngineAbilityMoxie.h"
 #include "BattleEngineCheckpointState.h"
 #include "BattleEngineCommon.h"
 #include "BattleEngineEvents.h"
 #include "BattleEngineQueueBoundary.h"
+#include "BattleEngineStatusAbilityUpdate.h"
 #include "BattleEngineSwitchPipeline.h"
 #include "BattleEngineTriggerRuntime.h"
 #include "BattleAllyActionPowerModifier.h"
@@ -90,6 +92,7 @@ namespace BattleEngineMoveEffectsPrivate
 			|| Left.Type != Right.Type
 			|| Left.Category != Right.Category
 			|| Left.Power != Right.Power
+			|| Left.PowerRule != Right.PowerRule
 			|| Left.bAlwaysHits != Right.bAlwaysHits
 			|| Left.Accuracy != Right.Accuracy
 			|| Left.bUsesPP != Right.bUsesPP
@@ -1046,6 +1049,7 @@ FBattleResolution FBattleEngine::ExecuteCurrentMoveEffects()
 			Preparation.Common,
 			Preparation.Field,
 			Preparation.Sides);
+		Projection.RandomSource = {RandomTransaction.Get(), ActionId};
 		FBattleLockedActionState& ProjectedAction = Preparation.Action;
 		ProjectedAction.EffectExecutionState =
 			EBattleLockedEffectExecutionState::Executing;
@@ -1143,7 +1147,7 @@ FBattleResolution FBattleEngine::ExecuteCurrentMoveEffects()
 			{
 				return RejectCheckpoint(EBattleRejectionReason::CheckpointPreparationFailed);
 			}
-			RemovedBattler->bAbilitySuppressed = false;
+			RemovedBattler->ResetFieldForm();
 			RemovedBattler->EnteredActiveOnTurnId = FTurnId();
 
 			const FConditionId* StatusId = PendingFaintStatuses.Find(
@@ -1253,7 +1257,7 @@ FBattleResolution FBattleEngine::ExecuteCurrentMoveEffects()
 			+ FaintResolution.Faints.Num()
 			+ FaintResolution.Removals.Num() * 3
 			+ 4);
-		TArray<FBattlerId> ForcedAbilityEntrants;
+		TArray<FBattlerId> AbilityEntrants;
 		for (int32 EventIndex = 0; EventIndex < EffectResult.Events.Num(); ++EventIndex)
 		{
 			FBattleEffectExecutionEvent Record = EffectResult.Events[EventIndex];
@@ -1280,7 +1284,7 @@ FBattleResolution FBattleEngine::ExecuteCurrentMoveEffects()
 					Events);
 				if (SwitchIntent->Kind == EBattleSwitchKind::Forced)
 				{
-					ForcedAbilityEntrants.Add(SwitchIntent->IncomingTarget.BattlerId);
+					AbilityEntrants.Add(SwitchIntent->IncomingTarget.BattlerId);
 				}
 			}
 			else
@@ -1325,9 +1329,29 @@ FBattleResolution FBattleEngine::ExecuteCurrentMoveEffects()
 					FaintSource));
 			}
 		}
+		if (!BattleEngineAbilityMoxie::TryApplyAfterKnockouts(
+				Projection, ActorId, FaintResolution, EffectResult,
+				ResolutionId, ActionId, Events))
+		{
+			return RejectCheckpoint(EBattleRejectionReason::CheckpointPreparationFailed);
+		}
+		const FBattleBattlerState* ActorAfter = Projection.FindBattler(ActorId);
+		if (ActorAfter != nullptr && ActorAfter->IsTransformed()
+			&& !ExpectedActor->IsTransformed()
+			&& ActorAfter->AbilityId != ExpectedActor->AbilityId)
+		{
+			// The Ability copied by Transform starts now.
+			AbilityEntrants.Add(ActorId);
+			if (!BattleEngineStatusAbilityUpdate::TryCureBeforeItemOrAction(
+					Projection, ActorId, EBattleTriggerPhase::SwitchIn,
+					ResolutionId, ActionId, EBattleActionKind::Fight, Events))
+			{
+				return RejectCheckpoint(EBattleRejectionReason::CheckpointPreparationFailed);
+			}
+		}
 		if (!TryResolveAbilityEntries(
 				Projection,
-				ForcedAbilityEntrants,
+				AbilityEntrants,
 				ResolutionId,
 				EBattleActionKind::Fight,
 				Events))

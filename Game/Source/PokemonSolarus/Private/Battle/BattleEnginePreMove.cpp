@@ -13,6 +13,7 @@
 #include "Battle/BattleSwitching.h"
 #include "Battle/BattleVolatile.h"
 #include "Battle/BattleWildFlow.h"
+#include "BattleEngineAbilityStatChange.h"
 #include "BattleEngineCheckpointState.h"
 #include "BattleEngineCommon.h"
 #include "BattleEngineEvents.h"
@@ -52,6 +53,32 @@ namespace BattleEnginePreMovePrivate
 			});
 	}
 
+	bool ArePreMoveStatsIdentical(const FPokemonBattleStats& Left, const FPokemonBattleStats& Right)
+	{
+		return Left.MaxHP == Right.MaxHP
+			&& Left.Attack == Right.Attack
+			&& Left.Defense == Right.Defense
+			&& Left.SpecialAttack == Right.SpecialAttack
+			&& Left.SpecialDefense == Right.SpecialDefense
+			&& Left.Speed == Right.Speed;
+	}
+
+	bool ArePreMoveMoveSlotsIdentical(
+		const TArray<FBattleMoveSlotState>& Left,
+		const TArray<FBattleMoveSlotState>& Right)
+	{
+		return AreOrderedPivotIdentityValuesEqual(
+			TConstArrayView<FBattleMoveSlotState>(Left),
+			TConstArrayView<FBattleMoveSlotState>(Right),
+			[](const FBattleMoveSlotState& L, const FBattleMoveSlotState& R)
+			{
+				return L.SlotIndex == R.SlotIndex
+					&& L.MoveId == R.MoveId
+					&& L.CurrentPP == R.CurrentPP
+					&& L.MaxPP == R.MaxPP;
+			});
+	}
+
 	bool ArePreMoveBattlersIdentical(
 		const FBattleBattlerState& Left,
 		const FBattleBattlerState& Right)
@@ -63,12 +90,7 @@ namespace BattleEnginePreMovePrivate
 			|| Left.SpeciesFormId != Right.SpeciesFormId
 			|| Left.CaptureClassification != Right.CaptureClassification
 			|| Left.Level != Right.Level
-			|| Left.PermanentStats.MaxHP != Right.PermanentStats.MaxHP
-			|| Left.PermanentStats.Attack != Right.PermanentStats.Attack
-			|| Left.PermanentStats.Defense != Right.PermanentStats.Defense
-			|| Left.PermanentStats.SpecialAttack != Right.PermanentStats.SpecialAttack
-			|| Left.PermanentStats.SpecialDefense != Right.PermanentStats.SpecialDefense
-			|| Left.PermanentStats.Speed != Right.PermanentStats.Speed
+			|| !ArePreMoveStatsIdentical(Left.PermanentStats, Right.PermanentStats)
 			|| Left.CurrentHP != Right.CurrentHP
 			|| Left.bFainted != Right.bFainted
 			|| Left.bCaptured != Right.bCaptured
@@ -77,8 +99,10 @@ namespace BattleEnginePreMovePrivate
 			|| Left.bEgg != Right.bEgg
 			|| Left.MajorStatusId != Right.MajorStatusId
 			|| Left.AbilityId != Right.AbilityId
+			|| Left.ReplacedAbilityId != Right.ReplacedAbilityId
 			|| Left.bAbilitySuppressed != Right.bAbilitySuppressed
 			|| Left.FlashFireCharge.bCharged != Right.FlashFireCharge.bCharged
+			|| Left.bLostHeldItemSinceEntry != Right.bLostHeldItemSinceEntry
 			|| Left.EnteredActiveOnTurnId != Right.EnteredActiveOnTurnId
 			|| Left.HeldItem.InstanceId != Right.HeldItem.InstanceId
 			|| Left.HeldItem.OriginalItemId != Right.HeldItem.OriginalItemId
@@ -97,16 +121,11 @@ namespace BattleEnginePreMovePrivate
 			|| Left.Obedience.ReferenceLevel != Right.Obedience.ReferenceLevel
 			|| Left.Obedience.BadgeCount != Right.Obedience.BadgeCount
 			|| !ArePreMoveConditionsIdentical(Left.Volatiles, Right.Volatiles)
-			|| !AreOrderedPivotIdentityValuesEqual(
-				TConstArrayView<FBattleMoveSlotState>(Left.Moves),
-				TConstArrayView<FBattleMoveSlotState>(Right.Moves),
-				[](const FBattleMoveSlotState& L, const FBattleMoveSlotState& R)
-				{
-					return L.SlotIndex == R.SlotIndex
-						&& L.MoveId == R.MoveId
-						&& L.CurrentPP == R.CurrentPP
-						&& L.MaxPP == R.MaxPP;
-				}))
+			|| !ArePreMoveMoveSlotsIdentical(Left.Moves, Right.Moves)
+			|| Left.IsTransformed() != Right.IsTransformed()
+			|| Left.GetOwnSpeciesFormId() != Right.GetOwnSpeciesFormId()
+			|| !ArePreMoveStatsIdentical(Left.GetOwnStats(), Right.GetOwnStats())
+			|| !ArePreMoveMoveSlotsIdentical(Left.GetOwnMoves(), Right.GetOwnMoves()))
 		{
 			return false;
 		}
@@ -768,22 +787,27 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 			TArray<FBattleTriggerLifecycleFact> TriggerFacts;
 			const bool bSleep =
 				StatusBeforeGate == FBattleMajorStatusRules::GetSleepId();
-			if (!TryDispatchBattlerStatusPhase(
-					Projection,
-					Battler,
-					EBattleTriggerPhase::BeforeAction,
-					bSleep,
-					TOptional<int32>(),
-					TriggerRequests,
-					TriggerFacts))
+			// Early Bird uses up two sleep turns per action; any other battler uses up one.
+			const int32 StatusTicks = bSleep
+				? FBattleAbilityRules::GetSleepTurnsPerAction(
+					Battler.AbilityId, Battler.bAbilitySuppressed)
+				: 1;
+			bool bExpired = false;
+			for (int32 Tick = 0; Tick < StatusTicks && !bExpired; ++Tick)
 			{
-				return RejectCheckpoint(
-					EBattleRejectionReason::CheckpointPreparationFailed);
-			}
-
-			if (bSleep)
-			{
-				const bool bExpired = TriggerFacts.ContainsByPredicate(
+				if (!TryDispatchBattlerStatusPhase(
+						Projection,
+						Battler,
+						EBattleTriggerPhase::BeforeAction,
+						bSleep,
+						TOptional<int32>(),
+						TriggerRequests,
+						TriggerFacts))
+				{
+					return RejectCheckpoint(
+						EBattleRejectionReason::CheckpointPreparationFailed);
+				}
+				bExpired = bSleep && TriggerFacts.ContainsByPredicate(
 					[](const FBattleTriggerLifecycleFact& Fact)
 					{
 						return Fact.Kind == EBattleTriggerLifecycleFactKind::Ended
@@ -791,6 +815,10 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 							&& Fact.EndReason.GetValue()
 								== EBattleTriggerEndReason::Expired;
 					});
+			}
+
+			if (bSleep)
+			{
 				if (bExpired)
 				{
 					bStatusCured = true;
@@ -998,6 +1026,7 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 			}
 
 			bool bVolatileDeniedAction = false;
+			bool bFlinchStoppedAction = false;
 			bool bConfusionSelfHit = false;
 			bool bVolatileRemoved = false;
 			bool bConfusionRemoved = false;
@@ -1148,6 +1177,7 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 							EBattleRejectionReason::CheckpointPreparationFailed);
 					}
 					bVolatileDeniedAction = true;
+					bFlinchStoppedAction = VolatileId == FBattleVolatileRules::GetFlinchId();
 				}
 				else if (VolatileId == FBattleVolatileRules::GetTauntId()
 					|| VolatileId == FBattleVolatileRules::GetEncoreId()
@@ -1204,6 +1234,17 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 						? TOptional<FConditionId>(
 							FBattleVolatileRules::GetConfusionId())
 						: TOptional<FConditionId>()));
+			}
+
+			if (FBattleAbilityRules::ShouldSteadfastRaiseSpeed(
+					Battler.AbilityId, Battler.bAbilitySuppressed, bFlinchStoppedAction)
+				&& !BattleEngineAbilityStatChange::TryApply(
+					Projection, ActorId, {EBattleStat::Speed, 1},
+					EBattleTriggerPhase::BeforeAction,
+					ResolutionId, ActionId, EBattleActionKind::Fight, Events))
+			{
+				return RejectCheckpoint(
+					EBattleRejectionReason::CheckpointPreparationFailed);
 			}
 
 			if (bConfusionSelfHit)
@@ -1402,7 +1443,7 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 							return RejectCheckpoint(
 								EBattleRejectionReason::CheckpointPreparationFailed);
 						}
-						Battler.bAbilitySuppressed = false;
+						Battler.ResetFieldForm();
 						Battler.EnteredActiveOnTurnId = FTurnId();
 						if (FBattleMajorStatusRules::IsCanonical(PendingStatus)
 							&& !TryCleanupMajorStatusTriggers(

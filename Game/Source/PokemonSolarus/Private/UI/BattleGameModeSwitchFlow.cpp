@@ -363,7 +363,7 @@ bool ABattleGameMode::TryPresentPokemonSwitchFeedback(
 	if (!HUD || !BattleDisplayNames.IsValid() || !Incoming
 		|| !HasTargetEvent(Events, EBattleEventType::EnteredActiveSlot, IncomingBattlerId)
 		|| !BattleDisplayNames->TryResolveSpeciesName(
-			Incoming->SpeciesFormId, IncomingName))
+			Incoming->OwnSpeciesFormId, IncomingName))
 	{
 		OutError = TEXT("The confirmed switch cannot be presented from observer-safe facts.");
 		return false;
@@ -395,9 +395,9 @@ bool ABattleGameMode::TryPresentPokemonSwitchFeedback(
 	FText OpponentName;
 	if (!Player || !Opponent
 		|| !BattleDisplayNames->TryResolveSpeciesName(
-			Player->SpeciesFormId, PlayerName)
+			Player->OwnSpeciesFormId, PlayerName)
 		|| !BattleDisplayNames->TryResolveSpeciesName(
-			Opponent->SpeciesFormId, OpponentName)
+			Opponent->OwnSpeciesFormId, OpponentName)
 		|| !HUD->InitializeHealthPanels(
 			PlayerName, Player->CurrentHP, Player->MaxHP,
 			OpponentName, Opponent->CurrentHP, Opponent->MaxHP,

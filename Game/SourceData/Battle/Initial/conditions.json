@@ -170,5 +170,17 @@
   {
     "Name": "Condition.Rampage",
     "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.Hail",
+    "Kind": "Weather"
+  },
+  {
+    "Name": "Condition.DigSemiInvulnerable",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.DiveSemiInvulnerable",
+    "Kind": "Volatile"
   }
 ]

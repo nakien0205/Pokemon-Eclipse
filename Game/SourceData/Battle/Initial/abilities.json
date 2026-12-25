@@ -235,5 +235,113 @@
   },
   {
     "Name": "Ability.WaterVeil"
+  },
+  {
+    "Name": "Ability.Multiscale"
+  },
+  {
+    "Name": "Ability.MarvelScale"
+  },
+  {
+    "Name": "Ability.BigPecks"
+  },
+  {
+    "Name": "Ability.Overcoat"
+  },
+  {
+    "Name": "Ability.Hustle"
+  },
+  {
+    "Name": "Ability.SheerForce"
+  },
+  {
+    "Name": "Ability.SolarPower"
+  },
+  {
+    "Name": "Ability.SandForce"
+  },
+  {
+    "Name": "Ability.Analytic"
+  },
+  {
+    "Name": "Ability.Unaware"
+  },
+  {
+    "Name": "Ability.Infiltrator"
+  },
+  {
+    "Name": "Ability.WonderSkin"
+  },
+  {
+    "Name": "Ability.PoisonTouch"
+  },
+  {
+    "Name": "Ability.Aftermath"
+  },
+  {
+    "Name": "Ability.Defiant"
+  },
+  {
+    "Name": "Ability.Justified"
+  },
+  {
+    "Name": "Ability.Rattled"
+  },
+  {
+    "Name": "Ability.WeakArmor"
+  },
+  {
+    "Name": "Ability.Steadfast"
+  },
+  {
+    "Name": "Ability.Moxie"
+  },
+  {
+    "Name": "Ability.QuickFeet"
+  },
+  {
+    "Name": "Ability.SandRush"
+  },
+  {
+    "Name": "Ability.Regenerator"
+  },
+  {
+    "Name": "Ability.RainDish"
+  },
+  {
+    "Name": "Ability.Drought"
+  },
+  {
+    "Name": "Ability.Unburden"
+  },
+  {
+    "Name": "Ability.Harvest"
+  },
+  {
+    "Name": "Ability.Unnerve"
+  },
+  {
+    "Name": "Ability.Gluttony"
+  },
+  {
+    "Name": "Ability.Frisk"
+  },
+  {
+    "Name": "Ability.Anticipation"
+  },
+  {
+    "Name": "Ability.FriendGuard"
+  },
+  {
+    "Name": "Ability.Healer"
+  },
+  {
+    "Name": "Ability.IceBody"
+  },
+  {
+    "Name": "Ability.SnowCloak"
+  },
+  {
+    "Name": "Ability.Imposter"
   }
 ]

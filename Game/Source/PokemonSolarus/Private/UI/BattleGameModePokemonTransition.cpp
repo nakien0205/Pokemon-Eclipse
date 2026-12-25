@@ -74,7 +74,7 @@ bool ABattleGameMode::TryBuildPokemonTransitionRequest(
 
 	FText IncomingName;
 	if (!BattleDisplayNames->TryResolveSpeciesName(
-		Incoming->SpeciesFormId, IncomingName))
+		Incoming->OwnSpeciesFormId, IncomingName))
 	{
 		OutError = TEXT("The incoming Pokemon transition name could not be resolved.");
 		return false;
@@ -83,7 +83,7 @@ bool ABattleGameMode::TryBuildPokemonTransitionRequest(
 	FBattlePokemonTransitionLeg Leg;
 	Leg.Side = Incoming->TrainerId == LocalTrainerId
 		? EBattleSide::Player : EBattleSide::Opponent;
-	Leg.IncomingSpeciesFormId = Incoming->SpeciesFormId;
+	Leg.IncomingSpeciesFormId = Incoming->OwnSpeciesFormId;
 	Leg.SendOutText = FText::Format(NSLOCTEXT(
 		"BattleGameModeSwitchFlow", "SendOut", "Go! {0}!"), IncomingName);
 	Leg.bIncludeRecall = bIncludeRecall;
@@ -96,7 +96,7 @@ bool ABattleGameMode::TryBuildPokemonTransitionRequest(
 			|| !HasTargetEvent(
 				Events, EBattleEventType::LeftActiveSlot, OutgoingBattlerId)
 			|| !BattleDisplayNames->TryResolveSpeciesName(
-				Outgoing->SpeciesFormId, OutgoingName))
+				Outgoing->OwnSpeciesFormId, OutgoingName))
 		{
 			OutError = TEXT("The voluntary transition lacks its validated outgoing switch facts.");
 			return false;
@@ -146,9 +146,9 @@ bool ABattleGameMode::TryBuildInitialPokemonDeploymentRequest(
 		|| Player->TrainerId != LocalTrainerId
 		|| Opponent->TrainerId == LocalTrainerId
 		|| !BattleDisplayNames->TryResolveSpeciesName(
-			Player->SpeciesFormId, PlayerName)
+			Player->OwnSpeciesFormId, PlayerName)
 		|| !BattleDisplayNames->TryResolveSpeciesName(
-			Opponent->SpeciesFormId, OpponentName))
+			Opponent->OwnSpeciesFormId, OpponentName))
 	{
 		OutError = TEXT("The validated starting snapshot cannot compose initial deployment.");
 		return false;
@@ -157,13 +157,13 @@ bool ABattleGameMode::TryBuildInitialPokemonDeploymentRequest(
 	OutRequest.bInitialDeployment = true;
 	FBattlePokemonTransitionLeg& OpponentLeg = OutRequest.Legs.AddDefaulted_GetRef();
 	OpponentLeg.Side = EBattleSide::Opponent;
-	OpponentLeg.IncomingSpeciesFormId = Opponent->SpeciesFormId;
+	OpponentLeg.IncomingSpeciesFormId = Opponent->OwnSpeciesFormId;
 	OpponentLeg.SendOutText = FText::Format(NSLOCTEXT(
 		"BattleGameModePokemonTransition", "OpponentInitialSendOut",
 		"The opposing trainer sent out {0}!"), OpponentName);
 	FBattlePokemonTransitionLeg& PlayerLeg = OutRequest.Legs.AddDefaulted_GetRef();
 	PlayerLeg.Side = EBattleSide::Player;
-	PlayerLeg.IncomingSpeciesFormId = Player->SpeciesFormId;
+	PlayerLeg.IncomingSpeciesFormId = Player->OwnSpeciesFormId;
 	PlayerLeg.SendOutText = FText::Format(NSLOCTEXT(
 		"BattleGameModePokemonTransition", "PlayerInitialSendOut",
 		"Go! {0}!"), PlayerName);

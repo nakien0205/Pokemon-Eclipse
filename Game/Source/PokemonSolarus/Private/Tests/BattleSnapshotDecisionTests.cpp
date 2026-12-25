@@ -1375,8 +1375,8 @@ bool FBattleADR00023B2SameSetupSameSeedEndToEndTest::RunTest(const FString& Para
 
 	const FBattleReplayRecord FirstReplay = First->ExportReplayRecord();
 	const FBattleReplayRecord SecondReplay = Second->ExportReplayRecord();
-	TestEqual(TEXT("The first replay remains schema 6"), FirstReplay.GetSchemaVersion(), 6U);
-	TestEqual(TEXT("The second replay remains schema 6"), SecondReplay.GetSchemaVersion(), 6U);
+	TestEqual(TEXT("The first replay uses the current schema"), FirstReplay.GetSchemaVersion(), FBattleReplayRecord::CurrentSchemaVersion);
+	TestEqual(TEXT("The second replay uses the current schema"), SecondReplay.GetSchemaVersion(), FBattleReplayRecord::CurrentSchemaVersion);
 	TArray<uint8> FirstBytes;
 	TArray<uint8> SecondBytes;
 	TestTrue(

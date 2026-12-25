@@ -15,6 +15,22 @@ bool FBattleAbilityRules::ShouldPoisonPointDraw(
 		&& Facts.bDamagingContact && !Facts.bSuppressed;
 }
 
+bool FBattleAbilityRules::ShouldFlameBodyDraw(
+	const FBattleAbilityContactFacts& Facts)
+{
+	return Facts.AbilityId == GetFlameBodyId() && Facts.bReachedHolder
+		&& Facts.bDamagingContact && !Facts.bSuppressed;
+}
+
+bool FBattleAbilityRules::ShouldPoisonTouchDraw(
+	const FBattleAbilityContactFacts& Facts,
+	const bool bTargetLiving, const bool bTargetShieldDust)
+{
+	return Facts.AbilityId == GetPoisonTouchId() && Facts.bReachedHolder
+		&& Facts.bDamagingContact && !Facts.bSuppressed
+		&& bTargetLiving && !bTargetShieldDust;
+}
+
 bool FBattleAbilityRules::ShouldEffectSporeDraw(
 	const FBattleAbilityContactFacts& Facts, const bool bAttackerGrassType)
 {

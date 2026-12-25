@@ -23,7 +23,7 @@ FSetupSpec MakePartnerSpec(const uint64 BattleValue, const int32 PlayerHP = INDE
 		{2, EBattleSide::Opponent, EBattleTrainerRole::Opponent, EBattleDecisionController::EnemyAI, {}}};
 	FBattlerSpec Player{1, 11, 0, TEXT("Species.Clefable"), TEXT("Nature.Hardy"), TEXT("Ability.MagicGuard"), {TEXT("Move.SwordsDance"), TEXT("Move.Protect")}};
 	Player.CurrentHP = PlayerHP;
-	FBattlerSpec Partner{3, 31, 0, TEXT("Species.Clefable"), TEXT("Nature.Timid"), TEXT("Ability.SpeedBoost"), {TEXT("Move.Swift"), TEXT("Move.HelpingHand"), TEXT("Move.Protect")}};
+	FBattlerSpec Partner{3, 31, 0, TEXT("Species.Clefable"), TEXT("Nature.Timid"), TEXT("Ability.MagicGuard"), {TEXT("Move.Swift"), TEXT("Move.HelpingHand"), TEXT("Move.Protect")}};
 	Partner.EffortValues.Speed = 252;
 	FBattlerSpec OpponentLeft{2, 21, 0, TEXT("Species.Venusaur"), TEXT("Nature.Hardy"), TEXT("Ability.Overgrow"), {TEXT("Move.QuickAttack"), TEXT("Move.SwordsDance"), TEXT("Move.WillOWisp")}};
 	FBattlerSpec OpponentRight{2, 22, 1, TEXT("Species.Pelipper"), TEXT("Nature.Hardy"), TEXT("Ability.Drizzle"), {TEXT("Move.SwordsDance"), TEXT("Move.Protect")}};

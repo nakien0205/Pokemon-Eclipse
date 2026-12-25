@@ -314,6 +314,7 @@ public:
 		Actor.TrainerId = MakeNumericId<FTrainerId>(ActorTrainerValue);
 		Actor.BattlerId = MakeNumericId<FBattlerId>(ActorBattlerValue);
 		Actor.SpeciesFormId = MakeDefinitionId<FSpeciesFormId>(TEXT("Species.Step7.Actor"));
+		Actor.OwnSpeciesFormId = Actor.SpeciesFormId;
 		Actor.Level = 50;
 		Actor.CurrentHP = 200;
 		Actor.MaxHP = 200;
@@ -332,6 +333,7 @@ public:
 		Target.SpeciesFormId = Options.bHideTargetSpecies
 			? FSpeciesFormId()
 			: MakeDefinitionId<FSpeciesFormId>(TEXT("Species.Step7.Target"));
+		Target.OwnSpeciesFormId = Target.SpeciesFormId;
 		Target.Level = Options.TargetLevel;
 		Target.CurrentHP = Options.TargetCurrentHP;
 		Target.MaxHP = 200;

@@ -16,12 +16,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from move_sweep_catalog import load_catalog
 from move_sweep_move_facts import MoveFacts, move_facts
+from move_sweep_rules import ABILITY_STAT_CHANGES, GUARDED_STAT, SYNCHRONIZED_STATUS
 
 DEFAULT_OUT = Path(__file__).resolve().parent / "out"
 CONTACT_STATUS = {
@@ -58,6 +60,34 @@ def effect_landed(move: MoveFacts, result: dict) -> bool:
     return False
 
 
+def landed_then_cured(case: dict, move: MoveFacts, result: dict) -> bool:
+    """Whether the move's condition landed and the defender's ability then removed it (event log)."""
+    conditions = {e.condition for e in move.target_effects if e.kind == "ApplyCondition"}
+    if "Condition.Poison" in conditions:
+        conditions.add("Condition.Toxic")
+    cure_source = f"/{case['defender']['ability']} "
+    landed = set()
+    for line in result.get("event_log", "").splitlines():
+        condition = next((c for c in conditions if line.endswith(f" cond={c}")), None)
+        if condition is None:
+            continue
+        if f"/{move.id} " in line and " delta=1 " in line:
+            landed.add(condition)
+        elif condition in landed and cure_source in line and " delta=-1 " in line:
+            return not effect_landed(move, result)
+    return False
+
+
+def ability_stat_totals(ability: str, result: dict) -> dict[str, int]:
+    """Net stage change of every stat the ability itself moved (event log)."""
+    totals: Counter = Counter()
+    pattern = re.compile(rf"/{re.escape(ability)} delta=(-?\d+) stat=(\w+)")
+    for line in result.get("event_log", "").splitlines():
+        if found := pattern.search(line):
+            totals[found[2]] += int(found[1])
+    return dict(totals)
+
+
 def _expected_damage(case: dict, oracle: dict) -> int | None:
     entry = oracle.get(case["id"])
     if not entry or "error" in entry:
@@ -87,9 +117,12 @@ def judge(case: dict, result: dict, move: MoveFacts, oracle: dict) -> tuple[str,
                     "ally": expected if move.hits_ally else 0}
             ok = expected is not None and got == want
             return ("PASS" if ok else "FAIL"), f"spread HP lost {got}, expected {want}"
-        if result.get("missed") or result.get("unreachable") or result.get("immune"):
+        # An Immunity event after the hit (a secondary status the target's type blocks) still connected.
+        if result.get("missed") or result.get("unreachable") or (result.get("immune") and damage == 0):
             return "FAIL", "the move did not connect"
-        if case["setup"].get("secondary") == "hit" and move.secondary and not effect_landed(move, result):
+        fainted = result.get("target_hp_after", 1) == 0  # no secondary effect on a fainted target
+        if (case["setup"].get("secondary") == "hit" and move.secondary and not fainted
+                and not effect_landed(move, result)):
             return "FAIL", "the forced secondary effect did not land"
         if case["setup"].get("secondary") == "miss" and move.secondary and effect_landed(move, result):
             return "FAIL", "the secondary effect landed although its roll was forced to fail"
@@ -97,6 +130,11 @@ def judge(case: dict, result: dict, move: MoveFacts, oracle: dict) -> tuple[str,
         if expected is None:
             return ("PASS" if damage > 0 else "FAIL"), f"dealt {damage} (no oracle for this move)"
         return ("PASS" if damage == expected else "FAIL"), f"dealt {damage}, oracle {expected}"
+
+    if check == "landed_then_cured":
+        ok = landed_then_cured(case, move, result)
+        return ("PASS" if ok else "FAIL"), ("the effect landed, then the ability cured it" if ok
+                                            else "the effect did not land and get cured")
 
     if check == "effect_applied":
         if move.target_effects:
@@ -127,8 +165,10 @@ def judge(case: dict, result: dict, move: MoveFacts, oracle: dict) -> tuple[str,
         ko = _would_ko(case, oracle)
         if ko is False:
             return "NOTE", "the hit would not knock out the target, so the survival rule is not exercised"
-        ok = result["target_hp_after"] == 1
-        return ("PASS" if ok else "FAIL"), f"target HP {result['target_hp_after']}, expected 1"
+        # The move's own damage: a later self-hit (e.g. its confusion) may still faint the target.
+        left = result["target_max_hp"] - result["damage_dealt"]
+        ok = left == 1
+        return ("PASS" if ok else "FAIL"), f"the hit left {left} HP, expected 1"
 
     if check == "no_critical":
         ok = not result.get("critical")
@@ -139,7 +179,10 @@ def judge(case: dict, result: dict, move: MoveFacts, oracle: dict) -> tuple[str,
         return ("PASS" if ok else "FAIL"), "blocked" if ok else "the effect landed"
 
     if check == "stat_drop_blocked":
-        lowered = [k for k, v in result.get("target_stages", {}).items() if v < 0]
+        # Some abilities guard one stat; a move like Tickle still lowers the others.
+        guarded = GUARDED_STAT.get(case["defender"]["ability"])
+        lowered = [k for k, v in result.get("target_stages", {}).items()
+                   if v < 0 and guarded in (None, k)]
         return ("PASS" if not lowered else "FAIL"), f"lowered stats: {lowered or 'none'}"
 
     if check == "pp_cost_2":
@@ -155,12 +198,50 @@ def judge(case: dict, result: dict, move: MoveFacts, oracle: dict) -> tuple[str,
         return ("PASS" if ok else "FAIL"), f"attacker status '{status or 'none'}'"
 
     if check == "move_fails":
-        ok = result.get("move_failures", 0) > 0 and damage == 0
-        return ("PASS" if ok else "FAIL"), "the move failed" if ok else f"the move ran (dealt {damage})"
+        # A prevented move (Damp) publishes no damage, no effect, and costs the user no HP.
+        ok = (damage == 0 and not effect_landed(move, result)
+              and result["player_hp_after"] == result["player_hp_before"])
+        return ("PASS" if ok else "FAIL"), ("the move failed" if ok else
+                                           f"the move ran (dealt {damage}, user HP "
+                                           f"{result['player_hp_before']} -> {result['player_hp_after']})")
 
     if check == "attacker_loses_hp":
         ok = result["player_hp_after"] < result["player_hp_before"]
         return ("PASS" if ok else "FAIL"), f"attacker HP {result['player_hp_before']} -> {result['player_hp_after']}"
+
+    if check == "attacker_hurt_by_knockout":
+        if result.get("target_hp_after", 1) > 0:
+            return "NOTE", "the hit did not knock out the target, so the knockout rule is not exercised"
+        lost = result["player_hp_before"] - result["player_hp_after"]
+        ok = lost >= max(1, result["player_hp_before"] // 4)
+        return ("PASS" if ok else "FAIL"), f"attacker lost {lost} of {result['player_hp_before']} HP"
+
+    if check in {"target_poisoned", "target_flinches", "status_passed_back"} and result.get("target_hp_after", 1) == 0:
+        return "NOTE", "the hit knocked out the target, so the added effect is not exercised"
+
+    if check == "target_poisoned":
+        ok = result.get("target_status") == "Condition.Poison"
+        return ("PASS" if ok else "FAIL"), f"target status '{result.get('target_status') or 'none'}'"
+
+    if check == "target_flinches":
+        ok = bool(result.get("target_flinched"))
+        return ("PASS" if ok else "FAIL"), "the target flinched" if ok else "the target did not flinch"
+
+    if check == "status_passed_back":
+        landed, passed = result.get("target_status", ""), result.get("player_status", "")
+        ok = landed in SYNCHRONIZED_STATUS and passed == landed
+        return ("PASS" if ok else "FAIL"), f"target '{landed or 'none'}', attacker '{passed or 'none'}'"
+
+    if check == "ability_stat_change":
+        attacks = case["attacker"]["ability"] == case["subject"]
+        knocked_out = result.get("target_hp_after", 1) == 0
+        if attacks != knocked_out:
+            return "NOTE", ("the hit did not knock out the target, so the knockout rule is not exercised" if attacks
+                            else "the hit knocked out the target, so its ability is not exercised")
+        totals = ability_stat_totals(case["subject"], result)
+        expected = ABILITY_STAT_CHANGES[case["subject"]]
+        ok = totals.keys() == expected.keys() and all(totals[s] * sign > 0 for s, sign in expected.items())
+        return ("PASS" if ok else "FAIL"), f"ability stat changes {totals or 'none'}, expected signs {expected}"
 
     if check == "no_recoil":
         ok = result["player_hp_after"] == result["player_hp_before"]

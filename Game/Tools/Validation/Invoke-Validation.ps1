@@ -4,13 +4,17 @@
     summarizes the exported index.json. One command for agents and the owner.
 
 .DESCRIPTION
-    Never starts PIE. Uses UnrealEditor-Cmd with -NullRHI. The verdict comes
-    from index.json counters, not the process exit code.
+    Never starts PIE. Uses UnrealEditor-Cmd with -NullRHI, which skips tests
+    flagged NonNullRHI; -Rendered runs with an offscreen renderer instead and
+    includes them. The verdict comes from index.json counters, not the process
+    exit code.
 
 .EXAMPLE
     .\Invoke-Validation.ps1 -Filter PokemonSolarus.Battle.C06A
 .EXAMPLE
     .\Invoke-Validation.ps1 -Filter PokemonSolarus.Battle -SkipBuild -Label BattleAll
+.EXAMPLE
+    .\Invoke-Validation.ps1 -Filter PokemonSolarus.Battle.DebugNextBattle -SkipBuild -Rendered
 .EXAMPLE
     .\Invoke-Validation.ps1 -BuildOnly -ForceUnity
 .EXAMPLE
@@ -30,6 +34,8 @@ param(
     [switch]$BuildOnly,
     # Forced-Unity build (use for structural C++ splits)
     [switch]$ForceUnity,
+    # Use an offscreen renderer (for tests that read layout or pixels)
+    [switch]$Rendered,
     # Print the commands without running them
     [switch]$DryRun,
     # Only summarize an existing run folder (or its report/index.json)
@@ -126,13 +132,14 @@ if ([string]::IsNullOrWhiteSpace($Label)) {
 }
 $runDir = Join-Path $automationRoot $Label
 $testArgs = @(
-    $uproject, '-Unattended', '-NoSplash', '-NullRHI', '-NoSound', '-NoP4',
+    $uproject, '-Unattended', '-NoSplash', $(if ($Rendered) { '-RenderOffScreen' } else { '-NullRHI' }), '-NoSound', '-NoP4',
     "-ExecCmds=Automation RunTests $Filter; Quit",
     '-TestExit=Automation Test Queue Empty',
     "-ReportOutputPath=$(Join-Path $runDir 'report')",
     "-abslog=$(Join-Path $runDir 'automation.log')"
 )
 Write-Output "TEST: `"$editorCmd`" $($testArgs -join ' ')"
+if (-not $Rendered) { Write-Output 'NOTE: tests that need a renderer are skipped; run them with -Rendered.' }
 if ($DryRun) { exit 0 }
 
 New-Item -ItemType Directory -Force -Path $runDir | Out-Null

@@ -2359,9 +2359,9 @@ bool FBattleC10HeldItemMovesReplayDeterminismTest::RunTest(
 
 	const FBattleReplayRecord FirstRecord = First->ExportReplayRecord();
 	const FBattleReplayRecord SecondRecord = Second->ExportReplayRecord();
-	bValid &= TestTrue(TEXT("Held-item moves preserve replay schema 6"),
-		FirstRecord.GetSchemaVersion() == 6
-			&& SecondRecord.GetSchemaVersion() == 6);
+	bValid &= TestTrue(TEXT("Held-item moves use the current replay schema"),
+		FirstRecord.GetSchemaVersion() == FBattleReplayRecord::CurrentSchemaVersion
+			&& SecondRecord.GetSchemaVersion() == FBattleReplayRecord::CurrentSchemaVersion);
 	TArray<uint8> FirstBytes;
 	TArray<uint8> FirstRepeatBytes;
 	TArray<uint8> SecondBytes;
@@ -2439,9 +2439,9 @@ bool FBattleC10HeldItemMovesReplayDeterminismTest::RunTest(
 	TArray<uint8> TransferFirstBytes;
 	TArray<uint8> TransferFirstRepeatBytes;
 	TArray<uint8> TransferSecondBytes;
-	bValid &= TestTrue(TEXT("ItemTransferred serializes deterministically in replay schema 6"),
-		TransferFirstRecord.GetSchemaVersion() == 6
-			&& TransferSecondRecord.GetSchemaVersion() == 6
+	bValid &= TestTrue(TEXT("ItemTransferred serializes deterministically in the current replay schema"),
+		TransferFirstRecord.GetSchemaVersion() == FBattleReplayRecord::CurrentSchemaVersion
+			&& TransferSecondRecord.GetSchemaVersion() == FBattleReplayRecord::CurrentSchemaVersion
 			&& TrySerializeReplay(*TransferFirst, TransferFirstBytes)
 			&& TrySerializeReplay(*TransferFirst, TransferFirstRepeatBytes)
 			&& TrySerializeReplay(*TransferSecond, TransferSecondBytes)
@@ -2523,9 +2523,9 @@ bool FBattleC10HeldItemMovesReplayDeterminismTest::RunTest(
 	TArray<uint8> RestoreFirstBytes;
 	TArray<uint8> RestoreFirstRepeatBytes;
 	TArray<uint8> RestoreSecondBytes;
-	bValid &= TestTrue(TEXT("ItemRestored serializes deterministically in replay schema 6"),
-		RestoreFirstRecord.GetSchemaVersion() == 6
-			&& RestoreSecondRecord.GetSchemaVersion() == 6
+	bValid &= TestTrue(TEXT("ItemRestored serializes deterministically in the current replay schema"),
+		RestoreFirstRecord.GetSchemaVersion() == FBattleReplayRecord::CurrentSchemaVersion
+			&& RestoreSecondRecord.GetSchemaVersion() == FBattleReplayRecord::CurrentSchemaVersion
 			&& TrySerializeReplay(*RestoreFirst, RestoreFirstBytes)
 			&& TrySerializeReplay(*RestoreFirst, RestoreFirstRepeatBytes)
 			&& TrySerializeReplay(*RestoreSecond, RestoreSecondBytes)

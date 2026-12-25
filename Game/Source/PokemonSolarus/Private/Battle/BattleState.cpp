@@ -123,6 +123,26 @@ namespace BattleStatePrivate
 		return false;
 	}
 
+	bool AreMoveSlotsValid(const TArray<FBattleMoveSlotState>& Moves)
+	{
+		return Moves.Num() <= 4
+			&& !HasDuplicatePair(
+				Moves,
+				[](const FBattleMoveSlotState& Left, const FBattleMoveSlotState& Right)
+				{
+					return Left.SlotIndex == Right.SlotIndex || Left.MoveId == Right.MoveId;
+				})
+			&& !Moves.ContainsByPredicate(
+				[](const FBattleMoveSlotState& Move)
+				{
+					return Move.SlotIndex >= 4
+						|| !Move.MoveId.IsValid()
+						|| Move.MaxPP <= 0
+						|| Move.CurrentPP < 0
+						|| Move.CurrentPP > Move.MaxPP;
+				});
+	}
+
 	bool IsConditionValid(
 		const FBattleConditionState& Condition,
 		const FBattleDefinitionCatalog* Catalog)
@@ -916,43 +936,35 @@ bool FBattleEngineState::ValidateInvariants(EBattleStateValidationError& OutErro
 			}
 		}
 
-		if (Battler.Moves.Num() > 4
-			|| HasDuplicatePair(
-				Battler.Moves,
-				[](const FBattleMoveSlotState& Left, const FBattleMoveSlotState& Right)
-				{
-					return Left.SlotIndex == Right.SlotIndex || Left.MoveId == Right.MoveId;
-				}))
+		if (!AreMoveSlotsValid(Battler.Moves)
+			|| (Battler.OwnForm.IsSet() && !AreMoveSlotsValid(Battler.OwnForm->Moves)))
 		{
 			return Fail(EBattleStateValidationError::InvalidPP);
 		}
-		for (const FBattleMoveSlotState& Move : Battler.Moves)
+		if (Battler.OwnForm.IsSet()
+			&& (!Battler.OwnForm->SpeciesFormId.IsValid()
+				|| !IsPositiveStats(Battler.OwnForm->PermanentStats)
+				|| Battler.OwnForm->PermanentStats.MaxHP != Battler.PermanentStats.MaxHP))
 		{
-			if (Move.SlotIndex >= 4
-				|| !Move.MoveId.IsValid()
-				|| Move.MaxPP <= 0
-				|| Move.CurrentPP < 0
-				|| Move.CurrentPP > Move.MaxPP)
-			{
-				return Fail(EBattleStateValidationError::InvalidPP);
-			}
+			return Fail(EBattleStateValidationError::InvalidBattler);
 		}
 
 		if (bHasCatalog)
 		{
-			const FBattleSpeciesFormDefinition* Species = Catalog.FindSpeciesForm(Battler.SpeciesFormId);
-			if (Species == nullptr
+			const FBattleSpeciesFormDefinition* OwnSpecies =
+				Catalog.FindSpeciesForm(Battler.GetOwnSpeciesFormId());
+			const auto IsMoveUndefined = [this](const FBattleMoveSlotState& Move)
+			{
+				return Catalog.FindMove(Move.MoveId) == nullptr;
+			};
+			if (OwnSpecies == nullptr
+				|| Catalog.FindSpeciesForm(Battler.SpeciesFormId) == nullptr
 				|| Catalog.FindAbility(Battler.AbilityId) == nullptr
-				|| !ContainsAbility(*Species, Battler.AbilityId))
+				|| !ContainsAbility(*OwnSpecies, Battler.GetOwnAbilityId())
+				|| Battler.Moves.ContainsByPredicate(IsMoveUndefined)
+				|| Battler.GetOwnMoves().ContainsByPredicate(IsMoveUndefined))
 			{
 				return Fail(EBattleStateValidationError::MissingCatalogReference);
-			}
-			for (const FBattleMoveSlotState& Move : Battler.Moves)
-			{
-				if (Catalog.FindMove(Move.MoveId) == nullptr)
-				{
-					return Fail(EBattleStateValidationError::MissingCatalogReference);
-				}
 			}
 			if (Battler.LastMoveId.IsValid()
 				&& Catalog.FindMove(Battler.LastMoveId) == nullptr
@@ -1667,18 +1679,18 @@ TArray<FBattlePartyEntrySetup> FBattleEngineState::BuildPartyProjection() const
 		Entry.BattlerId = Battler.BattlerId;
 		Entry.SourcePokemonId = Battler.SourcePokemonId;
 		Entry.PartySlotId = Battler.PartySlotId;
-		Entry.SpeciesFormId = Battler.SpeciesFormId;
+		Entry.SpeciesFormId = Battler.GetOwnSpeciesFormId();
 		Entry.CaptureClassification = Battler.CaptureClassification;
 		Entry.Level = Battler.Level;
-		Entry.Stats = Battler.PermanentStats;
+		Entry.Stats = Battler.GetOwnStats();
 		Entry.CurrentHP = Battler.CurrentHP;
 		Entry.bEgg = Battler.bEgg;
-		Entry.AbilityId = Battler.AbilityId;
+		Entry.AbilityId = Battler.GetOwnAbilityId();
 		Entry.OriginalHeldItemId = Battler.HeldItem.OriginalItemId;
 		Entry.CurrentHeldItemId = Battler.HeldItem.bTemporarilyRemoved
 			? FItemId()
 			: Battler.HeldItem.CurrentItemId;
-		for (const FBattleMoveSlotState& Move : Battler.Moves)
+		for (const FBattleMoveSlotState& Move : Battler.GetOwnMoves())
 		{
 			Entry.Moves.Add({Move.SlotIndex, Move.MoveId, Move.CurrentPP, Move.MaxPP});
 		}

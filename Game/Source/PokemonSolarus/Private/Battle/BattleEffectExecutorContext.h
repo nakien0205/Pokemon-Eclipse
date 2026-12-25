@@ -40,6 +40,16 @@ namespace BattleEffectExecutorPrivate
 			FBattleEffectExecutionResult& Result,
 			EBattleEffectExecutorError& OutError);
 
+		/** First active battler (slot order) whose Damp the current move does not ignore, or null. */
+		bool TryFindActiveDampHolder(
+			const FBattleBattlerState*& OutHolder,
+			FActiveSlotId& OutSlotId) const;
+		/** Damp: fails a self-fainting move before it runs (BattleEffectExecutorAbilityDamp.cpp). */
+		bool TryApplyDampPrevention(
+			FBattleEffectExecutionResult& Result,
+			bool& bOutPrevented,
+			EBattleEffectExecutorError& OutError);
+
 		virtual bool PrevalidateRequest(
 			const FBattleEffectExecutionRequest& CandidateRequest) const override;
 
@@ -113,6 +123,16 @@ namespace BattleEffectExecutorPrivate
 			const FBattleResolvedTarget& Target,
 			int32 AppliedDelta,
 			uint16 HitIndex) override;
+		virtual bool TryApplyStatusAbilityReaction(
+			const FBattleMoveEffectDescriptor& Effect,
+			const FBattleResolvedTarget& Target) override;
+		virtual bool IsDrainReversed(const FBattleResolvedTarget& DrainedTarget) const override;
+		virtual bool TryApplyReversedDrain(
+			const FBattleResolvedTarget& DrainedTarget,
+			int32 Damage) override;
+		virtual bool TryGetAddedSecondaryEffect(
+			const FBattleMoveDefinition& Move,
+			TOptional<FBattleMoveEffectDescriptor>& OutEffect) const override;
 
 		virtual void SetDirectMoveDamageHit(const bool bActive) override;
 
@@ -136,6 +156,12 @@ namespace BattleEffectExecutorPrivate
 			const FBattleResolvedTarget& Target,
 			bool bBeforeChance,
 			bool& OutSkip) override;
+		virtual bool TryGetSecondaryChanceNumerator(
+			const FBattleMoveEffectDescriptor& Effect,
+			int32& OutNumerator) override;
+		virtual bool TryGetForcedMultiHitCount(
+			const FBattleMoveEffectDescriptor& MultiHit,
+			int32& OutCount) override;
 
 		virtual bool TryGetHp(
 			const FBattleResolvedTarget& Target,
@@ -171,6 +197,14 @@ namespace BattleEffectExecutorPrivate
 			const FBattleMoveDefinition& Move,
 			FBattleMoveUserHitQualifiers& OutQualifiers) const;
 
+		/** The move's power before modifiers, from its power rule (BattleEffectExecutorMovePower.cpp). */
+		bool TryResolveMovePower(
+			const FBattleMoveDefinition& Move,
+			const FBattleBattlerState& User,
+			const FBattleBattlerState& Target,
+			FActiveSlotId TargetSlotId,
+			int32& OutPower);
+
 		FBattleBattlerState* FindMutableBattler(const FBattlerId Id);
 
 		const FBattleActivePositionState* FindActiveForBattler(const FBattlerId Id) const;
@@ -181,6 +215,7 @@ namespace BattleEffectExecutorPrivate
 
 		const FBattleSideState* FindSide(const EBattleSide Side) const;
 
+		/** The weather whose effects apply now; invalid while Cloud Nine suppresses it. */
 		FConditionId GetWeatherId() const;
 
 		FConditionId GetTerrainId() const;
@@ -199,6 +234,87 @@ namespace BattleEffectExecutorPrivate
 
 		bool ShouldIgnoreLevitateForCurrentMove(
 			const FBattleBattlerState& Defender) const;
+
+		/** Whether the current move's user ignores (Mold Breaker) the holder's matching hook. */
+		bool TryIsAbilityHookIgnoredForMove(
+			const FBattleBattlerState& Holder,
+			EBattleTriggerPhase Phase,
+			EBattleAbilityItemHookPoint HookPoint,
+			bool& bOutIgnored) const;
+
+		/** Water/Volt Absorb, Dry Skin, and Sturdy's one-hit knockout immunity (AbilityMoveImmunity.cpp). */
+		bool TryApplyAbilityMoveImmunity(
+			const FBattleMoveDefinition& Move,
+			const FBattleResolvedTarget& Target,
+			FBattleBattlerState& Defender,
+			const FBattleActivePositionState& Active,
+			EBattlePreTypeAbilityImmunityOutcome& OutOutcome);
+
+		/** Battle Armor and Shell Armor (BattleEffectExecutorAbilityDamageTaken.cpp). */
+		bool TryIsCriticalBlockedByAbility(
+			const FBattleResolvedTarget& Target,
+			bool& bOutBlocked) const;
+
+		/** Sturdy: lowers a full-HP knockout to leave 1 HP. */
+		bool TryApplySturdyFaintPrevention(
+			FBattleBattlerState& Battler,
+			int32& InOutDamage);
+
+		/** Hustle, Solar Power (offensive stat); Sheer Force, Sand Force, Analytic (power). */
+		bool TryAppendAttackerAbilityModifiers(
+			const FBattleMoveDefinition& Move,
+			const FBattleBattlerState& User,
+			FActiveSlotId TargetSlotId,
+			bool bActualDamageBuild,
+			FBattleFinalDamageInput& InOutInput);
+		/** Analytic: no other active battler still has a move to use this turn. */
+		bool IsLastToMoveThisTurn(FBattlerId UserBattlerId) const;
+		/** Sheer Force: the user's ability drops this secondary effect before its roll. */
+		bool IsSecondaryRemovedBySheerForce(const FBattleMoveEffectDescriptor& Effect) const;
+		/** Screens, Safeguard, Mist: the move's flag or the user's Infiltrator passes them. */
+		bool MoveInfiltrates(const FBattleMoveDefinition& Move) const;
+		/** Substitute: the move's or effect's flag, or the user's Infiltrator, passes it. */
+		bool MoveBypassesSubstitute(
+			const FBattleMoveDefinition& Move,
+			const FBattleMoveEffectDescriptor* Effect) const;
+		/** Unaware: clears the stage set the user's or the target's ability ignores. */
+		bool TryApplyUnawareStages(
+			const FBattleBattlerState& User,
+			const FBattleBattlerState& Target,
+			FBattleStatStages& InOutAttackerStages,
+			FBattleStatStages& InOutDefenderStages) const;
+		/** Type effectiveness of the move against the species, with the user's Scrappy. */
+		bool TryGetMoveEffectivenessForUser(
+			const FBattleMoveDefinition& Move,
+			const FBattleBattlerState& User,
+			const FBattleSpeciesFormDefinition& TargetSpecies,
+			FBattleTypeEffectiveness& OutEffectiveness) const;
+		/** Whether the user's Mold Breaker ignores the defender's hook at this point. */
+		bool TryIsDefenderAbilityHookIgnored(
+			const FBattleBattlerState& User,
+			const FBattleBattlerState& Defender,
+			EBattleTriggerPhase Phase,
+			EBattleAbilityItemHookPoint HookPoint,
+			bool& bOutIgnored) const;
+
+		/** Dry Skin Fire power, Marvel Scale Defense, Multiscale final damage. */
+		bool TryAppendDefenderDamageTakenModifiers(
+			const FBattleMoveDefinition& Move,
+			const FBattleBattlerState& Defender,
+			bool bActualDamageBuild,
+			FBattleFinalDamageInput& InOutInput);
+
+		/** Friend Guard on the defender's ally (BattleEffectExecutorAbilityFriendGuard.cpp). */
+		bool TryAppendFriendGuardModifiers(
+			const FBattleBattlerState& Defender,
+			bool bActualDamageBuild,
+			FBattleFinalDamageInput& InOutInput);
+
+		/** Sticky Hold against the current move (BattleEffectExecutorAbilityStickyHold.cpp). */
+		bool TryIsItemKeptByStickyHold(
+			const FBattleBattlerState& Holder,
+			bool& bOutKept) const;
+		bool TryRecordStickyHoldActivation(const FBattleBattlerState& Holder);
 
 		bool TryApplyHeldItemOperation(
 			FBattleBattlerState& Battler,
@@ -352,6 +468,9 @@ namespace BattleEffectExecutorPrivate
 			const FConditionId& VolatileId,
 			const EBattleTriggerPhase Phase) const;
 
+		/** The semi-invulnerable state now protecting the battler, or an invalid ID. */
+		FConditionId GetActiveSemiInvulnerableState(const FBattlerId BattlerId) const;
+
 		bool TryGetVolatilePayloadMoveId(
 			const FBattlerId BattlerId,
 			const FConditionId& VolatileId,
@@ -441,11 +560,78 @@ namespace BattleEffectExecutorPrivate
 			const FBattleResolvedTarget& Target,
 			bool bRecordPrimaryActivation,
 			bool& bOutPrevented);
+		/**
+		 * Gives the victim a status through the holder's ability: eligibility, the victim's own
+		 * ability, the status, the holder's activation, and Synchronize when the victim has it.
+		 * A status that cannot apply publishes nothing.
+		 */
+		bool TryInflictStatusByAbility(
+			const FBattleBattlerState& Holder,
+			const FBattleResolvedTarget& Victim,
+			const FConditionId& StatusId,
+			EBattleTriggerPhase Phase,
+			EBattleAbilityItemHookPoint HookPoint,
+			const TOptional<uint16>& HitIndex);
+		/** Synchronize: passes the holder's new status back to the battler that inflicted it. */
+		bool TryApplySynchronize(
+			const FBattleResolvedTarget& HolderTarget,
+			FBattlerId InflicterId,
+			const FConditionId& StatusId);
+		/** Draws the 0-99 roll of a hit-reaction ability and reports it. */
+		bool TryDrawHitReaction(
+			const FBattleBattlerState& Holder,
+			const FBattleResolvedTarget& Victim,
+			const TCHAR* Purpose,
+			uint16 HitIndex,
+			bool& bOutPassed);
+		/** Poison Touch: the user's contact hit may poison the target. */
+		bool TryApplyPoisonTouch(
+			const FBattleMoveDefinition& Move,
+			const FBattleResolvedTarget& Target,
+			bool bReachedTarget,
+			uint16 HitIndex);
+		/** Cursed Body and Aftermath (BattleEffectExecutorAbilityHitReaction.cpp). */
+		bool TryApplyHitReactionAbility(
+			const FBattleMoveDefinition& Move,
+			const FBattleResolvedTarget& Target,
+			bool bReachedHolder,
+			uint16 HitIndex);
+		/** Justified, Rattled, and Weak Armor (BattleEffectExecutorAbilityHitStatReaction.cpp). */
+		bool TryApplyHitStatReaction(
+			const FBattleMoveDefinition& Move,
+			const FBattleResolvedTarget& Target,
+			bool bReachedHolder,
+			uint16 HitIndex);
+		/** Resolves the current move's user as an effect target. */
+		bool TryBuildUserTarget(FBattleResolvedTarget& OutTarget) const;
+		/** Event source naming the active holder's ability. */
+		bool TryBuildAbilityEventSource(
+			const FBattleBattlerState& Holder,
+			FBattleEventSource& OutSource) const;
+		/** Damages the move's user through another battler's ability; Magic Guard stops it. */
+		bool TryDamageUserByAbility(
+			const FBattleBattlerState& Holder,
+			int32 Damage);
+		/** Own Tempo and Oblivious remove confusion or Taunt their holder already has. */
+		bool TryCureVolatileByAbility(
+			FBattleBattlerState& Battler,
+			const FBattleResolvedTarget& Target);
+		/** Whether harsh sunlight is the effective weather for the battler at this slot. */
+		bool TryIsSunEffectiveFor(
+			const FBattleActivePositionState& Active,
+			bool& bOutSunEffective);
+		/** Clear Body, Hyper Cutter, Big Pecks: whether the target's ability stops this stat drop. */
+		bool TryPreventStatDropByAbility(
+			const FBattleMoveEffectDescriptor& Effect,
+			const FBattleResolvedTarget& Target,
+			bool bRecordActivation,
+			bool& bOutPrevented);
 		bool TryCureStatusByAbility(
 			FBattleBattlerState& Battler,
 			const FBattleResolvedTarget& Target,
 			EBattleTriggerPhase Phase = EBattleTriggerPhase::AfterHit);
-		bool TryApplyCompetitiveAfterExternalDrop(
+		/** Competitive and Defiant answer one stat drop an opponent caused. */
+		bool TryApplyStatDropReactionAfterExternalDrop(
 			const FBattleResolvedTarget& Target,
 			int32 AppliedDelta,
 			TOptional<EBattleSide> SourceSide,
@@ -468,6 +654,9 @@ namespace BattleEffectExecutorPrivate
 			const FBattleMoveEffectDescriptor& Effect,
 			const FBattleResolvedTarget& Target);
 
+		/** Transform: the user takes the target's form (BattleEffectExecutorTransform.cpp). */
+		FBattleEffectHookResult ApplyTransform(const FBattleResolvedTarget& Target);
+
 		FBattleEffectHookResult ApplyTargetRedirectionRegistration(
 			const FBattleResolvedTarget& Target);
 
@@ -487,6 +676,9 @@ namespace BattleEffectExecutorPrivate
 		bool TryCleanupCanonicalStatus(const FBattleBattlerState& Battler);
 
 		bool TryRunSwitchOutStatus(const FBattleBattlerState& Battler);
+
+		/** Natural Cure and Regenerator on a battler about to be forced out. */
+		bool TryApplySwitchOutAbility(FBattleBattlerState& Outgoing);
 
 		void SetRuntimeFailure(const EBattleEffectExecutorError Error);
 
@@ -512,6 +704,7 @@ namespace BattleEffectExecutorPrivate
 		bool bApplyingDirectMoveDamageHit = false;
 		bool bMoveAffectedDifferentBattler = false;
 		bool bLifeOrbBoostAppliedThisMove = false;
+		bool bSheerForceBoostAppliedThisMove = false;
 		bool bRuntimeValid = true;
 		EBattleEffectExecutorError RuntimeError = EBattleEffectExecutorError::InvalidHookResult;
 		uint64 NextConditionCreationOrdinal = 1;

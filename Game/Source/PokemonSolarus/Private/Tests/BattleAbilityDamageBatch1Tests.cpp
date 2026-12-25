@@ -8,6 +8,7 @@
 #include "Battle/BattleMajorStatus.h"
 #include "Battle/BattleItem.h"
 #include "Battle/BattleState.h"
+#include "Battle/BattleTurnHistory.h"
 #include "Battle/BattleVolatile.h"
 #include "BattleAtomicCheckpointTestHarness.h"
 #include "BattleTestFactories.h"
@@ -900,7 +901,8 @@ bool FAbilityBatch1ForcedStruggle::RunTest(const FString& Parameters)
 	const FAbilityId Abilities[] = {FBattleAbilityRules::GetBlazeId(), FBattleAbilityRules::GetOvergrowId(),
 		FBattleAbilityRules::GetTorrentId(), FBattleAbilityRules::GetSwarmId(), FBattleAbilityRules::GetAdaptabilityId(),
 		FBattleAbilityRules::GetTintedLensId(), FBattleAbilityRules::GetTechnicianId(), FBattleAbilityRules::GetGutsId(),
-		FBattleAbilityRules::GetRecklessId(), FBattleAbilityRules::GetRockHeadId()};
+		FBattleAbilityRules::GetRecklessId(), FBattleAbilityRules::GetRockHeadId(),
+		FBattleAbilityRules::GetMagicGuardId()};
 	for (const FAbilityId& Ability : Abilities)
 	{
 		const bool bBoost = Ability == FBattleAbilityRules::GetTechnicianId() || Ability == FBattleAbilityRules::GetGutsId();
@@ -965,6 +967,10 @@ bool FAbilityBatch1ForcedStruggle::RunTest(const FString& Parameters)
 					}
 				}
 				TestTrue(TEXT("Struggle damage precedes separate recoil"), FirstDamage >= 0 && Recoil > FirstDamage);
+				const FBattleTurnHistory History(State.OrderedEvents, State.TurnId);
+				TestTrue(TEXT("Struggle's hit is damage in the turn history"),
+					History.WasDamagedThisTurn(MakeNumericId<FBattlerId>(21)));
+				TestFalse(TEXT("Struggle's recoil is not"), History.WasDamagedThisTurn(MakeNumericId<FBattlerId>(11)));
 				if (bBoost && Engine != Suppressed.Get())
 					TestTrue(TEXT("Struggle Ability precedes damage then recoil"), Activation >= 0 && Activation < FirstDamage);
 			}

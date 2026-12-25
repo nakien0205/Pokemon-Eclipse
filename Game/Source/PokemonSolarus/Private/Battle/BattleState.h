@@ -74,6 +74,15 @@ struct FBattleMoveSlotState
 	int32 MaxPP = 0;
 };
 
+/** What a transformed battler gets back when it leaves the field. */
+struct FBattleOwnFormState
+{
+	FSpeciesFormId SpeciesFormId;
+	/** MaxHP always equals the battler's live MaxHP, because a transformation never changes HP. */
+	FPokemonBattleStats PermanentStats;
+	TArray<FBattleMoveSlotState> Moves;
+};
+
 /** Original and current held-item ownership are separate battle facts. */
 struct FBattleHeldItemState
 {
@@ -129,17 +138,79 @@ struct FBattleBattlerState
 	FConditionId MajorStatusId;
 	FBattleStatStages Stages;
 	TArray<FBattleConditionState> Volatiles;
+	/** The Ability that works now: the battler's own, or the one Trace or a transformation copied. */
 	FAbilityId AbilityId;
+	/** The battler's own Ability while a copied one replaces it; invalid otherwise. */
+	FAbilityId ReplacedAbilityId;
 	/** Runtime suppression never changes the battler's owned Ability identity. */
 	bool bAbilitySuppressed = false;
 	FBattleFlashFireChargeState FlashFireCharge;
 	/** Invalid for starting actives; otherwise the turn on which this battler most recently entered. */
 	FTurnId EnteredActiveOnTurnId;
 	FBattleHeldItemState HeldItem;
+	/** Unburden: a held item was lost since this battler last entered; reset on entry. */
+	bool bLostHeldItemSinceEntry = false;
 	TArray<FBattleMoveSlotState> Moves;
 	/** Most recent move that passed pre-move gates; cleared with switch/capture/faint transient state. */
 	FMoveId LastMoveId;
 	FBattleObedienceState Obedience;
+
+	/** The battler's own species, stats, and moves while it is transformed; unset otherwise. */
+	TOptional<FBattleOwnFormState> OwnForm;
+
+	[[nodiscard]] bool IsTransformed() const { return OwnForm.IsSet(); }
+
+	/** The species the battler brought into the battle. */
+	[[nodiscard]] const FSpeciesFormId& GetOwnSpeciesFormId() const
+	{
+		return OwnForm.IsSet() ? OwnForm->SpeciesFormId : SpeciesFormId;
+	}
+
+	/** The battler's own stats, not the ones a transformation copied. */
+	[[nodiscard]] const FPokemonBattleStats& GetOwnStats() const
+	{
+		return OwnForm.IsSet() ? OwnForm->PermanentStats : PermanentStats;
+	}
+
+	/** The battler's own moves with their own PP, not the ones a transformation copied. */
+	[[nodiscard]] const TArray<FBattleMoveSlotState>& GetOwnMoves() const
+	{
+		return OwnForm.IsSet() ? OwnForm->Moves : Moves;
+	}
+
+	/** The Ability the battler brought into the battle. */
+	[[nodiscard]] const FAbilityId& GetOwnAbilityId() const
+	{
+		return ReplacedAbilityId.IsValid() ? ReplacedAbilityId : AbilityId;
+	}
+
+	/** Copies another Ability over the working one; the battler's own is kept for its exit. */
+	void ReplaceAbility(const FAbilityId& CopiedAbilityId)
+	{
+		if (!ReplacedAbilityId.IsValid())
+		{
+			ReplacedAbilityId = AbilityId;
+		}
+		AbilityId = CopiedAbilityId;
+	}
+
+	/** Entering or leaving the field restores the battler's own form and unsuppressed Ability. */
+	void ResetFieldForm()
+	{
+		if (OwnForm.IsSet())
+		{
+			SpeciesFormId = OwnForm->SpeciesFormId;
+			PermanentStats = OwnForm->PermanentStats;
+			Moves = MoveTemp(OwnForm->Moves);
+			OwnForm.Reset();
+		}
+		if (ReplacedAbilityId.IsValid())
+		{
+			AbilityId = ReplacedAbilityId;
+			ReplacedAbilityId = FAbilityId();
+		}
+		bAbilitySuppressed = false;
+	}
 };
 
 /** One of the four side/position records stored in every format. */

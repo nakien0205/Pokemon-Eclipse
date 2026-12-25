@@ -1502,8 +1502,8 @@ bool FBattleC09BCaptureResultsReplayTest::RunTest(const FString& Parameters)
 	const FBattleReplayRecord FirstRecord = First->ExportReplayRecord();
 	const FBattleReplayRecord SecondRecord = Second->ExportReplayRecord();
 	TestTrue(TEXT("The capture replay record is valid"), FirstRecord.IsValid());
-	TestEqual(TEXT("Capture exports replay schema 6"),
-		FirstRecord.GetSchemaVersion(), 6U);
+	TestEqual(TEXT("Capture exports the current replay schema"),
+		FirstRecord.GetSchemaVersion(), FBattleReplayRecord::CurrentSchemaVersion);
 	TestTrue(TEXT("Replay input freezes dedicated capture progression"),
 		FirstRecord.GetInputs().Setup.GetCaptureProgression() == Scenario.Progression);
 	TestTrue(TEXT("Replay input freezes the configured reinforcement identity"),

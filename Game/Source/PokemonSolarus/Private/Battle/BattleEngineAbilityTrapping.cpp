@@ -11,7 +11,7 @@ namespace BattleEngineAbilityTrapping
 		return RuleId;
 	}
 
-	bool IsLiveArenaTrapHolder(const FBattleBattlerState& Holder)
+	bool IsLiveTrapHolder(const FBattleBattlerState& Holder)
 	{
 		return Holder.CurrentHP > 0 && !Holder.bFainted
 			&& !Holder.bCaptured && !Holder.bRemoved;

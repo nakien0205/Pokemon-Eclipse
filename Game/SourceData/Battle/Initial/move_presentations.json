@@ -1583,5 +1583,135 @@
     "Name": "Move.Outrage",
     "DisplayName": "Outrage",
     "ShortDescription": "The user rampages and attacks for two to three\r\nturns. The user then becomes confused."
+  },
+  {
+    "Name": "Move.Hail",
+    "DisplayName": "Hail",
+    "ShortDescription": "The user summons a hailstorm lasting five turns.\r\nIt damages all Pokémon except the Ice type."
+  },
+  {
+    "Name": "Move.Dig",
+    "DisplayName": "Dig",
+    "ShortDescription": "The user burrows, then attacks on the next turn."
+  },
+  {
+    "Name": "Move.Dive",
+    "DisplayName": "Dive",
+    "ShortDescription": "Diving on the first turn, the user floats up and\r\nattacks on the next turn."
+  },
+  {
+    "Name": "Move.Surf",
+    "DisplayName": "Surf",
+    "ShortDescription": "The user attacks everything around it by swamping\r\nits surroundings with a giant wave."
+  },
+  {
+    "Name": "Move.AncientPower",
+    "DisplayName": "Ancient Power",
+    "ShortDescription": "The user attacks with a prehistoric power.\r\nThis may also raise all the user’s stats at once."
+  },
+  {
+    "Name": "Move.SilverWind",
+    "DisplayName": "Silver Wind",
+    "ShortDescription": "The target is attacked with powdery scales blown\r\nby the wind. This may also raise all the user’s stats."
+  },
+  {
+    "Name": "Move.OminousWind",
+    "DisplayName": "Ominous Wind",
+    "ShortDescription": "The user blasts the target with a gust of repulsive\r\nwind. This may also raise all the user’s stats at once."
+  },
+  {
+    "Name": "Move.Brine",
+    "DisplayName": "Brine",
+    "ShortDescription": "If the target’s HP is half or less, this attack will hit\r\nwith double the power."
+  },
+  {
+    "Name": "Move.GyroBall",
+    "DisplayName": "Gyro Ball",
+    "ShortDescription": "The user tackles the target with a high-speed spin.\r\nThe slower the user compared to the target, the\r\ngreater the move’s power."
+  },
+  {
+    "Name": "Move.WakeUpSlap",
+    "DisplayName": "Wake-Up Slap",
+    "ShortDescription": "This attack inflicts big damage on a sleeping target.\r\nThis also wakes the target up, however."
+  },
+  {
+    "Name": "Move.WringOut",
+    "DisplayName": "Wring Out",
+    "ShortDescription": "The user powerfully wrings the target. The more HP\r\nthe target has, the greater the move’s power."
+  },
+  {
+    "Name": "Move.ElectroBall",
+    "DisplayName": "Electro Ball",
+    "ShortDescription": "The user hurls an electric orb at the target. The\r\nfaster the user is than the target, the greater the\r\nmove’s power."
+  },
+  {
+    "Name": "Move.Hex",
+    "DisplayName": "Hex",
+    "ShortDescription": "This relentless attack does massive damage to a\r\ntarget affected by status conditions."
+  },
+  {
+    "Name": "Move.Flail",
+    "DisplayName": "Flail",
+    "ShortDescription": "The user flails about aimlessly to attack. The less HP\r\nthe user has, the greater the move’s power."
+  },
+  {
+    "Name": "Move.Reversal",
+    "DisplayName": "Reversal",
+    "ShortDescription": "An all-out attack that becomes more powerful the\r\nless HP the user has."
+  },
+  {
+    "Name": "Move.Venoshock",
+    "DisplayName": "Venoshock",
+    "ShortDescription": "The user drenches the target in a special poisonous\r\nliquid. This move’s power is doubled if the target\r\nis poisoned."
+  },
+  {
+    "Name": "Move.Punishment",
+    "DisplayName": "Punishment",
+    "ShortDescription": "The more the target has powered up with stat\r\nchanges, the greater the move’s power."
+  },
+  {
+    "Name": "Move.Acrobatics",
+    "DisplayName": "Acrobatics",
+    "ShortDescription": "The user nimbly strikes the target. If the user is not\r\nholding an item, this attack inflicts massive damage."
+  },
+  {
+    "Name": "Move.StoredPower",
+    "DisplayName": "Stored Power",
+    "ShortDescription": "The user attacks the target with stored power. The\r\nmore the user’s stats are raised, the greater the\r\nmove’s power."
+  },
+  {
+    "Name": "Move.Transform",
+    "DisplayName": "Transform",
+    "ShortDescription": "The user transforms into a copy of the target right\r\ndown to having the same move set."
+  },
+  {
+    "Name": "Move.Payback",
+    "DisplayName": "Payback",
+    "ShortDescription": "The user stores power, then attacks. If the user\r\nmoves after the target, this attack’s power will\r\nbe doubled."
+  },
+  {
+    "Name": "Move.Assurance",
+    "DisplayName": "Assurance",
+    "ShortDescription": "If the target has already taken some damage in the\r\nsame turn, this attack’s power is doubled."
+  },
+  {
+    "Name": "Move.Revenge",
+    "DisplayName": "Revenge",
+    "ShortDescription": "This attack move’s power is doubled if the user has\r\nbeen hurt by the opponent in the same turn."
+  },
+  {
+    "Name": "Move.Avalanche",
+    "DisplayName": "Avalanche",
+    "ShortDescription": "The power of this attack move is doubled if the user\r\nhas been hurt by the target in the same turn."
+  },
+  {
+    "Name": "Move.StompingTantrum",
+    "DisplayName": "Stomping Tantrum",
+    "ShortDescription": "Driven by frustration, the user attacks the target. If\r\nthe user’s previous move has failed, the power of\r\nthis move doubles."
+  },
+  {
+    "Name": "Move.Retaliate",
+    "DisplayName": "Retaliate",
+    "ShortDescription": "The user gets revenge for a fainted ally. If an ally\r\nfainted in the previous turn, this move’s power\r\nis increased."
   }
 ]

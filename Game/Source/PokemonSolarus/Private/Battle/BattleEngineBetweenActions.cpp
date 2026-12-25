@@ -102,7 +102,16 @@ FBattleResolution FBattleEngine::ApplyBetweenActionsStatRefresh(
 	check(MutableEntry != nullptr);
 	const int32 PreviousLevel = MutableEntry->Level;
 	MutableEntry->Level = Refresh.NewLevel;
-	MutableEntry->PermanentStats = Refresh.NewStats;
+	if (MutableEntry->OwnForm.IsSet())
+	{
+		// The new stats belong to the battler's own form; the copied stats stay as they were copied.
+		MutableEntry->OwnForm->PermanentStats = Refresh.NewStats;
+		MutableEntry->PermanentStats.MaxHP = Refresh.NewStats.MaxHP;
+	}
+	else
+	{
+		MutableEntry->PermanentStats = Refresh.NewStats;
+	}
 	MutableEntry->CurrentHP = Refresh.NewCurrentHP;
 	MutableEntry->bFainted = Refresh.NewCurrentHP == 0;
 	State->AvailableOpponentRemovalCheckpoints.RemoveSingle(Refresh.OpponentRemovalCheckpointEventOrdinal);

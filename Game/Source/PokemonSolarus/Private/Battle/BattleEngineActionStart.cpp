@@ -607,9 +607,7 @@ namespace BattleEngineActionStartPrivate
 
 	bool TryStageClearActionStartChargeState(FActionStartMechanicsStage& Stage)
 	{
-		for (const FConditionId& Id : {
-			FBattleVolatileRules::GetChargingId(),
-			FBattleVolatileRules::GetFlySemiInvulnerableId()})
+		for (const FConditionId& Id : FBattleVolatileRules::GetChargeStateIds())
 		{
 			if (!Stage.HasActorVolatile(Id))
 			{

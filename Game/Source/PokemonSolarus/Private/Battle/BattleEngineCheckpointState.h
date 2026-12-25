@@ -18,6 +18,7 @@ namespace BattleEngineCheckpointStatePrivate
 		FBattleHeldItemInstanceId HeldItemInstanceId;
 		FItemId CurrentHeldItemId;
 		FAbilityId AbilityId;
+		FAbilityId ReplacedAbilityId;
 		FConditionId MajorStatusId;
 		FMoveId LastMoveId;
 		FTurnId EnteredActiveOnTurnId;
@@ -30,6 +31,8 @@ namespace BattleEngineCheckpointStatePrivate
 		bool bEgg = false;
 		bool bAbilitySuppressed = false;
 		bool bFlashFireCharged = false;
+		bool bLostHeldItemSinceEntry = false;
+		bool bTransformed = false;
 	};
 
 	struct FVoluntarySwitchActiveIdentity
@@ -84,6 +87,13 @@ namespace BattleEngineCheckpointStatePrivate
 	bool ArePivotLockedActionsIdentical(
 		const FBattleLockedActionState& Left,
 		const FBattleLockedActionState& Right);
+
+	/** Random stream one resolution may draw from, with the action its draws belong to. */
+	struct FCheckpointRandomSource
+	{
+		IBattleRandom* Random = nullptr;
+		FActionId ActionId;
+	};
 
 	struct FAtomicCheckpointCommonPreparation
 	{
@@ -223,6 +233,8 @@ namespace BattleEngineCheckpointStatePrivate
 		uint64& NextConditionCreationOrdinal;
 		uint64& NextTriggerReentrancyToken;
 		TArray<uint64>& AvailableOpponentRemovalCheckpoints;
+		/** Set only by checkpoints that stage random draws; otherwise a draw fails closed. */
+		FCheckpointRandomSource RandomSource;
 
 		TAtomicCheckpointStateView(
 			const FBattleEngineState& Authority,
@@ -319,6 +331,20 @@ namespace BattleEngineCheckpointStatePrivate
 	using FReadOnlyFieldSideCheckpointView = TAtomicCheckpointStateView<
 		const FBattleFieldState,
 		const TArray<FBattleSideState>>;
+
+	/** Actionless live resolutions draw from the battle's own stream. */
+	inline FCheckpointRandomSource GetRandomSource(FBattleEngineState& State)
+	{
+		return {State.Random.Get(), FActionId()};
+	}
+
+	/** Staged checkpoints draw from the transaction their owner attached. */
+	template <typename TFieldState, typename TSideStates>
+	FCheckpointRandomSource GetRandomSource(
+		const TAtomicCheckpointStateView<TFieldState, TSideStates>& View)
+	{
+		return View.RandomSource;
+	}
 
 	struct FAtomicBattlerRecordDelta
 	{

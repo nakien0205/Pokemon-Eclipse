@@ -37,7 +37,7 @@ namespace BattleGameModeSpecialEffectFeedbackPrivate
 			FindBattler(Primary, Fallback, BattlerId);
 		return Battler != nullptr
 			&& DisplayNames.TryResolveSpeciesName(
-				Battler->SpeciesFormId, OutName);
+				Battler->OwnSpeciesFormId, OutName);
 	}
 
 	bool TryGetStatusApplicationTemplate(
@@ -137,40 +137,46 @@ namespace BattleGameModeSpecialEffectFeedbackPrivate
 		}
 	}
 
-	bool TryGetChangedStat(
-		const FBattleStatStages& Before,
-		const FBattleStatStages& After,
-		EBattleStat& OutStat,
-		int32& OutBefore,
-		int32& OutAfter)
+	/**
+	 * Checks that the published changes of one target's stat lead from the Before to the After
+	 * snapshot. One action may change several stats, or one stat repeatedly.
+	 */
+	bool DoStatChangesMatchSnapshots(
+		const FBattleObservedBattler& Before,
+		const FBattleObservedBattler& After,
+		const EBattleStat Stat,
+		const TConstArrayView<FBattleEvent> Events)
 	{
-		int32 ChangedCount = 0;
-		for (const EBattleStat Stat : {
-			EBattleStat::Attack,
-			EBattleStat::Defense,
-			EBattleStat::SpecialAttack,
-			EBattleStat::SpecialDefense,
-			EBattleStat::Speed,
-			EBattleStat::Accuracy,
-			EBattleStat::Evasion})
+		int32 BeforeStage = 0;
+		int32 AfterStage = 0;
+		if (!Before.StatStages.TryGetStage(Stat, BeforeStage)
+			|| !After.StatStages.TryGetStage(Stat, AfterStage))
 		{
-			int32 BeforeStage = 0;
-			int32 AfterStage = 0;
-			if (!Before.TryGetStage(Stat, BeforeStage)
-				|| !After.TryGetStage(Stat, AfterStage))
-			{
-				return false;
-			}
-			if (BeforeStage == AfterStage)
+			return false;
+		}
+		int64 Stage = BeforeStage;
+		for (const FBattleEvent& Event : Events)
+		{
+			if (Event.GetType() != EBattleEventType::StatStageChanged
+				|| Event.GetAffectedStat() != TOptional<EBattleStat>(Stat)
+				|| Event.GetTargets().Num() != 1
+				|| Event.GetTargets()[0].BattlerId != After.BattlerId)
 			{
 				continue;
 			}
-			++ChangedCount;
-			OutStat = Stat;
-			OutBefore = BeforeStage;
-			OutAfter = AfterStage;
+			if (!Event.GetNumericBefore().IsSet()
+				|| !Event.GetNumericAfter().IsSet()
+				|| !Event.GetNumericDelta().IsSet()
+				|| Event.GetNumericBefore().GetValue() != Stage
+				|| Event.GetNumericAfter().GetValue()
+					!= Stage + Event.GetNumericDelta().GetValue())
+			{
+				return false;
+			}
+			Stage = Event.GetNumericAfter().GetValue();
 		}
-		return ChangedCount == 1;
+		// Fainting clears the stages without a stage event.
+		return After.bFainted || Stage == AfterStage;
 	}
 
 	bool TryFormatStatChange(
@@ -372,7 +378,7 @@ bool ABattleGameMode::TryBuildMajorStatusActionPreventionFeedback(
 
 	FText PokemonName;
 	if (!BattleDisplayNames->TryResolveSpeciesName(
-			Actor->SpeciesFormId, PokemonName))
+			Actor->OwnSpeciesFormId, PokemonName))
 	{
 		OutError = TEXT("The status-prevention actor name could not be resolved.");
 		return false;
@@ -408,6 +414,7 @@ bool ABattleGameMode::TryAppendAppliedSpecialEffectFeedback(
 	{
 		if (Event.GetActionId() != Action.ActionId
 			|| (Event.GetType() != EBattleEventType::StatusChanged
+				&& Event.GetType() != EBattleEventType::Transformed
 				&& Event.GetType() != EBattleEventType::StatStageChanged
 				&& Event.GetType() != EBattleEventType::EffectCapped))
 		{
@@ -438,10 +445,27 @@ bool ABattleGameMode::TryAppendAppliedSpecialEffectFeedback(
 
 		FText PokemonName;
 		if (!BattleDisplayNames->TryResolveSpeciesName(
-				After->SpeciesFormId, PokemonName))
+				After->OwnSpeciesFormId, PokemonName))
 		{
 			OutError = TEXT("An applied-effect target name could not be resolved.");
 			return false;
+		}
+		if (Event.GetType() == EBattleEventType::Transformed)
+		{
+			FText UserName;
+			FText FormName;
+			if (!TryResolveBattlerName(
+					*BattleDisplayNames, AfterSnapshot, BeforeSnapshot,
+					Event.GetSource().BattlerId, UserName)
+				|| !BattleDisplayNames->TryResolveSpeciesName(After->SpeciesFormId, FormName))
+			{
+				OutError = TEXT("The transformation names could not be resolved.");
+				return false;
+			}
+			EffectMessages.Add(FText::Format(
+				NSLOCTEXT("BattleSpecialEffectFeedback", "Transformed", "{0} transformed into {1}!"),
+				UserName, FormName));
+			continue;
 		}
 
 		if (Event.GetType() == EBattleEventType::StatusChanged)
@@ -534,27 +558,18 @@ bool ABattleGameMode::TryAppendAppliedSpecialEffectFeedback(
 			OutError = TEXT("A stat-stage transition lacks complete numeric facts.");
 			return false;
 		}
-		EBattleStat ChangedStat = EBattleStat::Attack;
-		int32 BeforeStage = 0;
-		int32 AfterStage = 0;
-		if (!TryGetChangedStat(
-				Before->StatStages,
-				After->StatStages,
-				ChangedStat,
-				BeforeStage,
-				AfterStage)
-			|| Event.GetNumericBefore().GetValue() != BeforeStage
-			|| Event.GetNumericAfter().GetValue() != AfterStage
-			|| Event.GetNumericDelta().GetValue() != AfterStage - BeforeStage)
+		if (!Event.GetAffectedStat().IsSet()
+			|| !DoStatChangesMatchSnapshots(
+				*Before, *After, Event.GetAffectedStat().GetValue(), Events))
 		{
-			OutError = TEXT("A stat-stage event does not identify one exact snapshot change.");
+			OutError = TEXT("The stat-stage events do not match the snapshot change.");
 			return false;
 		}
 		FText Message;
 		if (!TryFormatStatChange(
 				PokemonName,
-				ChangedStat,
-				AfterStage - BeforeStage,
+				Event.GetAffectedStat().GetValue(),
+				static_cast<int32>(Event.GetNumericDelta().GetValue()),
 				Message))
 		{
 			OutError = TEXT("A stat-stage change could not be formatted.");

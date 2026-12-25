@@ -1054,10 +1054,16 @@ bool FBattleActionFeedbackOpponentFaintTest::RunTest(const FString& Parameters)
 		AddError(FeedbackError);
 		return false;
 	}
-	TestEqual(TEXT("The opponent faint message follows the move message"),
-		Messages.Num(), 2);
-	TestEqual(TEXT("The opponent faint text names Venusaur"),
+	TestEqual(TEXT("The opponent faint action produces three messages"),
+		Messages.Num(), 3);
+	TestEqual(TEXT("The opponent faint move is announced first"),
+		Messages.IsValidIndex(0) ? Messages[0].ToString() : FString(),
+		FString(TEXT("Charizard used Flamethrower!")));
+	TestEqual(TEXT("The effectiveness message comes before the opponent faint message"),
 		Messages.IsValidIndex(1) ? Messages[1].ToString() : FString(),
+		FString(TEXT("It's super effective!")));
+	TestEqual(TEXT("The opponent faint text names Venusaur"),
+		Messages.IsValidIndex(2) ? Messages[2].ToString() : FString(),
 		FString(TEXT("The opposing Venusaur fainted!")));
 	return true;
 }
@@ -1168,10 +1174,16 @@ bool FBattleActionFeedbackPlayerFaintTest::RunTest(const FString& Parameters)
 		AddError(FeedbackError);
 		return false;
 	}
-	TestEqual(TEXT("The player faint message follows the move message"),
-		Messages.Num(), 2);
-	TestEqual(TEXT("The player faint text names Blastoise"),
+	TestEqual(TEXT("The player faint action produces three messages"),
+		Messages.Num(), 3);
+	TestEqual(TEXT("The player faint move is announced first"),
+		Messages.IsValidIndex(0) ? Messages[0].ToString() : FString(),
+		FString(TEXT("Venusaur used Vine Whip!")));
+	TestEqual(TEXT("The effectiveness message comes before the player faint message"),
 		Messages.IsValidIndex(1) ? Messages[1].ToString() : FString(),
+		FString(TEXT("It's super effective!")));
+	TestEqual(TEXT("The player faint text names Blastoise"),
+		Messages.IsValidIndex(2) ? Messages[2].ToString() : FString(),
 		FString(TEXT("Blastoise fainted!")));
 	while (Bundle.Engine->GetSnapshot().GetPhase() == EBattlePhase::Locked
 		|| Bundle.Engine->GetSnapshot().GetPhase() == EBattlePhase::Resolving)
@@ -1584,6 +1596,140 @@ bool FBattleActionFeedbackSelfHealCapTest::RunTest(const FString& Parameters)
 		}
 	}
 	return bValid;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleActionFeedbackTransformTest,
+	"PokemonSolarus.Battle.Transform.ActionFeedback",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleActionFeedbackTransformTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	using namespace BattleActionFeedbackTests;
+	namespace Canonical = BattleCanonicalIntegrationTestSupport;
+	FBattleRuntimeBundle Bundle;
+	FBattleSelectionError SourceError;
+	FBattleDataTableRuntimeSource Source{TSoftObjectPtr<UDataTable>(FSoftObjectPath(RuntimeTablePath))};
+	Canonical::FCatalogFixture Catalog;
+	FString Error;
+	FTestWorldWrapper World;
+	if (!TestTrue(TEXT("Production presentation dependencies load"),
+			Source.TryCreateInitialBattle(Bundle, SourceError))
+		|| !TestTrue(TEXT("The production catalog loads"),
+			Canonical::TryLoadProductionFixture(*this, Catalog, Error))
+		|| !TestTrue(TEXT("The feedback test world exists"), World.CreateTestWorld(EWorldType::Game)))
+	{
+		return false;
+	}
+	ABattleGameMode* GameMode = World.GetTestWorld()->SpawnActor<ABattleGameMode>();
+	FBattleMovePresentationText StruggleText;
+	if (!TestNotNull(TEXT("The feedback GameMode exists"), GameMode)
+		|| !TestTrue(TEXT("The Struggle text resolves"),
+			Bundle.MoveDisplays->TryResolveStruggle(StruggleText)))
+	{
+		return false;
+	}
+	FBattleActionFeedbackTestFixture::SetPresentationDependencies(*GameMode, Bundle);
+
+	// Plays one turn of forced minimum draws and joins the text of the player's action.
+	const auto PlayerActionText = [&](
+		const Canonical::FBattlerSpec& Player,
+		const Canonical::FBattlerSpec& Opponent) -> FString
+	{
+		Canonical::FSetupSpec Spec;
+		Spec.BattleValue = 15840;
+		Spec.Trainers = {
+			{1, EBattleSide::Player, EBattleTrainerRole::Player, EBattleDecisionController::Human, {}},
+			{2, EBattleSide::Opponent, EBattleTrainerRole::Opponent, EBattleDecisionController::EnemyAI, {}}};
+		Spec.Battlers = {Player, Opponent};
+		Spec.Active = {{EBattleSide::Player, EBattlePosition::Left, 1, 11},
+			{EBattleSide::Opponent, EBattlePosition::Left, 2, 21}};
+		const FName MoveName = Player.MoveIds[0];
+		FBattleMovePresentationSourceRecord Record;
+		Record.MoveId = MakeDefinitionId<FMoveId>(*MoveName.ToString());
+		Record.Text.DisplayName = FText::FromString(MoveName.ToString().RightChop(5));
+		Record.Text.ShortDescription = Record.Text.DisplayName;
+		FBattleSetup Setup;
+		TSharedPtr<const IBattleMoveDisplayResolver> Displays;
+		FBattleSelectionError DisplayError;
+		TUniquePtr<FBattleEngine> Engine;
+		FBattleRejection Rejection;
+		if (!Canonical::TryBuildSetup(Catalog.Catalog, Spec, Setup, Error))
+		{
+			return Error;
+		}
+		if (!TryCreateBattleMoveDisplayResolver(Catalog.Catalog, Setup.GetCatalogReference(),
+				TArray<FMoveId>{Record.MoveId}, TArray<FBattleMovePresentationSourceRecord>{Record},
+				StruggleText, Displays, DisplayError)
+			|| !FBattleEngine::TryCreate(Setup, Catalog.Catalog,
+				MakeUnique<BattleTest::FPurposeBattleRandom>(TArray<BattleTest::FBattleExpectedRandomDraw>()),
+				Engine, Rejection)
+			|| !Engine->TryBeginActionDecisionSequence(Rejection))
+		{
+			return TEXT("The battle could not begin.");
+		}
+		FBattleActionFeedbackTestFixture::SetMoveDisplays(*GameMode, MoveTemp(Displays));
+		const TArray<FBattleDecisionRequest> Requests = Engine->GetPendingDecisionRequests();
+		FBattleDecision Decision;
+		if (Requests.Num() != 1 || !TryCreateMoveDecision(Requests[0], MoveName, Decision)
+			|| !Engine->SubmitDecision(Decision).WasAccepted()
+			|| !SubmitOpponentMove(*Engine, Opponent.MoveIds[0]))
+		{
+			return TEXT("The decisions could not be locked.");
+		}
+		for (int32 ActionIndex = 0; ActionIndex < 2; ++ActionIndex)
+		{
+			const FBattleSnapshot Before = Engine->GetSnapshotForObserver(Bundle.LocalTrainerId);
+			FBattleLockedAction Action;
+			TArray<FBattleEvent> Events;
+			if (!ResolveCurrentFightAction(*Engine, &Action, &Events, &Error))
+			{
+				return Error;
+			}
+			if (Action.Decision.GetMoveId() != Record.MoveId)
+			{
+				continue;
+			}
+			TArray<FText> Messages;
+			if (!FBattleActionFeedbackTestFixture::TryBuildFeedback(*GameMode, Action, Before,
+					Engine->GetSnapshotForObserver(Bundle.LocalTrainerId), Events, Messages, Error))
+			{
+				return Error;
+			}
+			return FString::JoinBy(Messages, TEXT(" | "), [](const FText& Text) { return Text.ToString(); });
+		}
+		return TEXT("The player's action did not resolve.");
+	};
+	const auto MakeBattler = [](const uint64 Trainer, const uint64 Battler,
+		const TCHAR* Species, const TCHAR* Ability, const TCHAR* Move)
+	{
+		Canonical::FBattlerSpec Spec;
+		Spec.TrainerValue = Trainer;
+		Spec.BattlerValue = Battler;
+		Spec.SpeciesId = FName(Species);
+		Spec.AbilityId = FName(Ability);
+		Spec.MoveIds = {FName(Move)};
+		return Spec;
+	};
+
+	const Canonical::FBattlerSpec Ditto = MakeBattler(
+		1, 11, TEXT("Species.Ditto"), TEXT("Ability.Limber"), TEXT("Move.Transform"));
+	TestEqual(TEXT("A successful Transform names both species"),
+		PlayerActionText(Ditto, MakeBattler(
+			2, 21, TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), TEXT("Move.Harden"))),
+		FString(TEXT("Ditto used Transform! | Ditto transformed into Blastoise!")));
+	TestEqual(TEXT("A Transform stopped by a Substitute reports its failure"),
+		PlayerActionText(Ditto, MakeBattler(
+			2, 21, TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), TEXT("Move.Substitute"))),
+		FString(TEXT("Ditto used Transform! | But it failed!")));
+	// Static rolls its paralysis, but the Electric type blocks it.
+	TestEqual(TEXT("Static against an Electric attacker adds no immunity line"),
+		PlayerActionText(
+			MakeBattler(1, 11, TEXT("Species.Raichu"), TEXT("Ability.Static"), TEXT("Move.Tackle")),
+			MakeBattler(2, 21, TEXT("Species.Electabuzz"), TEXT("Ability.Static"), TEXT("Move.Harden"))),
+		FString(TEXT("Raichu used Tackle!")));
+	return true;
 }
 
 #endif // WITH_DEV_AUTOMATION_TESTS

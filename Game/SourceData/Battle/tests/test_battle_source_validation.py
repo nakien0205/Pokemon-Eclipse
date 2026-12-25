@@ -539,6 +539,12 @@ class BattleSourceValidationTests(unittest.TestCase):
                 "Move.SolarBeam",
                 "Effects.Charge",
             ),
+            (
+                "transform move shape",
+                lambda docs: self.move(docs, "Move.Transform").__setitem__("TargetClass", "Self"),
+                "Move.Transform",
+                "Effects.Transform",
+            ),
         )
         for label, mutate, row, field in cases:
             with self.subTest(label=label):

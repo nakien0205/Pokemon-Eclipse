@@ -5,7 +5,7 @@ namespace
 	bool IsKnownEventType(const EBattleEventType Value)
 	{
 		return static_cast<uint8>(Value)
-			<= static_cast<uint8>(EBattleEventType::OpponentDecisionSelected);
+			<= static_cast<uint8>(EBattleEventType::Transformed);
 	}
 
 	bool IsKnownEventCause(const EBattleEventCause Value)
@@ -118,6 +118,47 @@ namespace
 			&& Target.ActiveSlotId == Source.ActiveSlotId;
 	}
 
+	/** Items return or change hands through a move, or actionless at the end of the turn. */
+	bool IsHeldItemRecoveryContextValid(const FBattleEventSpec& Spec)
+	{
+		return Spec.ActionId.IsValid()
+			? Spec.CauseActionKind == EBattleActionKind::Fight
+			: Spec.CauseActionKind == EBattleActionKind::Residual;
+	}
+
+	/** MoveRevealed, ItemRevealed, and AbilityRevealed publish one definition of one active battler. */
+	bool IsDefinitionRevealEventShapeValid(const FBattleEventSpec& Spec)
+	{
+		return Spec.Cause == (Spec.Type == EBattleEventType::MoveRevealed
+				? EBattleEventCause::Move
+				: Spec.Type == EBattleEventType::ItemRevealed
+					? EBattleEventCause::Item
+					: EBattleEventCause::Rule)
+			&& Spec.OutcomeCause == EBattleOutcomeCause::None
+			&& Spec.Source.DefinitionId.IsValid()
+			&& Spec.Targets.Num() == 1
+			&& IsSameBattlerIdentity(Spec.Source, Spec.Targets[0])
+			&& Spec.Visibility.Level == EBattleVisibilityLevel::Public
+			&& Spec.Visibility.bRevealSourceDefinition;
+	}
+
+	/** Transform publishes inside its action; Imposter publishes without one when it enters. */
+	bool IsTransformedEventShapeValid(const FBattleEventSpec& Spec)
+	{
+		return (Spec.Cause == EBattleEventCause::Move
+				? Spec.ActionId.IsValid() && Spec.CauseActionKind == EBattleActionKind::Fight
+				: Spec.Cause == EBattleEventCause::Rule && !Spec.ActionId.IsValid())
+			&& Spec.OutcomeCause == EBattleOutcomeCause::None
+			&& Spec.Source.TrainerId.IsValid()
+			&& Spec.Source.BattlerId.IsValid()
+			&& Spec.Source.ActiveSlotId.IsValid()
+			&& Spec.Source.DefinitionId.IsValid()
+			&& Spec.Targets.Num() == 1
+			&& IsBattleEventBattlerTarget(Spec.Targets[0])
+			&& Spec.Targets[0].BattlerId != Spec.Source.BattlerId
+			&& Spec.Visibility.Level == EBattleVisibilityLevel::Public;
+	}
+
 	bool IsHeldItemMutationEventShapeValid(const FBattleEventSpec& Spec)
 	{
 		if (Spec.Cause != EBattleEventCause::Item
@@ -143,16 +184,14 @@ namespace
 				&& Spec.NumericAfter == TOptional<int64>(0)
 				&& Spec.NumericDelta == TOptional<int64>(-1);
 		case EBattleEventType::ItemRestored:
-			return Spec.ActionId.IsValid()
-				&& Spec.CauseActionKind == EBattleActionKind::Fight
+			return IsHeldItemRecoveryContextValid(Spec)
 				&& Spec.OutcomeCause == EBattleOutcomeCause::None
 				&& IsSameBattlerIdentity(Spec.Source, Spec.Targets[0])
 				&& Spec.NumericBefore == TOptional<int64>(0)
 				&& Spec.NumericAfter == TOptional<int64>(1)
 				&& Spec.NumericDelta == TOptional<int64>(1);
 		case EBattleEventType::ItemTransferred:
-			return Spec.ActionId.IsValid()
-				&& Spec.CauseActionKind == EBattleActionKind::Fight
+			return IsHeldItemRecoveryContextValid(Spec)
 				&& Spec.OutcomeCause == EBattleOutcomeCause::None
 				&& (Spec.Targets[0].TrainerId != Spec.Source.TrainerId
 					|| Spec.Targets[0].BattlerId != Spec.Source.BattlerId)
@@ -373,6 +412,17 @@ bool FBattleEvent::TryCreate(const FBattleEventSpec& Spec, FBattleEvent& OutEven
 			|| Spec.Type == EBattleEventType::ItemRestored
 			|| Spec.Type == EBattleEventType::ItemTransferred)
 		&& !IsHeldItemMutationEventShapeValid(Spec))
+	{
+		return false;
+	}
+	if ((Spec.Type == EBattleEventType::MoveRevealed
+			|| Spec.Type == EBattleEventType::ItemRevealed
+			|| Spec.Type == EBattleEventType::AbilityRevealed)
+		&& !IsDefinitionRevealEventShapeValid(Spec))
+	{
+		return false;
+	}
+	if (Spec.Type == EBattleEventType::Transformed && !IsTransformedEventShapeValid(Spec))
 	{
 		return false;
 	}

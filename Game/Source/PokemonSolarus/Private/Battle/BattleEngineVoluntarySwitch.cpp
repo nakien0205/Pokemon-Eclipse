@@ -15,6 +15,7 @@
 #include "Battle/BattleWildFlow.h"
 #include "BattleEngineCheckpointState.h"
 #include "BattleEngineCommon.h"
+#include "BattleEngineEntryRandom.h"
 #include "BattleEngineEvents.h"
 #include "BattleEngineQueueBoundary.h"
 #include "BattleEngineSwitchPipeline.h"
@@ -505,6 +506,7 @@ FBattleResolution FBattleEngine::ExecuteCurrentSwitch()
 		Preparation.Common,
 		Preparation.Field,
 		Preparation.Sides);
+	FBattleEntryRandomStage EntryRandom;
 	FBattleLockedActionState& ProjectedAction = Preparation.Action;
 	TArray<FBattleEvent> Events;
 	FBattleEventTarget OutgoingTarget;
@@ -562,6 +564,12 @@ FBattleResolution FBattleEngine::ExecuteCurrentSwitch()
 				EBattleRejectionReason::CheckpointPreparationFailed);
 		}
 		const TArray<FBattlerId> AbilityEntrants{IncomingTarget.BattlerId};
+		if (!EntryRandom.TryBegin(
+				*State, IncomingTarget.BattlerId, ResolutionId, ActionId, Projection))
+		{
+			return RejectPreparedCheckpoint(
+				EBattleRejectionReason::CheckpointRandomStageFailed);
+		}
 		if (!TryResolveAbilityEntries(
 				Projection,
 				AbilityEntrants,
@@ -630,6 +638,11 @@ FBattleResolution FBattleEngine::ExecuteCurrentSwitch()
 	{
 		return RejectPreparedCheckpoint(
 			EBattleRejectionReason::StaleCheckpointIdentity);
+	}
+	if (!EntryRandom.TryCommit(*State, ResolutionId, ActionId))
+	{
+		return RejectPreparedCheckpoint(
+			EBattleRejectionReason::RandomTransactionCommitFailed);
 	}
 
 	ApplyVoluntarySwitchDelta(*State, CheckpointIdentity, Delta);

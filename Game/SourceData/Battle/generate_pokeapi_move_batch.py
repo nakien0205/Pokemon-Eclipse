@@ -6,7 +6,7 @@ Usage: python -I generate_pokeapi_move_batch.py <pokeapi_csv_dir> <out.json> <id
 (data/v2/csv): moves, move_meta, move_meta_stat_changes, move_flags, move_flag_map,
 move_changelog, move_flavor_text, move_names. Identifiers are PokeAPI slugs such as
 "shadow-ball". The output lists generated rows, presentations, hashes, and the moves
-it skipped (field targets, multi-stat secondaries, unsupported ailments). It maps only
+it skipped (field targets, target multi-stat secondaries, unsupported ailments). It maps only
 families the runtime already supports: Damage, secondary ApplyCondition (flinch included)
 and ModifyStatStage, Drain 1/2 and 3/4, Recoil 1/4 and 1/3, certain partial trapping
 (Wrap shape), the ThawsUser flag, single-target status or self stat moves,
@@ -14,6 +14,9 @@ all-opponent (FixedOpponentSpreadSet) and all-adjacent (FixedSpreadSet) spread m
 secondaries roll per target, the HighCriticalRatio (crit_rate 1) and AlwaysCritical
 (crit_rate 6) flags, the UserFaintsOnUse flag (effect 8, Self-Destruct and Explosion), and
 random-opponent rampage moves (target 8, effect 28) as RandomLegalOpponent with RampageLock.
+A damaging move that may raise several of the user's stats rolls once: every stat after the
+first carries SharesPreviousChance. POWER_RULES maps an effect ID to the move's PowerRule;
+rules that compute the whole power have no PokeAPI power and author Power 0.
 Review every row before appending it to Initial/*.json; multi-hit, direct-damage, and
 move-specific flags still need hand mapping (see the Batch 9, 10, and 13 provenance).
 """
@@ -43,6 +46,14 @@ DRAIN = {50: (1, 2), 75: (3, 4)}
 RECOIL = {-25: (1, 4), -33: (1, 3)}
 SELF_KO_EFFECT = '8'  # Self-Destruct and Explosion: the user faints.
 RAMPAGE_EFFECT = '28'  # Outrage, Thrash, Petal Dance: 2-3 locked turns, then confusion.
+WAKE_UP_SLAP_EFFECT = '218'  # Double power against a sleeping target, which then wakes up.
+POWER_RULES = {'100': 'UserMissingHP', WAKE_UP_SLAP_EFFECT: 'DoubleIfTargetAsleep', '220': 'SlowerUser',
+               '186': 'DoubleIfDamagedByTargetThisTurn', '222': 'DoubleIfTargetAtHalfHPOrLess',
+               '231': 'DoubleIfTargetAlreadyActed', '232': 'DoubleIfTargetDamagedThisTurn',
+               '238': 'TargetRemainingHP', '246': 'TargetRaisedStages',
+               '284': 'DoubleIfTargetPoisoned', '294': 'FasterUser', '306': 'UserRaisedStages',
+               '311': 'DoubleIfTargetHasMajorStatus', '318': 'DoubleIfUserHasNoItem',
+               '320': 'DoubleIfPartyMemberFaintedLastTurn', '409': 'DoubleIfLastMoveFailed'}
 CANDIDATES = sys.argv[3:]
 
 moves = {r['identifier']: r for r in rows('moves')}
@@ -103,14 +114,18 @@ for ident in CANDIDATES:
     if mm['crit_rate'] not in ('0', '1', '6'):
         skipped[ident] = f"critical rate {mm['crit_rate']}"
         continue
-    if len(stats) > 2 and damaging:
-        skipped[ident] = 'multi-stat secondary rolls once for all stats'
+    if len(stats) > 2 and damaging and mm['meta_category_id'] != '7':
+        skipped[ident] = 'multi-stat target secondary rolls once for all stats'
         continue
     flags = ['MakesContact'] if 'contact' in flags_src else []
     if 'protect' in flags_src:
         flags.append('BlockedByProtect')
     if 'sound' in flags_src or 'authentic' in flags_src:
         flags.append('BypassesSubstitute')
+    if 'sound' in flags_src:
+        flags.append('Sound')
+    if 'punch' in flags_src:
+        flags.append('Punch')
     if 'powder' in flags_src:
         flags.append('Powder')
     if 'defrost' in flags_src:
@@ -153,13 +168,17 @@ for ident in CANDIDATES:
                              chance=int(mm['flinch_chance']), den=100))
             order += 1
         self_target = int(mm['meta_category_id']) == 7 or ident == 'close-combat'
-        for stat, change in stats:
+        for index, (stat, change) in enumerate(stats):
             if ident == 'close-combat':
                 # The user's own drop is a certain cost, not a secondary effect.
                 effects.append(d(order, 'ModifyStatStage', 'User', stat=STATS[stat], num=change))
             else:
                 effects.append(d(order, 'ModifyStatStage', 'User' if self_target else hit,
-                                 stat=STATS[stat], chance=int(mm['stat_chance']), den=100, num=change))
+                                 stat=STATS[stat], chance=int(mm['stat_chance']), den=100, num=change,
+                                 flags=['SharesPreviousChance'] if self_target and index else []))
+            order += 1
+        if g7(m, 'effect_id') == WAKE_UP_SLAP_EFFECT:
+            effects.append(d(order, 'RemoveCondition', hit, condition='Condition.Sleep', flags=['OptionalIfAbsent']))
             order += 1
     else:
         if target == '7':
@@ -174,9 +193,11 @@ for ident in CANDIDATES:
                 order += 1
     acc = g7(m, 'accuracy')
     self_move = target == '7'
+    power_rule = POWER_RULES.get(g7(m, 'effect_id'))
     row = {"Name": camel(ident), "Type": TYPES[int(g7(m, 'type_id'))],
            "Category": {'1': 'Status', '2': 'Physical', '3': 'Special'}[m['damage_class_id']],
-           "Power": int(g7(m, 'power')) if damaging else 0,
+           "Power": int(g7(m, 'power') or (0 if power_rule else '')) if damaging else 0,
+           **({"PowerRule": power_rule} if power_rule else {}),
            "bAlwaysHits": self_move or acc == '', "Accuracy": 0 if (self_move or acc == '') else int(acc),
            "bUsesPP": True, "BasePP": int(g7(m, 'pp')), "bAllowsPPBoosts": True,
            "Priority": int(g7(m, 'priority')),
@@ -194,7 +215,7 @@ json.dump({"moves": out, "skipped": skipped}, open(OUT, 'w', encoding='utf-8'), 
 print(len(out), 'skipped', skipped)
 for o in out:
     r = o['row']
-    print(r['Name'], '|', o['presentation']['DisplayName'], r['Type'], r['Category'], r['Power'], r['Accuracy'],
+    print(r['Name'], '|', o['presentation']['DisplayName'], r['Type'], r['Category'], r['Power'], r.get('PowerRule', ''), r['Accuracy'],
           r['BasePP'], r['Priority'], r['Flags'],
           [(e['Kind'], e['Target'], e['ConditionId'], e['Stat'], e['ChanceNumerator'], e['ChanceDenominator'],
             e['MagnitudeNumerator'], e['MagnitudeDenominator']) for e in r['Effects']])

@@ -38,8 +38,9 @@ namespace BattleFieldSideConditionsPrivate
 
 	bool IsWeatherKind(const EBattleFieldSideConditionKind Kind)
 	{
-		return Kind >= EBattleFieldSideConditionKind::Sun
-			&& Kind <= EBattleFieldSideConditionKind::Snow;
+		return (Kind >= EBattleFieldSideConditionKind::Sun
+				&& Kind <= EBattleFieldSideConditionKind::Snow)
+			|| Kind == EBattleFieldSideConditionKind::Hail;
 	}
 
 	bool IsTerrainKind(const EBattleFieldSideConditionKind Kind)
@@ -75,7 +76,7 @@ namespace BattleFieldSideConditionsPrivate
 	bool IsCanonicalKind(const EBattleFieldSideConditionKind Kind)
 	{
 		return Kind >= EBattleFieldSideConditionKind::Sun
-			&& Kind <= EBattleFieldSideConditionKind::Mist;
+			&& Kind <= EBattleFieldSideConditionKind::Hail;
 	}
 
 	const TCHAR* KindName(const EBattleFieldSideConditionKind Kind)
@@ -86,6 +87,7 @@ namespace BattleFieldSideConditionsPrivate
 		case EBattleFieldSideConditionKind::Rain: return TEXT("Rain");
 		case EBattleFieldSideConditionKind::Sandstorm: return TEXT("Sandstorm");
 		case EBattleFieldSideConditionKind::Snow: return TEXT("Snow");
+		case EBattleFieldSideConditionKind::Hail: return TEXT("Hail");
 		case EBattleFieldSideConditionKind::ElectricTerrain: return TEXT("ElectricTerrain");
 		case EBattleFieldSideConditionKind::GrassyTerrain: return TEXT("GrassyTerrain");
 		case EBattleFieldSideConditionKind::MistyTerrain: return TEXT("MistyTerrain");
@@ -140,6 +142,10 @@ namespace BattleFieldSideConditionsPrivate
 				|| Phase == EBattleTriggerPhase::EndTurn;
 		case EBattleFieldSideConditionKind::Snow:
 			return Phase == EBattleTriggerPhase::BeforeDamage;
+		case EBattleFieldSideConditionKind::Hail:
+			return Phase == EBattleTriggerPhase::BeforeAccuracy
+				|| Phase == EBattleTriggerPhase::BeforeDamage
+				|| Phase == EBattleTriggerPhase::EndTurn;
 		case EBattleFieldSideConditionKind::ElectricTerrain:
 		case EBattleFieldSideConditionKind::MistyTerrain:
 		case EBattleFieldSideConditionKind::PsychicTerrain:
@@ -310,6 +316,11 @@ FConditionId FBattleFieldSideConditionRules::GetSnowId()
 	return BattleFieldSideConditionsPrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.Snow"));
 }
 
+FConditionId FBattleFieldSideConditionRules::GetHailId()
+{
+	return BattleFieldSideConditionsPrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.Hail"));
+}
+
 FConditionId FBattleFieldSideConditionRules::GetElectricTerrainId()
 {
 	return BattleFieldSideConditionsPrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.ElectricTerrain"));
@@ -418,7 +429,8 @@ TArray<FConditionId> FBattleFieldSideConditionRules::GetCanonicalIds()
 		GetWonderRoomId(),
 		GetTailwindId(),
 		GetSafeguardId(),
-		GetMistId()
+		GetMistId(),
+		GetHailId()
 	};
 }
 
@@ -430,6 +442,7 @@ EBattleFieldSideConditionKind FBattleFieldSideConditionRules::GetKind(
 	if (ConditionId == GetRainId()) return EBattleFieldSideConditionKind::Rain;
 	if (ConditionId == GetSandstormId()) return EBattleFieldSideConditionKind::Sandstorm;
 	if (ConditionId == GetSnowId()) return EBattleFieldSideConditionKind::Snow;
+	if (ConditionId == GetHailId()) return EBattleFieldSideConditionKind::Hail;
 	if (ConditionId == GetElectricTerrainId()) return EBattleFieldSideConditionKind::ElectricTerrain;
 	if (ConditionId == GetGrassyTerrainId()) return EBattleFieldSideConditionKind::GrassyTerrain;
 	if (ConditionId == GetMistyTerrainId()) return EBattleFieldSideConditionKind::MistyTerrain;
@@ -605,7 +618,8 @@ bool FBattleFieldSideConditionRules::TryEvaluateApplication(
 	OutResult.bValid = true;
 	OutResult.Kind = Kind;
 	OutResult.MaximumLayers = MaximumLayers;
-	if (Kind == EBattleFieldSideConditionKind::AuroraVeil && !Facts.bSnowActive)
+	if (Kind == EBattleFieldSideConditionKind::AuroraVeil
+		&& !Facts.bSnowActive && !Facts.bHailActive)
 	{
 		OutResult.Outcome = EBattleFieldSideApplicationOutcome::ActivationRequirementFailed;
 		return true;
@@ -690,7 +704,7 @@ bool FBattleFieldSideConditionRules::TryResolveGrounded(
 			EPokemonType::Flying)
 		&& !(Facts.bAbilityMakesAirborne && !Facts.bAbilitySuppressed)
 		&& !(Facts.bItemMakesAirborne && !Facts.bItemSuppressed)
-		&& !Facts.bAirborneSemiInvulnerable;
+		&& !Facts.bSemiInvulnerable;
 	return true;
 }
 
@@ -886,9 +900,15 @@ bool FBattleFieldSideConditionRules::TryResolveFieldResidual(
 	{
 		return true;
 	}
-	if (Kind == EBattleFieldSideConditionKind::Sandstorm)
+	if (Kind == EBattleFieldSideConditionKind::Sandstorm
+		|| Kind == EBattleFieldSideConditionKind::Hail)
 	{
-		const bool bTypeImmune = BattleFieldSideConditionsPrivate::HasType(
+		const bool bTypeImmune = Kind == EBattleFieldSideConditionKind::Hail
+			? BattleFieldSideConditionsPrivate::HasType(
+				Facts.PrimaryType,
+				Facts.SecondaryType,
+				EPokemonType::Ice)
+			: BattleFieldSideConditionsPrivate::HasType(
 				Facts.PrimaryType,
 				Facts.SecondaryType,
 				EPokemonType::Rock)
@@ -1210,6 +1230,11 @@ bool FBattleFieldSideConditionRules::TryBuildTriggerRegistrationSpecs(
 		break;
 	case EBattleFieldSideConditionKind::Snow:
 		Add(EBattleTriggerPhase::BeforeDamage);
+		break;
+	case EBattleFieldSideConditionKind::Hail:
+		Add(EBattleTriggerPhase::BeforeAccuracy);
+		Add(EBattleTriggerPhase::BeforeDamage);
+		Add(EBattleTriggerPhase::EndTurn, 1);
 		break;
 	case EBattleFieldSideConditionKind::ElectricTerrain:
 	case EBattleFieldSideConditionKind::MistyTerrain:

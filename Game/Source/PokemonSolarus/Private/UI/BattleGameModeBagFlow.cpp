@@ -201,7 +201,7 @@ bool ABattleGameMode::TryPresentCurrentBagAction(FString& OutError)
 		});
 	FText TargetName;
 	if (!AfterSnapshot.IsValid() || !Target || !Target->BattlerId.IsValid()
-		|| !BattleDisplayNames->TryResolveSpeciesName(Target->SpeciesFormId, TargetName))
+		|| !BattleDisplayNames->TryResolveSpeciesName(Target->OwnSpeciesFormId, TargetName))
 	{
 		OutError = TEXT("The post-item HP projection could not be presented.");
 		return false;

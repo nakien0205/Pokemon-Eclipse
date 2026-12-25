@@ -653,6 +653,22 @@ namespace BattleEffectExecutorPrivate
 		return false;
 	}
 
+	FConditionId FStateExecutionContext::GetActiveSemiInvulnerableState(
+		const FBattlerId BattlerId) const
+	{
+		const FBattleBattlerState* Battler = FindBattler(BattlerId);
+		const FBattleConditionState* Held = Battler == nullptr
+			? nullptr
+			: Battler->Volatiles.FindByPredicate(
+				[this, BattlerId](const FBattleConditionState& Condition)
+				{
+					return FBattleVolatileRules::IsSemiInvulnerable(Condition.ConditionId)
+						&& IsVolatileActiveForPhase(
+							BattlerId, Condition.ConditionId, EBattleTriggerPhase::BeforeHit);
+				});
+		return Held != nullptr ? Held->ConditionId : FConditionId();
+	}
+
 	bool FStateExecutionContext::TryGetVolatilePayloadMoveId(
 		const FBattlerId BattlerId,
 		const FConditionId& VolatileId,

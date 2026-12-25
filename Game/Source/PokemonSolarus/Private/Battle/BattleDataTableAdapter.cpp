@@ -304,7 +304,8 @@ namespace
 			{FName(TEXT("RegisterTargetRedirection")),
 				EBattleMoveEffectKind::RegisterTargetRedirection},
 			{FName(TEXT("RegisterAllyActionPowerModifier")),
-				EBattleMoveEffectKind::RegisterAllyActionPowerModifier}
+				EBattleMoveEffectKind::RegisterAllyActionPowerModifier},
+			{FName(TEXT("Transform")), EBattleMoveEffectKind::Transform}
 		};
 		for (const auto& Mapping : Mappings)
 		{
@@ -462,6 +463,26 @@ namespace
 			{
 				Flag = EBattleMoveFlags::RampageLock;
 			}
+			else if (Name == FName(TEXT("Sound")))
+			{
+				Flag = EBattleMoveFlags::Sound;
+			}
+			else if (Name == FName(TEXT("Punch")))
+			{
+				Flag = EBattleMoveFlags::Punch;
+			}
+			else if (Name == FName(TEXT("AlwaysHitsInHail")))
+			{
+				Flag = EBattleMoveFlags::AlwaysHitsInHail;
+			}
+			else if (Name == FName(TEXT("HitsUndergroundTargetForDoublePower")))
+			{
+				Flag = EBattleMoveFlags::HitsUndergroundTargetForDoublePower;
+			}
+			else if (Name == FName(TEXT("HitsUnderwaterTargetForDoublePower")))
+			{
+				Flag = EBattleMoveFlags::HitsUnderwaterTargetForDoublePower;
+			}
 			else return false;
 
 			if (EnumHasAnyFlags(OutFlags, Flag))
@@ -490,6 +511,7 @@ namespace
 			else if (Name == FName(TEXT("UserLevelDamage"))) Flag = EBattleMoveEffectFlags::UserLevelDamage;
 			else if (Name == FName(TEXT("TargetCurrentHPFractionDamage"))) Flag = EBattleMoveEffectFlags::TargetCurrentHPFractionDamage;
 			else if (Name == FName(TEXT("OneHitKnockOut"))) Flag = EBattleMoveEffectFlags::OneHitKnockOut;
+			else if (Name == FName(TEXT("SharesPreviousChance"))) Flag = EBattleMoveEffectFlags::SharesPreviousChance;
 			else return false;
 
 			if (EnumHasAnyFlags(OutFlags, Flag))
@@ -498,6 +520,29 @@ namespace
 			}
 			OutFlags |= Flag;
 		}
+		return true;
+	}
+
+	bool TryParsePowerRule(const FName Name, EBattleMovePowerRule& OutRule)
+	{
+		if (Name.IsNone()) OutRule = EBattleMovePowerRule::None;
+		else if (Name == FName(TEXT("DoubleIfTargetAtHalfHPOrLess"))) OutRule = EBattleMovePowerRule::DoubleIfTargetAtHalfHPOrLess;
+		else if (Name == FName(TEXT("DoubleIfTargetAsleep"))) OutRule = EBattleMovePowerRule::DoubleIfTargetAsleep;
+		else if (Name == FName(TEXT("DoubleIfTargetHasMajorStatus"))) OutRule = EBattleMovePowerRule::DoubleIfTargetHasMajorStatus;
+		else if (Name == FName(TEXT("DoubleIfTargetPoisoned"))) OutRule = EBattleMovePowerRule::DoubleIfTargetPoisoned;
+		else if (Name == FName(TEXT("DoubleIfUserHasNoItem"))) OutRule = EBattleMovePowerRule::DoubleIfUserHasNoItem;
+		else if (Name == FName(TEXT("SlowerUser"))) OutRule = EBattleMovePowerRule::SlowerUser;
+		else if (Name == FName(TEXT("FasterUser"))) OutRule = EBattleMovePowerRule::FasterUser;
+		else if (Name == FName(TEXT("TargetRemainingHP"))) OutRule = EBattleMovePowerRule::TargetRemainingHP;
+		else if (Name == FName(TEXT("UserMissingHP"))) OutRule = EBattleMovePowerRule::UserMissingHP;
+		else if (Name == FName(TEXT("TargetRaisedStages"))) OutRule = EBattleMovePowerRule::TargetRaisedStages;
+		else if (Name == FName(TEXT("UserRaisedStages"))) OutRule = EBattleMovePowerRule::UserRaisedStages;
+		else if (Name == FName(TEXT("DoubleIfTargetAlreadyActed"))) OutRule = EBattleMovePowerRule::DoubleIfTargetAlreadyActed;
+		else if (Name == FName(TEXT("DoubleIfTargetDamagedThisTurn"))) OutRule = EBattleMovePowerRule::DoubleIfTargetDamagedThisTurn;
+		else if (Name == FName(TEXT("DoubleIfDamagedByTargetThisTurn"))) OutRule = EBattleMovePowerRule::DoubleIfDamagedByTargetThisTurn;
+		else if (Name == FName(TEXT("DoubleIfLastMoveFailed"))) OutRule = EBattleMovePowerRule::DoubleIfLastMoveFailed;
+		else if (Name == FName(TEXT("DoubleIfPartyMemberFaintedLastTurn"))) OutRule = EBattleMovePowerRule::DoubleIfPartyMemberFaintedLastTurn;
+		else return false;
 		return true;
 	}
 
@@ -778,6 +823,12 @@ bool FBattleDataTableAdapter::BuildCatalog(
 			{
 				AddAdapterDiagnostic(OutDiagnostics, EBattleCatalogDiagnosticCode::InvalidAuthoredValue,
 					EBattleDefinitionFamily::Move, OwnerId, FName(TEXT("Flags")));
+			}
+
+			if (!TryParsePowerRule(Row.PowerRule, Definition.PowerRule))
+			{
+				AddAdapterDiagnostic(OutDiagnostics, EBattleCatalogDiagnosticCode::InvalidAuthoredValue,
+					EBattleDefinitionFamily::Move, OwnerId, FName(TEXT("PowerRule")));
 			}
 
 			Definition.Power = Row.Power;

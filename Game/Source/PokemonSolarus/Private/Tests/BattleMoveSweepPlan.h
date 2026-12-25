@@ -34,11 +34,14 @@ namespace BattleMoveSweepPlan
 		/** The target moves first (a faster setup move on turn 1). */
 		bool bOpponentFirst = false;
 		FString AttackerStatus;
+		FString DefenderStatus;
 		int32 AttackerHPDivisor = 0;
 		bool bCritical = false;
 		bool bMaxRoll = true;
 		bool bSecondaryHits = false;
 		bool bAccuracyMisses = false;
+		/** The target has a benched replacement, so a knockout does not end the battle. */
+		bool bOpponentReserve = false;
 	};
 
 	/** Default plan location: <ProjectDir>/Tools/MoveSweep/out/plan.json. */

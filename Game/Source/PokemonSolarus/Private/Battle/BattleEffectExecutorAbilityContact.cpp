@@ -30,9 +30,10 @@ namespace BattleEffectExecutorPrivate
 		{
 			return false;
 		}
+		const bool bReachedHolder = !bAffectsSubstitute && ActualRemoved > 0;
 		FBattleAbilityContactFacts Facts;
 		Facts.AbilityId = Holder->AbilityId;
-		Facts.bReachedHolder = !bAffectsSubstitute && ActualRemoved > 0
+		Facts.bReachedHolder = bReachedHolder
 			&& HolderActive->ActiveSlotId.GetSide()
 				!= AttackerActive->ActiveSlotId.GetSide();
 		Facts.bDamagingContact = EnumHasAllFlags(
@@ -55,12 +56,16 @@ namespace BattleEffectExecutorPrivate
 			? FBattleAbilityRules::ShouldStaticDraw(Facts)
 			: Kind == EBattleAbilityKind::PoisonPoint
 				? FBattleAbilityRules::ShouldPoisonPointDraw(Facts)
-				: Kind == EBattleAbilityKind::EffectSpore
-					&& FBattleAbilityRules::ShouldEffectSporeDraw(
-						Facts, bAttackerGrassType);
+				: Kind == EBattleAbilityKind::FlameBody
+					? FBattleAbilityRules::ShouldFlameBodyDraw(Facts)
+					: Kind == EBattleAbilityKind::EffectSpore
+						&& FBattleAbilityRules::ShouldEffectSporeDraw(
+							Facts, bAttackerGrassType);
 		if (!bEligible)
 		{
-			return true;
+			return TryApplyHitReactionAbility(Move, Target, bReachedHolder, HitIndex)
+				&& TryApplyHitStatReaction(Move, Target, bReachedHolder, HitIndex)
+				&& TryApplyPoisonTouch(Move, Target, bReachedHolder, HitIndex);
 		}
 
 		FBattleBattlerTarget AttackerTargetFacts;
@@ -89,7 +94,9 @@ namespace BattleEffectExecutorPrivate
 			? TEXT("Rule.Ability.Static.Contact")
 			: Kind == EBattleAbilityKind::PoisonPoint
 				? TEXT("Rule.Ability.PoisonPoint.Contact")
-				: TEXT("Rule.Ability.EffectSpore.Contact");
+				: Kind == EBattleAbilityKind::FlameBody
+					? TEXT("Rule.Ability.FlameBody.Contact")
+					: TEXT("Rule.Ability.EffectSpore.Contact");
 		if (!FDefinitionId::TryCreate(FName(Purpose), RandomContext.RulePurpose))
 		{
 			return false;
@@ -108,11 +115,13 @@ namespace BattleEffectExecutorPrivate
 				return false;
 			}
 		}
-		else if (Draw.Result < 30)
+		else if (Draw.Result < FBattleAbilityRules::GetHitReactionChancePercent())
 		{
 			StatusId = Kind == EBattleAbilityKind::Static
 				? FBattleMajorStatusRules::GetParalysisId()
-				: FBattleMajorStatusRules::GetPoisonId();
+				: Kind == EBattleAbilityKind::FlameBody
+					? FBattleMajorStatusRules::GetBurnId()
+					: FBattleMajorStatusRules::GetPoisonId();
 		}
 		FBattleEffectExecutionEvent& DrawEvent =
 			ExecutionResult->Events.AddDefaulted_GetRef();
@@ -130,95 +139,50 @@ namespace BattleEffectExecutorPrivate
 		DrawEvent.HitCount = static_cast<uint16>(1);
 		if (!StatusId.IsValid())
 		{
+			return TryApplyPoisonTouch(Move, Target, bReachedHolder, HitIndex);
+		}
+		// A type that blocks the status stays silent; the battle text would otherwise report the
+		// attacking move as having no effect.
+		return TryInflictStatusByAbility(
+				*Holder, AttackerTarget, StatusId,
+				EBattleTriggerPhase::AfterDamage, EBattleAbilityItemHookPoint::AfterDamage,
+				HitIndex)
+			&& TryApplyPoisonTouch(Move, Target, bReachedHolder, HitIndex);
+	}
+
+	bool FStateExecutionContext::TryApplyPoisonTouch(
+		const FBattleMoveDefinition& Move,
+		const FBattleResolvedTarget& Target,
+		const bool bReachedTarget,
+		const uint16 HitIndex)
+	{
+		const FBattleBattlerState* User = FindBattler(Request.UserBattlerId);
+		const FBattleBattlerState* Defender = FindBattler(Target.GetBattler().BattlerId);
+		if (User == nullptr || Defender == nullptr)
+		{
+			return false;
+		}
+		FBattleAbilityContactFacts Facts;
+		Facts.AbilityId = User->AbilityId;
+		Facts.bReachedHolder = bReachedTarget;
+		Facts.bDamagingContact = EnumHasAllFlags(Move.Flags, EBattleMoveFlags::MakesContact);
+		Facts.bSuppressed = User->bAbilitySuppressed;
+		if (!FBattleAbilityRules::ShouldPoisonTouchDraw(
+				Facts, Defender->CurrentHP > 0 && !Defender->bFainted,
+				Defender->AbilityId == FBattleAbilityRules::GetShieldDustId()
+					&& !Defender->bAbilitySuppressed))
+		{
 			return true;
 		}
-		EBattleEffectExecutionOutcome Eligibility = EBattleEffectExecutionOutcome::Invalid;
-		if (!TryEvaluateMajorStatusEligibility(
-				StatusId, AttackerTarget,
-				HolderActive->ActiveSlotId.GetSide(), false, false, Eligibility))
+		bool bPassed = false;
+		if (!TryDrawHitReaction(
+				*User, Target, TEXT("Rule.Ability.PoisonTouch.Contact"), HitIndex, bPassed))
 		{
 			return false;
 		}
-		if (Eligibility != EBattleEffectExecutionOutcome::Applied)
-		{
-			FBattleEffectExecutionEvent& Prevented =
-				ExecutionResult->Events.AddDefaulted_GetRef();
-			Prevented.Type = Eligibility == EBattleEffectExecutionOutcome::Immune
-				? EBattleEventType::Immunity : EBattleEventType::EffectPrevented;
-			Prevented.Cause = EBattleEventCause::Rule;
-			Prevented.Outcome = Eligibility;
-			Prevented.SourceOverride = Source;
-			Prevented.Targets.Add(EventTarget);
-			if (Prevented.Type == EBattleEventType::EffectPrevented)
-			{
-				Prevented.AffectedConditionId = StatusId;
-			}
-			Prevented.HitIndex = HitIndex;
-			Prevented.HitCount = static_cast<uint16>(1);
-			return true;
-		}
-		FBattleMoveEffectDescriptor StatusEffect;
-		StatusEffect.Kind = EBattleMoveEffectKind::ApplyCondition;
-		StatusEffect.ConditionId = StatusId;
-		bool bPreventedByAbility = false;
-		if (!TryPreventStatusAbilityEffect(
-				StatusEffect, AttackerTarget, true, bPreventedByAbility))
-		{
-			return false;
-		}
-		if (bPreventedByAbility)
-		{
-			FBattleEventSource AbilitySource;
-			AbilitySource.TrainerId = Attacker->TrainerId;
-			AbilitySource.BattlerId = Attacker->BattlerId;
-			AbilitySource.ActiveSlotId = AttackerActive->ActiveSlotId;
-			AbilitySource.DefinitionId = Attacker->AbilityId.GetDefinitionId();
-			FBattleEffectExecutionEvent& Prevented =
-				ExecutionResult->Events.AddDefaulted_GetRef();
-			Prevented.Type = EBattleEventType::EffectPrevented;
-			Prevented.Cause = EBattleEventCause::Rule;
-			Prevented.Outcome = EBattleEffectExecutionOutcome::Prevented;
-			Prevented.SourceOverride = AbilitySource;
-			Prevented.Targets.Add(EventTarget);
-			Prevented.AffectedConditionId = StatusId;
-			Prevented.HitIndex = HitIndex;
-			Prevented.HitCount = static_cast<uint16>(1);
-			return true;
-		}
-		const FBattleEffectHookResult AppliedStatus =
-			ApplyCondition(StatusEffect, AttackerTarget);
-		if (AppliedStatus.Outcome != EBattleEffectExecutionOutcome::Applied
-			|| !AppliedStatus.bStateMutated)
-		{
-			return false;
-		}
-		FBattleAbilityItemEffectRequest AbilityRequest;
-		if (!TryGetAbilityEffectRequest(*Holder,
-				EBattleTriggerPhase::AfterDamage,
-				EBattleAbilityItemHookPoint::AfterDamage, AbilityRequest)
-			|| !TryRecordAbilityActivation(AbilityRequest,
-				EBattleAbilityItemActivationOutcome::Applied, *Holder))
-		{
-			return false;
-		}
-		FBattleEffectExecutionEvent& StatusEvent =
-			ExecutionResult->Events.AddDefaulted_GetRef();
-		StatusEvent.Type = EBattleEventType::StatusChanged;
-		StatusEvent.Cause = EBattleEventCause::Rule;
-		StatusEvent.Outcome = EBattleEffectExecutionOutcome::Applied;
-		StatusEvent.SourceOverride = Source;
-		StatusEvent.Targets.Add(EventTarget);
-		StatusEvent.AffectedConditionId = StatusId;
-		StatusEvent.NumericBefore = 0;
-		StatusEvent.NumericAfter = 1;
-		StatusEvent.NumericDelta = 1;
-		StatusEvent.HitIndex = HitIndex;
-		StatusEvent.HitCount = static_cast<uint16>(1);
-		if (Kind != EBattleAbilityKind::Static)
-		{
-			RunImmediateUpdate(AttackerTarget);
-			return IsRuntimeValid();
-		}
-		return true;
+		return !bPassed || TryInflictStatusByAbility(
+			*User, Target, FBattleMajorStatusRules::GetPoisonId(),
+			EBattleTriggerPhase::AfterDamage, EBattleAbilityItemHookPoint::AfterDamage,
+			HitIndex);
 	}
 }

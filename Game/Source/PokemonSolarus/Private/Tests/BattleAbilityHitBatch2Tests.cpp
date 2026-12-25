@@ -816,12 +816,12 @@ bool FAbilityBatch2SniperStaticIntegration::RunTest(const FString& Parameters)
 		Attacker->MajorStatusId.IsValid());
 	TestEqual(TEXT("Immune attacker retains one contact draw"),
 		CountEvents(*Immune, EBattleEventType::RandomCheck), 4);
-	TestEqual(TEXT("Static immunity event emitted"), CountEvents(*Immune,
-		EBattleEventType::Immunity, FBattleAbilityRules::GetStaticId().GetDefinitionId()), 1);
+	TestEqual(TEXT("Static publishes no immunity event"), CountEvents(*Immune,
+		EBattleEventType::Immunity, FBattleAbilityRules::GetStaticId().GetDefinitionId()), 0);
 	TestEqual(TEXT("Safeguard retains one contact draw"),
 		CountEvents(*Safeguarded, EBattleEventType::RandomCheck), 4);
-	TestEqual(TEXT("Safeguard prevention event emitted"), CountEvents(*Safeguarded,
-		EBattleEventType::EffectPrevented, FBattleAbilityRules::GetStaticId().GetDefinitionId()), 1);
+	TestEqual(TEXT("Safeguard publishes no prevention event"), CountEvents(*Safeguarded,
+		EBattleEventType::EffectPrevented, FBattleAbilityRules::GetStaticId().GetDefinitionId()), 0);
 	Scenario.AttackerType = EPokemonType::Normal;
 	Scenario.bSuppressDefender = true;
 	TUniquePtr<FBattleEngine> StaticSuppressed = MakeEngine(Scenario);

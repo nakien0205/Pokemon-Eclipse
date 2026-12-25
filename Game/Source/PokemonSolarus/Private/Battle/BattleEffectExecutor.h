@@ -256,6 +256,39 @@ public:
 		(void)HitIndex;
 		return true;
 	}
+	/** Synchronize: runs after a move gave the target a status and before its immediate update. */
+	virtual bool TryApplyStatusAbilityReaction(
+		const FBattleMoveEffectDescriptor& Effect,
+		const FBattleResolvedTarget& Target)
+	{
+		(void)Effect;
+		(void)Target;
+		return true;
+	}
+	/** Liquid Ooze: whether HP drained from this target damages the drainer instead. */
+	virtual bool IsDrainReversed(const FBattleResolvedTarget& DrainedTarget) const
+	{
+		(void)DrainedTarget;
+		return false;
+	}
+	/** Liquid Ooze: damages the move's user by the amount the drain would have healed. */
+	virtual bool TryApplyReversedDrain(
+		const FBattleResolvedTarget& DrainedTarget,
+		int32 Damage)
+	{
+		(void)DrainedTarget;
+		(void)Damage;
+		return true;
+	}
+	/** Stench: a secondary effect the user's ability adds to the move, when it adds one. */
+	virtual bool TryGetAddedSecondaryEffect(
+		const FBattleMoveDefinition& Move,
+		TOptional<FBattleMoveEffectDescriptor>& OutEffect) const
+	{
+		(void)Move;
+		OutEffect.Reset();
+		return true;
+	}
 	/** Marks the narrow interval in which ApplyHpDelta represents one direct move hit. */
 	virtual void SetDirectMoveDamageHit(bool bActive)
 	{
@@ -286,6 +319,23 @@ public:
 		(void)Target;
 		(void)bBeforeChance;
 		OutSkip = false;
+		return true;
+	}
+	/** Serene Grace: the secondary chance numerator the roll compares against. */
+	virtual bool TryGetSecondaryChanceNumerator(
+		const FBattleMoveEffectDescriptor& Effect,
+		int32& OutNumerator)
+	{
+		OutNumerator = Effect.ChanceNumerator;
+		return true;
+	}
+	/** Skill Link: a forced multi-hit count; 0 keeps the ordinary 2-5 roll. */
+	virtual bool TryGetForcedMultiHitCount(
+		const FBattleMoveEffectDescriptor& MultiHit,
+		int32& OutCount)
+	{
+		(void)MultiHit;
+		OutCount = 0;
 		return true;
 	}
 	virtual bool TryGetHp(

@@ -6,6 +6,7 @@
 #include "Battle/BattleMajorStatus.h"
 #include "Battle/BattleMoveDisplayResolver.h"
 #include "Battle/BattleSnapshot.h"
+#include "Battle/BattleTransform.h"
 #include "Battle/BattleVolatile.h"
 #include "UI/BattleHUDWidget.h"
 #include "UI/BattleFightActionFeedbackQueue.h"
@@ -259,7 +260,7 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 		BeforeSnapshot, AfterSnapshot, Action.Decision.GetActingBattlerId());
 	FText ActorName;
 	if (Actor == nullptr
-		|| !BattleDisplayNames->TryResolveSpeciesName(Actor->SpeciesFormId, ActorName))
+		|| !BattleDisplayNames->TryResolveSpeciesName(Actor->OwnSpeciesFormId, ActorName))
 	{
 		OutError = TEXT("The Fight action actor name could not be resolved.");
 		return false;
@@ -359,7 +360,7 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 			FText TargetName;
 			if (Target == nullptr
 				|| !BattleDisplayNames->TryResolveSpeciesName(
-					Target->SpeciesFormId, TargetName))
+					Target->OwnSpeciesFormId, TargetName))
 			{
 				OutError = TEXT("The immune Fight target name could not be resolved.");
 				return false;
@@ -445,7 +446,10 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 			OutError = TEXT("A full-HP cap conflicts with a duplicate major status failure.");
 			return false;
 		}
-		if (bFullHpSelfCap || bDuplicateMajorStatus)
+		const bool bTransformFailed =
+			Action.Decision.GetMoveId() == FBattleTransformRules::GetTransformMoveId()
+			&& HasActionEvent(Events, Action.ActionId, EBattleEventType::EffectFailed);
+		if (bFullHpSelfCap || bDuplicateMajorStatus || bTransformFailed)
 		{
 			Messages.Add(NSLOCTEXT(
 				"BattleGameModeActionFeedback", "MajorStatusAlreadyPresent",
@@ -485,7 +489,7 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 			if (FaintedBattler == nullptr
 				|| (AfterFaint != nullptr && !AfterFaint->bFainted)
 				|| !BattleDisplayNames->TryResolveSpeciesName(
-					FaintedBattler->SpeciesFormId, PokemonName))
+					FaintedBattler->OwnSpeciesFormId, PokemonName))
 			{
 				OutError = TEXT("A Fainted event lacks observer-safe presentation facts.");
 				return false;

@@ -85,9 +85,11 @@ bool FBattleMoveWeatherRules::TryValidateMoveDefinition(
 	const bool bHalvesPower = EnumHasAllFlags(
 		Move.Flags,
 		EBattleMoveFlags::HalvesPowerInRainSandstormOrSnow);
-	const bool bWeatherAccuracy = EnumHasAllFlags(
+	const bool bRainSunAccuracy = EnumHasAllFlags(
 		Move.Flags,
 		EBattleMoveFlags::RainAlwaysHitsSunAccuracyFifty);
+	const bool bWeatherAccuracy = bRainSunAccuracy
+		|| EnumHasAllFlags(Move.Flags, EBattleMoveFlags::AlwaysHitsInHail);
 	if (!bSkipsChargeInSun && !bHalvesPower && !bWeatherAccuracy)
 	{
 		return true;
@@ -121,7 +123,7 @@ bool FBattleMoveWeatherRules::TryValidateMoveDefinition(
 		OutError = EBattleMoveWeatherRuleValidationError::WeatherAccuracyRequiresBattlerTarget;
 		return false;
 	}
-	if (bWeatherAccuracy && Move.Accuracy != 70)
+	if (bRainSunAccuracy && Move.Accuracy != 70)
 	{
 		OutError = EBattleMoveWeatherRuleValidationError::WeatherAccuracyRequiresSeventyAccuracy;
 		return false;
@@ -176,6 +178,13 @@ bool FBattleMoveWeatherRules::TryResolveAccuracy(
 
 	OutResult.bAlwaysHits = Move.bAlwaysHits;
 	OutResult.BaseAccuracy = Move.Accuracy;
+	if (WeatherKind == EBattleFieldSideConditionKind::Hail
+		&& EnumHasAllFlags(Move.Flags, EBattleMoveFlags::AlwaysHitsInHail))
+	{
+		OutResult.bAlwaysHits = true;
+		OutResult.BaseAccuracy = 0;
+		return true;
+	}
 	if (!EnumHasAllFlags(
 		Move.Flags,
 		EBattleMoveFlags::RainAlwaysHitsSunAccuracyFifty))
@@ -212,7 +221,8 @@ bool FBattleMoveWeatherRules::TryResolvePowerModifier(
 
 	const bool bSupportedWeather = WeatherKind == EBattleFieldSideConditionKind::Rain
 		|| WeatherKind == EBattleFieldSideConditionKind::Sandstorm
-		|| WeatherKind == EBattleFieldSideConditionKind::Snow;
+		|| WeatherKind == EBattleFieldSideConditionKind::Snow
+		|| WeatherKind == EBattleFieldSideConditionKind::Hail;
 	if (!EnumHasAllFlags(
 			Move.Flags,
 			EBattleMoveFlags::HalvesPowerInRainSandstormOrSnow)

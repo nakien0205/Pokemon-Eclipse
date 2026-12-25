@@ -167,7 +167,7 @@ bool FBattlePresentationAdapter::TryBuildBagProjection(
 			return false;
 		}
 		FText DisplayName;
-		if (!DisplayNameResolver.TryResolveSpeciesName(Battler->SpeciesFormId, DisplayName))
+		if (!DisplayNameResolver.TryResolveSpeciesName(Battler->OwnSpeciesFormId, DisplayName))
 		{
 			OutError = TEXT("A visible party target has no display name.");
 			return false;
@@ -175,7 +175,7 @@ bool FBattlePresentationAdapter::TryBuildBagProjection(
 		FBattleBagPartyTargetDisplayState& Target =
 			Candidate.PartyTargets.AddDefaulted_GetRef();
 		Target.PokemonName = DisplayName;
-		Target.PokemonSpriteId = Battler->SpeciesFormId.GetDefinitionId().GetName();
+		Target.PokemonSpriteId = Battler->OwnSpeciesFormId.GetDefinitionId().GetName();
 		Target.PartySlotIndex = Battler->PartySlotId.GetIndex();
 		Target.Level = Battler->Level;
 		Target.CurrentHP = Battler->CurrentHP;

@@ -456,6 +456,7 @@ namespace
 			WriteBool(Battler.bPartySlotVisible);
 			WritePartySlot(Battler.PartySlotId);
 			WriteTypedDefinitionId(Battler.SpeciesFormId);
+			WriteTypedDefinitionId(Battler.OwnSpeciesFormId);
 			WriteI32(Battler.Level);
 			WriteI32(Battler.CurrentHP);
 			WriteI32(Battler.MaxHP);

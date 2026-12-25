@@ -6,6 +6,7 @@
 #include "Battle/BattleFieldSideConditions.h"
 #include "Battle/BattleMajorStatus.h"
 #include "Battle/BattleMoveHitRules.h"
+#include "Battle/BattleMovePower.h"
 #include "Battle/BattleMoveWeatherRules.h"
 #include "Battle/BattleSnapshot.h"
 #include "Battle/BattleStatCalculator.h"
@@ -157,9 +158,8 @@ namespace BattleOpponentStrategicSelectorPrivate
 			}
 			if (IsDamagingCategory(Move.Category))
 			{
-				const bool bDirectDamage = FBattleDirectDamageRules::GetMoveKind(Move)
-					!= EBattleDirectDamageKind::None;
-				return (bDirectDamage ? Move.Power == 0 : Move.Power > 0)
+				return FBattleMovePowerRules::IsAuthoredPowerValid(Move)
+					&& FBattleMovePowerRules::IsRuleShapeValid(Move)
 					&& FBattleDirectDamageRules::IsMoveDefinitionValid(Move)
 					&& Move.Effects[0].Order == 0
 					&& Move.Effects[0].Kind == EBattleMoveEffectKind::Damage;
@@ -293,10 +293,10 @@ namespace BattleOpponentStrategicSelectorPrivate
 			{
 				return true;
 			}
-			OutKind = FBattleFieldSideConditionRules::GetKind(
-				Observation.GetWeather().GetValue().ConditionId);
-			return OutKind >= EBattleFieldSideConditionKind::Sun
-				&& OutKind <= EBattleFieldSideConditionKind::Snow;
+			const FConditionId WeatherId = Observation.GetWeather().GetValue().ConditionId;
+			OutKind = FBattleFieldSideConditionRules::GetKind(WeatherId);
+			return FBattleFieldSideConditionRules::GetConditionFamily(WeatherId)
+				== EBattleConditionKind::Weather;
 		}
 
 		bool TryGetTerrainId(
@@ -1073,7 +1073,7 @@ namespace BattleOpponentStrategicSelectorPrivate
 				if (!FCheckedRational::TryCreate(
 						bDirectDamage
 							? GetDirectDamageScoringPower(Move, Actor->Level)
-							: Move.Power,
+							: FBattleMovePowerRules::GetNeutralPower(Move),
 						1,
 						Power)
 					|| !TryResolveHitChance(

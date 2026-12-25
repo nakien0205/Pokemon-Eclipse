@@ -13,6 +13,7 @@
 #include "Battle/BattleSwitching.h"
 #include "Battle/BattleVolatile.h"
 #include "Battle/BattleWildFlow.h"
+#include "BattleEngineAbilityPressure.h"
 #include "BattleEngineCheckpointState.h"
 #include "BattleEngineCommon.h"
 #include "BattleEngineEvents.h"
@@ -22,6 +23,7 @@
 #include "BattleAllyActionPowerModifier.h"
 #include "BattleResolutionCommit.h"
 #include "BattleMoveRedirection.h"
+#include "BattleRampage.h"
 #include "Math/NumericLimits.h"
 
 namespace BattleEnginePreMovePrivate
@@ -92,12 +94,13 @@ namespace BattleEngineMoveTargetsPrivate
 		FBattleTargetResolutionSpec PreparedTargetSpec;
 	};
 
-	/** Target preparation owns only the action, actor cleanup, and boundary fields. */
+	/** Target preparation owns only the action, actor cleanup, Pressure's extra PP, and boundary fields. */
 	struct FTargetResolutionCheckpointPreparation
 	{
 		FBattleLockedActionState Action;
 		FBattlerId ActorId;
 		TArray<FBattleConditionState> ActorVolatiles;
+		int32 ExtraPPSpent = 0;
 		FBattleTriggerFramework TriggerFramework;
 		uint64 NextTriggerReentrancyToken = 0;
 		uint64 NextEventOrdinal = 0;
@@ -230,9 +233,7 @@ namespace BattleEngineMoveTargetsPrivate
 		FTargetResolutionTriggerCleanupView CleanupView{
 			Preparation.TriggerFramework,
 			Preparation.NextTriggerReentrancyToken};
-		for (const FConditionId& Id : {
-			FBattleVolatileRules::GetChargingId(),
-			FBattleVolatileRules::GetFlySemiInvulnerableId()})
+		for (const FConditionId& Id : FBattleVolatileRules::GetChargeStateIds())
 		{
 			if (!Preparation.ActorVolatiles.ContainsByPredicate(
 					[&Id](const FBattleConditionState& Condition)
@@ -265,6 +266,8 @@ namespace BattleEngineMoveTargetsPrivate
 		FBattleLockedActionState Action;
 		FBattlerId ActorId;
 		TArray<FBattleConditionState> ActorVolatiles;
+		uint8 MoveSlotNumber = 255;
+		int32 ExtraPPSpent = 0;
 		FBattleTriggerFramework TriggerFramework;
 		uint64 NextTriggerReentrancyToken = 0;
 		int32 NextLockedActionIndex = INDEX_NONE;
@@ -894,6 +897,60 @@ namespace BattleEngineMoveTargetsPrivate
 		return true;
 	}
 
+	/** PP the resolved targets' Pressure adds to a move that spent its normal PP this turn. */
+	int32 GetTargetResolutionExtraPP(
+		const FBattleEngineState& State,
+		const FTargetResolutionCheckpointIdentity& Identity,
+		const FBattleTargetResolutionResult& TargetResolution)
+	{
+		const FBattleMoveDefinition* Move = State.Catalog.FindMove(
+			Identity.ExpectedAction.Decision.GetMoveId());
+		FMoveId RampageMoveId;
+		if (Move == nullptr
+			|| Identity.ExpectedMoveSlotNumber == 255
+			|| Identity.bExpectedReleasingCharge
+			|| (EnumHasAllFlags(Move->Flags, EBattleMoveFlags::RampageLock)
+				&& FBattleRampageRules::TryGetLockedMove(Identity.ExpectedActor, RampageMoveId)
+				&& RampageMoveId == Move->Id))
+		{
+			return 0;
+		}
+		return FMath::Min(
+			Identity.ExpectedCurrentPP,
+			BattleEngineAbilityPressure::CountExtraPP(
+				State, *Move, Identity.ExpectedActingSlotId.GetSide(), TargetResolution));
+	}
+
+	template <typename TState>
+	bool TryMakeExtraPPEventSpec(
+		const TState& Projection,
+		const FResolutionId ResolutionId,
+		const FBattleLockedActionState& Action,
+		const int32 PreviousPP,
+		const int32 ExtraPPSpent,
+		FBattleEventSpec& OutSpec)
+	{
+		OutSpec = FBattleEventSpec();
+		if (!ResolutionId.IsValid() || !Action.ActionId.IsValid()
+			|| ExtraPPSpent <= 0 || ExtraPPSpent > PreviousPP)
+		{
+			return false;
+		}
+		OutSpec.BattleId = Projection.Setup.GetBattleId();
+		OutSpec.TurnId = Projection.TurnId;
+		OutSpec.ActionId = Action.ActionId;
+		OutSpec.ResolutionId = ResolutionId;
+		OutSpec.Type = EBattleEventType::PPConsumed;
+		OutSpec.Cause = EBattleEventCause::Move;
+		OutSpec.CauseActionKind = EBattleActionKind::Fight;
+		OutSpec.Source = SourceFromLockedAction(Projection, Action);
+		OutSpec.NumericBefore = static_cast<int64>(PreviousPP);
+		OutSpec.NumericAfter = static_cast<int64>(PreviousPP - ExtraPPSpent);
+		OutSpec.NumericDelta = static_cast<int64>(-ExtraPPSpent);
+		OutSpec.Visibility.Level = EBattleVisibilityLevel::Public;
+		return true;
+	}
+
 	bool TryCaptureTargetResolutionCheckpointDelta(
 		const FTargetResolutionCheckpointPreparation& Preparation,
 		const FTargetResolutionCheckpointIdentity& Identity,
@@ -933,6 +990,8 @@ namespace BattleEngineMoveTargetsPrivate
 		OutDelta.Action = Action;
 		OutDelta.ActorId = Preparation.ActorId;
 		OutDelta.ActorVolatiles = Preparation.ActorVolatiles;
+		OutDelta.MoveSlotNumber = Identity.ExpectedMoveSlotNumber;
+		OutDelta.ExtraPPSpent = Preparation.ExtraPPSpent;
 		OutDelta.TriggerFramework = Preparation.TriggerFramework;
 		OutDelta.NextTriggerReentrancyToken =
 			Preparation.NextTriggerReentrancyToken;
@@ -961,6 +1020,16 @@ namespace BattleEngineMoveTargetsPrivate
 		check(Action != nullptr && Actor != nullptr);
 		*Action = Delta.Action;
 		Actor->Volatiles = Delta.ActorVolatiles;
+		if (Delta.ExtraPPSpent > 0)
+		{
+			FBattleMoveSlotState* MoveSlot = Actor->Moves.FindByPredicate(
+				[&Delta](const FBattleMoveSlotState& Candidate)
+				{
+					return Candidate.SlotIndex == Delta.MoveSlotNumber;
+				});
+			check(MoveSlot != nullptr && MoveSlot->CurrentPP >= Delta.ExtraPPSpent);
+			MoveSlot->CurrentPP -= Delta.ExtraPPSpent;
+		}
 		State.TriggerFramework = Delta.TriggerFramework;
 		State.NextTriggerReentrancyToken = Delta.NextTriggerReentrancyToken;
 		State.CurrentLockedActionIndex = Delta.NextLockedActionIndex;
@@ -1191,6 +1260,23 @@ FBattleResolution FBattleEngine::ResolveCurrentMoveTargets()
 		|| !FBattleResolutionCommit::TryStageEvent(
 			CommitPlan,
 			MoveTemp(EventSpec)))
+	{
+		return RejectCheckpoint(EBattleRejectionReason::CheckpointPreparationFailed);
+	}
+
+	Preparation.ExtraPPSpent = GetTargetResolutionExtraPP(
+		*State, CheckpointIdentity, TargetResolution);
+	if (Preparation.ExtraPPSpent > 0
+		&& (!TryMakeExtraPPEventSpec(
+				Projection,
+				ResolutionId,
+				ProjectedAction,
+				CheckpointIdentity.ExpectedCurrentPP,
+				Preparation.ExtraPPSpent,
+				EventSpec)
+			|| !FBattleResolutionCommit::TryStageEvent(
+				CommitPlan,
+				MoveTemp(EventSpec))))
 	{
 		return RejectCheckpoint(EBattleRejectionReason::CheckpointPreparationFailed);
 	}

@@ -923,9 +923,10 @@ bool ValidateCoverageManifest(FAutomationTestBase &Test, const FBattleDefinition
 	for (const FName Id : Species) Add(Id, TEXT("PokemonSolarus.Battle.C11A.Single.Baseline.ProductionCatalogAndCalculatorFixtures"), TEXT("level-50 row across all 25 nature modifiers"));
 	for (const FName Id : Natures) Add(Id, TEXT("PokemonSolarus.Battle.C11A.Single.Baseline.ProductionCatalogAndCalculatorFixtures"), TEXT("modifier row across every production species"));
 	for (const FName Id : Moves) Add(Id, TEXT("PokemonSolarus.Battle.C11A.Single.Status.AllMajorVolatileAndCrossInteractions"), TEXT("ID-labeled twin MoveUsed effect-path and exact-once completion"));
+	// No production species has Speed Boost; C08B.Integration covers its behavior.
 	const TSet<FName> BehaviorAbilities = {
 		TEXT("Ability.Blaze"), TEXT("Ability.Drizzle"), TEXT("Ability.Intimidate"), TEXT("Ability.Levitate"),
-		TEXT("Ability.MagicGuard"), TEXT("Ability.MoldBreaker"), TEXT("Ability.Overgrow"), TEXT("Ability.SpeedBoost")};
+		TEXT("Ability.MagicGuard"), TEXT("Ability.MoldBreaker"), TEXT("Ability.Overgrow")};
 	for (const FName Id : Abilities) {
 		if (!BehaviorAbilities.Contains(Id)) {
 			Add(Id, TEXT("PokemonSolarus.Battle.C11A.Single.Baseline.ProductionCatalogAndCalculatorFixtures"),
@@ -955,6 +956,7 @@ bool ValidateCoverageManifest(FAutomationTestBase &Test, const FBattleDefinition
 	Add(TEXT("Condition.Rain"), FieldPath, TEXT("Fire damage HP delta is lower than the no-weather control"));
 	Add(TEXT("Condition.Sandstorm"), FieldPath, TEXT("end-turn HP loss with Ground-Steel immune control"));
 	Add(TEXT("Condition.Snow"), FieldPath, TEXT("Solar Beam half-power HP delta; Ice-defense branch awaits a focused effect test"));
+	Add(TEXT("Condition.Hail"), FieldPath, TEXT("end-turn HP loss with Ice immune control"));
 	Add(TEXT("Condition.ElectricTerrain"), FieldPath, TEXT("grounded Sleep prevention with no-terrain status control"));
 	Add(TEXT("Condition.GrassyTerrain"), FieldPath, TEXT("grounded end-turn healing with unchanged control HP"));
 	Add(TEXT("Condition.MistyTerrain"), FieldPath, TEXT("grounded Toxic prevention with no-terrain status control"));

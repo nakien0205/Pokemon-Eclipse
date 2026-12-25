@@ -67,7 +67,15 @@ enum class EBattleEventType : uint8
 	ItemRestored = 55,
 	ItemTransferred = 56,
 	/** Core-only record of the bounded Step 1 opponent candidate selected for acceptance. */
-	OpponentDecisionSelected = 57
+	OpponentDecisionSelected = 57,
+	/** An ability made the source battler's move public without using it (Forewarn). */
+	MoveRevealed = 58,
+	/** An ability made the source battler's held item public without using it (Frisk). */
+	ItemRevealed = 59,
+	/** An ability made the source battler's ability public without it acting (Trace). */
+	AbilityRevealed = 60,
+	/** The source battler took the target battler's form (Transform, Imposter). */
+	Transformed = 61
 };
 
 /** Typed source family for an event cause. */

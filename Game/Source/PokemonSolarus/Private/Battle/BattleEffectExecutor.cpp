@@ -7,12 +7,14 @@
 #include "Battle/BattleItem.h"
 #include "Battle/BattleMajorStatus.h"
 #include "Battle/BattleMoveHitRules.h"
+#include "Battle/BattleMovePower.h"
 #include "Battle/BattleMoveWeatherRules.h"
 #include "Battle/BattleState.h"
 #include "Battle/BattleVolatile.h"
 #include "BattleAllyActionPowerModifier.h"
 #include "BattleHeldItemMoveEffects.h"
 #include "BattleMoveRedirection.h"
+#include "BattleMoveSharedChance.h"
 #include "Math/NumericLimits.h"
 
 namespace BattleEffectExecutorPrivate
@@ -44,7 +46,12 @@ namespace BattleEffectExecutorPrivate
 		| static_cast<uint32>(EBattleMoveFlags::MinimizedTargetHitAndDamage)
 		| static_cast<uint32>(EBattleMoveFlags::HighCriticalRatio)
 		| static_cast<uint32>(EBattleMoveFlags::UserFaintsOnUse)
-		| static_cast<uint32>(EBattleMoveFlags::RampageLock);
+		| static_cast<uint32>(EBattleMoveFlags::RampageLock)
+		| static_cast<uint32>(EBattleMoveFlags::Sound)
+		| static_cast<uint32>(EBattleMoveFlags::Punch)
+		| static_cast<uint32>(EBattleMoveFlags::AlwaysHitsInHail)
+		| static_cast<uint32>(EBattleMoveFlags::HitsUndergroundTargetForDoublePower)
+		| static_cast<uint32>(EBattleMoveFlags::HitsUnderwaterTargetForDoublePower);
 	constexpr uint32 KnownEffectFlags =
 		static_cast<uint32>(EBattleMoveEffectFlags::BypassesSubstitute)
 		| static_cast<uint32>(EBattleMoveEffectFlags::UsesActualDamage)
@@ -56,7 +63,8 @@ namespace BattleEffectExecutorPrivate
 		| static_cast<uint32>(EBattleMoveEffectFlags::FixedDamageAmount)
 		| static_cast<uint32>(EBattleMoveEffectFlags::UserLevelDamage)
 		| static_cast<uint32>(EBattleMoveEffectFlags::TargetCurrentHPFractionDamage)
-		| static_cast<uint32>(EBattleMoveEffectFlags::OneHitKnockOut);
+		| static_cast<uint32>(EBattleMoveEffectFlags::OneHitKnockOut)
+		| static_cast<uint32>(EBattleMoveEffectFlags::SharesPreviousChance);
 
 	FDefinitionId MakeRuleId(const TCHAR* Name)
 	{
@@ -128,6 +136,7 @@ namespace BattleEffectExecutorPrivate
 			|| Left.Type != Right.Type
 			|| Left.Category != Right.Category
 			|| Left.Power != Right.Power
+			|| Left.PowerRule != Right.PowerRule
 			|| Left.bAlwaysHits != Right.bAlwaysHits
 			|| Left.Accuracy != Right.Accuracy
 			|| Left.bUsesPP != Right.bUsesPP
@@ -153,8 +162,7 @@ namespace BattleEffectExecutorPrivate
 	bool IsKnownEffectKind(const EBattleMoveEffectKind Kind)
 	{
 		return static_cast<uint8>(Kind)
-			<= static_cast<uint8>(
-				EBattleMoveEffectKind::RegisterAllyActionPowerModifier);
+			<= static_cast<uint8>(EBattleMoveEffectKind::Transform);
 	}
 
 	bool IsKnownEffectTarget(const EBattleEffectTarget Target)
@@ -281,6 +289,9 @@ namespace BattleEffectExecutorPrivate
 			return EffectTarget == EBattleEffectTarget::User;
 		case EBattleMoveEffectKind::RegisterAllyActionPowerModifier:
 			return MoveTargetClass == EBattleTargetClass::SelectedAlly
+				&& EffectTarget == EBattleEffectTarget::ResolvedTarget;
+		case EBattleMoveEffectKind::Transform:
+			return IsBattlerTargetClass(MoveTargetClass)
 				&& EffectTarget == EBattleEffectTarget::ResolvedTarget;
 		case EBattleMoveEffectKind::SetFieldCondition:
 			return EffectTarget == EBattleEffectTarget::Field
@@ -582,11 +593,9 @@ namespace BattleEffectExecutorPrivate
 			|| (!bTypeless && !FBattleTypeChart::IsKnownType(Move.Type))
 			|| (bTypeless && Move.Type != EPokemonType::Invalid)
 			|| !FBattleDirectDamageRules::IsMoveDefinitionValid(Move)
-			|| (bDamaging
-				&& (FBattleDirectDamageRules::GetMoveKind(Move) != EBattleDirectDamageKind::None
-					? Move.Power != 0
-					: (Move.Power < 1 || Move.Power > 1000)))
-			|| (!bDamaging && Move.Power != 0)
+			|| !FBattleMovePowerRules::IsAuthoredPowerValid(Move)
+			|| !FBattleMovePowerRules::IsRuleShapeValid(Move)
+			|| !BattleMoveSharedChance::IsMoveDefinitionValid(Move)
 			|| (Move.bAlwaysHits ? Move.Accuracy != 0 : Move.Accuracy < 1 || Move.Accuracy > 100)
 			|| (Move.bUsesPP && (Move.BasePP < 1 || Move.BasePP > 64))
 			|| (!Move.bUsesPP && (Move.BasePP != 0 || Move.bAllowsPPBoosts))
@@ -685,8 +694,7 @@ namespace BattleEffectExecutorPrivate
 				++SemiInvulnerabilityCount;
 				SemiInvulnerabilityEffect = &Effect;
 				if (!bPrimary
-					|| Effect.ConditionId
-						!= FBattleVolatileRules::GetFlySemiInvulnerableId())
+					|| !FBattleVolatileRules::IsSemiInvulnerable(Effect.ConditionId))
 				{
 					return false;
 				}
@@ -957,6 +965,8 @@ namespace BattleEffectExecutorPrivate
 			return EBattleEventType::TargetRedirectionRegistered;
 		case EBattleMoveEffectKind::RegisterAllyActionPowerModifier:
 			return EBattleEventType::ActionPowerModifierRegistered;
+		case EBattleMoveEffectKind::Transform:
+			return EBattleEventType::Transformed;
 		default:
 			return EBattleEventType::EffectFailed;
 		}
@@ -988,7 +998,13 @@ namespace BattleEffectExecutorPrivate
 			OutError = EBattleEffectExecutorError::RandomFailure;
 			return false;
 		}
-		bOutPassed = Draw.Result < static_cast<uint32>(Effect.ChanceNumerator);
+		int32 ChanceNumerator = Effect.ChanceNumerator;
+		if (!Context.TryGetSecondaryChanceNumerator(Effect, ChanceNumerator))
+		{
+			OutError = EBattleEffectExecutorError::InvalidHookResult;
+			return false;
+		}
+		bOutPassed = Draw.Result < static_cast<uint32>(ChanceNumerator);
 		if (!TryAddRandomEvent(
 			Context,
 			Result,
@@ -1005,6 +1021,10 @@ namespace BattleEffectExecutorPrivate
 		return true;
 	}
 
+	/**
+	 * InOutSharedChance carries the last secondary roll to the SharesPreviousChance effects
+	 * after it, so a group draws once: on its first effect that can apply.
+	 */
 	bool TryApplyOrdinaryDescriptor(
 		const FBattleEffectExecutionRequest& Request,
 		const FBattleMoveEffectDescriptor& Effect,
@@ -1014,8 +1034,17 @@ namespace BattleEffectExecutorPrivate
 		IBattleRandom& Random,
 		FBattleEffectExecutionResult& Result,
 		EBattleEffectExecutorError& OutError,
-		TArray<FBattleResolvedTarget>* InOutAppliedTargets)
+		TArray<FBattleResolvedTarget>* InOutAppliedTargets,
+		TOptional<bool>& InOutSharedChance)
 	{
+		if (!EnumHasAnyFlags(Effect.Flags, EBattleMoveEffectFlags::SharesPreviousChance))
+		{
+			InOutSharedChance.Reset();
+		}
+		else if (InOutSharedChance.IsSet() && !InOutSharedChance.GetValue())
+		{
+			return true;
+		}
 		bool bShouldSkip = false;
 		if (!Context.TryShouldSkipEffectDescriptor(Effect, bShouldSkip))
 		{
@@ -1101,19 +1130,27 @@ namespace BattleEffectExecutorPrivate
 				continue;
 			}
 
-			bool bChancePassed = false;
-			if (!TryApplyChance(
-				Request,
-				Effect,
-				Target,
-				Context,
-				Random,
-				Result,
-				bChancePassed,
-				OutError,
-				HitIndex))
+			// Only a SharesPreviousChance effect still sees a roll here, and only a passed one.
+			bool bChancePassed = InOutSharedChance.IsSet();
+			if (!bChancePassed)
 			{
-				return false;
+				if (!TryApplyChance(
+					Request,
+					Effect,
+					Target,
+					Context,
+					Random,
+					Result,
+					bChancePassed,
+					OutError,
+					HitIndex))
+				{
+					return false;
+				}
+				if (Effect.Target == EBattleEffectTarget::User)
+				{
+					InOutSharedChance = bChancePassed;
+				}
 			}
 			if (!bChancePassed)
 			{
@@ -1321,6 +1358,14 @@ namespace BattleEffectExecutorPrivate
 					: Context.GetRuntimeError();
 				return false;
 			}
+			if (Effect.Kind == EBattleMoveEffectKind::ApplyCondition
+				&& !Context.TryApplyStatusAbilityReaction(Effect, Target))
+			{
+				OutError = Context.IsRuntimeValid()
+					? EBattleEffectExecutorError::InvalidHookResult
+					: Context.GetRuntimeError();
+				return false;
+			}
 			if (Applied.bCapped
 				&& !TryAddTargetedEvent(
 					Context,
@@ -1372,7 +1417,10 @@ namespace BattleEffectExecutorPrivate
 			OutError = EBattleEffectExecutorError::InvalidTarget;
 			return false;
 		}
-		(void)CurrentHP;
+		if (CurrentHP <= 0)
+		{
+			return true;  // Aftermath already knocked the user out.
+		}
 		int64 Basis = TotalActualDamage;
 		if (Effect.Kind == EBattleMoveEffectKind::Recoil
 			&& !EnumHasAllFlags(Effect.Flags, EBattleMoveEffectFlags::UsesActualDamage))
@@ -1381,6 +1429,27 @@ namespace BattleEffectExecutorPrivate
 		}
 		if (Basis <= 0)
 		{
+			return true;
+		}
+		if (Effect.Kind == EBattleMoveEffectKind::Drain && Context.IsDrainReversed(ReachedTarget))
+		{
+			// Liquid Ooze replaces the heal before the full-HP check, so full HP still loses HP.
+			int32 ReversedDamage = 0;
+			if (!TryRoundHalfUp(
+					Basis, Effect.MagnitudeNumerator, Effect.MagnitudeDenominator,
+					EnumHasAllFlags(Effect.Flags, EBattleMoveEffectFlags::MinimumOne),
+					ReversedDamage))
+			{
+				OutError = EBattleEffectExecutorError::ArithmeticOverflow;
+				return false;
+			}
+			if (!Context.TryApplyReversedDrain(ReachedTarget, ReversedDamage))
+			{
+				OutError = Context.IsRuntimeValid()
+					? EBattleEffectExecutorError::InvalidHookResult
+					: Context.GetRuntimeError();
+				return false;
+			}
 			return true;
 		}
 		const FBattleEffectHookResult Eligibility = Context.CheckEffectEligibility(Effect, Target);
@@ -1632,6 +1701,7 @@ bool FBattleEffectExecutor::TryExecute(
 	}
 	if (ChargeEffect != nullptr && !bShouldSkipCharge)
 	{
+		TOptional<bool> SharedChance;
 		if (!TryApplyOrdinaryDescriptor(
 				Request,
 				*ChargeEffect,
@@ -1641,7 +1711,8 @@ bool FBattleEffectExecutor::TryExecute(
 				Random,
 				OutResult,
 				OutError,
-				nullptr))
+				nullptr,
+				SharedChance))
 		{
 			return false;
 		}
@@ -1658,6 +1729,22 @@ bool FBattleEffectExecutor::TryExecute(
 	const bool bSpread = (Request.Move->TargetClass == EBattleTargetClass::FixedSpreadSet
 			|| Request.Move->TargetClass == EBattleTargetClass::FixedOpponentSpreadSet)
 		&& Request.Targets.Num() > 1;
+	// The move's own effects, plus the secondary the user's ability adds (Stench).
+	TArray<FBattleMoveEffectDescriptor> PostDamageEffects;
+	if (bDamagingMove)
+	{
+		PostDamageEffects = Request.Move->Effects;
+		TOptional<FBattleMoveEffectDescriptor> AddedSecondary;
+		if (!Context.TryGetAddedSecondaryEffect(*Request.Move, AddedSecondary))
+		{
+			OutError = EBattleEffectExecutorError::InvalidHookResult;
+			return false;
+		}
+		if (AddedSecondary.IsSet())
+		{
+			PostDamageEffects.Add(AddedSecondary.GetValue());
+		}
+	}
 	int64 TotalActualDamage = 0;
 	int32 TotalCompletedHits = 0;
 	TOptional<FBattleResolvedTarget> FirstReachedTarget;
@@ -1930,6 +2017,7 @@ bool FBattleEffectExecutor::TryExecute(
 
 		if (!bDamagingMove)
 		{
+			TOptional<bool> SharedChance;
 			for (const FBattleMoveEffectDescriptor& Effect : Request.Move->Effects)
 			{
 				if (!TryApplyOrdinaryDescriptor(
@@ -1941,7 +2029,8 @@ bool FBattleEffectExecutor::TryExecute(
 					Random,
 					OutResult,
 					OutError,
-					GetAppliedActionScopedTargets(Effect)))
+					GetAppliedActionScopedTargets(Effect),
+					SharedChance))
 				{
 					return false;
 				}
@@ -1964,6 +2053,7 @@ bool FBattleEffectExecutor::TryExecute(
 			continue;
 		}
 
+		TOptional<bool> SharedChance;
 		for (const FBattleMoveEffectDescriptor& Effect : Request.Move->Effects)
 		{
 			const bool bPrimary = Effect.ChanceNumerator == 1
@@ -1985,7 +2075,8 @@ bool FBattleEffectExecutor::TryExecute(
 				Random,
 				OutResult,
 				OutError,
-				GetAppliedActionScopedTargets(Effect)))
+				GetAppliedActionScopedTargets(Effect),
+				SharedChance))
 			{
 				return false;
 			}
@@ -2000,9 +2091,19 @@ bool FBattleEffectExecutor::TryExecute(
 		int32 RequestedHitCount = 1;
 		if (MultiHitEffect != nullptr)
 		{
+			int32 ForcedHitCount = 0;
+			if (!Context.TryGetForcedMultiHitCount(*MultiHitEffect, ForcedHitCount))
+			{
+				OutError = EBattleEffectExecutorError::InvalidHookResult;
+				return false;
+			}
 			if (MultiHitEffect->MinimumCount == MultiHitEffect->MaximumCount)
 			{
 				RequestedHitCount = MultiHitEffect->MinimumCount;
+			}
+			else if (ForcedHitCount > 0)
+			{
+				RequestedHitCount = ForcedHitCount;
 			}
 			else
 			{
@@ -2321,7 +2422,7 @@ bool FBattleEffectExecutor::TryExecute(
 		if (CompletedHits > 0)
 		{
 			CompletedDamageTargets.Add(Target);
-			for (const FBattleMoveEffectDescriptor& Effect : Request.Move->Effects)
+			for (const FBattleMoveEffectDescriptor& Effect : PostDamageEffects)
 			{
 				if (Effect.Kind == EBattleMoveEffectKind::Damage
 					|| Effect.Kind == EBattleMoveEffectKind::MultiHit
@@ -2361,7 +2462,8 @@ bool FBattleEffectExecutor::TryExecute(
 						Random,
 						OutResult,
 						OutError,
-						nullptr))
+						nullptr,
+						SharedChance))
 					{
 						return false;
 					}
@@ -2383,7 +2485,8 @@ bool FBattleEffectExecutor::TryExecute(
 	{
 		for (const FBattleResolvedTarget& Target : CompletedDamageTargets)
 		{
-			for (const FBattleMoveEffectDescriptor& Effect : Request.Move->Effects)
+			TOptional<bool> SharedChance;
+			for (const FBattleMoveEffectDescriptor& Effect : PostDamageEffects)
 			{
 				if (Effect.Kind == EBattleMoveEffectKind::Damage
 					|| Effect.Kind == EBattleMoveEffectKind::MultiHit
@@ -2409,7 +2512,8 @@ bool FBattleEffectExecutor::TryExecute(
 					Random,
 					OutResult,
 					OutError,
-					GetAppliedActionScopedTargets(Effect)))
+					GetAppliedActionScopedTargets(Effect),
+					SharedChance))
 				{
 					return false;
 				}

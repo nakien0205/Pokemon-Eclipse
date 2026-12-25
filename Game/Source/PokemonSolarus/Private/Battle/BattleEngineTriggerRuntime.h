@@ -7,6 +7,7 @@
 #include "Battle/BattleStatCalculator.h"
 #include "Battle/BattleVolatile.h"
 #include "BattleEngineCommon.h"
+#include "BattleWeatherSuppression.h"
 #include "Math/NumericLimits.h"
 
 namespace BattleEngineTriggerRuntimePrivate
@@ -467,6 +468,8 @@ namespace BattleEngineTriggerRuntimePrivate
 		Battler->HeldItem.bSuppressed = Fact.PrimaryAfter.bSuppressed;
 		Battler->HeldItem.bRevealed = Fact.PrimaryAfter.bRevealed;
 		Battler->HeldItem.bTemporarilyRemoved = Fact.PrimaryAfter.bTemporarilyRemoved;
+		Battler->bLostHeldItemSinceEntry |= Kind == EBattleHeldItemOperationKind::Consume
+			|| Kind == EBattleHeldItemOperationKind::Remove;
 		if (Kind == EBattleHeldItemOperationKind::Consume
 			|| Kind == EBattleHeldItemOperationKind::Remove
 			|| (Kind == EBattleHeldItemOperationKind::Suppress && bSuppressed))
@@ -899,6 +902,12 @@ namespace BattleEngineTriggerRuntimePrivate
 			{
 				return false;
 			}
+			if (FBattleFieldSideConditionRules::GetConditionFamily(ConditionId)
+					== EBattleConditionKind::Weather
+				&& BattleWeatherSuppression::IsActive(State.ActivePositions, State.Battlers))
+			{
+				return true;
+			}
 			Owner = FBattleTriggerSubject::CreateField();
 		}
 		else if (!Side.IsSet()
@@ -947,7 +956,9 @@ namespace BattleEngineTriggerRuntimePrivate
 		{
 			return false;
 		}
-		if (Battler.MajorStatusId == FBattleMajorStatusRules::GetParalysisId())
+		if (Battler.MajorStatusId == FBattleMajorStatusRules::GetParalysisId()
+			&& !FBattleAbilityRules::ShouldQuickFeetIgnoreParalysisSpeedDrop(
+				Battler.AbilityId, Battler.bAbilitySuppressed))
 		{
 			TArray<FBattleTriggerEffectRequest> Requests;
 			TArray<FBattleTriggerLifecycleFact> Facts;
@@ -973,11 +984,15 @@ namespace BattleEngineTriggerRuntimePrivate
 			== FBattleAbilityRules::GetChlorophyllId();
 		const bool bSwiftSwim = Battler.AbilityId
 			== FBattleAbilityRules::GetSwiftSwimId();
-		if (bChlorophyll || bSwiftSwim)
+		const bool bSandRush = Battler.AbilityId
+			== FBattleAbilityRules::GetSandRushId();
+		if (bChlorophyll || bSwiftSwim || bSandRush)
 		{
 			const FConditionId RequiredWeather = bChlorophyll
 				? FBattleFieldSideConditionRules::GetSunId()
-				: FBattleFieldSideConditionRules::GetRainId();
+				: bSwiftSwim
+					? FBattleFieldSideConditionRules::GetRainId()
+					: FBattleFieldSideConditionRules::GetSandstormId();
 			bool bWeatherEffective = false;
 			if (State.Field.Weather.IsSet()
 				&& State.Field.Weather.GetValue().ConditionId
@@ -997,10 +1012,38 @@ namespace BattleEngineTriggerRuntimePrivate
 			Facts.CurrentSpeed = OutEffectiveSpeed;
 			Facts.bSunEffective = bChlorophyll && bWeatherEffective;
 			Facts.bRainEffective = bSwiftSwim && bWeatherEffective;
+			Facts.bSandstormEffective = bSandRush && bWeatherEffective;
 			Facts.bSuppressed = Battler.bAbilitySuppressed;
 			if (!(bChlorophyll
 				? FBattleAbilityRules::TryApplyChlorophyllSpeed(Facts, OutEffectiveSpeed)
-				: FBattleAbilityRules::TryApplySwiftSwimSpeed(Facts, OutEffectiveSpeed)))
+				: bSwiftSwim
+					? FBattleAbilityRules::TryApplySwiftSwimSpeed(Facts, OutEffectiveSpeed)
+					: FBattleAbilityRules::TryApplySandRushSpeed(Facts, OutEffectiveSpeed)))
+			{
+				return false;
+			}
+		}
+		if (Battler.AbilityId == FBattleAbilityRules::GetQuickFeetId())
+		{
+			FBattleAbilitySpeedFacts Facts;
+			Facts.AbilityId = Battler.AbilityId;
+			Facts.CurrentSpeed = OutEffectiveSpeed;
+			Facts.bHasMajorStatus = Battler.MajorStatusId.IsValid();
+			Facts.bSuppressed = Battler.bAbilitySuppressed;
+			if (!FBattleAbilityRules::TryApplyQuickFeetSpeed(Facts, OutEffectiveSpeed))
+			{
+				return false;
+			}
+		}
+
+		if (Battler.AbilityId == FBattleAbilityRules::GetUnburdenId())
+		{
+			FBattleAbilitySpeedFacts Facts;
+			Facts.AbilityId = Battler.AbilityId;
+			Facts.CurrentSpeed = OutEffectiveSpeed;
+			Facts.bHeldItemLost = Battler.bLostHeldItemSinceEntry && !IsHeldItemActive(Battler);
+			Facts.bSuppressed = Battler.bAbilitySuppressed;
+			if (!FBattleAbilityRules::TryApplyUnburdenSpeed(Facts, OutEffectiveSpeed))
 			{
 				return false;
 			}
@@ -1174,9 +1217,7 @@ namespace BattleEngineTriggerRuntimePrivate
 		{
 			return false;
 		}
-		for (const FConditionId& Id : {
-			FBattleVolatileRules::GetChargingId(),
-			FBattleVolatileRules::GetFlySemiInvulnerableId()})
+		for (const FConditionId& Id : FBattleVolatileRules::GetChargeStateIds())
 		{
 			if (!HasVolatile(*Battler, Id))
 			{

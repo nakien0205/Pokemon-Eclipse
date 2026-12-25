@@ -172,6 +172,12 @@ The current source SHA-256 pins are `moves.json`
 and `conditions.json`
 `F08F27D176E333D5E40A7C81199233647C8213D7AC8921FA27802D3A667A934D`.
 
+### Move flags `Sound` and `Punch`
+
+Soundproof reads `Sound` and Iron Fist reads `Punch` (Ability Batch 8). Set them on every move of
+the Gen VII lists in `tests/test_dex_part2_move_flags.py`; `Sound` also needs `BypassesSubstitute`,
+and `Punch` needs a damaging move.
+
 ### National Dex 051–150 Part 2, Batch 7
 
 Batch 7 adds Double Team, Growl, and Sweet Scent through the existing
@@ -185,9 +191,8 @@ undefined. Part 2 is incomplete.
 
 `dex_051_150_part2_batch7_provenance.json` records the frozen Batch 6 source
 hashes, three exact facts and description pins, the result hashes, and the
-remaining coverage. Growl bypasses Substitute, but Soundproof immunity is not
-supported by the current runtime; the owner accepted this bounded fidelity
-limit. No new exclusion, ability hook, reflection behavior, or visual asset is
+remaining coverage. Growl bypasses Substitute; Soundproof immunity came later,
+with Ability Batch 8. No new exclusion, ability hook, reflection behavior, or visual asset is
 part of this batch.
 
 ### National Dex 051–150 Part 2, Batch 8
@@ -234,6 +239,76 @@ hashes, the retained and result source hashes, and the description policy:
 Project Pokémon refused automated retrieval (HTTP 403) on 2026-11-17, so the
 eight descriptions are the PokeAPI `move_flavor_text` rows for USUM, with line
 breaks stored as CRLF like earlier rows.
+
+### Ability Batch 9: Transform and Imposter
+
+The move Transform (Normal status, PP 10, always hits, `Unencoreable`) uses the effect kind
+`Transform`, which must be the only effect of a status move that selects one other battler and targets
+`ResolvedTarget`. It has no `BlockedByProtect`, so Protect does not stop it. `Ability.Imposter` was
+added to Ditto, which completes the Gen VII abilities of all 153 species. At the time of this batch
+the source had 339 moves, 337 presentations, 46 conditions, and 115 abilities; 125 move IDs remain
+undefined across all learnsets. The import reuses `dex_part2_damage` (`moves`, `move_presentations`)
+and `dex_part1` (`species_forms`, `abilities`, `display_names`). Text and values come from the PokeAPI
+commit named in the Batch 17 provenance file.
+
+### National Dex 051–150 Part 2, Batch 21
+
+Batch 21 adds six contact moves whose power doubles on something that already happened. Each is one
+`Damage` effect with an authored base power and one of five new `PowerRule` names:
+
+| Move | Rule |
+|---|---|
+| Payback (Dark, 50) | `DoubleIfTargetAlreadyActed` |
+| Assurance (Dark, 60) | `DoubleIfTargetDamagedThisTurn` |
+| Revenge (Fighting, 60) and Avalanche (Ice, 60), priority -4 | `DoubleIfDamagedByTargetThisTurn` |
+| Stomping Tantrum (Ground, 75) | `DoubleIfLastMoveFailed` |
+| Retaliate (Normal, 70, PP 5) | `DoubleIfPartyMemberFaintedLastTurn` |
+
+`BattleTurnHistory` answers the questions from the battle's event log. At the time of this batch the source had
+345 moves, 343 presentations, and 46 conditions; 119 IDs remain undefined across all learnsets. The import
+reuses the profile `dex_part2_damage`. Values and text come from the PokeAPI commit named in the Batch 17
+provenance file; `generate_pokeapi_move_batch.py` maps its effect ids 186, 231, 232, 320, and 409 to the rules.
+
+### National Dex 051–150 Part 2, Batch 20
+
+Batch 20 adds 15 moves in two shapes, with Gen VII values.
+
+- 20a: Ancient Power, Silver Wind, and Ominous Wind (power 60, PP 5) raise all five of the user's
+  stats on one 10% roll. The first boost rolls; the other four carry the new effect flag
+  `SharesPreviousChance`, which must directly follow a self stat change with the same chance.
+- 20b: Brine, Gyro Ball, Wake-Up Slap, Wring Out, Electro Ball, Hex, Flail, Reversal, Venoshock,
+  Punishment, Acrobatics, and Stored Power name a `PowerRule`. The key is optional: a row without it
+  has the rule `None`, so older rows are unchanged. Rules that compute the whole power (Gyro Ball,
+  Electro Ball, Wring Out, Flail, Reversal, Punishment) author power 0; the others author their base
+  power. The rules live in `BattleMovePower.h`. Wake-Up Slap also removes the target's sleep.
+
+At the time of this batch the source had 338 moves, 336 presentations, and 46 conditions; 126 IDs
+remain undefined across all learnsets. The import reuses the profile `dex_part2_damage` (`moves`,
+`move_presentations`). Facts and text come from the PokeAPI commit named in the Batch 17 provenance
+file; where its effect prose describes an older formula, the rule follows Pokemon Showdown's Gen VII
+data (Flail, Reversal, Wring Out, and the stats Stored Power and Punishment count).
+
+### National Dex 051–150 Part 2, Batch 19b
+
+Batch 19b adds Dig (Ground) and Dive (Water): physical, power 80, accuracy 100, PP 10, contact,
+Bounce's charge, semi-invulnerable, and damage descriptors with the new conditions
+`Condition.DigSemiInvulnerable` and `Condition.DiveSemiInvulnerable`. It also adds Surf (Water
+special, power 90, PP 15, Earthquake's all-adjacent shape). The new move flags
+`HitsUndergroundTargetForDoublePower` (Earthquake) and `HitsUnderwaterTargetForDoublePower`
+(Surf, Whirlpool) need a battler-targeting damaging move. At the time of this batch the source
+had 323 moves, 321 presentations, and 46 conditions; 141 IDs remain undefined across all
+learnsets. Import profile, facts, and text source are the same as Batch 19a.
+
+### National Dex 051–150 Part 2, Batch 19a
+
+Batch 19a adds Hail (Ice status, PP 10, the whole field; Sandstorm's shape) and its weather
+`Condition.Hail`: Gen VII chip damage of 1/16 max HP at the end of each of five turns, Ice types
+immune. It is separate from the Gen IX `Condition.Snow`, which is unchanged. Blizzard gains
+the new move flag `AlwaysHitsInHail`, which needs an accuracy-checked, battler-targeting
+damaging move. At the time of this batch the source had 320 moves, 318 presentations, and 44
+conditions; 143 IDs remain undefined across all learnsets. The import reuses the profile
+`dex_part2_focus_energy` (`moves`, `move_presentations`, `conditions`). Facts and text come from
+the PokeAPI commit named in the Batch 17 provenance file.
 
 ### National Dex 051–150 Part 2, Batch 18b
 
@@ -646,6 +721,9 @@ Existing tables restore from their verified backups. Its
 National Dex 51-150 expansion adds 99 rows and retains the existing Gyarados
 row, giving exactly 100 species in that range. The same expansion brings the
 species and display-name catalogs to 153 rows and ability identities to 79.
+The Gen VII ability expansion (2026-12) appends new ability rows and each species'
+missing regular or hidden abilities to `AbilityIds` per implemented ability batch
+(Batch 1: 81 ability rows; Batch 2: 83; Batch 3: 91; Batch 4: 93; Batch 5: 101; Batch 6: 104; Batch 7: 112); refresh them with `C10B_IMPORT_PROFILE=dex_part1`.
 The pinned extraction commit and CSV/source hashes are recorded in
 `dex_051_150_provenance.json`; rerun `generate_dex_051_150.py` to verify or
 regenerate the range. `C10B_IMPORT_PROFILE=dex_part1` refreshes only the three
@@ -687,6 +765,7 @@ remains unchanged and does not attest to the ten Step 5 move additions.
 
 * `Battle/tests/test_battle_source_validation.py`
 * `Battle/tests/test_import_initial_battle_data.py`
+* `Battle/tests/test_dex_part2_state_power.py` (`PowerRule` and `SharesPreviousChance` rows)
 
 Use these when changing validation or import behavior. They are separate from Unreal Battle Automation tests under `Private/Tests/`.
 

@@ -88,6 +88,58 @@ Batch 18b rows live in `BattleMoveBehaviorRampageTests.cpp` (`MoveBehavior.Rampa
 per-turn accuracy draws (`Dice.AccuracyDraws`), give the player a spare move and a bench
 Pokémon (`PlayerSpareMove`, `bPlayerReserve`), and read the player's next-turn request
 (`bReadPlayerNextTurn`), PP spent (`PlayerMovePPSpent`), and confusion (`bPlayerConfused`).
+Batch 19a rows live in `BattleMoveBehaviorHailTests.cpp` (`MoveBehavior.Hail.*`: Residual, Replacement,
+WeatherDependentMoves).
+Batch 19b rows live in `BattleMoveBehaviorSemiInvulnerableTests.cpp`
+(`MoveBehavior.SemiInvulnerable.*`: TwoTurnAttack, Reach, WeatherAndTerrain).
+Batch 20a rows live in `BattleMoveBehaviorSharedChanceTests.cpp` (`MoveBehavior.SharedChance.*`: Roll,
+AbilitiesAndSubstitute). Batch 20b rows live in `BattleMoveBehaviorPowerRuleTests.cpp`
+(`MoveBehavior.PowerRule.*`: HP, Speed, StatusAndItem, RaisedStages); each row names the expected power
+and the test compares the exact damage. The pure rules and the catalog checks are in
+`BattleMovePowerTests.cpp` (`MovePower.*`: Rules, Authoring).
+Batch 21 rows live in `BattleMoveBehaviorTurnHistoryTests.cpp` (`MoveBehavior.TurnHistory.*`: Payback,
+Assurance, RevengeAndAvalanche, StompingTantrum, Retaliate). Both power files share
+`BattleMoveBehaviorPowerTestSupport.*` (`FPowerCase`, `ExpectedDamage`, `CheckPowers`), which reads
+`LastUseDamage`, the damage of the move's last use by either player battler. `OpponentSwitchTurn`,
+`PlayerReserveMove`, and `OpponentReserveMove` extend the single scenario, a knockout at the end of a turn is
+replaced before the next one, and `Actions` gives single battlers of a spread scenario their own move and
+Speed. The history questions themselves are in `BattleTurnHistoryTests.cpp` (`TurnHistory.*`:
+HasNoActionLeft, Damage, LastActionFailed, PartyMemberFainted).
+Ability Batch 1 rows live in `BattleMoveBehaviorDefenderAbilityTests.cpp`
+(`MoveBehavior.Ability.*`: CriticalImmunity, Sturdy, TypeAbsorb, DrySkin, Damp, DamageTaken);
+rows can seed the opponent's major status (`OpponentStatus`) and compare a holder's damage
+with the same species holding a neutral ability. Ability Batch 2 rows live in
+`BattleMoveBehaviorStatusAbilityTests.cpp` (`MoveBehavior.Ability.*`:
+MajorStatusPrevention, VolatilePrevention, StatDropPrevention, Overcoat). Ability Batch 3
+rows live in `BattleMoveBehaviorAttackerAbilityTests.cpp` (`MoveBehavior.Ability.*`:
+AttackerModifiers, MoveRolls, Accuracy, Bypass, MagicGuardRecoil). Ability Batch 4 rows live in
+`BattleMoveBehaviorHitReactionAbilityTests.cpp` (`MoveBehavior.Ability.*`: ContactStatus,
+CursedBody, Aftermath, LiquidOoze, Stench, Synchronize). Ability Batch 5 rows live in
+`BattleMoveBehaviorStatBoostAbilityTests.cpp` (`MoveBehavior.Ability.*`: Defiant,
+HitStatReaction, Steadfast, Moxie, Download, QuickFeetSandRush); a spread scenario can give the
+right opponent its own `OpponentRight` side and read `UserStages`. Ability Batch 6 rows live in
+`BattleMoveBehaviorRecoveryAbilityTests.cpp` (`MoveBehavior.Ability.*`: NaturalCure, Regenerator,
+EndTurnStatusCure, RainDish, EarlyBird) and `BattleMoveBehaviorFieldControlAbilityTests.cpp`
+(Drought, CloudNine, MagnetPull, Pressure). `PlayerSwitchTurn` makes the player switch out on one
+turn, `PlayerMoveStartPP` sets its starting PP, and `UserMovePPSpent` reads a spread move's PP.
+Ability Batch 7 rows live in `BattleMoveBehaviorItemAbilityTests.cpp` (StickyHold, Unburden, Harvest,
+Pickup, Unnerve), `BattleMoveBehaviorScoutingAbilityTests.cpp` (Frisk, Forewarn, Anticipation), and
+`BattleMoveBehaviorAllySupportAbilityTests.cpp` (FriendGuard, Healer). Both outcomes report ability
+activations and revealed moves and items in `Abilities` and held items by name; `PlayerReserve`,
+`OpponentReserve`, `OpponentSpareMove`, `OpponentHPDivisor`, and `PlayerSwitchBackTurn` extend the single
+scenario, and starting statuses, `OtherDraws`, and `bResolveLastEndTurn` extend the spread one.
+Ability Batch 8 rows live in `BattleMoveBehaviorMoveFlagAbilityTests.cpp` (Soundproof, IronFist),
+`BattleMoveBehaviorHailAbilityTests.cpp` (IceBody, SnowCloak, OvercoatHail), and
+`BattleMoveBehaviorTraceAbilityTests.cpp` (TraceCopy, TraceSwitching, TraceDouble); `Abilities` also
+reports the abilities Trace made public.
+Ability Batch 9 rows live in `BattleMoveBehaviorTransformTests.cpp` (`MoveBehavior.Transform.*`: Copy,
+NextTurn, Failure, Ability, Volatile, Restore) and `BattleMoveBehaviorImposterAbilityTests.cpp`
+(`MoveBehavior.Ability.*`: ImposterEntry, ImposterFailure, ImposterCopiedEntry, ImposterDouble).
+`Forms` holds every battler's state after the run and the published transformations;
+`PlayerTurnMoves` and `OpponentTurnMoves` script a different move per turn. Capture, replay, the
+opponent's choices, and checkpoint identity of a transformed battler are in
+`BattleTransformRuntimeTests.cpp`, and its battle text in `BattleActionFeedbackTests.cpp`
+(both `PokemonSolarus.Battle.Transform.*`).
 Put a new batch's rows in their own behavior-family file on the harness. On failure the
 test logs the run's event list. When a move batch lands, add rows here instead of asking the owner
 for a mechanics PIE check; the owner's PIE pass then only covers presentation.
@@ -95,6 +147,9 @@ for a mechanics PIE check; the owner's PIE pass then only covers presentation.
 ```text
 Game/Tools/Validation/Invoke-Validation.ps1 -Filter PokemonSolarus.Battle.MoveBehavior
 ```
+
+`PokemonSolarus.Battle.DebugNextBattle.DesignerAsset` reads widget layout and pixels, so the default
+headless run skips it. Run it with `-Filter PokemonSolarus.Battle.DebugNextBattle -Rendered`.
 
 ### Move interaction sweep
 

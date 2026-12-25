@@ -848,12 +848,16 @@ def main() -> None:
             table = service.load_production_table(spec.asset_path)
             if service.get_row_struct(table) != row_struct:
                 raise RuntimeError(f"Saved {family} table has the wrong row struct")
-            expected = {row["Name"]: row for row in documents[family]}
+            defaults = validation.OPTIONAL_ROW_FIELDS.get(family, {})
+            expected = {row["Name"]: {**defaults, **row} for row in documents[family]}
             actual = {row["Name"]: row for row in json.loads(service.export_to_json(table))}
             if family == "move_presentations":
                 for row in actual.values():
                     row["DisplayName"] = _decode_exported_text(row["DisplayName"])
                     row["ShortDescription"] = _decode_exported_text(row["ShortDescription"])
+            if family == "display_names":
+                for row in actual.values():
+                    row["DisplayName"] = _decode_exported_text(row["DisplayName"])
             if actual != expected:
                 first_difference = next(
                     name for name in expected.keys() | actual.keys()

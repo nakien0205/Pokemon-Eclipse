@@ -506,7 +506,7 @@ bool FBattleBagProductionCardPresentationTest::RunTest(const FString& Parameters
 		{
 			TestEqual(TEXT("The Fainted image uses the supplied texture"),
 				FaintedImage->GetBrush().GetResourceObject()->GetPathName(),
-				FString(TEXT("/Game/UI/Battle/assets/fainted.fainted")));
+				FString(TEXT("/Game/UI/Battle/assets/Others/fainted.fainted")));
 		}
 		TestEqual(TEXT("The Fainted image replaces the HP fill"),
 			FaintedImage->GetVisibility(), ESlateVisibility::HitTestInvisible);

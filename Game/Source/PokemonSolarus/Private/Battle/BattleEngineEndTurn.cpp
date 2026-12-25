@@ -13,6 +13,9 @@
 #include "Battle/BattleSwitching.h"
 #include "Battle/BattleVolatile.h"
 #include "Battle/BattleWildFlow.h"
+#include "BattleEngineAbilityEndTurnCure.h"
+#include "BattleEngineAbilityHealer.h"
+#include "BattleEngineAbilityItemRecovery.h"
 #include "BattleEngineCheckpointState.h"
 #include "BattleEngineCommon.h"
 #include "BattleEngineEvents.h"
@@ -33,6 +36,28 @@ namespace BattleEngineEndTurnPrivate
 	using namespace BattleEngineQueueBoundaryPrivate;
 	using namespace BattleEngineSwitchPipelinePrivate;
 	using namespace BattleEngineTriggerRuntimePrivate;
+
+	/** Whether the battler's ability alone stops the damage of one weather's residual. */
+	bool DoesAbilityPreventWeatherResidual(
+		const FBattleBattlerState& Battler,
+		const FConditionId& WeatherId)
+	{
+		const FAbilityId& AbilityId = Battler.AbilityId;
+		const bool bSuppressed = Battler.bAbilitySuppressed;
+		switch (FBattleFieldSideConditionRules::GetKind(WeatherId))
+		{
+		case EBattleFieldSideConditionKind::Sandstorm:
+			return FBattleAbilityRules::ShouldSandVeilPreventResidual(AbilityId, bSuppressed, true)
+				|| FBattleAbilityRules::ShouldOvercoatPreventResidual(AbilityId, bSuppressed, true)
+				|| FBattleAbilityRules::ShouldSandForcePreventResidual(AbilityId, bSuppressed, true)
+				|| FBattleAbilityRules::ShouldSandRushPreventResidual(AbilityId, bSuppressed, true);
+		case EBattleFieldSideConditionKind::Hail:
+			return FBattleAbilityRules::ShouldHailAbilityPreventResidual(AbilityId, bSuppressed, true)
+				|| FBattleAbilityRules::ShouldOvercoatPreventResidual(AbilityId, bSuppressed, true);
+		default:
+			return false;
+		}
+	}
 }
 
 using namespace BattleEngineEndTurnPrivate;
@@ -387,7 +412,7 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 					Target.BattlerId,
 					EBattleTriggerCleanupReason::Faint);
 				check(bAbilityCleaned && bItemCleaned);
-				TargetBattler.bAbilitySuppressed = false;
+				TargetBattler.ResetFieldForm();
 				TargetBattler.EnteredActiveOnTurnId = FTurnId();
 				if (FBattleMajorStatusRules::IsCanonical(PendingStatus))
 				{
@@ -575,8 +600,118 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 					|| AbilityOwner->bFainted
 					|| AbilityOwner->bCaptured
 					|| AbilityOwner->bRemoved
-					|| AbilityOwner->AbilityId != Request.SourceDefinition.AbilityId
-					|| AbilityOwner->AbilityId != FBattleAbilityRules::GetSpeedBoostId())
+					|| AbilityOwner->AbilityId != Request.SourceDefinition.AbilityId)
+				{
+					continue;
+				}
+				if (AbilityOwner->AbilityId == FBattleAbilityRules::GetShedSkinId()
+					|| AbilityOwner->AbilityId == FBattleAbilityRules::GetHydrationId())
+				{
+					BattleEngineAbilityEndTurnCure::Resolve(
+						*State, Request, *AbilityOwner, *AbilityActive, ResolutionId, Events);
+					continue;
+				}
+				if (AbilityOwner->AbilityId == FBattleAbilityRules::GetHealerId())
+				{
+					BattleEngineAbilityHealer::Resolve(
+						*State, Request, *AbilityOwner, *AbilityActive, ResolutionId, Events);
+					continue;
+				}
+				if (AbilityOwner->AbilityId == FBattleAbilityRules::GetHarvestId()
+					|| AbilityOwner->AbilityId == FBattleAbilityRules::GetPickupId())
+				{
+					BattleEngineAbilityItemRecovery::Resolve(
+						*State, Request, *AbilityOwner, *AbilityActive, ResolutionId, Events);
+					continue;
+				}
+				if (AbilityOwner->AbilityId == FBattleAbilityRules::GetDrySkinId()
+					|| AbilityOwner->AbilityId == FBattleAbilityRules::GetSolarPowerId()
+					|| AbilityOwner->AbilityId == FBattleAbilityRules::GetRainDishId()
+					|| AbilityOwner->AbilityId == FBattleAbilityRules::GetIceBodyId())
+				{
+					// Dry Skin: rain heals 1/8 HP, harsh sunlight costs 1/8 HP.
+					// Solar Power: harsh sunlight costs 1/8 HP. Rain Dish: rain heals 1/16 HP.
+					// Ice Body: hail or snow heals 1/16 HP.
+					bool bWeatherEffective = false;
+					const FConditionId WeatherId = State->Field.Weather.IsSet()
+						? State->Field.Weather.GetValue().ConditionId
+						: FConditionId();
+					if (WeatherId.IsValid()
+						&& !TryIsFieldSideConditionActiveForPhase(
+							*State, WeatherId, TOptional<EBattleSide>(),
+							EBattleTriggerPhase::BeforeDamage,
+							AbilityActive->ActiveSlotId, bWeatherEffective))
+					{
+						continue;
+					}
+					int32 HPDelta = 0;
+					const bool bSunEffective = bWeatherEffective
+						&& WeatherId == FBattleFieldSideConditionRules::GetSunId();
+					const bool bRainEffective = bWeatherEffective
+						&& WeatherId == FBattleFieldSideConditionRules::GetRainId();
+					const bool bHailOrSnowEffective = bWeatherEffective
+						&& (WeatherId == FBattleFieldSideConditionRules::GetHailId()
+							|| WeatherId == FBattleFieldSideConditionRules::GetSnowId());
+					const bool bHPDeltaResolved =
+						AbilityOwner->AbilityId == FBattleAbilityRules::GetIceBodyId()
+						? FBattleAbilityRules::TryGetIceBodyWeatherHPDelta(
+							AbilityOwner->AbilityId, AbilityOwner->bAbilitySuppressed,
+							bHailOrSnowEffective, AbilityOwner->CurrentHP,
+							AbilityOwner->PermanentStats.MaxHP, HPDelta)
+						: AbilityOwner->AbilityId == FBattleAbilityRules::GetRainDishId()
+						? FBattleAbilityRules::TryGetRainDishWeatherHPDelta(
+							AbilityOwner->AbilityId, AbilityOwner->bAbilitySuppressed,
+							bRainEffective, AbilityOwner->CurrentHP,
+							AbilityOwner->PermanentStats.MaxHP, HPDelta)
+						: AbilityOwner->AbilityId == FBattleAbilityRules::GetSolarPowerId()
+						? FBattleAbilityRules::TryGetSolarPowerWeatherHPDelta(
+							AbilityOwner->AbilityId, AbilityOwner->bAbilitySuppressed,
+							bSunEffective, AbilityOwner->CurrentHP,
+							AbilityOwner->PermanentStats.MaxHP, HPDelta)
+						: FBattleAbilityRules::TryGetDrySkinWeatherHPDelta(
+							AbilityOwner->AbilityId, AbilityOwner->bAbilitySuppressed,
+							bRainEffective,
+							bSunEffective,
+							AbilityOwner->CurrentHP, AbilityOwner->PermanentStats.MaxHP, HPDelta);
+					if (!bHPDeltaResolved || HPDelta == 0)
+					{
+						continue;
+					}
+					TOptional<FBattleAbilityItemActivationFact> DrySkinFact;
+					if (!TryRecordAbilityActivation(*State, Request,
+							EBattleAbilityItemActivationOutcome::Applied, DrySkinFact)
+						|| !DrySkinFact.IsSet())
+					{
+						continue;
+					}
+					FBattleEventTarget DrySkinTarget;
+					DrySkinTarget.TrainerId = AbilityOwner->TrainerId;
+					DrySkinTarget.BattlerId = AbilityOwner->BattlerId;
+					DrySkinTarget.ActiveSlotId = AbilityActive->ActiveSlotId;
+					Events.Add(MakeAbilityActivationEvent(*State, ResolutionId, FActionId(),
+						EBattleActionKind::Residual, Request, DrySkinFact.GetValue(), &DrySkinTarget));
+					FBattleEventSource DrySkinSource;
+					DrySkinSource.TrainerId = AbilityOwner->TrainerId;
+					DrySkinSource.BattlerId = AbilityOwner->BattlerId;
+					DrySkinSource.ActiveSlotId = AbilityActive->ActiveSlotId;
+					DrySkinSource.DefinitionId = AbilityOwner->AbilityId.GetDefinitionId();
+					const int32 PreviousHP = AbilityOwner->CurrentHP;
+					AbilityOwner->CurrentHP += HPDelta;
+					if (AbilityOwner->CurrentHP == 0)
+					{
+						AbilityOwner->bFainted = true;
+						AbilityOwner->bFaintTransitionPending = true;
+					}
+					for (const EBattleEventType Type : {
+						HPDelta > 0 ? EBattleEventType::Healing : EBattleEventType::Damage,
+						EBattleEventType::HPChanged})
+					{
+						Events.Add(MakeResidualMutationEvent(*State, ResolutionId, Type,
+							DrySkinSource, DrySkinTarget, PreviousHP, AbilityOwner->CurrentHP, HPDelta));
+					}
+					continue;
+				}
+				if (AbilityOwner->AbilityId != FBattleAbilityRules::GetSpeedBoostId())
 				{
 					continue;
 				}
@@ -748,6 +883,12 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 				{
 					Condition->RemainingTurns = Request.RemainingTurns;
 				}
+				if (FBattleFieldSideConditionRules::GetConditionFamily(RequestConditionId)
+						== EBattleConditionKind::Weather
+					&& BattleWeatherSuppression::IsActive(State->ActivePositions, State->Battlers))
+				{
+					continue;
+				}
 
 				FBattleTriggerEffectId ResidualEffectId;
 				if (!FBattleFieldSideConditionRules::TryGetTriggerEffectId(
@@ -814,6 +955,11 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 					Facts.PrimaryType = Species->PrimaryType;
 					Facts.SecondaryType = Species->SecondaryType;
 					Facts.bGrounded = bGrounded;
+					Facts.bIndirectDamagePrevented = FieldBattler->Volatiles.ContainsByPredicate(
+						[](const FBattleConditionState& Condition)
+						{
+							return FBattleVolatileRules::IsShelteredFromWeather(Condition.ConditionId);
+						});
 					FBattleFieldResidualResult Result;
 					if (!FBattleFieldSideConditionRules::TryResolveFieldResidual(
 						Facts,
@@ -890,11 +1036,13 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 					}
 					if (Result.EffectKind == EBattleFieldResidualEffectKind::Damage
 						&& Result.Amount > 0
-						&& FBattleAbilityRules::ShouldSandVeilPreventResidual(
-							FieldBattler->AbilityId,
-							FieldBattler->bAbilitySuppressed,
-							RequestConditionId == FBattleFieldSideConditionRules::GetSandstormId()))
+						&& DoesAbilityPreventWeatherResidual(*FieldBattler, RequestConditionId))
 					{
+						if (FieldBattler->AbilityId == FBattleAbilityRules::GetIceBodyId())
+						{
+							// Ice Body publishes its activation when it heals, later in this step.
+							continue;
+						}
 						FBattleEventTarget Target;
 						Target.TrainerId = FieldBattler->TrainerId;
 						Target.BattlerId = FieldBattler->BattlerId;
@@ -1009,16 +1157,51 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 						Facts,
 						Residual);
 					check(bResolved);
+					// Liquid Ooze: the seeder loses what it would have drained, even at full HP.
+					const bool bReversed = Residual.bApplies && bLivingRecipient
+						&& FBattleAbilityRules::ShouldLiquidOozeReverseDrain(
+							Battler->AbilityId, Battler->bAbilitySuppressed);
+					FBattleEventSource OozeSource;
+					OozeSource.TrainerId = Battler->TrainerId;
+					OozeSource.BattlerId = Battler->BattlerId;
+					OozeSource.ActiveSlotId = Active->ActiveSlotId;
+					if (bReversed)
+					{
+						// Recorded first: the holder's hooks end if the seed knocks it out.
+						FBattleEventTarget HolderTarget;
+						HolderTarget.TrainerId = Battler->TrainerId;
+						HolderTarget.BattlerId = Battler->BattlerId;
+						HolderTarget.ActiveSlotId = Active->ActiveSlotId;
+						const bool bRecorded = TryAppendAbilityActivationForPhase(
+							*State, Battler->BattlerId, EBattleTriggerPhase::EndTurn,
+							EBattleAbilityItemActivationOutcome::Applied,
+							ResolutionId, FActionId(), EBattleActionKind::Residual,
+							Events, &HolderTarget);
+						check(bRecorded);
+					}
 					if (Residual.bApplies
 						&& !ApplyVolatileResidual(
 							*Battler,
 							*Active,
 							StatusId,
 							Residual.RequestedDamage,
-							bLivingRecipient ? Recipient : nullptr,
-							bLivingRecipient ? SourceActive : nullptr,
+							bLivingRecipient && !bReversed ? Recipient : nullptr,
+							bLivingRecipient && !bReversed ? SourceActive : nullptr,
 							Residual.Heal,
 							nullptr))
+					{
+						break;
+					}
+					if (bReversed
+						&& !ApplyVolatileResidual(
+							*Recipient,
+							*SourceActive,
+							StatusId,
+							Residual.ActualDamage,
+							nullptr,
+							nullptr,
+							0,
+							&OozeSource))
 					{
 						break;
 					}
@@ -1240,7 +1423,7 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 					Target.BattlerId,
 					EBattleTriggerCleanupReason::Faint);
 				check(bAbilityCleaned && bItemCleaned);
-				Battler->bAbilitySuppressed = false;
+				Battler->ResetFieldForm();
 				Battler->EnteredActiveOnTurnId = FTurnId();
 				const bool bCleaned = TryCleanupMajorStatusTriggers(
 					*State,
@@ -1461,6 +1644,9 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 				}
 			}
 		}
+		const bool bBerriesRechecked = TryRecheckBerriesAfterUnnerve(
+			*State, ResolutionId, EBattleActionKind::Residual, Events);
+		check(bBerriesRechecked);
 		DrainTriggerOutputs(*State);
 		State->bEndTurnTriggerPassComplete = true;
 

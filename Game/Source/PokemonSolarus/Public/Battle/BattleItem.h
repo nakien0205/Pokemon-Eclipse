@@ -208,6 +208,8 @@ public:
 
 	[[nodiscard]] static EBattleHeldItemRuleKind GetKind(const FItemId& ItemId);
 	[[nodiscard]] static bool IsCanonical(const FItemId& ItemId);
+	/** Whether the held item is a Berry (Harvest, Unnerve). */
+	[[nodiscard]] static bool IsBerry(const FItemId& ItemId);
 
 	/** Builds every phase-specific C08A hook definition for one canonical held item. */
 	[[nodiscard]] static bool TryBuildHookDefinitions(

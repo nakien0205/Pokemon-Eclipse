@@ -466,6 +466,7 @@ namespace BattlePartnerFlowTests
 	{
 		FBattleResolution Resolution;
 		FBattleSnapshot Snapshot;
+		uint32 ReplaySchema = 0;
 		TArray<uint8> ReplayBytes;
 	};
 
@@ -499,8 +500,10 @@ namespace BattlePartnerFlowTests
 		Evidence.Resolution = ExecuteCurrentFight(*Engine);
 		Evidence.Snapshot = Engine->GetSnapshot();
 		FBattleRejection Rejection;
+		const FBattleReplayRecord Replay = Engine->ExportReplayRecord();
+		Evidence.ReplaySchema = Replay.GetSchemaVersion();
 		const bool bSerialized = FBattleReplaySerializer::TrySerializeCanonical(
-			Engine->ExportReplayRecord(),
+			Replay,
 			Evidence.ReplayBytes,
 			Rejection);
 		check(bSerialized);
@@ -758,8 +761,8 @@ bool FBattleC09CReplayTest::RunTest(const FString& Parameters)
 {
 	const FTeamVictoryEvidence First = RunTeamVictory(9095);
 	const FTeamVictoryEvidence Second = RunTeamVictory(9095);
-	TestEqual(TEXT("C09C advances the canonical replay schema"),
-		FBattleReplayRecord::CurrentSchemaVersion, static_cast<uint32>(6));
+	TestEqual(TEXT("A team victory exports the current replay schema"),
+		First.ReplaySchema, FBattleReplayRecord::CurrentSchemaVersion);
 	TestTrue(TEXT("The same setup, actions, and RNG reproduce identical replay bytes"),
 		First.ReplayBytes == Second.ReplayBytes);
 	TestTrue(TEXT("The deterministic replay includes data"), !First.ReplayBytes.IsEmpty());

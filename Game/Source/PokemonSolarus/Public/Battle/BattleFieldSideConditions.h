@@ -30,6 +30,8 @@ enum class EBattleFieldSideConditionKind : uint8
 	Tailwind = 19,
 	Safeguard = 20,
 	Mist = 21,
+	/** Gen VII weather with residual damage; Snow stays the separate Gen IX weather. */
+	Hail = 22,
 	Invalid = 255
 };
 
@@ -54,6 +56,7 @@ struct POKEMONSOLARUS_API FBattleFieldSideApplicationFacts
 	bool bRequestedAlreadyActive = false;
 	int32 ExistingLayers = 0;
 	bool bSnowActive = false;
+	bool bHailActive = false;
 	bool bDurationExtensionActive = false;
 };
 
@@ -78,7 +81,8 @@ struct POKEMONSOLARUS_API FBattleGroundedFacts
 	bool bAbilitySuppressed = false;
 	bool bItemMakesAirborne = false;
 	bool bItemSuppressed = false;
-	bool bAirborneSemiInvulnerable = false;
+	/** Fly, Dig, or Dive: terrain does not affect a battler that is out of reach. */
+	bool bSemiInvulnerable = false;
 };
 
 /** One approved field residual mutation, or a valid no-effect result. */
@@ -90,7 +94,7 @@ enum class EBattleFieldResidualEffectKind : uint8
 	Invalid = 255
 };
 
-/** Immutable facts for Sandstorm damage or Grassy Terrain healing. */
+/** Immutable facts for Sandstorm or Hail damage or Grassy Terrain healing. */
 struct POKEMONSOLARUS_API FBattleFieldResidualFacts
 {
 	FConditionId ConditionId;
@@ -171,6 +175,7 @@ public:
 	[[nodiscard]] static FConditionId GetRainId();
 	[[nodiscard]] static FConditionId GetSandstormId();
 	[[nodiscard]] static FConditionId GetSnowId();
+	[[nodiscard]] static FConditionId GetHailId();
 	[[nodiscard]] static FConditionId GetElectricTerrainId();
 	[[nodiscard]] static FConditionId GetGrassyTerrainId();
 	[[nodiscard]] static FConditionId GetMistyTerrainId();

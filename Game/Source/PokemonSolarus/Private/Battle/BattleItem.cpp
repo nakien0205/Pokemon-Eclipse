@@ -147,6 +147,11 @@ EBattleHeldItemRuleKind FBattleItemRules::GetKind(const FItemId& ItemId)
 	return EBattleHeldItemRuleKind::Invalid;
 }
 
+bool FBattleItemRules::IsBerry(const FItemId& ItemId)
+{
+	return ItemId == GetSitrusBerryId() || ItemId == GetLumBerryId();
+}
+
 bool FBattleItemRules::IsCanonical(const FItemId& ItemId)
 {
 	const EBattleHeldItemRuleKind Kind = GetKind(ItemId);

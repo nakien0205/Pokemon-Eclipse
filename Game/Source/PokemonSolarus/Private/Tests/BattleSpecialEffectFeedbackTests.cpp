@@ -168,6 +168,11 @@ private:
 				OutDisplayName = FText::FromString(TEXT("Blastoise"));
 				return true;
 			}
+			if (Name == FName(TEXT("Species.Primeape")))
+			{
+				OutDisplayName = FText::FromString(TEXT("Primeape"));
+				return true;
+			}
 			return false;
 		}
 	};
@@ -1625,6 +1630,81 @@ bool FBattleFightEffectivenessFeedbackTest::RunTest(const FString& Parameters)
 	}
 	TestEqual(TEXT("A neutral hit has no effectiveness line"),
 		NeutralMessages.Num(), 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleSpecialEffectSeveralStatChangesTest,
+	"PokemonSolarus.Battle.Step6.SpecialEffectFeedback.SeveralStatChanges",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+// One action may change several stats, or one stat twice when an ability answers a drop.
+bool FBattleSpecialEffectSeveralStatChangesTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	using namespace BattleSpecialEffectFeedbackTestsPrivate;
+	Canonical::FCatalogFixture Production;
+	FString Error;
+	if (!Canonical::TryLoadProductionFixture(*this, Production, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	FTestWorldWrapper World;
+	ABattleGameMode* GameMode = SpawnGameMode(*this, World);
+	if (!TestNotNull(TEXT("The Step 6 feedback GameMode exists"), GameMode))
+	{
+		return false;
+	}
+
+	struct FCase
+	{
+		const TCHAR* Move;
+		const TCHAR* OpponentSpecies;
+		const TCHAR* OpponentAbility;
+		const TCHAR* Expected;
+	};
+	const FCase Cases[] = {
+		{TEXT("Move.DragonDance"), TEXT("Species.Blastoise"), TEXT("Ability.Torrent"),
+			TEXT("Charizard's Attack rose! | Charizard's Speed rose!")},
+		{TEXT("Move.Growl"), TEXT("Species.Blastoise"), TEXT("Ability.Torrent"),
+			TEXT("Blastoise's Attack fell!")},
+		{TEXT("Move.Growl"), TEXT("Species.Primeape"), TEXT("Ability.Defiant"),
+			TEXT("Primeape's Attack fell!")}};
+	uint64 BattleValue = 11700;
+	for (const FCase& Case : Cases)
+	{
+		const FString Label = FString::Printf(TEXT("%s against %s"), Case.Move, Case.OpponentAbility);
+		Canonical::FSetupSpec Setup =
+			MakeStep6Setup(BattleValue++, Case.Move, TEXT("Move.SwordsDance"));
+		Setup.Battlers[1].SpeciesId = FName(Case.OpponentSpecies);
+		Setup.Battlers[1].AbilityId = FName(Case.OpponentAbility);
+		TUniquePtr<FBattleEngine> Engine;
+		FActionEvidence Evidence;
+		if (!TryCreateEngine(Production.Catalog, Setup, Engine, Error)
+			|| !TryLockFightTurn(*Engine, Case.Move, TEXT("Move.SwordsDance"), Error)
+			|| !TryResolveNextFightAction(*Engine, Evidence, Error))
+		{
+			AddError(Label + TEXT(": ") + Error);
+			return false;
+		}
+		TArray<FText> Messages;
+		if (!TestTrue(Label + TEXT(" builds feedback"),
+			FBattleSpecialEffectFeedbackTestFixture::TryAppend(
+				*GameMode, Evidence.Action, Evidence.Before, Evidence.After,
+				Evidence.Events, Messages, Error)))
+		{
+			AddError(Error);
+			continue;
+		}
+		TArray<FString> Lines;
+		for (const FText& Message : Messages)
+		{
+			Lines.Add(Message.ToString());
+		}
+		TestEqual(Label + TEXT(" names every change the move made"),
+			FString::Join(Lines, TEXT(" | ")), FString(Case.Expected));
+	}
 	return true;
 }
 

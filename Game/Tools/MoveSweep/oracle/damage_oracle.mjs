@@ -35,7 +35,7 @@ const STAT = {Attack: 'atk', Defense: 'def', SpecialAttack: 'spa', SpecialDefens
 const STATUS = {'Condition.Burn': 'brn', 'Condition.Paralysis': 'par', 'Condition.Poison': 'psn',
   'Condition.Toxic': 'tox', 'Condition.Sleep': 'slp', 'Condition.Freeze': 'frz'};
 const WEATHER = {'Condition.Sun': 'Sun', 'Condition.Rain': 'Rain', 'Condition.Sandstorm': 'Sand',
-  'Condition.Snow': 'Snow'};
+  'Condition.Snow': 'Snow', 'Condition.Hail': 'Hail'};
 const TERRAIN = {'Condition.GrassyTerrain': 'Grassy', 'Condition.ElectricTerrain': 'Electric',
   'Condition.PsychicTerrain': 'Psychic', 'Condition.MistyTerrain': 'Misty'};
 // Gen IX: these abilities ignore Intimidate.
@@ -51,7 +51,28 @@ function boosts(stages = {}) {
   return Object.fromEntries(Object.entries(stages).map(([stat, value]) => [STAT[stat], value]));
 }
 
-function makePokemon(side, extra) {
+// Moves whose power compares Speed need the Speeds the engine runner gives both battlers, not
+// their species': 100 against 50, or 50 against 200 when the target's setup move goes first.
+const SPEED_POWER_RULES = new Set(['SlowerUser', 'FasterUser']);
+
+/** Payback and Analytic: the calculator reads who acts first from the two Speeds. */
+function readsTurnOrder(moveId, item) {
+  return moves.get(moveId).PowerRule === 'DoubleIfTargetAlreadyActed'
+    || item.attacker.ability === 'Ability.Analytic';
+}
+
+/** Base Speed whose level 50, 31 IV, 0 EV stat is the runner's Speed; undefined keeps the species'. */
+function runnerBaseSpeed(moveId, item, isAttacker) {
+  const {PowerRule, Priority} = moves.get(moveId);
+  const turnOrder = readsTurnOrder(moveId, item);
+  if (!SPEED_POWER_RULES.has(PowerRule) && !turnOrder) return undefined;
+  // The calculator does not turn a negative priority into acting last.
+  const targetFirst = item.engine.opponent_first || (turnOrder && Priority < 0);
+  const [attacker, defender] = targetFirst ? [50, 200] : [100, 50];
+  return (isAttacker ? attacker : defender) - 20;
+}
+
+function makePokemon(side, extra, baseSpeed) {
   const row = species.get(side.species);
   if (!row) throw new Error(`Unknown catalog species ${side.species}`);
   const options = {
@@ -62,18 +83,23 @@ function makePokemon(side, extra) {
     overrides: {
       types: [row.PrimaryType, row.SecondaryType].filter(t => t && t !== 'None'),
       baseStats: {hp: row.BaseHP, atk: row.BaseAttack, def: row.BaseDefense,
-        spa: row.BaseSpecialAttack, spd: row.BaseSpecialDefense, spe: row.BaseSpeed},
+        spa: row.BaseSpecialAttack, spd: row.BaseSpecialDefense, spe: baseSpeed ?? row.BaseSpeed},
     },
     ...extra,
   };
   return new Pokemon(gen, named(gen.species, side.species), options);
 }
 
+// Moves that hit an underground or underwater target have double power against it.
+const DOUBLE_POWER_FLAG = {'Condition.DigSemiInvulnerable': 'HitsUndergroundTargetForDoublePower',
+  'Condition.DiveSemiInvulnerable': 'HitsUnderwaterTargetForDoublePower'};
+
 function makeMove(moveId, setup) {
   const row = moves.get(moveId);
+  const doubled = row.Flags.includes(DOUBLE_POWER_FLAG[setup.defender_condition]);
   return new Move(gen, named(gen.moves, moveId), {
     isCrit: Boolean(setup.critical),
-    overrides: {basePower: row.Power, type: row.Type, category: row.Category},
+    overrides: {basePower: doubled ? row.Power * 2 : row.Power, type: row.Type, category: row.Category},
   });
 }
 
@@ -93,14 +119,16 @@ function evaluate(moveId, item) {
     item: named(gen.items, setup.attacker_item),
     status: STATUS[setup.attacker_status] ?? '',
   };
-  let attacker = makePokemon(item.attacker, attackerOptions);
+  const attackerSpeed = runnerBaseSpeed(moveId, item, true);
+  let attacker = makePokemon(item.attacker, attackerOptions, attackerSpeed);
   if (setup.attacker_hp === '1/3') {
-    attacker = makePokemon(item.attacker, {...attackerOptions, curHP: Math.floor(attacker.maxHP() / 3)});
+    attacker = makePokemon(item.attacker, {...attackerOptions, curHP: Math.floor(attacker.maxHP() / 3)}, attackerSpeed);
   }
   const defender = makePokemon(item.defender, {
     boosts: boosts(setup.defender_stages),
     item: named(gen.items, setup.defender_item),
-  });
+    status: STATUS[setup.defender_status] ?? '',
+  }, runnerBaseSpeed(moveId, item, false));
   const field = new Field({
     gameType: setup.format === 'Double' ? 'Doubles' : 'Singles',
     weather: WEATHER[setup.weather],
@@ -109,7 +137,11 @@ function evaluate(moveId, item) {
       isLightScreen: setup.defender_side === 'Condition.LightScreen'},
   });
   const result = calculate(gen, attacker, defender, makeMove(moveId, setup), field);
-  return {...rollRange(result.damage), defender_max_hp: defender.maxHP(), attacker_max_hp: attacker.maxHP()};
+  // @smogon/calc does not model Minimize; these moves deal 2x to a minimized target.
+  const minimized = setup.defender_condition === 'Condition.Minimize'
+    && moves.get(moveId).Flags.includes('MinimizedTargetHitAndDamage');
+  const damage = minimized ? [result.damage].flat(2).map(d => d * 2) : result.damage;
+  return {...rollRange(damage), defender_max_hp: defender.maxHP(), attacker_max_hp: attacker.maxHP()};
 }
 
 const FORMULA_CHECKS = new Set(['damage', 'immune', 'survives_at_1', 'no_critical']);

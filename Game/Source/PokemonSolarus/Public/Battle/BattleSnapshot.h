@@ -51,7 +51,10 @@ struct POKEMONSOLARUS_API FBattleObservedBattler
 	FBattlerId BattlerId;
 	bool bPartySlotVisible = false;
 	FPartySlotId PartySlotId;
+	/** The form the battler has now; a transformed battler shows the copied one. */
 	FSpeciesFormId SpeciesFormId;
+	/** The battler's own species, which names it even while it is transformed. */
+	FSpeciesFormId OwnSpeciesFormId;
 	int32 Level = 0;
 	int32 CurrentHP = 0;
 	int32 MaxHP = 0;

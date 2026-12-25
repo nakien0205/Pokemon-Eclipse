@@ -525,6 +525,23 @@ namespace BattleCanonicalConditionPrivate
 		}
 		else bValid = false;
 
+		FSetupSpec Hail = ConditionSpec(11498, {TEXT("Move.Hail")}, {TEXT("Move.SwordsDance")});
+		FSetupSpec HailImmune = ConditionSpec(11499, {TEXT("Move.Hail")}, {TEXT("Move.SwordsDance")});
+		SetPlayerSpecies(Hail, TEXT("Species.Charizard"), TEXT("Ability.Blaze"));
+		SetPlayerSpecies(HailImmune, TEXT("Species.Lapras"), TEXT("Ability.ShellArmor"));
+		FBattleSetup HailSetup; FBattleSetup HailImmuneSetup;
+		FRunEvidence HailEvidence; FRunEvidence HailImmuneEvidence;
+		if (RunScenario(Test, Fixture, TEXT("Hail residual"), Hail,
+				{{TEXT("Move.Hail"), TEXT("Move.SwordsDance")}}, HailSetup, HailEvidence)
+			&& RunScenario(Test, Fixture, TEXT("Hail immune control"), HailImmune,
+				{{TEXT("Move.Hail"), TEXT("Move.SwordsDance")}}, HailImmuneSetup, HailImmuneEvidence))
+		{
+			bValid &= Test.TestTrue(TEXT("Hail damages a non-immune battler and preserves Ice immunity"),
+				DamageTaken(HailSetup, HailEvidence, 11) > 0
+				&& DamageTaken(HailImmuneSetup, HailImmuneEvidence, 11) == 0);
+		}
+		else bValid = false;
+
 		FSetupSpec Snow = ConditionSpec(11436,
 			{TEXT("Move.Snowscape"), TEXT("Move.SwordsDance")}, {TEXT("Move.SolarBeam")});
 		FSetupSpec SnowControl = ConditionSpec(11437,

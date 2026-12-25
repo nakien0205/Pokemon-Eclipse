@@ -240,6 +240,12 @@ bool FBattleDebugNextBattleCatalogAndRevisionTest::RunTest(const FString&)
 	TestTrue(TEXT("Clefable now has presented Minimize"),
 		Debug->TryGetEligibleMoves(FName(TEXT("Species.Clefable")), Moves, Error)
 		&& Moves.Contains(FName(TEXT("Move.Minimize"))));
+	TestTrue(TEXT("Ditto now has presented Transform"),
+		Debug->TryGetEligibleMoves(FName(TEXT("Species.Ditto")), Moves, Error)
+		&& Moves == TArray<FName>{FName(TEXT("Move.Transform"))});
+	TestTrue(TEXT("Ditto offers its hidden Ability"),
+		Debug->TryGetRegularAbilities(FName(TEXT("Species.Ditto")), Moves, Error)
+		&& Moves.Contains(FName(TEXT("Ability.Imposter"))));
 	TestFalse(TEXT("Abra still has only undefined or unpresented Teleport"),
 		Debug->TryGetEligibleMoves(FName(TEXT("Species.Abra")), Moves, Error));
 	TestTrue(TEXT("Unavailable reason is visible to the widget"), !Error.IsEmpty());
@@ -477,10 +483,12 @@ bool FBattleDebugNextBattleGameModeReadinessTest::RunTest(const FString&)
 	return true;
 }
 
+// Reads widget layout and pixels, so it needs a renderer: Invoke-Validation.ps1 -Rendered.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FBattleDebugNextBattleDesignerAssetTest,
 	"PokemonSolarus.Battle.DebugNextBattle.DesignerAsset",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter
+		| EAutomationTestFlags::NonNullRHI)
 
 bool FBattleDebugNextBattleDesignerAssetTest::RunTest(const FString&)
 {

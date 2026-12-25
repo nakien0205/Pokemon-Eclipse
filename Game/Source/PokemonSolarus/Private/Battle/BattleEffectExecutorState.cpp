@@ -2,6 +2,7 @@
 
 #include "Battle/BattleAbility.h"
 #include "BattleEntryHazardPrevention.h"
+#include "BattleWeatherSuppression.h"
 #include "Battle/BattleFieldSideConditions.h"
 #include "Battle/BattleItem.h"
 #include "Battle/BattleMajorStatus.h"
@@ -327,7 +328,10 @@ namespace BattleEffectExecutorPrivate
 
 	FConditionId FStateExecutionContext::GetWeatherId() const
 	{
-		return Field.Weather.IsSet() ? Field.Weather.GetValue().ConditionId : FConditionId();
+		return Field.Weather.IsSet()
+				&& !BattleWeatherSuppression::IsActive(ActivePositions, Battlers)
+			? Field.Weather.GetValue().ConditionId
+			: FConditionId();
 	}
 
 	FConditionId FStateExecutionContext::GetTerrainId() const
@@ -366,9 +370,11 @@ namespace BattleEffectExecutorPrivate
 				Battler.HeldItem.CurrentItemId,
 				Battler.HeldItem.bSuppressed);
 		Facts.bItemSuppressed = Battler.HeldItem.bSuppressed;
-		Facts.bAirborneSemiInvulnerable = HasVolatile(
-			Battler,
-			FBattleVolatileRules::GetFlySemiInvulnerableId());
+		Facts.bSemiInvulnerable = Battler.Volatiles.ContainsByPredicate(
+			[](const FBattleConditionState& Condition)
+			{
+				return FBattleVolatileRules::IsSemiInvulnerable(Condition.ConditionId);
+			});
 		if (!FBattleFieldSideConditionRules::TryResolveGrounded(Facts, bOutGrounded))
 		{
 			return false;
@@ -462,6 +468,18 @@ bool FBattleEffectExecutor::TryPrepareAgainstState(
 	OutError = EBattleEffectExecutorError::None;
 	BattleEffectExecutorPrivate::FStateExecutionContext Context(Request, State, Random);
 	Context.BindExecutionResult(OutPlan.Result);
+	bool bDampPrevented = false;
+	if (!Context.TryApplyDampPrevention(OutPlan.Result, bDampPrevented, OutError))
+	{
+		OutPlan = FBattleEffectExecutionPlan();
+		return false;
+	}
+	if (bDampPrevented)
+	{
+		// The move fails before it runs: no effects, no self-faint, no post-move steps.
+		Context.MovePreparedState(OutPlan);
+		return true;
+	}
 	if (!TryExecute(Request, Context, Random, OutPlan.Result, OutError)
 		|| !Context.TryApplyPostMoveUserFaint(OutPlan.Result, OutError)
 		|| !Context.TryApplyPostMoveRampage(OutPlan.Result, OutError)

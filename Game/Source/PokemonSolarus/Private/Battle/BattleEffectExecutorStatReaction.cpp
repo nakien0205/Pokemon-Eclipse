@@ -11,12 +11,12 @@ namespace BattleEffectExecutorPrivate
 		const uint16 HitIndex)
 	{
 		(void)Effect;
-		return TryApplyCompetitiveAfterExternalDrop(
+		return TryApplyStatDropReactionAfterExternalDrop(
 			Target, AppliedDelta, Request.UserSlotId.GetSide(),
 			EBattleTriggerPhase::AfterHit, HitIndex);
 	}
 
-	bool FStateExecutionContext::TryApplyCompetitiveAfterExternalDrop(
+	bool FStateExecutionContext::TryApplyStatDropReactionAfterExternalDrop(
 		const FBattleResolvedTarget& Target,
 		const int32 AppliedDelta,
 		const TOptional<EBattleSide> SourceSide,
@@ -37,26 +37,21 @@ namespace BattleEffectExecutorPrivate
 		{
 			return false;
 		}
-		int32 Stage = 0;
-		if (!Holder->Stages.TryGetStage(EBattleStat::SpecialAttack, Stage))
-		{
-			return false;
-		}
-		int32 Boost = 0;
-		if (!FBattleAbilityRules::TryGetCompetitiveSpecialAttackDelta(
-				Holder->AbilityId, AppliedDelta, Stage,
+		FBattleAbilityStatChange Boost;
+		if (!FBattleAbilityRules::TryGetStatDropReaction(
+				Holder->AbilityId, AppliedDelta, Holder->Stages,
 				SourceSide.IsSet()
 					&& Active->ActiveSlotId.GetSide() != SourceSide.GetValue(),
 				Holder->bAbilitySuppressed, Boost))
 		{
 			return false;
 		}
-		if (Boost == 0)
+		if (Boost.Delta == 0)
 		{
 			return true;
 		}
 		const FBattleStatStageChangeResult Change =
-			Holder->Stages.ApplyChange(EBattleStat::SpecialAttack, Boost);
+			Holder->Stages.ApplyChange(Boost.Stat, Boost.Delta);
 		FBattleAbilityItemEffectRequest AbilityRequest;
 		FBattleEventTarget EventTarget;
 		if (Change.Outcome != EBattleStatStageChangeOutcome::Applied
@@ -78,7 +73,7 @@ namespace BattleEffectExecutorPrivate
 		Event.Cause = EBattleEventCause::Rule;
 		Event.Outcome = EBattleEffectExecutionOutcome::Applied;
 		Event.Targets.Add(EventTarget);
-		Event.AffectedStat = EBattleStat::SpecialAttack;
+		Event.AffectedStat = Boost.Stat;
 		Event.NumericBefore = Change.PreviousStage;
 		Event.NumericAfter = Change.NewStage;
 		Event.NumericDelta = Change.AppliedDelta;

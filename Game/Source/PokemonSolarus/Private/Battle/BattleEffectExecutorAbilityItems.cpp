@@ -1,7 +1,9 @@
 #include "BattleEffectExecutorContext.h"
 
 #include "Battle/BattleAbility.h"
+#include "Battle/BattleDirectDamage.h"
 #include "BattleEntryHazardPrevention.h"
+#include "BattleUnnerve.h"
 #include "Battle/BattleFieldSideConditions.h"
 #include "Battle/BattleItem.h"
 #include "Battle/BattleMajorStatus.h"
@@ -26,7 +28,8 @@ namespace BattleEffectExecutorPrivate
 			|| User->bFainted
 			|| User->bCaptured
 			|| User->bRemoved
-			|| !bLifeOrbBoostAppliedThisMove)
+			|| !bLifeOrbBoostAppliedThisMove
+			|| bSheerForceBoostAppliedThisMove)  // Sheer Force cancels Life Orb recoil.
 		{
 			return true;
 		}
@@ -129,9 +132,14 @@ namespace BattleEffectExecutorPrivate
 		EBattlePreTypeAbilityImmunityOutcome& OutOutcome)
 	{
 		OutOutcome = EBattlePreTypeAbilityImmunityOutcome::NotApplicable;
+		const bool bOneHitKnockout = FBattleDirectDamageRules::GetMoveKind(Move)
+			== EBattleDirectDamageKind::OneHitKnockOut;
 		if (Target.GetKind() != EBattleResolvedTargetKind::Battler
 			|| (Move.Type != EPokemonType::Electric
-				&& Move.Type != EPokemonType::Fire)
+				&& Move.Type != EPokemonType::Fire
+				&& Move.Type != EPokemonType::Water
+				&& !bOneHitKnockout
+				&& !EnumHasAnyFlags(Move.Flags, EBattleMoveFlags::Powder | EBattleMoveFlags::Sound))
 			|| EnumHasAllFlags(Move.Flags, EBattleMoveFlags::TypelessDamage))
 		{
 			return true;
@@ -151,6 +159,10 @@ namespace BattleEffectExecutorPrivate
 		const bool bFlashFire = Defender->AbilityId
 			== FBattleAbilityRules::GetFlashFireId();
 		if (!bLightningRod && !bFlashFire)
+		{
+			return TryApplyAbilityMoveImmunity(Move, Target, *Defender, *Active, OutOutcome);
+		}
+		if (Move.Type != EPokemonType::Electric && Move.Type != EPokemonType::Fire)
 		{
 			return true;
 		}
@@ -741,6 +753,12 @@ namespace BattleEffectExecutorPrivate
 			{
 				return false;
 			}
+			return true;
+		}
+
+		if (FBattleItemRules::IsBerry(ItemId)
+			&& BattleUnnerve::IsActiveAgainst(ActivePositions, Battlers, Battler.BattlerId))
+		{
 			return true;
 		}
 
