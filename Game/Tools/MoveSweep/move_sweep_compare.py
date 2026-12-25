@@ -22,6 +22,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from move_sweep_catalog import load_catalog
+from move_sweep_item_checks import ITEM_CHECKS, judge_item
 from move_sweep_move_facts import MoveFacts, move_facts
 from move_sweep_rules import ABILITY_STAT_CHANGES, GUARDED_STAT, SYNCHRONIZED_STATUS
 
@@ -108,6 +109,9 @@ def judge(case: dict, result: dict, move: MoveFacts, oracle: dict) -> tuple[str,
     """Returns (PASS/FAIL/NOTE, reason) for one case, before engine-gap and fault handling."""
     check = case["check"]
     damage = _damage(result)
+
+    if check in ITEM_CHECKS:
+        return judge_item(case, result, oracle.get(case["id"], {}), effect_landed(move, result))
 
     if check == "damage":
         if "targets" in result:
@@ -268,12 +272,43 @@ def _short(side: dict) -> str:
     return f"{side['species'].split('.')[1]}({side['ability'].split('.')[1]})"
 
 
+def _item_section(plan_doc: dict, results: dict, oracle: dict, catalog, totals: Counter) -> list[str]:
+    """One line per item case, passes included: an item is named to see that it was really checked."""
+    by_item: dict[str, list[dict]] = defaultdict(list)
+    for plan in plan_doc["plans"]:
+        if "item" in plan:
+            by_item[plan["item"]].append(plan)
+    lines = []
+    for item, plans in by_item.items():
+        rows, counts = [], Counter()
+        for plan in plans:
+            move = move_facts(catalog.moves[plan["move"]])
+            for case in plan["cases"]:
+                status, reason = verdict(case, results.get(case["id"]), move, oracle)
+                counts[status] += 1
+                rows.append(f"- {status}: {move.id} ({case['roll']} roll), {_short(case['attacker'])} -> "
+                            f"{_short(case['defender'])}. {case['note']} Result: {reason}.")
+        totals.update(counts)
+        lines += [f"## {item}: {_counted(counts)}", "", *rows, ""]
+    if plan_doc.get("unchecked_items"):
+        lines += ["## Items not checked here", "",
+                  *[f"- `{entry['item']}`: {entry['reason']}" for entry in plan_doc["unchecked_items"]], ""]
+    return lines
+
+
+def _counted(counts: Counter) -> str:
+    return ", ".join(f"{counts[k]} {k}" for k in ("PASS", "FAIL", "FAULT", "GAP", "NOTE") if counts[k])
+
+
 def build_report(plan_doc: dict, oracle: dict, engine: dict, catalog) -> tuple[str, Counter]:
     results = {r["id"]: r for r in engine.get("cases", [])}
     totals: Counter = Counter()
     lines = ["# Move sweep report", ""]
     gaps_by_subject: dict[str, set] = defaultdict(set)
-    for plan in plan_doc["plans"]:
+    move_plans = [plan for plan in plan_doc["plans"] if "item" not in plan]
+    lines += [line for note in plan_doc.get("notes", []) for line in (note, "")]
+    lines += _item_section(plan_doc, results, oracle, catalog, totals)
+    for plan in move_plans:
         move = move_facts(catalog.moves[plan["move"]])
         rows, counts = [], Counter()
         for case in plan["cases"]:
@@ -285,8 +320,7 @@ def build_report(plan_doc: dict, oracle: dict, engine: dict, catalog) -> tuple[s
                 rows.append(f"| {status} | `{case['class']}` ({case['roll']}) | {case['check']} | "
                             f"{_short(case['attacker'])} -> {_short(case['defender'])} | {reason} |")
         totals.update(counts)
-        summary = ", ".join(f"{counts[k]} {k}" for k in ("PASS", "FAIL", "FAULT", "GAP", "NOTE") if counts[k])
-        lines += [f"## {plan['move']}: {summary}", ""]
+        lines += [f"## {plan['move']}: {_counted(counts)}", ""]
         if rows:
             lines += ["| Verdict | Class | Check | Attacker -> Defender | Detail |", "| --- | --- | --- | --- | --- |",
                       *rows, ""]
@@ -297,7 +331,7 @@ def build_report(plan_doc: dict, oracle: dict, engine: dict, catalog) -> tuple[s
         lines += ["## Engine rules missing (GAP)", ""]
         lines += [f"- `{subject}`: {len(moves)} move(s)" for subject, moves in sorted(gaps_by_subject.items())]
         lines.append("")
-    unclassified = plan_doc["plans"][0]["unclassified"] if plan_doc["plans"] else []
+    unclassified = move_plans[0]["unclassified"] if move_plans else []
     if unclassified:
         lines += ["## Unclassified catalog content", "",
                   "Give each a rule in `move_sweep_rules.py` or mark it neutral:", "",
@@ -315,9 +349,11 @@ def main(argv: list[str]) -> int:
     engine = json.loads((args.out / "engine.json").read_text(encoding="utf-8"))
     report, totals = build_report(plan_doc, oracle, engine, load_catalog())
     (args.out / "report.md").write_text(report, encoding="utf-8")
-    moves = len(plan_doc["plans"])
-    print(f"Move sweep: {moves} move(s), " + ", ".join(f"{totals[k]} {k}" for k in
-          ("PASS", "FAIL", "FAULT", "GAP", "NOTE") if totals[k]) + f" -> {args.out / 'report.md'}")
+    items = {p["item"] for p in plan_doc["plans"] if "item" in p}
+    moves = sum("item" not in p for p in plan_doc["plans"])
+    print(f"Move sweep: {moves} move(s), {len(items)} item(s), {_counted(totals)} -> {args.out / 'report.md'}")
+    for entry in plan_doc.get("unchecked_items", []):
+        print(f"Not checked here: {entry['item']} {entry['reason']}")
     return 1 if totals["FAIL"] or totals["FAULT"] else 0
 
 

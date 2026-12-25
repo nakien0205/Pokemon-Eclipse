@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Runs the move interaction sweep end to end: plan -> damage oracle -> engine -> report.
+Runs the move interaction sweep and the held-item checks end to end: plan -> damage oracle -> engine -> report.
 
 .DESCRIPTION
 Plans one case per interaction class for the chosen moves, predicts damage with @smogon/calc,
@@ -10,16 +10,22 @@ never PIE), and judges the results into out/report.md.
 The engine reads the imported Unreal DataTables, so import new source rows first; a move the
 engine does not know shows up as FAULT.
 
-Exit code: 0 when no case is FAIL or FAULT.
+-Items checks held items directly: moves that must trigger the item and one that must not.
+-Moves, -Items, and -Changed add up: everything named is checked.
+
+Exit code: 0 when no case is FAIL or FAULT, and when -Changed finds nothing to check.
 
 .EXAMPLE
 Game/Tools/MoveSweep/Invoke-MoveSweep.ps1 -Moves Move.Earthquake
+Game/Tools/MoveSweep/Invoke-MoveSweep.ps1 -Items Item.Charcoal,Item.LifeOrb -SkipBuild
 Game/Tools/MoveSweep/Invoke-MoveSweep.ps1 -Changed -SkipBuild
 #>
 param(
     # Move ids to sweep, for example Move.Earthquake.
     [string[]]$Moves = @(),
-    # Also sweep every move added or changed in moves.json since git HEAD.
+    # Held item ids to check directly, for example Item.Charcoal; All checks every held item.
+    [string[]]$Items = @(),
+    # Also check every move and held item added or changed in the source JSON since git HEAD.
     [switch]$Changed,
     # Sweep every move in the catalog.
     [switch]$All,
@@ -41,11 +47,15 @@ function Invoke-Step([string]$Name, [scriptblock]$Body) {
 $planArgs = @($Moves)
 if ($Changed) { $planArgs += '--changed' }
 if ($All) { $planArgs += '--all' }
-if ($planArgs.Count -eq 0) { throw 'Name moves, or pass -Changed or -All.' }
+if ($Items) { $planArgs += @('--items') + @($Items | ForEach-Object { $_ -split ',' }) }
+if ($planArgs.Count -eq 0) { throw 'Name moves or items, or pass -Changed or -All.' }
 
 Push-Location $here
 try {
-    Invoke-Step 'Plan' { python move_sweep_plan.py @planArgs }
+    Write-Host '== Plan'
+    python move_sweep_plan.py @planArgs
+    if ($LASTEXITCODE -eq 3) { exit 0 }  # -Changed found nothing; do not replay an older plan
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }  # the planner printed why
     if (-not (Test-Path (Join-Path $here 'oracle\node_modules\@smogon\calc'))) {
         Invoke-Step 'Install oracle' { Push-Location oracle; try { npm install --ignore-scripts --no-fund --no-audit } finally { Pop-Location } }
     }

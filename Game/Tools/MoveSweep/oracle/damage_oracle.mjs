@@ -8,6 +8,9 @@
 // The engine keeps Gen IX rules for mechanics it already had and authors new content from
 // Gen VII facts (in the catalog), so the calculator runs Gen IX mechanics by default.
 //
+// A direct item check (a plan entry with an item) also gets the range without that item, so the
+// comparer can tell a raised hit from one the item left alone.
+//
 // Usage: node damage_oracle.mjs [plan.json] [oracle.json] [--gen N]
 
 import fs from 'node:fs';
@@ -108,6 +111,13 @@ function rollRange(damage) {
   return {min: Math.min(...rolls), max: Math.max(...rolls), rolls};
 }
 
+/** The damage range of the same case with nobody holding the checked item. */
+function evaluateWithoutItem(moveId, item) {
+  const {attacker_item: _attacker, defender_item: _defender, ...setup} = item.setup;
+  const {min, max} = evaluate(moveId, {...item, setup});
+  return {min, max};
+}
+
 function evaluate(moveId, item) {
   const setup = item.setup;
   const attackerStages = {...(setup.attacker_stages ?? {})};
@@ -155,9 +165,10 @@ for (const plan of plans) {
       || e.Flags.some(f => ['FixedDamageAmount', 'UserLevelDamage', 'TargetCurrentHPFractionDamage',
         'OneHitKnockOut'].includes(f)));
   for (const item of plan.cases) {
-    if (!formula || !FORMULA_CHECKS.has(item.check)) continue;
+    if (!formula || !(plan.item || FORMULA_CHECKS.has(item.check))) continue;
     try {
       results[item.id] = evaluate(plan.move, item);
+      if (plan.item) results[item.id].without_item = evaluateWithoutItem(plan.move, item);
       computed += 1;
     } catch (error) {
       results[item.id] = {error: String(error.message ?? error)};

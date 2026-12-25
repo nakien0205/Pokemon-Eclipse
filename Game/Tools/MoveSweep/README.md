@@ -3,7 +3,7 @@
 Checks a new or changed move against every *kind* of interaction, not every species. Each
 interaction class (type effectiveness, an ability, a held item, a battle state) gets one
 representative case picked from the catalog, so the case count grows with mechanics, not with
-the number of Pokemon.
+the number of Pokemon. It can also check held items directly (`-Items`).
 
 No PIE: the engine runs headless through Automation.
 
@@ -14,10 +14,15 @@ No PIE: the engine runs headless through Automation.
 | `move_sweep_catalog.py` | Loads the catalog and the ability/item ids engine C++ implements. |
 | `move_sweep_move_facts.py` | Derives a move's interaction facts (type, contact, secondary effects, ...). |
 | `move_sweep_rules.py` | The interaction-class registry: which abilities, items, and states change a move. |
-| `move_sweep_plan.py` | Picks representatives and writes `out/plan.json` (CLI). |
+| `move_sweep_representatives.py` | Picks the species and abilities that stand for an interaction class. |
+| `move_sweep_case.py` | The record of one planned run and the setup the engine runner reads from it. |
+| `move_sweep_plan.py` | Plans each move's cases and writes `out/plan.json` (CLI). |
+| `move_sweep_item_plan.py` | Plans the direct held-item checks: which moves each item meets. |
+| `move_sweep_item_checks.py` | Judges the direct held-item checks. |
 | `move_sweep_compare.py` | Judges every engine run against its check and the oracle; writes `out/report.md`. |
 | `Invoke-MoveSweep.ps1` | One command: plan, oracle, engine, report. |
 | `tests/test_move_sweep.py` | Planner and comparer contracts. |
+| `tests/test_move_sweep_items.py` | Held-item planner, command, and judge contracts. |
 | `oracle/damage_oracle.mjs` | Predicts every damage case with `@smogon/calc`; writes `out/oracle.json`. |
 | `oracle/package.json` | Pins `@smogon/calc` 0.12.0 (MIT). Dev tool only; never packaged with the game. |
 | `Game/Source/PokemonSolarus/Private/Tests/BattleMoveSweep*` | Engine runner: plays every case and writes `out/engine.json`. |
@@ -29,12 +34,14 @@ No PIE: the engine runs headless through Automation.
 After importing new moves into the Unreal DataTables (the engine reads those, not the JSON):
 
 ```
-Game/Tools/MoveSweep/Invoke-MoveSweep.ps1 -Changed                 # moves changed since git HEAD
+Game/Tools/MoveSweep/Invoke-MoveSweep.ps1 -Changed                 # moves and held items changed since git HEAD
 Game/Tools/MoveSweep/Invoke-MoveSweep.ps1 -Moves Move.Earthquake -SkipBuild
+Game/Tools/MoveSweep/Invoke-MoveSweep.ps1 -Items Item.Charcoal,Item.LifeOrb -SkipBuild   # or -Items All
 ```
 
 It installs the oracle on first use, builds unless `-SkipBuild`, and exits 0 when no case is
-FAIL or FAULT. Read `out/report.md`; it lists only the cases that did not pass.
+FAIL or FAULT. Read `out/report.md`; for moves it lists only the cases that did not pass, for items every case.
+`-Moves`, `-Items`, and `-Changed` add up. `-All` means every move.
 
 | Verdict | Meaning |
 | --- | --- |
@@ -44,7 +51,8 @@ FAIL or FAULT. Read `out/report.md`; it lists only the cases that did not pass.
 | FAULT | The run broke: could not run (move not imported?), state out of range, replay differs. |
 | NOTE | Not observable (for example, the hit is too weak to test Sturdy). |
 
-Single steps: `python move_sweep_plan.py Move.X --summary` (preview the plan),
+Single steps: `python move_sweep_plan.py Move.X --summary` (preview the plan; add `--out DIR` to keep
+`out/plan.json`),
 `node oracle/damage_oracle.mjs`, the Automation test `PokemonSolarus.Battle.MoveSweep.Plan`,
 `python move_sweep_compare.py`.
 
@@ -84,11 +92,27 @@ critical on draw 0; secondary and contact-ability rolls hit or miss per case). A
 A case marked "engine has no rule" names an ability or item the engine does not implement yet.
 Expect it to differ from the oracle until it is implemented.
 
+## Held-item checks
+
+`-Items` gives each item a few plain moves (one hit, no charge, no variable power): the moves that must
+trigger it and one that must not. A damage item needs only its rule in `move_sweep_rules.py`: the moves the
+rule applies to must be raised, and the nearest plain move outside it must not. The oracle also predicts each
+hit without the item, so a boost that does not show is never a PASS. Items that react to something (Focus
+Sash, Air Balloon, Berries) and Life Orb's HP cost have their own cases in `move_sweep_item_plan.py`, which
+check that the item worked and was used up. The per-move `SitrusBerry` and `LifeOrb` cases check damage only.
+
+- No battler in these cases has an ability that changes items (Magic Guard, Sticky Hold, Harvest, ...).
+- `UNCHECKED_ITEMS` lists items one short turn cannot show (end of turn, turn order, hazards) with the test
+  that covers them. The report repeats the list; naming only such items is an error, not a pass.
+- Choice lock, item swap or theft, and effects over several turns belong in MoveBehavior or engine tests.
+- `-Changed` sees items added or edited in `items.json`. Item behavior lives in C++, so after changing an
+  item's rule, name the item.
+
 ## Keeping it complete
 
 The planner reports every catalog ability or held item that has no rule in
 `move_sweep_rules.py` and is not listed as neutral. When new abilities or items are added, give
-each one a rule or mark it neutral. Known limits are listed in `BLIND_SPOTS` (for example,
+each one a rule or mark it neutral; a held item also needs cases or an `UNCHECKED_ITEMS` entry. Known limits are listed in `BLIND_SPOTS` (for example,
 Wonder Skin sets an accuracy the forced hit and miss draws cannot show).
 
 Charge moves give false FAILs, because every case is one turn: Dig and Dive never land their hit, nor does
