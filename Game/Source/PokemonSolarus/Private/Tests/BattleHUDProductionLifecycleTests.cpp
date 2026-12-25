@@ -1,5 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "BattleProductionPlaySessionTestSupport.h"
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
@@ -56,7 +57,6 @@ public:
 namespace BattleHUDProductionLifecycleTests
 {
 	constexpr double ProductionLifecycleTimeoutSeconds = 15.0;
-	const TCHAR* FoundationMapPath = TEXT("/Game/Maps/FoundationMap");
 	const TCHAR* BattleHUDClassPath =
 		TEXT("/Game/UI/Battle/WBP_BattleHUD.WBP_BattleHUD_C");
 
@@ -229,11 +229,11 @@ namespace BattleHUDProductionLifecycleTests
 			Test.TestEqual(
 				TEXT("Charizard starts at authoritative current HP"),
 				DisplayState.Player.CurrentHP,
-				153);
+				138);
 			Test.TestEqual(
 				TEXT("Charizard has authoritative maximum HP"),
 				DisplayState.Player.MaxHP,
-				153);
+				138);
 			Test.TestEqual(
 				TEXT("The opponent authoritative active Pokemon is Venusaur"),
 				DisplayState.Opponent.PokemonName.ToString(),
@@ -241,11 +241,11 @@ namespace BattleHUDProductionLifecycleTests
 			Test.TestEqual(
 				TEXT("Venusaur starts at authoritative current HP"),
 				DisplayState.Opponent.CurrentHP,
-				155);
+				140);
 			Test.TestEqual(
 				TEXT("Venusaur has authoritative maximum HP"),
 				DisplayState.Opponent.MaxHP,
-				155);
+				140);
 
 			Test.TestEqual(
 				TEXT("The production command prompt is display-ready"),
@@ -255,19 +255,18 @@ namespace BattleHUDProductionLifecycleTests
 				TEXT("Fight is available for the approved matchup"),
 				DisplayState.Command.Fight.bAvailable);
 			Test.TestFalse(
-				TEXT("The empty Bag is unavailable"),
+				TEXT("The Bag is unavailable while no item has a legal target"),
 				DisplayState.Command.Bag.bAvailable);
 			Test.TestEqual(
-				TEXT("The empty Bag has its authoritative unavailable reason"),
+				TEXT("The Bag has its authoritative unavailable reason"),
 				DisplayState.Command.Bag.UnavailableReason.ToString(),
-				FString(TEXT("There are no usable items.")));
-			Test.TestFalse(
-				TEXT("Pokemon is unavailable without a reserve"),
+				FString(TEXT("No item can be used right now.")));
+			Test.TestTrue(
+				TEXT("Pokemon is available with healthy reserves"),
 				DisplayState.Command.Pokemon.bAvailable);
-			Test.TestEqual(
-				TEXT("The unavailable Pokemon command has its typed reason"),
-				DisplayState.Command.Pokemon.UnavailableReason.ToString(),
-				FString(TEXT("You have no Pokemon left!")));
+			Test.TestTrue(
+				TEXT("The available Pokemon command has no unavailable reason"),
+				DisplayState.Command.Pokemon.UnavailableReason.IsEmpty());
 			Test.TestFalse(
 				TEXT("Run is unavailable in the Trainer battle"),
 				DisplayState.Command.Run.bAvailable);
@@ -398,13 +397,16 @@ namespace BattleHUDProductionLifecycleTests
 			Test.TestEqual(
 				TEXT("Facade navigation forwards the unavailable Bag text"),
 				BattleText.ToString(),
-				FString(TEXT("There are no usable items.")));
+				FString(TEXT("No item can be used right now.")));
 
 			UBattleInfoWidget* BattleInfo = Cast<UBattleInfoWidget>(
 				HUD.GetWidgetFromName(TEXT("BattleInfo")));
-			UTextBlock* BattleInfoName = BattleInfo
-				? Cast<UTextBlock>(BattleInfo->GetWidgetFromName(
-					TEXT("Text_SelectedPokemonName"))) : nullptr;
+			UBattlePokemonHealthPanel* BattleInfoHealthPanel = BattleInfo
+				? Cast<UBattlePokemonHealthPanel>(BattleInfo->GetWidgetFromName(
+					TEXT("HealthPanel_SelectedPokemon"))) : nullptr;
+			UTextBlock* BattleInfoName = BattleInfoHealthPanel
+				? Cast<UTextBlock>(BattleInfoHealthPanel->GetWidgetFromName(
+					TEXT("Text_PokemonName"))) : nullptr;
 			UTextBlock* BattleInfoLeftArrow = BattleInfo
 				? Cast<UTextBlock>(BattleInfo->GetWidgetFromName(
 					TEXT("Text_BattleInfoLeftArrow"))) : nullptr;
@@ -1444,14 +1446,14 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FBattleHUDProductionLifecycleTest::RunTest(const FString& Parameters)
 {
-	if (!AutomationOpenMap(BattleHUDProductionLifecycleTests::FoundationMapPath))
+	if (!BattleProductionPlaySessionTestSupport::OpenFoundationMap(*this))
 	{
-		AddError(TEXT("AutomationOpenMap could not open /Game/Maps/FoundationMap."));
 		return false;
 	}
 
 	ADD_LATENT_AUTOMATION_COMMAND(
 		BattleHUDProductionLifecycleTests::FObserveProductionBattleHUDCommand(*this));
+	BattleProductionPlaySessionTestSupport::EnqueueEndPlaySession(*this);
 	return true;
 }
 
@@ -1462,15 +1464,15 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FBattleHUDProductionReplacementTest::RunTest(const FString& Parameters)
 {
-	if (!AutomationOpenMap(BattleHUDProductionLifecycleTests::FoundationMapPath))
+	if (!BattleProductionPlaySessionTestSupport::OpenFoundationMap(*this))
 	{
-		AddError(TEXT("AutomationOpenMap could not open /Game/Maps/FoundationMap."));
 		return false;
 	}
 
 	ADD_LATENT_AUTOMATION_COMMAND(
 		BattleHUDProductionLifecycleTests::FObserveProductionBattleHUDReplacementCommand(
 			*this));
+	BattleProductionPlaySessionTestSupport::EnqueueEndPlaySession(*this);
 	return true;
 }
 
@@ -1481,15 +1483,15 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FBattleHUDProductionReconstructionTest::RunTest(const FString& Parameters)
 {
-	if (!AutomationOpenMap(BattleHUDProductionLifecycleTests::FoundationMapPath))
+	if (!BattleProductionPlaySessionTestSupport::OpenFoundationMap(*this))
 	{
-		AddError(TEXT("AutomationOpenMap could not open /Game/Maps/FoundationMap."));
 		return false;
 	}
 
 	ADD_LATENT_AUTOMATION_COMMAND(
 		BattleHUDProductionLifecycleTests::
 			FObserveProductionBattleHUDReconstructionCommand(*this));
+	BattleProductionPlaySessionTestSupport::EnqueueEndPlaySession(*this);
 	return true;
 }
 
@@ -1501,15 +1503,15 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 bool FBattleHUDProductionInitializationFailClosedTest::RunTest(
 	const FString& Parameters)
 {
-	if (!AutomationOpenMap(BattleHUDProductionLifecycleTests::FoundationMapPath))
+	if (!BattleProductionPlaySessionTestSupport::OpenFoundationMap(*this))
 	{
-		AddError(TEXT("AutomationOpenMap could not open /Game/Maps/FoundationMap."));
 		return false;
 	}
 
 	ADD_LATENT_AUTOMATION_COMMAND(
 		BattleHUDProductionLifecycleTests::
 			FObserveProductionBattleHUDFailClosedCommand(*this));
+	BattleProductionPlaySessionTestSupport::EnqueueEndPlaySession(*this);
 	return true;
 }
 

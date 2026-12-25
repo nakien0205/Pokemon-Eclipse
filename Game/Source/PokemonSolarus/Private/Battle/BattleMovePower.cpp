@@ -2,12 +2,13 @@
 
 #include "Battle/BattleDirectDamage.h"
 #include "Battle/BattleMajorStatus.h"
+#include "BattleMagnitude.h"
 
 namespace BattleMovePowerPrivate
 {
 	bool IsKnownRule(const EBattleMovePowerRule Rule)
 	{
-		return static_cast<uint8>(Rule) <= static_cast<uint8>(EBattleMovePowerRule::DoubleIfPartyMemberFaintedLastTurn);
+		return static_cast<uint8>(Rule) <= static_cast<uint8>(EBattleMovePowerRule::RandomMagnitude);
 	}
 
 	bool IsDamaging(const FBattleMoveDefinition& Move)
@@ -64,7 +65,8 @@ bool FBattleMovePowerRules::ComputesWholePower(const EBattleMovePowerRule Rule)
 		|| Rule == EBattleMovePowerRule::FasterUser
 		|| Rule == EBattleMovePowerRule::TargetRemainingHP
 		|| Rule == EBattleMovePowerRule::UserMissingHP
-		|| Rule == EBattleMovePowerRule::TargetRaisedStages;
+		|| Rule == EBattleMovePowerRule::TargetRaisedStages
+		|| Rule == EBattleMovePowerRule::RandomMagnitude;
 }
 
 bool FBattleMovePowerRules::ReadsSpeed(const EBattleMovePowerRule Rule)
@@ -188,6 +190,9 @@ bool FBattleMovePowerRules::TryResolvePower(
 	case EBattleMovePowerRule::DoubleIfPartyMemberFaintedLastTurn:
 		OutPower = DoubleIf(Facts.bPartyMemberFaintedLastTurn);
 		return true;
+	case EBattleMovePowerRule::RandomMagnitude:
+		OutPower = FMath::Max(0, Facts.RolledPower);
+		return OutPower > 0;
 	default:
 		return false;
 	}
@@ -200,6 +205,7 @@ int32 FBattleMovePowerRules::GetNeutralPower(const FBattleMoveDefinition& Move)
 	Facts.UserCurrentHP = Facts.UserMaximumHP = 100;
 	Facts.TargetCurrentHP = Facts.TargetMaximumHP = 100;
 	Facts.bUserHoldsItem = true;
+	Facts.RolledPower = BattleMagnitude::AveragePower;
 	int32 Power = 0;
 	return TryResolvePower(Move, Facts, Power) ? Power : Move.Power;
 }

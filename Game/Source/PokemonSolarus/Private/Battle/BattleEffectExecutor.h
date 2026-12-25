@@ -53,6 +53,8 @@ struct FBattleEffectHookResult
 	bool bAffectsSubstitute = false;
 	bool bSubstituteBroken = false;
 	bool bDefersMove = false;
+	/** The effect already recorded its own events, so the executor adds none for it. */
+	bool bPublishedOwnEvents = false;
 };
 
 /** One ordered event-shaped record materialized by the engine after execution succeeds. */
@@ -70,6 +72,8 @@ struct FBattleEffectExecutionEvent
 	TOptional<FConditionId> AffectedConditionId;
 	TOptional<uint16> HitIndex;
 	TOptional<uint16> HitCount;
+	/** Set for a change on the bench: only this trainer may see the event. */
+	FTrainerId OwningTrainerOnlyId;
 };
 
 /** One reached Switch descriptor retained for C06A production resolution. */
@@ -140,6 +144,8 @@ struct FBattleEffectExecutionPlan
 	FBattleHeldItemLedger HeldItemLedger;
 	uint64 NextConditionCreationOrdinal = 1;
 	uint64 NextTriggerReentrancyToken = 1;
+	/** Battlers knocked out of Fly or Bounce, whose waiting second turn must not run. */
+	TArray<FBattlerId> ReleaseCanceledBattlerIds;
 };
 
 /**
@@ -289,6 +295,23 @@ public:
 		OutEffect.Reset();
 		return true;
 	}
+	/** Magnitude: makes the use's one power roll before any target is checked. */
+	virtual bool TryPrepareMovePower(const FBattleMoveDefinition& Move)
+	{
+		(void)Move;
+		return true;
+	}
+	/** Tri Attack: picks one status after the roll passed; unset when it cannot apply to the target. */
+	virtual bool TryPickRandomMajorStatus(
+		const FBattleMoveEffectDescriptor& Effect,
+		const FBattleResolvedTarget& Target,
+		TOptional<FBattleMoveEffectDescriptor>& OutStatusEffect)
+	{
+		(void)Effect;
+		(void)Target;
+		OutStatusEffect.Reset();
+		return true;
+	}
 	/** Marks the narrow interval in which ApplyHpDelta represents one direct move hit. */
 	virtual void SetDirectMoveDamageHit(bool bActive)
 	{
@@ -336,6 +359,17 @@ public:
 	{
 		(void)MultiHit;
 		OutCount = 0;
+		return true;
+	}
+	/** Moonlight and Synthesis: replaces the authored heal when it depends on the weather. */
+	virtual bool TryAdjustHealAmount(
+		const FBattleMoveEffectDescriptor& Effect,
+		int32 MaximumHP,
+		int32& InOutHeal)
+	{
+		(void)Effect;
+		(void)MaximumHP;
+		(void)InOutHeal;
 		return true;
 	}
 	virtual bool TryGetHp(

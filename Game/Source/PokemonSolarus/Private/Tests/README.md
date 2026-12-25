@@ -105,6 +105,25 @@ Assurance, RevengeAndAvalanche, StompingTantrum, Retaliate). Both power files sh
 replaced before the next one, and `Actions` gives single battlers of a spread scenario their own move and
 Speed. The history questions themselves are in `BattleTurnHistoryTests.cpp` (`TurnHistory.*`:
 HasNoActionLeft, Damage, LastActionFailed, PartyMemberFainted).
+Batch 22a rows live in `BattleMoveBehaviorHealingTests.cpp` (`MoveBehavior.Healing.*`: WeatherHeal, Growth, Haze,
+Rest), `BattleMoveBehaviorStatusCureTests.cpp` (`MoveBehavior.StatusCure.*`: Refresh, Aromatherapy), and
+`BattleMoveBehaviorRoostTests.cpp` (`MoveBehavior.Roost.Types`). Batch 22b rows live in
+`BattleMoveBehaviorResidualHealingTests.cpp` (`MoveBehavior.ResidualHealing.*`: AquaRing, Ingrain) and
+`BattleMoveBehaviorFieldPowerTests.cpp` (`MoveBehavior.FieldPower.Sports`). The pure rules are in
+`BattleRestoringMoveRuleTests.cpp` (`RestoringMove.*`) and `BattleLastingEffectRuleTests.cpp` (`LastingEffect.*`).
+Rows can give a reserve a major status (`PlayerReserveStatus`, `OpponentReserveStatus`) and read who acted on each
+turn (`PlayerUsedMoveByTurn`), sleep-length and drag draws (`SleepLengthDraws`, `ForcedSwitchDraws`), and events only
+the owning trainer sees (`OwnTrainerOnlyEvents`). The harness is split: setup in `BattleMoveBehaviorScenarioSetup.*`,
+reading results in `BattleMoveBehaviorScenarioReadout.*`, and Double battles in
+`BattleMoveBehaviorSpreadScenarioTestSupport.cpp`.
+Batch 23a rows live in `BattleMoveBehaviorDamageRuleTests.cpp` (`MoveBehavior.DamageRule.*`: ChipAway, Psyshock,
+FreezeDry, FalseSwipe, DreamEater, SheerCold, Twineedle, FellStinger), `BattleMoveBehaviorMagnitudeTests.cpp`
+(`MoveBehavior.Magnitude.*`), `BattleMoveBehaviorRandomStatusTests.cpp` (`MoveBehavior.RandomStatus.*`: Tri Attack), and
+`BattleMoveBehaviorSplashDamageTests.cpp` (`MoveBehavior.SplashDamage.FlameBurst`). Batch 23b rows live in
+`BattleMoveBehaviorClearSmogTests.cpp`, `BattleMoveBehaviorBurnUpTests.cpp` (`BurnUp.*`: Use, Types), and
+`BattleMoveBehaviorSmackDownTests.cpp` (`SmackDown.*`: Grounds, EndsFly). The pure rules are in `BattleDamageRuleTests.cpp`
+(`DamageRule.*`) and `BattleTypeLossRuleTests.cpp` (`TypeLoss.*`). What the opponent AI does with these moves is in
+`BattleOpponentStrategicPolicyTests.cpp` (`DamageRuleMoves`, `ChangedTypes`).
 Ability Batch 1 rows live in `BattleMoveBehaviorDefenderAbilityTests.cpp`
 (`MoveBehavior.Ability.*`: CriticalImmunity, Sturdy, TypeAbsorb, DrySkin, Damp, DamageTaken);
 rows can seed the opponent's major status (`OpponentStatus`) and compare a holder's damage
@@ -230,6 +249,8 @@ Presentation-related Battle tests include:
 * `BattleHUDProductionLifecycleTests.cpp`
 * `BattlePresentationAdapterTests.cpp`
 * `BattleRuntimePresentationTests.cpp`
+* `BattleInfoRedesignTests.cpp` (`Info.ReferenceRedesignRendered` checks pixels and needs `-Rendered`)
+* `BattleProductionPlaySessionTestSupport.*` (opens FoundationMap for one test and ends that session afterwards)
 * `BattlePokemonTransitionCoordinatorTests.cpp`
 * `BattlePokemonTransitionCameraTests.cpp`
 * `BattlePokemonTransitionAuthoredContentTests.cpp`

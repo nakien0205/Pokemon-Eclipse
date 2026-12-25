@@ -251,6 +251,41 @@ undefined across all learnsets. The import reuses `dex_part2_damage` (`moves`, `
 and `dex_part1` (`species_forms`, `abilities`, `display_names`). Text and values come from the PokeAPI
 commit named in the Batch 17 provenance file.
 
+### National Dex 051–150 Part 2, Batch 23
+
+Batch 23 adds 15 damaging moves with Gen VII values and small special rules.
+
+- 23a, rules that end with the move. Flags on `Damage`: Chip Away (`IgnoresTargetStages`), Psyshock and Psystrike
+  (`UsesTargetDefense`), False Swipe (`LeavesTargetAtOneHP`), Dream Eater (`RequiresSleepingTarget`), Freeze-Dry
+  (`SuperEffectiveAgainstWater`), and Sheer Cold (`OneHitKnockOutFavorsOwnType` beside `OneHitKnockOut`). Fell Stinger's
+  boost has `OnlyIfTargetFainted`. Magnitude uses the `PowerRule` `RandomMagnitude`; Tri Attack the kind
+  `RandomMajorStatus` (chance out of 100); Flame Burst the kind `SplashTargetAllies` (a fraction of maximum HP). Twineedle
+  is data only and the first row with `PerHit`.
+- 23b, changes that last. Clear Smog has `ResetStatStages` on `ResolvedTarget`, the only shape of that kind on a damaging
+  move. Smack Down has `GroundTarget`. Burn Up has `UserLosesMoveType`, which only a Fire move may use. The last two add
+  the volatile markers `Condition.SmackDown` and `Condition.BurnedUp` from C++, so their rows name no condition.
+
+`_damage_rule_shape_is_valid`, `_added_effect_shape_is_valid`, and `_restoring_shape_is_valid` in the validator hold the
+allowed shapes. At the time of this batch the source had 372 moves, 370 presentations, and 53 conditions; 92 IDs remain
+undefined across all learnsets. The import profiles are `dex_part2_damage` for 23a (`moves`, `move_presentations`) and
+`dex_part2_focus_energy` for 23b (also `conditions`). Text comes from the PokeAPI commit named in the Batch 17 provenance file.
+
+### National Dex 051–150 Part 2, Batch 22
+
+Batch 22 adds 12 status moves with Gen VII values.
+
+- 22a: Moonlight, Synthesis (`Heal` 1/2 with `ScalesWithWeather`), Growth (`DoubledInSun`), Haze (`ResetStatStages` on the
+  field), Refresh and Aromatherapy (`CureMajorStatus` on the user, or on the user's side with its whole party), Rest
+  (`RestSleep`, then a full heal), and Roost (a heal, then `Condition.Roost`). `RequiresPreviousEffect` skips an effect
+  when the one before it failed.
+- 22b: Aqua Ring and Ingrain (volatile conditions), and Water Sport and Mud Sport, whose conditions have the new kind
+  `FieldEffect`. A repeated `FieldEffect` fails, while a repeated `Room` ends itself.
+
+`_restoring_shape_is_valid` in the validator holds the allowed shapes. At the time of this batch the source had 357 moves,
+355 presentations, and 51 conditions; 107 IDs remain undefined across all learnsets. The import profile is
+`dex_part2_focus_energy` (`moves`, `move_presentations`, `conditions`). Text comes from the PokeAPI commit named in the Batch 17
+provenance file; Rest and Roost have PP 10 (Gen VII), not PokeAPI's current 5.
+
 ### National Dex 051–150 Part 2, Batch 21
 
 Batch 21 adds six contact moves whose power doubles on something that already happened. Each is one

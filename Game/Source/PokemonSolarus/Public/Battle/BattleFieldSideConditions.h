@@ -32,6 +32,10 @@ enum class EBattleFieldSideConditionKind : uint8
 	Mist = 21,
 	/** Gen VII weather with residual damage; Snow stays the separate Gen IX weather. */
 	Hail = 22,
+	/** Weakens Fire moves while active. */
+	WaterSport = 23,
+	/** Weakens Electric moves while active. */
+	MudSport = 24,
 	Invalid = 255
 };
 
@@ -83,6 +87,8 @@ struct POKEMONSOLARUS_API FBattleGroundedFacts
 	bool bItemSuppressed = false;
 	/** Fly, Dig, or Dive: terrain does not affect a battler that is out of reach. */
 	bool bSemiInvulnerable = false;
+	/** Ingrain: wins over a Flying type, Levitate, and Air Balloon, but not over being out of reach. */
+	bool bForcedToGround = false;
 };
 
 /** One approved field residual mutation, or a valid no-effect result. */
@@ -193,6 +199,8 @@ public:
 	[[nodiscard]] static FConditionId GetTailwindId();
 	[[nodiscard]] static FConditionId GetSafeguardId();
 	[[nodiscard]] static FConditionId GetMistId();
+	[[nodiscard]] static FConditionId GetWaterSportId();
+	[[nodiscard]] static FConditionId GetMudSportId();
 	[[nodiscard]] static TArray<FConditionId> GetCanonicalIds();
 
 	[[nodiscard]] static EBattleFieldSideConditionKind GetKind(const FConditionId& ConditionId);
@@ -240,6 +248,10 @@ public:
 		bool bDefenderGrounded,
 		bool bMoveAffectedByGrassyTerrain,
 		int32& OutModifierQ12);
+	/** Base-power modifier of Water Sport (Fire) and Mud Sport (Electric); neutral for every other pair. */
+	[[nodiscard]] static int32 GetFieldEffectPowerModifierQ12(
+		const FConditionId& ConditionId,
+		EPokemonType MoveType);
 	[[nodiscard]] static bool ShouldTerrainPreventMajorStatus(
 		const FConditionId& TerrainId,
 		const FConditionId& RequestedStatusId,
@@ -319,5 +331,6 @@ public:
 	[[nodiscard]] static constexpr int32 GetBoostedModifierQ12() { return 6144; }
 	[[nodiscard]] static constexpr int32 GetWeakenedModifierQ12() { return 2048; }
 	[[nodiscard]] static constexpr int32 GetTerrainBoostModifierQ12() { return 5325; }
+	[[nodiscard]] static constexpr int32 GetSportModifierQ12() { return 1352; }
 	[[nodiscard]] static constexpr int32 GetDoublesScreenModifierQ12() { return 2732; }
 };

@@ -225,7 +225,8 @@ namespace BattleEngineCheckpointStatePrivate
 				Left.TargetResolution,
 				Right.TargetResolution)
 			&& Left.EffectExecutionState == Right.EffectExecutionState
-			&& Left.bFinished == Right.bFinished;
+			&& Left.bFinished == Right.bFinished
+			&& Left.bReleaseCanceled == Right.bReleaseCanceled;
 	}
 
 	/** Exact caller-serialized identity for a Pivot response continuing one Fight action. */

@@ -1047,9 +1047,12 @@ bool FBattleC07CCanonicalTriggerContractTest::RunTest(const FString& Parameters)
 		FName(TEXT("Condition.Recharge")),
 		FName(TEXT("Condition.FlySemiInvulnerable")),
 		FName(TEXT("Condition.DigSemiInvulnerable")),
-		FName(TEXT("Condition.DiveSemiInvulnerable"))
+		FName(TEXT("Condition.DiveSemiInvulnerable")),
+		FName(TEXT("Condition.Roost")),
+		FName(TEXT("Condition.AquaRing")),
+		FName(TEXT("Condition.Ingrain"))
 	};
-	TestEqual(TEXT("Exactly fifteen canonical volatile IDs exist"), Ids.Num(), 15);
+	TestEqual(TEXT("Exactly eighteen canonical volatile IDs exist"), Ids.Num(), 18);
 	for (int32 Index = 0; Index < FMath::Min(Ids.Num(), ExpectedNames.Num()); ++Index)
 	{
 		TestEqual(

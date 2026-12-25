@@ -6,7 +6,8 @@ from fractions import Fraction
 
 from move_sweep_catalog import Catalog
 from move_sweep_move_facts import MoveFacts
-from move_sweep_rules import ALL_RULES, FIELD_CHANGERS, MOLD_BREAKER, SYNCHRONIZED_STATUS
+from move_sweep_rules import (ALL_RULES, FIELD_CHANGERS, MOLD_BREAKER, SLEEPLESS_ABILITIES,
+                              SYNCHRONIZED_STATUS)
 
 # Contact abilities: attacker types and abilities that cannot receive their status.
 _CONTACT_IMMUNITY = {
@@ -37,7 +38,7 @@ def _attack(catalog: Catalog, species: str, move: MoveFacts) -> int:
 
 def _bulk(catalog: Catalog, species: str, move: MoveFacts) -> int:
     row = catalog.species[species]
-    return row["BaseHP"] * (row["BaseSpecialDefense"] if move.category == "Special" else row["BaseDefense"])
+    return row["BaseHP"] * (row["BaseDefense"] if move.against_defense else row["BaseSpecialDefense"])
 
 
 class Representatives:
@@ -48,6 +49,8 @@ class Representatives:
         self.catalog = catalog
         self.move = move
         self.avoid = avoid | FIELD_CHANGERS | {MOLD_BREAKER}
+        if move.needs_sleeping_target:
+            self.avoid |= SLEEPLESS_ABILITIES
         rules = [r for r in ALL_RULES if r.subject.startswith("Ability.") and r.applies(move)]
         self.defender_abilities = {r.subject for r in rules if r.role == "defender"}
         self.attacker_abilities = {r.subject for r in rules if r.role == "attacker"}
@@ -58,6 +61,10 @@ class Representatives:
                 return ability
         return None
 
+    def can_use(self, species: str) -> bool:
+        """Whether the move works for this species (Burn Up needs a user of its type)."""
+        return not self.move.needs_user_of_its_type or self.move.type in self.catalog.types(species)
+
     def side(self, species: str, ability: str) -> dict:
         return {"species": species, "ability": ability}
 
@@ -65,7 +72,7 @@ class Representatives:
         candidates = []
         for species in sorted(self.catalog.species):
             ability = self.neutral_ability(species, self.attacker_abilities)
-            if ability and (self.move.type in self.catalog.types(species)) == stab:
+            if ability and self.can_use(species) and (self.move.type in self.catalog.types(species)) == stab:
                 candidates.append((_attack(self.catalog, species, self.move), species, ability))
         if not candidates:
             return None
@@ -80,7 +87,7 @@ class Representatives:
             ability = self.neutral_ability(species, self.defender_abilities)
             if not ability:
                 continue
-            key = self.catalog.effectiveness(self.move.type, species)
+            key = self.effective(species)
             score = _bulk(self.catalog, species, self.move)
             if key not in best or score > best[key][0]:
                 best[key] = (score, species, ability)
@@ -115,7 +122,7 @@ class Representatives:
             immune_abilities = _STATUS_IMMUNE_ABILITIES
         candidates = []
         for species in sorted(self.catalog.species):
-            if set(self.catalog.types(species)) & immune_types:
+            if set(self.catalog.types(species)) & immune_types or not self.can_use(species):
                 continue
             ability = self.neutral_ability(species, self.attacker_abilities | immune_abilities)
             if ability and ability not in immune_abilities:
@@ -137,7 +144,14 @@ class Representatives:
         return self.side(*min(candidates)[1:]) if candidates else None
 
     def effective(self, species: str) -> Fraction:
-        return self.catalog.effectiveness(self.move.type, species)
+        """The move's type multiplier, with the rules of Freeze-Dry and Sheer Cold."""
+        types = self.catalog.types(species)
+        if "OneHitKnockOutFavorsOwnType" in self.move.damage_rules and self.move.type in types:
+            return Fraction(0)
+        result = self.catalog.effectiveness(self.move.type, species)
+        if "SuperEffectiveAgainstWater" in self.move.damage_rules and "Water" in types:
+            result *= 2 / self.catalog.type_chart.get((self.move.type, "Water"), Fraction(1))
+        return result
 
     def effect_can_land(self, species: str) -> bool:
         """False when the species' type alone stops the move's target effects (powder, status types)."""

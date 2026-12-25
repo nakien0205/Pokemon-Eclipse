@@ -112,6 +112,8 @@ struct POKEMONSOLARUS_API FBattleFinalDamageInput
 	bool bSpreadAcrossMultipleTargets = false;
 	bool bCritical = false;
 	bool bAttackerBurned = false;
+	/** A special move is calculated against Defense; every other special rule still applies. */
+	bool bUseDefense = false;
 	bool bBypassBurnPenalty = false;
 	int32 WeatherModifierQ12 = 4096;
 	int32 StabModifierQ12 = 4096;

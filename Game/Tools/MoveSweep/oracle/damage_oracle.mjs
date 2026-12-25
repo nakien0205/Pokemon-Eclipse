@@ -97,12 +97,35 @@ function makePokemon(side, extra, baseSpeed) {
 const DOUBLE_POWER_FLAG = {'Condition.DigSemiInvulnerable': 'HitsUndergroundTargetForDoublePower',
   'Condition.DiveSemiInvulnerable': 'HitsUnderwaterTargetForDoublePower'};
 
+// @smogon/calc does not model Water Sport and Mud Sport: scale the power they cut (1352/4096).
+const SPORT_TYPE = {'Condition.WaterSport': 'Fire', 'Condition.MudSport': 'Electric'};
+
+/** The move's power under the active sport, rounded the way the engine rounds a power modifier. */
+function sportPower(power, row, setup) {
+  return SPORT_TYPE[setup.field_effect] === row.Type
+    ? Math.max(1, Math.floor((power * 1352 + 2047) / 4096)) : power;
+}
+
+// The engine runner forces Magnitude's middle roll.
+const FORCED_MAGNITUDE_POWER = 70;
+// Moves whose Grassy Terrain cut @smogon/calc already applies.
+const CALC_GRASSY_CUT = new Set(['Move.Earthquake', 'Move.Bulldoze']);
+
+/** The authored power, or the forced one of a random-power move, halved by Grassy Terrain when flagged. */
+function groundPower(row, setup) {
+  const power = row.PowerRule === 'RandomMagnitude' ? FORCED_MAGNITUDE_POWER : row.Power;
+  const cut = setup.terrain === 'Condition.GrassyTerrain' && row.Flags.includes('ReducedByGrassyTerrain')
+    && !CALC_GRASSY_CUT.has(row.Name);
+  return cut ? power / 2 : power;
+}
+
 function makeMove(moveId, setup) {
   const row = moves.get(moveId);
   const doubled = row.Flags.includes(DOUBLE_POWER_FLAG[setup.defender_condition]);
+  const power = groundPower(row, setup);
   return new Move(gen, named(gen.moves, moveId), {
     isCrit: Boolean(setup.critical),
-    overrides: {basePower: doubled ? row.Power * 2 : row.Power, type: row.Type, category: row.Category},
+    overrides: {basePower: sportPower(doubled ? power * 2 : power, row, setup), type: row.Type, category: row.Category},
   });
 }
 

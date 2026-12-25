@@ -24,6 +24,10 @@ namespace BattleMoveHitRulesPrivate
 		const EPokemonType PrimaryType,
 		const EPokemonType SecondaryType)
 	{
+		if (PrimaryType == EPokemonType::Invalid)
+		{
+			return SecondaryType == EPokemonType::Invalid;  // Burn Up can leave no type at all.
+		}
 		return FBattleTypeChart::IsKnownType(PrimaryType)
 			&& (SecondaryType == EPokemonType::Invalid
 				|| (FBattleTypeChart::IsKnownType(SecondaryType)
@@ -127,7 +131,7 @@ bool FBattleMoveHitRules::TryResolveMoveImmunity(
 		return false;
 	}
 
-	if (bRespectsTypeImmunity)
+	if (bRespectsTypeImmunity && TargetPrimaryType != EPokemonType::Invalid)
 	{
 		FBattleTypeEffectiveness Effectiveness;
 		const bool bResolved = TargetSecondaryType == EPokemonType::Invalid

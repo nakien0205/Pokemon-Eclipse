@@ -12,6 +12,7 @@
 #include "BattleEngineAbilityTrapping.h"
 #include "BattleEngineStatusAbilityUpdate.h"
 #include "BattleEngineStatDropAbilityReaction.h"
+#include "BattleEffectiveTypes.h"
 #include "BattleEntryHazardPrevention.h"
 #include "BattleFaintOutcomeResolver.h"
 #include "BattleMoveRedirection.h"
@@ -832,20 +833,12 @@ namespace BattleEngineSwitchPipelinePrivate
 			{
 				return false;
 			}
+			const FBattleEffectiveTypes Types = FBattleEffectiveTypes::Resolve(*Species, *Incoming);
 			FBattleTypeEffectiveness RockEffectiveness{1, 1};
 			if (HazardId == FBattleFieldSideConditionRules::GetStealthRockId())
 			{
-				const bool bTypeFound = Species->SecondaryType == EPokemonType::Invalid
-					? State.Catalog.GetTypeChart().TryGetEffectiveness(
-						EPokemonType::Rock,
-						Species->PrimaryType,
-						RockEffectiveness)
-					: State.Catalog.GetTypeChart().TryGetDualEffectiveness(
-						EPokemonType::Rock,
-						Species->PrimaryType,
-						Species->SecondaryType,
-						RockEffectiveness);
-				if (!bTypeFound)
+				if (!Types.TryGetEffectiveness(
+						State.Catalog.GetTypeChart(), EPokemonType::Rock, RockEffectiveness))
 				{
 					return false;
 				}
@@ -864,8 +857,8 @@ namespace BattleEngineSwitchPipelinePrivate
 			FBattleMajorStatusApplicationFacts StatusFacts;
 			StatusFacts.RequestedStatusId = HazardStatusId;
 			StatusFacts.ExistingMajorStatusId = Incoming->MajorStatusId;
-			StatusFacts.PrimaryType = Species->PrimaryType;
-			StatusFacts.SecondaryType = Species->SecondaryType;
+			StatusFacts.PrimaryType = Types.PrimaryType;
+			StatusFacts.SecondaryType = Types.SecondaryType;
 			const FConditionId TerrainId = State.Field.Terrain.IsSet()
 				? State.Field.Terrain.GetValue().ConditionId
 				: FConditionId();
@@ -914,8 +907,8 @@ namespace BattleEngineSwitchPipelinePrivate
 			Facts.Layers = HazardRequest.Layers;
 			Facts.BaseMaximumHP = Incoming->PermanentStats.MaxHP;
 			Facts.CurrentHP = Incoming->CurrentHP;
-			Facts.PrimaryType = Species->PrimaryType;
-			Facts.SecondaryType = Species->SecondaryType;
+			Facts.PrimaryType = Types.PrimaryType;
+			Facts.SecondaryType = Types.SecondaryType;
 			Facts.bGrounded = bGrounded;
 			Facts.bMajorStatusPrevented = StatusApplication.Outcome
 				!= EBattleMajorStatusApplicationOutcome::CanApply;
@@ -1393,10 +1386,12 @@ namespace BattleEngineSwitchPipelinePrivate
 			{
 				return false;
 			}
+			const FBattleEffectiveTypes Types = FBattleEffectiveTypes::Resolve(*Species, *Battler);
 			for (const FBattleConditionState& Condition : Battler->Volatiles)
 			{
 				if (Condition.ConditionId != FBattleVolatileRules::GetPartialTrapId()
-					&& Condition.ConditionId != FBattleVolatileRules::GetTrapId())
+					&& Condition.ConditionId != FBattleVolatileRules::GetTrapId()
+					&& Condition.ConditionId != FBattleVolatileRules::GetIngrainId())
 				{
 					continue;
 				}
@@ -1417,8 +1412,8 @@ namespace BattleEngineSwitchPipelinePrivate
 					&& !Source->bRemoved;
 				if (FBattleVolatileRules::ShouldBlockVoluntarySwitch(
 						Condition.ConditionId,
-						Species->PrimaryType,
-						Species->SecondaryType,
+						Types.PrimaryType,
+						Types.SecondaryType,
 						bSourceActiveAndLiving,
 						true))
 				{

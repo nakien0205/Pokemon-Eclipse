@@ -36,6 +36,7 @@ Do not read all UI files for every Battle UI issue, and do not move Battle legal
 Start with:
 
 * `BattlePresentationAdapter.cpp`
+* `BattleDisplayTypeMapping.cpp` — maps a battle type to its display type and badge name
 
 Use it when converting observer-safe Battle facts into display-ready command or HUD state, including typed unavailable reasons and display validation.
 

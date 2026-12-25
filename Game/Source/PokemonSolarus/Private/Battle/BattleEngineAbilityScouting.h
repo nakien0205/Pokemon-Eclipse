@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Battle/BattleAbility.h"
+#include "BattleEffectiveTypes.h"
 #include "BattleEngineCheckpointState.h"
 #include "BattleEngineEvents.h"
 #include "BattleEngineTriggerRuntime.h"
@@ -148,6 +149,7 @@ namespace BattleEngineAbilityScouting
 		{
 			return false;
 		}
+		const FBattleEffectiveTypes Types = FBattleEffectiveTypes::Resolve(*Species, Owner);
 		for (const FBattleActivePositionState* Opponent : Opponents)
 		{
 			for (const FBattleMoveSlotState& Slot : State.FindBattler(Opponent->BattlerId)->Moves)
@@ -158,12 +160,8 @@ namespace BattleEngineAbilityScouting
 					continue;
 				}
 				FBattleTypeEffectiveness Effectiveness{1, 1};
-				const bool bFound = Species->SecondaryType == EPokemonType::Invalid
-					? State.Catalog.GetTypeChart().TryGetEffectiveness(
-						Move->Type, Species->PrimaryType, Effectiveness)
-					: State.Catalog.GetTypeChart().TryGetDualEffectiveness(
-						Move->Type, Species->PrimaryType, Species->SecondaryType, Effectiveness);
-				if (!bFound)
+				if (!Types.TryGetEffectiveness(
+						State.Catalog.GetTypeChart(), Move->Type, Effectiveness))
 				{
 					return false;
 				}

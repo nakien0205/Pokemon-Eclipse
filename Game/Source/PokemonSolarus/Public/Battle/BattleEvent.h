@@ -75,7 +75,9 @@ enum class EBattleEventType : uint8
 	/** An ability made the source battler's ability public without it acting (Trace). */
 	AbilityRevealed = 60,
 	/** The source battler took the target battler's form (Transform, Imposter). */
-	Transformed = 61
+	Transformed = 61,
+	/** Haze returned every active battler's stat stages to 0. */
+	StatStagesReset = 62
 };
 
 /** Typed source family for an event cause. */

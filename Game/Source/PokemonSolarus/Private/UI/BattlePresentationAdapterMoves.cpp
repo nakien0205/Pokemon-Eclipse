@@ -4,6 +4,7 @@
 #include "Battle/BattleMoveDisplayResolver.h"
 #include "Battle/BattleSnapshot.h"
 #include "UI/BattleMoveSelectorState.h"
+#include "BattleDisplayTypeMapping.h"
 
 #define LOCTEXT_NAMESPACE "BattlePresentationAdapterMoves"
 
@@ -33,34 +34,6 @@ namespace
 			&& Right.IsValid()
 			&& Left.SnapshotId == Right.SnapshotId
 			&& Left.SchemaVersion == Right.SchemaVersion;
-	}
-
-	bool TryMapType(
-		const EPokemonType Type,
-		EBattleMoveDisplayType& OutType)
-	{
-		switch (Type)
-		{
-		case EPokemonType::Normal: OutType = EBattleMoveDisplayType::Normal; return true;
-		case EPokemonType::Fire: OutType = EBattleMoveDisplayType::Fire; return true;
-		case EPokemonType::Water: OutType = EBattleMoveDisplayType::Water; return true;
-		case EPokemonType::Electric: OutType = EBattleMoveDisplayType::Electric; return true;
-		case EPokemonType::Grass: OutType = EBattleMoveDisplayType::Grass; return true;
-		case EPokemonType::Ice: OutType = EBattleMoveDisplayType::Ice; return true;
-		case EPokemonType::Fighting: OutType = EBattleMoveDisplayType::Fighting; return true;
-		case EPokemonType::Poison: OutType = EBattleMoveDisplayType::Poison; return true;
-		case EPokemonType::Ground: OutType = EBattleMoveDisplayType::Ground; return true;
-		case EPokemonType::Flying: OutType = EBattleMoveDisplayType::Flying; return true;
-		case EPokemonType::Psychic: OutType = EBattleMoveDisplayType::Psychic; return true;
-		case EPokemonType::Bug: OutType = EBattleMoveDisplayType::Bug; return true;
-		case EPokemonType::Rock: OutType = EBattleMoveDisplayType::Rock; return true;
-		case EPokemonType::Ghost: OutType = EBattleMoveDisplayType::Ghost; return true;
-		case EPokemonType::Dragon: OutType = EBattleMoveDisplayType::Dragon; return true;
-		case EPokemonType::Dark: OutType = EBattleMoveDisplayType::Dark; return true;
-		case EPokemonType::Steel: OutType = EBattleMoveDisplayType::Steel; return true;
-		case EPokemonType::Fairy: OutType = EBattleMoveDisplayType::Fairy; return true;
-		default: OutType = EBattleMoveDisplayType::None; return false;
-		}
 	}
 
 	bool TryMapCategory(
@@ -385,7 +358,7 @@ namespace
 		Candidate.PP.Kind = EBattleMoveDisplayPPKind::Numeric;
 		Candidate.PP.CurrentPP = Move.CurrentPP;
 		Candidate.PP.MaxPP = Move.MaxPP;
-		if (!TryMapType(Facts.Type, Candidate.Type)
+		if (!BattleDisplayTypeMapping::TryMapType(Facts.Type, Candidate.Type)
 			|| !TryMapCategory(Facts.Category, Candidate.Category))
 		{
 			SetError(OutError, EBattleSelectionErrorCode::ContradictoryMoveData,

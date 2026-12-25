@@ -1,5 +1,6 @@
 #pragma once
 
+#include "BattleEffectiveTypes.h"
 #include "BattleEngineCommon.h"
 
 namespace BattleEngineAbilityTrapping
@@ -30,10 +31,9 @@ namespace BattleEngineAbilityTrapping
 		{
 			return false;
 		}
-		const bool bGhost = Species->PrimaryType == EPokemonType::Ghost
-			|| Species->SecondaryType == EPokemonType::Ghost;
-		const bool bSteel = Species->PrimaryType == EPokemonType::Steel
-			|| Species->SecondaryType == EPokemonType::Steel;
+		const FBattleEffectiveTypes Types = FBattleEffectiveTypes::Resolve(*Species, Target);
+		const bool bGhost = Types.Has(EPokemonType::Ghost);
+		const bool bSteel = Types.Has(EPokemonType::Steel);
 		for (const FBattleActivePositionState& Active : State.ActivePositions)
 		{
 			if (!Active.bAvailable || !Active.BattlerId.IsValid()

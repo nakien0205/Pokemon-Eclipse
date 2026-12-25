@@ -25,7 +25,7 @@ from move_sweep_item_plan import plan_item
 from move_sweep_move_facts import MoveFacts, move_facts
 from move_sweep_representatives import ADDED_EFFECT_IMMUNITY, TYPE_STATUS_IMMUNITY, Representatives
 from move_sweep_rules import (ALL_RULES, BLIND_SPOTS, CURE_ABILITIES, MOLD_BREAKER, NEUTRAL_ABILITIES,
-                              NEUTRAL_ITEMS, Rule)
+                              NEUTRAL_ITEMS, SLEEPLESS_ABILITIES, Rule)
 
 DEFAULT_OUT = Path(__file__).resolve().parent / "out"
 # Exit code when --changed finds no difference, so the caller does not replay an old plan.
@@ -37,6 +37,8 @@ INVARIANTS = (
     "stat stages stay within -6..+6",
     "running the same case twice gives an identical event log",
 )
+# Setup states the target creates with its own faster move.
+_TARGET_ACTS_FIRST = {"opponent_move", "defender_condition", "defender_side", "weather", "terrain", "field_effect"}
 # Checks whose expected result is something happening to the attacker.
 _ATTACKER_CHECKS = {"attacker_affected", "attacker_loses_hp", "attacker_hurt_by_knockout", "status_passed_back"}
 
@@ -53,6 +55,11 @@ class _Planner:
     # -- cases -------------------------------------------------------------------------------
     def _add(self, class_id: str, check: str, note: str, attacker: dict, defender: dict,
              setup: dict | None = None, subject: str = "", rolls: tuple[str, ...] | None = None):
+        setup = dict(setup or {})
+        if self.move.needs_sleeping_target:
+            if reason := self._why_target_cannot_sleep(setup, defender):
+                return self._skip(class_id, reason)
+            setup.setdefault("defender_status", "Condition.Sleep")
         engine_rule = True
         if subject.startswith(("Ability.", "Item.")):
             engine_rule = self.catalog.has_engine_rule(subject)
@@ -62,7 +69,18 @@ class _Planner:
             rolls = ("min", "max") if check == "damage" and self.move.formula_damage else ("max",)
         for roll in rolls:
             self.cases.append(make_case(self.move, class_id, check, note, attacker, defender,
-                                        setup or {}, roll, engine_rule, subject))
+                                        setup, roll, engine_rule, subject))
+
+    @staticmethod
+    def _why_target_cannot_sleep(setup: dict, defender: dict) -> str | None:
+        """Why a move that needs a sleeping target cannot be judged in this case, or None."""
+        if _TARGET_ACTS_FIRST & setup.keys():
+            return "a sleeping target cannot act first"
+        if setup.get("defender_status"):
+            return "the target already has another status"
+        if defender["ability"] in SLEEPLESS_ABILITIES:
+            return "the target cannot sleep"
+        return None
 
     def _skip(self, class_id: str, reason: str):
         self.skipped.append({"class": class_id, "reason": reason})
@@ -84,8 +102,11 @@ class _Planner:
             if other:
                 self._add("attacker.no_stab", "damage", "A non-STAB user of the move.", other, defender)
         else:
+            setup = {"secondary": "hit"}
+            if move.has_effect("CureMajorStatus"):  # the move fails when there is nothing to cure
+                setup["attacker_status"] = "Condition.Burn"
             self._add("baseline", "effect_applied", "The move's effect lands on an ordinary target.",
-                      attacker, defender, {"secondary": "hit"})
+                      attacker, defender, setup)
             if "RespectsTypeImmunity" in move.flags and Fraction(0) in buckets:
                 self._add("type.x0", "immune", "The move respects type immunity.", attacker, buckets[Fraction(0)])
             for condition, immune_types in TYPE_STATUS_IMMUNITY.items():
@@ -137,7 +158,7 @@ class _Planner:
                 attacker = self.pick.susceptible_attacker(rule.subject) or attacker
             self._add(rule.id, rule.check, rule.note, attacker, holder, setup, rule.subject)
             if rule.breakable:
-                breaker = self.pick.holder(MOLD_BREAKER, lambda s: True)
+                breaker = self.pick.holder(MOLD_BREAKER, self.pick.can_use)
                 needs_effect = move.target_effects and (not move.formula_damage or setup.get("secondary") == "hit")
                 if breaker and needs_effect and not self.pick.effect_can_land(holder["species"]):
                     self._skip(f"{rule.id}+MoldBreaker", "every holder's type blocks the effect")
@@ -146,15 +167,21 @@ class _Planner:
                               f"Mold Breaker lets the effect land; {rule.subject} then cures it.",
                               breaker, holder, setup, MOLD_BREAKER)
                 elif breaker:
-                    self._add(f"{rule.id}+MoldBreaker", "damage" if move.formula_damage else "effect_applied",
+                    # An added effect lands only when its roll is forced, so such a move is judged by its hit.
+                    judged_by_hit = move.formula_damage or (move.damaging and move.secondary)
+                    self._add(f"{rule.id}+MoldBreaker", "damage" if judged_by_hit else "effect_applied",
                               f"Mold Breaker ignores {rule.subject}.", breaker, holder,
                               setup, MOLD_BREAKER)
+                else:
+                    self._skip(f"{rule.id}+MoldBreaker", "no Mold Breaker holder can use the move")
             return None
 
         if rule.role == "attacker" and rule.subject.startswith("Ability."):
             target = defender
             if rule.check in ADDED_EFFECT_IMMUNITY:
                 target = self.pick.receptive_target(rule.check)
+            if rule.subject == "Ability.Moxie" and move.boosts_on_knockout:
+                setup["attacker_stages"] = {"Attack": 2}  # leaves room for the move's own boost before Moxie's
             if setup.get("opponent_reserve"):  # the ability needs a knockout that does not end the battle
                 target = self.pick.frail_defender() or defender
             if rule.observable_if == "not_very_effective":
@@ -165,7 +192,7 @@ class _Planner:
             if setup.pop("stab", False):
                 holder = self.pick.holder(rule.subject, lambda s: move.type in catalog.types(s))
             else:
-                holder = self.pick.holder(rule.subject, lambda s: True)
+                holder = self.pick.holder(rule.subject, self.pick.can_use)
             if holder is None or target is None:
                 return self._skip(rule.id, "no catalog species makes it observable")
             return self._add(rule.id, rule.check, rule.note, holder, target, setup, rule.subject)

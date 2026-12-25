@@ -1,5 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "../Battle/BattleMoveEffectiveness.h"
 #include "../Battle/BattleOpponentStrategicSelector.h"
 #include "Battle/BattleFieldSideConditions.h"
 #include "Battle/BattleMajorStatus.h"
@@ -31,6 +32,10 @@ namespace BattleOpponentStrategicPolicyTestSupport
 		TArray<FConditionId> TargetSideConditions;
 		bool bAddVisiblePlayerSelection = false;
 		bool bHideTargetSpecies = false;
+		/** Current types the snapshot reports, when they differ from the species types. */
+		TOptional<FBattleObservedTypes> ActorTypes;
+		TOptional<FBattleObservedTypes> TargetTypes;
+		bool bTargetForcedToGround = false;
 		int32 TargetLevel = 50;
 		int32 TargetCurrentHP = 200;
 	};
@@ -250,6 +255,8 @@ namespace BattleOpponentStrategicPolicyTestSupport
 		SetTypeEffectiveness(Input.TypeChartEntries, EPokemonType::Grass, EPokemonType::Fire, 1, 2);
 		SetTypeEffectiveness(Input.TypeChartEntries, EPokemonType::Electric, EPokemonType::Ground, 0, 1);
 		SetTypeEffectiveness(Input.TypeChartEntries, EPokemonType::Fire, EPokemonType::Fire, 1, 2);
+		SetTypeEffectiveness(Input.TypeChartEntries, EPokemonType::Poison, EPokemonType::Steel, 0, 1);
+		SetTypeEffectiveness(Input.TypeChartEntries, EPokemonType::Ground, EPokemonType::Flying, 0, 1);
 		Input.Moves.Append(Moves);
 		Input.Abilities.Add({MakeDefinitionId<FAbilityId>(TEXT("Ability.Step7.Generic"))});
 		Input.SpeciesForms.Add(MakeSpecies(TEXT("Species.Step7.Actor"), ActorType));
@@ -339,6 +346,9 @@ public:
 		Target.MaxHP = 200;
 		Target.MajorStatusId = Options.TargetMajorStatusId;
 		Target.StatStages = Options.TargetStages;
+		Actor.CurrentTypes = Options.ActorTypes;
+		Target.CurrentTypes = Options.TargetTypes;
+		Target.bForcedToGround = Options.bTargetForcedToGround;
 		Snapshot.ObservedBattlers = {Actor, Target};
 
 		const FActiveSlotId ActorSlot = MakeActiveSlotId(
@@ -379,17 +389,18 @@ public:
 					EBattleEffectivenessKnowledge::Unknown});
 				continue;
 			}
+			const FBattleObservedTypes Types = ScoringBattler.CurrentTypes.Get(
+				FBattleObservedTypes{Species->PrimaryType, Species->SecondaryType});
+			BattleMoveEffectiveness::FFacts Facts;
+			Facts.PrimaryType = Types.PrimaryType;
+			Facts.SecondaryType = Types.SecondaryType;
+			Facts.bForcedToGround = ScoringBattler.bForcedToGround;
 			FBattleTypeEffectiveness Effectiveness;
-			const bool bResolved = Species->SecondaryType == EPokemonType::Invalid
-				? Catalog.GetTypeChart().TryGetEffectiveness(
-					Move.Type,
-					Species->PrimaryType,
-					Effectiveness)
-				: Catalog.GetTypeChart().TryGetDualEffectiveness(
-					Move.Type,
-					Species->PrimaryType,
-					Species->SecondaryType,
-					Effectiveness);
+			const bool bResolved = BattleMoveEffectiveness::TryResolve(
+				Catalog.GetTypeChart(),
+				Move,
+				Facts,
+				Effectiveness);
 			check(bResolved);
 			Snapshot.TargetEffectivenessKnowledge.Add({
 				Move.Id,
@@ -571,6 +582,119 @@ bool FBattleStrategicPolicyTierOrderingTest::RunTest(const FString& Parameters)
 			EPokemonType::Fire);
 		SelectUnique(*this, Case, 1);
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleStrategicPolicyDamageRuleTest,
+	"PokemonSolarus.Battle.Step7.OpponentPolicy.DamageRuleMoves",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleStrategicPolicyDamageRuleTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	const FBattleMoveDefinition Weak = MakeDamageMove(TEXT("Move.Step7.Weak"), EPokemonType::Normal, 40);
+	const auto WithFlags = [](FBattleMoveDefinition Move, const EBattleMoveEffectFlags Flags)
+	{
+		Move.Effects[0].Flags = Flags;
+		return Move;
+	};
+	const auto Expect = [&](const FBattleMoveDefinition& Special, const EPokemonType TargetType,
+		const FConditionId TargetStatus, const int32 ExpectedIndex)
+	{
+		FObservationOptions Options;
+		Options.TargetMajorStatusId = TargetStatus;
+		const TArray<FBattleMoveDefinition> Moves{Weak, Special};
+		FPolicyCase Case = MakePolicyCase(Moves, EPokemonType::Dragon, TargetType, Options);
+		SelectUnique(*this, Case, ExpectedIndex);
+	};
+
+	// The Damage effect of a two-hit move comes second.
+	FBattleMoveDefinition TwoHits = MakeDamageMove(TEXT("Move.Step7.TwoHits"), EPokemonType::Normal, 60);
+	FBattleMoveEffectDescriptor Hits;
+	Hits.Kind = EBattleMoveEffectKind::MultiHit;
+	Hits.Target = EBattleEffectTarget::ResolvedTarget;
+	Hits.MinimumCount = 2;
+	Hits.MaximumCount = 2;
+	TwoHits.Effects[0].Order = 1;
+	TwoHits.Effects.Insert(Hits, 0);
+	Expect(TwoHits, EPokemonType::Normal, FConditionId(), 1);
+
+	const FBattleMoveDefinition DreamEater = WithFlags(
+		MakeSpecialDamageMove(TEXT("Move.Step7.DreamEater"), EPokemonType::Psychic, 100),
+		EBattleMoveEffectFlags::RequiresSleepingTarget);
+	Expect(DreamEater, EPokemonType::Normal, FConditionId(), 0);
+	Expect(DreamEater, EPokemonType::Normal, FBattleMajorStatusRules::GetParalysisId(), 0);
+	Expect(DreamEater, EPokemonType::Normal, FBattleMajorStatusRules::GetSleepId(), 1);
+
+	FBattleMoveDefinition SheerCold = WithFlags(
+		MakeSpecialDamageMove(TEXT("Move.Step7.SheerCold"), EPokemonType::Ice, 0, 30),
+		EBattleMoveEffectFlags::OneHitKnockOut | EBattleMoveEffectFlags::OneHitKnockOutFavorsOwnType);
+	Expect(SheerCold, EPokemonType::Ice, FConditionId(), 0);
+
+	// Ice is neutral to Water without the rule.
+	const FBattleMoveDefinition FreezeDry = WithFlags(
+		MakeSpecialDamageMove(TEXT("Move.Step7.FreezeDry"), EPokemonType::Ice, 30),
+		EBattleMoveEffectFlags::SuperEffectiveAgainstWater);
+	Expect(FreezeDry, EPokemonType::Water, FConditionId(), 1);
+	Expect(FreezeDry, EPokemonType::Grass, FConditionId(), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleStrategicPolicyChangedTypesTest,
+	"PokemonSolarus.Battle.Step7.OpponentPolicy.ChangedTypes",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleStrategicPolicyChangedTypesTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	const FBattleMoveDefinition Weak = MakeDamageMove(TEXT("Move.Step7.Weak"), EPokemonType::Normal, 40);
+	FBattleMoveDefinition BurnUp =
+		MakeSpecialDamageMove(TEXT("Move.Step7.BurnUp"), EPokemonType::Fire, 130);
+	FBattleMoveEffectDescriptor TypeLoss;
+	TypeLoss.Order = 1;
+	TypeLoss.Kind = EBattleMoveEffectKind::UserLosesMoveType;
+	TypeLoss.Target = EBattleEffectTarget::User;
+	BurnUp.Effects.Add(TypeLoss);
+	const FBattleObservedTypes NoType;
+
+	FObservationOptions Options;
+	FPolicyCase CanUse = MakePolicyCase(
+		TArray<FBattleMoveDefinition>{Weak, BurnUp}, EPokemonType::Fire, EPokemonType::Normal, Options);
+	SelectUnique(*this, CanUse, 1);
+	Options.ActorTypes = NoType;
+	FPolicyCase Burned = MakePolicyCase(
+		TArray<FBattleMoveDefinition>{Weak, BurnUp}, EPokemonType::Fire, EPokemonType::Normal, Options);
+	SelectUnique(*this, Burned, 0);
+
+	// A lost type gives no same-type bonus: 50 with the bonus would beat 60.
+	const TArray<FBattleMoveDefinition> Bonus{
+		MakeSpecialDamageMove(TEXT("Move.Step7.Ember"), EPokemonType::Fire, 50),
+		MakeSpecialDamageMove(TEXT("Move.Step7.Plain"), EPokemonType::Psychic, 60)};
+	FPolicyCase NoBonus = MakePolicyCase(Bonus, EPokemonType::Fire, EPokemonType::Normal, Options);
+	SelectUnique(*this, NoBonus, 1);
+	Options.ActorTypes.Reset();
+	FPolicyCase WithBonus = MakePolicyCase(Bonus, EPokemonType::Fire, EPokemonType::Normal, Options);
+	SelectUnique(*this, WithBonus, 0);
+
+	// Poison does not touch Steel until the target loses that type.
+	const TArray<FBattleMoveDefinition> Poison{
+		Weak, MakeDamageMove(TEXT("Move.Step7.Sludge"), EPokemonType::Poison, 90)};
+	FPolicyCase Steel = MakePolicyCase(Poison, EPokemonType::Dragon, EPokemonType::Steel, Options);
+	SelectUnique(*this, Steel, 0);
+	Options.TargetTypes = NoType;
+	FPolicyCase Typeless = MakePolicyCase(Poison, EPokemonType::Dragon, EPokemonType::Steel, Options);
+	SelectUnique(*this, Typeless, 1);
+	Options.TargetTypes.Reset();
+
+	const TArray<FBattleMoveDefinition> Ground{
+		Weak, MakeDamageMove(TEXT("Move.Step7.Earthquake"), EPokemonType::Ground, 100)};
+	FPolicyCase Airborne = MakePolicyCase(Ground, EPokemonType::Dragon, EPokemonType::Flying, Options);
+	SelectUnique(*this, Airborne, 0);
+	Options.bTargetForcedToGround = true;
+	FPolicyCase Grounded = MakePolicyCase(Ground, EPokemonType::Dragon, EPokemonType::Flying, Options);
+	SelectUnique(*this, Grounded, 1);
 	return true;
 }
 

@@ -42,6 +42,51 @@ class MoveSweepPlanTests(unittest.TestCase):
         belt_target = cases["attacker.item.ExpertBelt"]["defender"]["species"]
         self.assertGreater(self.catalog.effectiveness("Ground", belt_target), 1)
 
+    def test_a_status_cure_has_a_status_to_cure(self):
+        for move, status in (("Move.Refresh", "Condition.Burn"), ("Move.Haze", "")):
+            self.assertEqual(status, self.classes(move)["baseline"]["engine"]["attacker_status"], move)
+
+    def test_tri_attack_is_judged_by_its_forced_pick(self):
+        cases = self.classes("Move.TriAttack")
+        self.assertEqual("secondary_blocked", cases["defender.ShieldDust"]["check"])
+        self.assertEqual("status_blocked", cases["defender.WaterVeil"]["check"])
+        self.assertNotIn("defender.Limber", cases)
+
+    def test_magnitude_uses_the_forced_roll(self):
+        self.assertEqual(70, plan_move(self.catalog, "Move.Magnitude")["facts"]["power"])
+
+    def test_freeze_dry_groups_water_types_as_weak(self):
+        cases = self.classes("Move.FreezeDry")
+        self.assertIn("type.x4", cases)
+        for name, case in cases.items():
+            if name in {"type.x0.5", "type.x0.25"}:
+                self.assertNotIn("Water", self.catalog.types(case["defender"]["species"]))
+
+    def test_psyshock_meets_a_target_with_only_special_defense_raised(self):
+        case = self.classes("Move.Psyshock")["state.raised_special_defense"]
+        self.assertEqual({"SpecialDefense": 2}, case["engine"]["defender_stages"])
+        self.assertNotIn("state.raised_special_defense", self.classes("Move.Psychic"))
+
+    def test_false_swipe_has_no_knockout_cases(self):
+        cases = self.classes("Move.FalseSwipe")
+        for name in ("defender.Sturdy", "defender.Aftermath", "attacker.Moxie", "defender.item.FocusSash"):
+            self.assertNotIn(name, cases)
+
+    def test_dream_eater_targets_sleep_and_never_act_first(self):
+        cases = self.classes("Move.DreamEater")
+        for name, case in cases.items():
+            asleep = "" if name == "state.awake_target" else "Condition.Sleep"
+            self.assertEqual(asleep, case["engine"]["defender_status"], name)
+            self.assertFalse(case["engine"]["opponent_first"], name)
+            self.assertNotIn(case["defender"]["ability"], {"Ability.Insomnia", "Ability.VitalSpirit"})
+        self.assertEqual("immune", cases["state.awake_target"]["check"])
+        self.assertNotIn("state.protect", cases)
+
+    def test_sheer_cold_does_not_affect_ice_types(self):
+        case = self.classes("Move.SheerCold")["type.x0"]
+        self.assertEqual("immune", case["check"])
+        self.assertIn("Ice", self.catalog.types(case["defender"]["species"]))
+
     def test_case_count_does_not_scale_with_species(self):
         plan = plan_move(self.catalog, "Move.Earthquake")
         self.assertLess(plan["case_count"], 100)
@@ -141,6 +186,26 @@ class MoveSweepCompareTests(unittest.TestCase):
         capped = {"x": {"min": 220, "max": 264, "defender_max_hp": 125}}
         self.assertEqual("PASS", compare.verdict(self.case("damage"), {"damage_dealt": 125, "problems": []},
                                                  self.earthquake, capped)[0])
+
+    def test_added_effects_that_cannot_show_are_not_expected(self):
+        classes = lambda move: {c["class"]: c for c in plan_move(catalog, move)["cases"]}
+        catalog = load_catalog()
+        self.assertNotIn("defender.LeafGuard", classes("Move.FreezeDry"))
+        twineedle = classes("Move.Twineedle")
+        self.assertNotIn("defender.item.LumBerry", twineedle)
+        self.assertEqual("damage", twineedle["defender.ShellArmor+MoldBreaker"]["check"])
+        self.assertEqual({"Attack": 2}, classes("Move.FellStinger")["attacker.Moxie"]["engine"]["attacker_stages"])
+
+    def test_burn_up_is_only_given_to_fire_types(self):
+        catalog = load_catalog()
+        cases = plan_move(catalog, "Move.BurnUp")["cases"]
+        self.assertTrue(cases)
+        self.assertEqual([], [c["class"] for c in cases if "Fire" not in catalog.types(c["attacker"]["species"])])
+
+    def test_moves_that_reach_a_flying_target_have_no_fly_miss_case(self):
+        classes = {c["class"] for c in plan_move(load_catalog(), "Move.SmackDown")["cases"]}
+        self.assertNotIn("state.semi_invulnerable_fly", classes)
+        self.assertIn("state.semi_invulnerable_dig", classes)
 
     def test_missing_engine_rule_is_a_gap_not_a_failure(self):
         result = {"critical": True, "problems": []}

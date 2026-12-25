@@ -11,7 +11,9 @@
 #include "Battle/BattleMoveWeatherRules.h"
 #include "Battle/BattleState.h"
 #include "Battle/BattleVolatile.h"
+#include "BattleAddedEffectValidation.h"
 #include "BattleAllyActionPowerModifier.h"
+#include "BattleDamageRuleFlags.h"
 #include "BattleHeldItemMoveEffects.h"
 #include "BattleMoveRedirection.h"
 #include "BattleMoveSharedChance.h"
@@ -64,7 +66,11 @@ namespace BattleEffectExecutorPrivate
 		| static_cast<uint32>(EBattleMoveEffectFlags::UserLevelDamage)
 		| static_cast<uint32>(EBattleMoveEffectFlags::TargetCurrentHPFractionDamage)
 		| static_cast<uint32>(EBattleMoveEffectFlags::OneHitKnockOut)
-		| static_cast<uint32>(EBattleMoveEffectFlags::SharesPreviousChance);
+		| static_cast<uint32>(EBattleMoveEffectFlags::SharesPreviousChance)
+		| static_cast<uint32>(EBattleMoveEffectFlags::RequiresPreviousEffect)
+		| static_cast<uint32>(EBattleMoveEffectFlags::ScalesWithWeather)
+		| static_cast<uint32>(EBattleMoveEffectFlags::DoubledInSun)
+		| BattleDamageRuleFlags::KnownFlags;
 
 	FDefinitionId MakeRuleId(const TCHAR* Name)
 	{
@@ -162,7 +168,7 @@ namespace BattleEffectExecutorPrivate
 	bool IsKnownEffectKind(const EBattleMoveEffectKind Kind)
 	{
 		return static_cast<uint8>(Kind)
-			<= static_cast<uint8>(EBattleMoveEffectKind::Transform);
+			<= static_cast<uint8>(EBattleMoveEffectKind::GroundTarget);
 	}
 
 	bool IsKnownEffectTarget(const EBattleEffectTarget Target)
@@ -231,6 +237,7 @@ namespace BattleEffectExecutorPrivate
 		case EBattleConditionKind::Weather:
 		case EBattleConditionKind::Terrain:
 		case EBattleConditionKind::Room:
+		case EBattleConditionKind::FieldEffect:
 			return Target == EBattleEffectTarget::Field;
 		case EBattleConditionKind::Hazard:
 		case EBattleConditionKind::Screen:
@@ -286,11 +293,23 @@ namespace BattleEffectExecutorPrivate
 		case EBattleMoveEffectKind::Protect:
 		case EBattleMoveEffectKind::SemiInvulnerability:
 		case EBattleMoveEffectKind::RegisterTargetRedirection:
+		case EBattleMoveEffectKind::RestSleep:
+		case EBattleMoveEffectKind::UserLosesMoveType:
 			return EffectTarget == EBattleEffectTarget::User;
+		case EBattleMoveEffectKind::CureMajorStatus:
+			return EffectTarget == EBattleEffectTarget::User
+				|| EffectTarget == EBattleEffectTarget::UserSide;
+		case EBattleMoveEffectKind::ResetStatStages:
+			return EffectTarget == EBattleEffectTarget::Field
+				|| (IsBattlerTargetClass(MoveTargetClass)
+					&& EffectTarget == EBattleEffectTarget::ResolvedTarget);
 		case EBattleMoveEffectKind::RegisterAllyActionPowerModifier:
 			return MoveTargetClass == EBattleTargetClass::SelectedAlly
 				&& EffectTarget == EBattleEffectTarget::ResolvedTarget;
 		case EBattleMoveEffectKind::Transform:
+		case EBattleMoveEffectKind::RandomMajorStatus:
+		case EBattleMoveEffectKind::SplashTargetAllies:
+		case EBattleMoveEffectKind::GroundTarget:
 			return IsBattlerTargetClass(MoveTargetClass)
 				&& EffectTarget == EBattleEffectTarget::ResolvedTarget;
 		case EBattleMoveEffectKind::SetFieldCondition:
@@ -596,6 +615,8 @@ namespace BattleEffectExecutorPrivate
 			|| !FBattleMovePowerRules::IsAuthoredPowerValid(Move)
 			|| !FBattleMovePowerRules::IsRuleShapeValid(Move)
 			|| !BattleMoveSharedChance::IsMoveDefinitionValid(Move)
+			|| !BattleDamageRuleFlags::IsMoveDefinitionValid(Move)
+			|| !BattleAddedEffectValidation::IsMoveDefinitionValid(Move)
 			|| (Move.bAlwaysHits ? Move.Accuracy != 0 : Move.Accuracy < 1 || Move.Accuracy > 100)
 			|| (Move.bUsesPP && (Move.BasePP < 1 || Move.BasePP > 64))
 			|| (!Move.bUsesPP && (Move.BasePP != 0 || Move.bAllowsPPBoosts))
@@ -967,6 +988,8 @@ namespace BattleEffectExecutorPrivate
 			return EBattleEventType::ActionPowerModifierRegistered;
 		case EBattleMoveEffectKind::Transform:
 			return EBattleEventType::Transformed;
+		case EBattleMoveEffectKind::ResetStatStages:
+			return EBattleEventType::StatStagesReset;
 		default:
 			return EBattleEventType::EffectFailed;
 		}
@@ -1169,6 +1192,28 @@ namespace BattleEffectExecutorPrivate
 				continue;
 			}
 
+			if (Effect.Kind == EBattleMoveEffectKind::RandomMajorStatus)
+			{
+				// The pick is a certain ApplyCondition, so its own pass never rolls again.
+				TOptional<FBattleMoveEffectDescriptor> PickedStatus;
+				if (!Context.TryPickRandomMajorStatus(Effect, Target, PickedStatus))
+				{
+					OutError = Context.IsRuntimeValid()
+						? EBattleEffectExecutorError::InvalidHookResult
+						: Context.GetRuntimeError();
+					return false;
+				}
+				TOptional<bool> PickedSharedChance;
+				if (PickedStatus.IsSet()
+					&& !TryApplyOrdinaryDescriptor(
+						Request, PickedStatus.GetValue(), Target, HitIndex, Context, Random,
+						Result, OutError, nullptr, PickedSharedChance))
+				{
+					return false;
+				}
+				continue;
+			}
+
 			if (Effect.Kind == EBattleMoveEffectKind::Heal)
 			{
 				int32 CurrentHP = 0;
@@ -1189,6 +1234,11 @@ namespace BattleEffectExecutorPrivate
 						RequestedHeal))
 				{
 					OutError = EBattleEffectExecutorError::ArithmeticOverflow;
+					return false;
+				}
+				if (!Context.TryAdjustHealAmount(Effect, MaximumHP, RequestedHeal))
+				{
+					OutError = EBattleEffectExecutorError::InvalidHookResult;
 					return false;
 				}
 				const FBattleEffectHookResult Applied = Context.ApplyHpDelta(Target, RequestedHeal);
@@ -1329,7 +1379,7 @@ namespace BattleEffectExecutorPrivate
 				Result.bMoveDeferred = true;
 			}
 			const EBattleEventType EventType = MutationEventType(Effect, Target);
-			if (!TryAddTargetedEvent(
+			if (!Applied.bPublishedOwnEvents && !TryAddTargetedEvent(
 				Context,
 				Result,
 				EventType,
@@ -1759,6 +1809,13 @@ bool FBattleEffectExecutor::TryExecute(
 				: nullptr;
 		};
 
+	if (!Context.TryPrepareMovePower(*Request.Move))
+	{
+		OutError = Context.IsRuntimeValid()
+			? EBattleEffectExecutorError::InvalidHookResult
+			: Context.GetRuntimeError();
+		return false;
+	}
 	for (const FBattleResolvedTarget& Target : Request.Targets)
 	{
 		bool bContinue = false;

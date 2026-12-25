@@ -5,6 +5,7 @@
 #include "Battle/BattleDisplayNameResolver.h"
 #include "Battle/BattleEngine.h"
 #include "Battle/BattleRuntimeSource.h"
+#include "BattleProductionPlaySessionTestSupport.h"
 #include "BattleTestFactories.h"
 #include "Components/HorizontalBox.h"
 #include "Components/Image.h"
@@ -481,7 +482,6 @@ namespace BattleRuntimePresentationTests
 	};
 
 	constexpr double ProductionRefreshTimeoutSeconds = 15.0;
-	const TCHAR* FoundationMapPath = TEXT("/Game/Maps/FoundationMap");
 	const TCHAR* RuntimeScenarioPath =
 		TEXT("/Game/Data/Battle/Initial/DT_BattleRuntimeScenario.DT_BattleRuntimeScenario");
 
@@ -678,6 +678,11 @@ namespace BattleRuntimePresentationTests
 		mutable bool bFaultInjected = false;
 	};
 
+	/**
+	 * Installs the deterministic runtime in the production map, then runs the
+	 * scenario after that runtime's initial deployment has finished. GameMode
+	 * remembers a presented request only when the deployment is complete.
+	 */
 	class FProductionRefreshCommandBase : public IAutomationLatentCommand
 	{
 	public:
@@ -711,7 +716,22 @@ namespace BattleRuntimePresentationTests
 				|| !HUD->IsPresentationVisible()
 				|| !FBattleRuntimePresentationTestFixture::HasPresentedRequest(*GameMode))
 			{
-				return WaitOrFail(TEXT("the complete production Battle HUD presentation"));
+				return WaitOrFail(bRuntimeInstalled
+					? TEXT("the injected runtime's complete Battle HUD presentation")
+					: TEXT("the complete production Battle HUD presentation"));
+			}
+
+			if (!bRuntimeInstalled)
+			{
+				if (!Test.TestTrue(
+					TEXT("The injected data-driven runtime initializes"),
+					TryInstallDeterministicRuntime(*GameMode)))
+				{
+					return true;
+				}
+				bRuntimeInstalled = true;
+				FirstUpdateTimeSeconds = FPlatformTime::Seconds();
+				return false;
 			}
 
 			RunScenario(*GameMode, *PlayerController, *HUD);
@@ -741,6 +761,7 @@ namespace BattleRuntimePresentationTests
 		}
 
 		double FirstUpdateTimeSeconds = 0.0;
+		bool bRuntimeInstalled = false;
 	};
 
 	class FChangedRequestRefreshCommand final : public FProductionRefreshCommandBase
@@ -754,12 +775,6 @@ namespace BattleRuntimePresentationTests
 			ABattlePlayerController& PlayerController,
 			UBattleHUDWidget& HUD) override
 		{
-			if (!Test.TestTrue(
-				TEXT("The injected data-driven runtime initializes"),
-				TryInstallDeterministicRuntime(GameMode)))
-			{
-				return;
-			}
 			UBattleCommandWidget* CommandUI = Cast<UBattleCommandWidget>(
 				HUD.GetWidgetFromName(TEXT("CommandUI")));
 			if (!Test.TestNotNull(TEXT("The real HUD exposes CommandUI"), CommandUI))
@@ -867,12 +882,6 @@ namespace BattleRuntimePresentationTests
 			ABattlePlayerController& PlayerController,
 			UBattleHUDWidget& HUD) override
 		{
-			if (!Test.TestTrue(
-				TEXT("The injected data-driven runtime initializes"),
-				TryInstallDeterministicRuntime(GameMode)))
-			{
-				return;
-			}
 			FBattleEngine* Engine =
 				FBattleRuntimePresentationTestFixture::GetEngine(GameMode);
 			FString AdvanceError;
@@ -902,11 +911,7 @@ namespace BattleRuntimePresentationTests
 				GameMode,
 				FaultResolver);
 			Test.AddExpectedError(
-				TEXT("Cannot apply a Battle HUD display state because the HUD is structurally unavailable."),
-				EAutomationExpectedErrorFlags::Contains,
-				1);
-			Test.AddExpectedError(
-				TEXT("The Battle HUD update was rejected: The Battle controller rejected a complete HUD display state."),
+				TEXT("The Battle selector update was rejected: The HUD is structurally unavailable for the Step 1 projection."),
 				EAutomationExpectedErrorFlags::Contains,
 				1);
 			Test.TestFalse(
@@ -1281,12 +1286,12 @@ namespace BattleRuntimePresentationTests
 
 	bool FBattleRuntimeFailedApplyCacheTest::RunTest(const FString& Parameters)
 	{
-		if (!AutomationOpenMap(FoundationMapPath))
+		if (!BattleProductionPlaySessionTestSupport::OpenFoundationMap(*this))
 		{
-			AddError(TEXT("AutomationOpenMap could not open FoundationMap."));
 			return false;
 		}
 		ADD_LATENT_AUTOMATION_COMMAND(FFailedApplyRefreshCommand(*this));
+		BattleProductionPlaySessionTestSupport::EnqueueEndPlaySession(*this);
 		return true;
 	}
 
@@ -1340,12 +1345,12 @@ namespace BattleRuntimePresentationTests
 
 	bool FBattleRuntimeChangedRequestCacheTest::RunTest(const FString& Parameters)
 	{
-		if (!AutomationOpenMap(FoundationMapPath))
+		if (!BattleProductionPlaySessionTestSupport::OpenFoundationMap(*this))
 		{
-			AddError(TEXT("AutomationOpenMap could not open FoundationMap."));
 			return false;
 		}
 		ADD_LATENT_AUTOMATION_COMMAND(FChangedRequestRefreshCommand(*this));
+		BattleProductionPlaySessionTestSupport::EnqueueEndPlaySession(*this);
 		return true;
 	}
 

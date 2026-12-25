@@ -66,6 +66,17 @@ struct POKEMONSOLARUS_API FBattleHUDHealthDisplayState
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Battle|UI|Health")
 	FName SpeciesFormId = NAME_None;
 
+	/** Whether the two type names below hold; the species' own types are shown otherwise. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Battle|UI|Health")
+	bool bCurrentTypesKnown = false;
+
+	/** Current types as badge names, which a move can change; None leaves the badge slot empty. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Battle|UI|Health")
+	FName CurrentPrimaryType = NAME_None;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Battle|UI|Health")
+	FName CurrentSecondaryType = NAME_None;
+
 	/** Observer-projected level; zero means unavailable for legacy callers. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Battle|UI|Health")
 	int32 Level = 0;

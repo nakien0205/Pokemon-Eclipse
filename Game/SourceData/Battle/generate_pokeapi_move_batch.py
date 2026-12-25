@@ -47,7 +47,7 @@ RECOIL = {-25: (1, 4), -33: (1, 3)}
 SELF_KO_EFFECT = '8'  # Self-Destruct and Explosion: the user faints.
 RAMPAGE_EFFECT = '28'  # Outrage, Thrash, Petal Dance: 2-3 locked turns, then confusion.
 WAKE_UP_SLAP_EFFECT = '218'  # Double power against a sleeping target, which then wakes up.
-POWER_RULES = {'100': 'UserMissingHP', WAKE_UP_SLAP_EFFECT: 'DoubleIfTargetAsleep', '220': 'SlowerUser',
+POWER_RULES = {'100': 'UserMissingHP', '127': 'RandomMagnitude', WAKE_UP_SLAP_EFFECT: 'DoubleIfTargetAsleep', '220': 'SlowerUser',
                '186': 'DoubleIfDamagedByTargetThisTurn', '222': 'DoubleIfTargetAtHalfHPOrLess',
                '231': 'DoubleIfTargetAlreadyActed', '232': 'DoubleIfTargetDamagedThisTurn',
                '238': 'TargetRemainingHP', '246': 'TargetRaisedStages',

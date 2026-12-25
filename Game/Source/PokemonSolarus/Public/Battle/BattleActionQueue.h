@@ -91,7 +91,9 @@ enum class EBattleActionStartOutcome : uint8
 	Proceed = 1,
 	ActorUnavailable = 2,
 	CapturedTargetCanceled = 3,
-	ObedienceRefused = 4
+	ObedienceRefused = 4,
+	/** The charge this action would release was ended by another move. */
+	ReleaseCanceled = 5
 };
 
 /** Current facts needed to revalidate one already locked action without exposing mutable state. */
@@ -101,6 +103,7 @@ struct POKEMONSOLARUS_API FBattleActionStartFacts
 	bool bActorActive = false;
 	bool bActorLiving = false;
 	bool bSelectedTargetCaptured = false;
+	bool bReleaseCanceled = false;
 	bool bSubjectToPlayerObedience = false;
 	uint8 ObedienceReferenceLevel = 0;
 	uint8 BadgeCount = 0;
@@ -122,7 +125,7 @@ class POKEMONSOLARUS_API FBattleActionStartRules
 {
 public:
 	/**
-	 * Applies actor, captured-target, and deterministic Solarus obedience gates.
+	 * Applies actor, canceled-release, captured-target, and deterministic Solarus obedience gates.
 	 * This checkpoint never consumes PP, items, or RNG; later resolvers own those resources.
 	 */
 	[[nodiscard]] static bool TryEvaluate(

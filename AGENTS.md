@@ -58,7 +58,8 @@ depends on it.
 - Build and test with one command:
   `Game/Tools/Validation/Invoke-Validation.ps1 -Filter <PokemonSolarus.Area>`
   (`-SkipBuild`, `-BuildOnly`, `-ForceUnity`, `-SummarizeOnly <run dir>`). It
-  never starts PIE and judges by `index.json`; exit 0 = pass. The
+  judges by `index.json`; exit 0 = pass. It starts PIE only through the tests
+  named in the HARD STOP exception below. The
   agent runs it directly, one headless editor at a time.
 - Create an ADR or let a review block work only under the triggers in
   `workflow-guide.md` → Architecture Decisions and Review Rules. Review once, fix, confirm
@@ -88,6 +89,15 @@ The agent must never launch PIE, start/stop it, send PIE input, inspect PIE
 behavior, or claim PIE verification. Provide the exact PIE test expectation
 (setup, actions, expected result, failure conditions, evidence to report) and
 wait for the user's result.
+
+Exception (owner decision 2026-12-25, headless only): the agent may run the six
+Automation tests that open and close their own play session, through
+`Invoke-Validation.ps1` without `-Rendered`. A `-Rendered` run must use a filter
+that leaves them out. A new test of this kind needs the owner's yes. The six are the four
+`PokemonSolarus.UI.Battle.Production.*` tests and
+`PokemonSolarus.UI.Battle.Runtime.Cache.ChangedRequestRemainsDeliverable` and
+`FailedFullStateApplyIsNotRemembered`. Their results are automated test results,
+never PIE verification. Everything else above still applies.
 
 ## Ownership
 

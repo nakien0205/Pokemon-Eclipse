@@ -89,12 +89,12 @@ def ability_stat_totals(ability: str, result: dict) -> dict[str, int]:
     return dict(totals)
 
 
-def _expected_damage(case: dict, oracle: dict) -> int | None:
+def _expected_damage(case: dict, oracle: dict, move: MoveFacts) -> int | None:
     entry = oracle.get(case["id"])
     if not entry or "error" in entry:
         return None
     value = entry["min"] if case["roll"] == "min" else entry["max"]
-    return min(value, entry["defender_max_hp"])
+    return min(value, entry["defender_max_hp"] - (0 if move.can_knock_out else 1))
 
 
 def _would_ko(case: dict, oracle: dict) -> bool | None:
@@ -115,7 +115,7 @@ def judge(case: dict, result: dict, move: MoveFacts, oracle: dict) -> tuple[str,
 
     if check == "damage":
         if "targets" in result:
-            expected = _expected_damage(case, oracle)
+            expected = _expected_damage(case, oracle, move)
             got = {t["slot"]: t["hp_lost"] for t in result["targets"]}
             want = {"opponent_left": expected, "opponent_right": expected,
                     "ally": expected if move.hits_ally else 0}
@@ -130,7 +130,7 @@ def judge(case: dict, result: dict, move: MoveFacts, oracle: dict) -> tuple[str,
             return "FAIL", "the forced secondary effect did not land"
         if case["setup"].get("secondary") == "miss" and move.secondary and effect_landed(move, result):
             return "FAIL", "the secondary effect landed although its roll was forced to fail"
-        expected = _expected_damage(case, oracle)
+        expected = _expected_damage(case, oracle, move)
         if expected is None:
             return ("PASS" if damage > 0 else "FAIL"), f"dealt {damage} (no oracle for this move)"
         return ("PASS" if damage == expected else "FAIL"), f"dealt {damage}, oracle {expected}"

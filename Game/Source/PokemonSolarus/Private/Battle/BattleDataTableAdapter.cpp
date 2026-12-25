@@ -263,7 +263,8 @@ namespace
 			{FName(TEXT("Hazard")), EBattleConditionKind::Hazard},
 			{FName(TEXT("Screen")), EBattleConditionKind::Screen},
 			{FName(TEXT("Room")), EBattleConditionKind::Room},
-			{FName(TEXT("SideCondition")), EBattleConditionKind::SideCondition}
+			{FName(TEXT("SideCondition")), EBattleConditionKind::SideCondition},
+			{FName(TEXT("FieldEffect")), EBattleConditionKind::FieldEffect}
 		};
 		for (const auto& Mapping : Mappings)
 		{
@@ -305,7 +306,14 @@ namespace
 				EBattleMoveEffectKind::RegisterTargetRedirection},
 			{FName(TEXT("RegisterAllyActionPowerModifier")),
 				EBattleMoveEffectKind::RegisterAllyActionPowerModifier},
-			{FName(TEXT("Transform")), EBattleMoveEffectKind::Transform}
+			{FName(TEXT("Transform")), EBattleMoveEffectKind::Transform},
+			{FName(TEXT("RestSleep")), EBattleMoveEffectKind::RestSleep},
+			{FName(TEXT("CureMajorStatus")), EBattleMoveEffectKind::CureMajorStatus},
+			{FName(TEXT("ResetStatStages")), EBattleMoveEffectKind::ResetStatStages},
+			{FName(TEXT("RandomMajorStatus")), EBattleMoveEffectKind::RandomMajorStatus},
+			{FName(TEXT("SplashTargetAllies")), EBattleMoveEffectKind::SplashTargetAllies},
+			{FName(TEXT("UserLosesMoveType")), EBattleMoveEffectKind::UserLosesMoveType},
+			{FName(TEXT("GroundTarget")), EBattleMoveEffectKind::GroundTarget}
 		};
 		for (const auto& Mapping : Mappings)
 		{
@@ -512,6 +520,16 @@ namespace
 			else if (Name == FName(TEXT("TargetCurrentHPFractionDamage"))) Flag = EBattleMoveEffectFlags::TargetCurrentHPFractionDamage;
 			else if (Name == FName(TEXT("OneHitKnockOut"))) Flag = EBattleMoveEffectFlags::OneHitKnockOut;
 			else if (Name == FName(TEXT("SharesPreviousChance"))) Flag = EBattleMoveEffectFlags::SharesPreviousChance;
+			else if (Name == FName(TEXT("RequiresPreviousEffect"))) Flag = EBattleMoveEffectFlags::RequiresPreviousEffect;
+			else if (Name == FName(TEXT("ScalesWithWeather"))) Flag = EBattleMoveEffectFlags::ScalesWithWeather;
+			else if (Name == FName(TEXT("DoubledInSun"))) Flag = EBattleMoveEffectFlags::DoubledInSun;
+			else if (Name == FName(TEXT("IgnoresTargetStages"))) Flag = EBattleMoveEffectFlags::IgnoresTargetStages;
+			else if (Name == FName(TEXT("UsesTargetDefense"))) Flag = EBattleMoveEffectFlags::UsesTargetDefense;
+			else if (Name == FName(TEXT("LeavesTargetAtOneHP"))) Flag = EBattleMoveEffectFlags::LeavesTargetAtOneHP;
+			else if (Name == FName(TEXT("RequiresSleepingTarget"))) Flag = EBattleMoveEffectFlags::RequiresSleepingTarget;
+			else if (Name == FName(TEXT("SuperEffectiveAgainstWater"))) Flag = EBattleMoveEffectFlags::SuperEffectiveAgainstWater;
+			else if (Name == FName(TEXT("OneHitKnockOutFavorsOwnType"))) Flag = EBattleMoveEffectFlags::OneHitKnockOutFavorsOwnType;
+			else if (Name == FName(TEXT("OnlyIfTargetFainted"))) Flag = EBattleMoveEffectFlags::OnlyIfTargetFainted;
 			else return false;
 
 			if (EnumHasAnyFlags(OutFlags, Flag))
@@ -542,6 +560,7 @@ namespace
 		else if (Name == FName(TEXT("DoubleIfDamagedByTargetThisTurn"))) OutRule = EBattleMovePowerRule::DoubleIfDamagedByTargetThisTurn;
 		else if (Name == FName(TEXT("DoubleIfLastMoveFailed"))) OutRule = EBattleMovePowerRule::DoubleIfLastMoveFailed;
 		else if (Name == FName(TEXT("DoubleIfPartyMemberFaintedLastTurn"))) OutRule = EBattleMovePowerRule::DoubleIfPartyMemberFaintedLastTurn;
+		else if (Name == FName(TEXT("RandomMagnitude"))) OutRule = EBattleMovePowerRule::RandomMagnitude;
 		else return false;
 		return true;
 	}

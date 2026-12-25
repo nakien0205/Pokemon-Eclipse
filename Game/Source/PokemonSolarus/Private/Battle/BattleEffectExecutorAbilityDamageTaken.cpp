@@ -1,6 +1,7 @@
 #include "BattleEffectExecutorContext.h"
 
 #include "Battle/BattleAbility.h"
+#include "BattleDamageRuleFlags.h"
 
 // Executor seams for Gen VII defender abilities that change the damage their holder takes:
 // Battle Armor and Shell Armor block critical hits, Sturdy survives a full-HP knockout,
@@ -111,7 +112,8 @@ namespace BattleEffectExecutorPrivate
 		else if (Kind == EBattleAbilityKind::MarvelScale)
 		{
 			ModifierQ12 = FBattleAbilityRules::GetMarvelScaleDefenseModifierQ12(
-				Defender.AbilityId, bSuppressed, bIgnored, Defender.MajorStatusId, Move.Category);
+				Defender.AbilityId, bSuppressed, bIgnored, Defender.MajorStatusId,
+				BattleDamageRuleFlags::GetDefendingCategory(Move));
 			Modifiers = &InOutInput.DefensiveStatModifiers;
 		}
 		else

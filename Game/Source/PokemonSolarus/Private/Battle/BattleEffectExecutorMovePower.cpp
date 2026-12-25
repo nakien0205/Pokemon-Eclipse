@@ -97,6 +97,7 @@ namespace BattleEffectExecutorPrivate
 		Facts.TargetRaisedStages = FBattleMovePowerRules::SumRaisedStages(Target.Stages);
 		Facts.bUserHoldsItem = BattleEngineCommonPrivate::IsHeldItemActive(User);
 		Facts.TargetMajorStatusId = Target.MajorStatusId;
+		Facts.RolledPower = RolledMovePower;
 		BattleEffectExecutorMovePowerPrivate::ReadTurnHistoryFact(
 			State, Request.TurnId, Move.PowerRule, User, Target, Facts);
 		return FBattleMovePowerRules::TryResolvePower(Move, Facts, OutPower);

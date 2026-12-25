@@ -2,6 +2,9 @@
 
 #include "Battle/BattleAbility.h"
 #include "Battle/BattleStatStages.h"
+#include "BattleEffectiveTypes.h"
+#include "BattleForcedGrounding.h"
+#include "BattleMoveEffectiveness.h"
 
 namespace BattleEffectExecutorPrivate
 {
@@ -64,34 +67,17 @@ namespace BattleEffectExecutorPrivate
 	bool FStateExecutionContext::TryGetMoveEffectivenessForUser(
 		const FBattleMoveDefinition& Move,
 		const FBattleBattlerState& User,
-		const FBattleSpeciesFormDefinition& TargetSpecies,
+		const FBattleBattlerState& Target,
+		const FBattleEffectiveTypes& TargetTypes,
 		FBattleTypeEffectiveness& OutEffectiveness) const
 	{
-		EPokemonType PrimaryType = TargetSpecies.PrimaryType;
-		EPokemonType SecondaryType = TargetSpecies.SecondaryType;
-		if (FBattleAbilityRules::ShouldScrappyHitGhost(
-				User.AbilityId, User.bAbilitySuppressed, Move.Type))
-		{
-			// Scrappy: the Ghost type no longer blocks Normal and Fighting moves.
-			if (SecondaryType == EPokemonType::Ghost)
-			{
-				SecondaryType = EPokemonType::Invalid;
-			}
-			if (PrimaryType == EPokemonType::Ghost)
-			{
-				PrimaryType = SecondaryType;
-				SecondaryType = EPokemonType::Invalid;
-			}
-			if (PrimaryType == EPokemonType::Invalid)
-			{
-				OutEffectiveness = {1, 1};
-				return true;
-			}
-		}
-		return SecondaryType == EPokemonType::Invalid
-			? State.Catalog.GetTypeChart().TryGetEffectiveness(
-				Move.Type, PrimaryType, OutEffectiveness)
-			: State.Catalog.GetTypeChart().TryGetDualEffectiveness(
-				Move.Type, PrimaryType, SecondaryType, OutEffectiveness);
+		BattleMoveEffectiveness::FFacts Facts;
+		Facts.PrimaryType = TargetTypes.PrimaryType;
+		Facts.SecondaryType = TargetTypes.SecondaryType;
+		Facts.bIgnoresGhostPart = FBattleAbilityRules::ShouldScrappyHitGhost(
+			User.AbilityId, User.bAbilitySuppressed, Move.Type);
+		Facts.bForcedToGround = BattleForcedGrounding::IsForcedToGround(Target);
+		return BattleMoveEffectiveness::TryResolve(
+			State.Catalog.GetTypeChart(), Move, Facts, OutEffectiveness);
 	}
 }

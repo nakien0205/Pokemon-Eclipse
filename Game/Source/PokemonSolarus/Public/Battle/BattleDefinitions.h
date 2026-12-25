@@ -56,6 +56,8 @@ enum class EBattleConditionKind : uint8
 	Screen = 5,
 	Room = 6,
 	SideCondition = 7,
+	/** A timed effect on the whole field that is not a Room: Water Sport and Mud Sport. */
+	FieldEffect = 8,
 	Invalid = 255
 };
 
@@ -82,6 +84,20 @@ enum class EBattleMoveEffectKind : uint8
 	RegisterAllyActionPowerModifier = 17,
 	/** The user takes the target's form until it leaves the field; see FBattleTransformRules. */
 	Transform = 18,
+	/** Rest: any other major status is replaced by a sleep of fixed length. */
+	RestSleep = 19,
+	/** Cures the user (Refresh), or the user's whole side with its benched party (Aromatherapy). */
+	CureMajorStatus = 20,
+	/** Haze: every active battler's stat stages return to 0. Clear Smog: only its target's do. */
+	ResetStatStages = 21,
+	/** Tri Attack: one roll, then an even pick of burn, paralysis, or freeze. */
+	RandomMajorStatus = 22,
+	/** Flame Burst: each ally of the target loses the authored fraction of its maximum HP. */
+	SplashTargetAllies = 23,
+	/** Burn Up: the user stops having the move's type until it leaves the field. */
+	UserLosesMoveType = 24,
+	/** Smack Down: a target off the ground comes down and stays down until it leaves the field. */
+	GroundTarget = 25,
 	Invalid = 255
 };
 
@@ -116,7 +132,9 @@ enum class EBattleMovePowerRule : uint8
 	/** The user's action failed last turn. */
 	DoubleIfLastMoveFailed = 15,
 	/** A member of the user's party fainted last turn. */
-	DoubleIfPartyMemberFaintedLastTurn = 16
+	DoubleIfPartyMemberFaintedLastTurn = 16,
+	/** Magnitude: one roll per use picks the power; the row authors no power. */
+	RandomMagnitude = 17
 };
 
 /** Data-driven held-item mutation requested by a ChangeItem descriptor. */
@@ -229,7 +247,27 @@ enum class EBattleMoveEffectFlags : uint32
 	/** Damage descriptor removes all target HP using level-based accuracy. */
 	OneHitKnockOut = 1U << 10,
 	/** Reuses the previous descriptor's secondary roll instead of drawing (all stats or none). */
-	SharesPreviousChance = 1U << 11
+	SharesPreviousChance = 1U << 11,
+	/** Runs only when the move's previous effect changed something. */
+	RequiresPreviousEffect = 1U << 12,
+	/** Heal: half the maximum HP, more in sun and less in other weather. */
+	ScalesWithWeather = 1U << 13,
+	/** ModifyStatStage: twice the stages while sun is effective for the user. */
+	DoubledInSun = 1U << 14,
+	/** Damage: the target's stat stages, evasion included, do not count (Chip Away). */
+	IgnoresTargetStages = 1U << 15,
+	/** Damage: a special move that is calculated against the target's Defense (Psyshock). */
+	UsesTargetDefense = 1U << 16,
+	/** Damage: a hit never takes the target's last HP (False Swipe). */
+	LeavesTargetAtOneHP = 1U << 17,
+	/** Damage: a target that is awake is immune (Dream Eater). */
+	RequiresSleepingTarget = 1U << 18,
+	/** Damage: the target's Water type counts as weak to the move (Freeze-Dry). */
+	SuperEffectiveAgainstWater = 1U << 19,
+	/** OneHitKnockOut: targets of the move's type are immune, and users of other types hit less often (Sheer Cold). */
+	OneHitKnockOutFavorsOwnType = 1U << 20,
+	/** ModifyStatStage on the user: runs only when the move knocked its target out (Fell Stinger). */
+	OnlyIfTargetFainted = 1U << 21
 };
 ENUM_CLASS_FLAGS(EBattleMoveEffectFlags);
 

@@ -84,7 +84,11 @@ namespace BattleEngineCommonPrivate
 			{
 				return &State.Field.Terrain.GetValue();
 			}
-			return State.Field.Rooms.FindByPredicate(
+			TArray<FBattleConditionState>& Collection =
+				FBattleFieldSideConditionRules::GetConditionFamily(ConditionId) == EBattleConditionKind::FieldEffect
+					? State.Field.Effects
+					: State.Field.Rooms;
+			return Collection.FindByPredicate(
 				[&ConditionId](const FBattleConditionState& Condition)
 				{
 					return Condition.ConditionId == ConditionId;
@@ -132,7 +136,11 @@ namespace BattleEngineCommonPrivate
 				State.Field.Terrain.Reset();
 				return true;
 			}
-			return State.Field.Rooms.RemoveAll(
+			TArray<FBattleConditionState>& Collection =
+				FBattleFieldSideConditionRules::GetConditionFamily(ConditionId) == EBattleConditionKind::FieldEffect
+					? State.Field.Effects
+					: State.Field.Rooms;
+			return Collection.RemoveAll(
 				[&ConditionId](const FBattleConditionState& Condition)
 				{
 					return Condition.ConditionId == ConditionId;

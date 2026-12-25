@@ -80,7 +80,8 @@ namespace BattleMoveEffectivenessSnapshotTests
 		return Species;
 	}
 
-	FBattleDefinitionCatalog MakeCatalog()
+	/** The automatic move is Ground, which Water resists here; its Damage effect gets the flags. */
+	FBattleDefinitionCatalog MakeCatalog(const EBattleMoveEffectFlags AutomaticMoveFlags)
 	{
 		FBattleDefinitionCatalogInput Input;
 		Input.TypeChartEntries = MakeTypeChart();
@@ -92,6 +93,7 @@ namespace BattleMoveEffectivenessSnapshotTests
 			AutomaticMoveId,
 			EPokemonType::Ground,
 			EBattleTargetClass::FixedOpponentSpreadSet));
+		Input.Moves.Last().Effects[0].Flags = AutomaticMoveFlags;
 		Input.Moves.Add(MakeMove(
 			UnavailableMoveId,
 			EPokemonType::Normal,
@@ -202,13 +204,15 @@ namespace BattleMoveEffectivenessSnapshotTests
 		return Setup;
 	}
 
-	TUniquePtr<FBattleEngine> MakeSelectingEngine(const bool bOpponentSpeciesKnown)
+	TUniquePtr<FBattleEngine> MakeSelectingEngine(
+		const bool bOpponentSpeciesKnown,
+		const EBattleMoveEffectFlags AutomaticMoveFlags = EBattleMoveEffectFlags::None)
 	{
 		TUniquePtr<FBattleEngine> Engine;
 		FBattleRejection Rejection;
 		check(FBattleEngine::TryCreate(
 			MakeSetup(bOpponentSpeciesKnown),
-			MakeCatalog(),
+			MakeCatalog(AutomaticMoveFlags),
 			MakeUnique<FSeededBattleRandom>(901ULL),
 			Engine,
 			Rejection));
@@ -239,6 +243,11 @@ bool FBattleMoveEffectivenessAssignedOrderTest::RunTest(const FString& Parameter
 	const FBattleSnapshot Before = Engine->GetSnapshot();
 	const FBattleSnapshot Snapshot = Engine->GetSnapshotForObserver(
 		MakeNumericId<FTrainerId>(1));
+	const FBattleObservedBattler* Opponent =
+		Snapshot.FindObservedBattler(MakeNumericId<FBattlerId>(21));
+	TestTrue(TEXT("A known species reports its current types"), Opponent != nullptr
+		&& Opponent->CurrentTypes.IsSet()
+		&& Opponent->CurrentTypes.GetValue().PrimaryType == EPokemonType::Water);
 	TestTrue(TEXT("The observer snapshot is valid"), Snapshot.IsValid());
 	TestFalse(TEXT("The valid snapshot has no typed selection error"),
 		Snapshot.GetSelectionError().IsSet());
@@ -268,6 +277,23 @@ bool FBattleMoveEffectivenessAssignedOrderTest::RunTest(const FString& Parameter
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleMoveEffectivenessSpecialRuleTest,
+	"PokemonSolarus.Battle.Step1.Snapshot.SpecialRuleChangesKnowledge",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleMoveEffectivenessSpecialRuleTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	TUniquePtr<FBattleEngine> Engine =
+		MakeSelectingEngine(true, EBattleMoveEffectFlags::SuperEffectiveAgainstWater);
+	const FBattleSnapshot Snapshot = Engine->GetSnapshotForObserver(MakeNumericId<FTrainerId>(1));
+	const FBattleMoveEffectivenessKnowledge* Knowledge = FindMoveKnowledge(Snapshot, AutomaticMoveId);
+	return TestNotNull(TEXT("The move has a typed record"), Knowledge)
+		&& TestEqual(TEXT("A Freeze-Dry move is strong against Water"), Knowledge->Value,
+			EBattleEffectivenessKnowledge::SuperEffective);
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FBattleMoveEffectivenessPrivacyTest,
 	"PokemonSolarus.Battle.Step1.Snapshot.ObserverPrivacyProducesUnknown",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
@@ -279,6 +305,13 @@ bool FBattleMoveEffectivenessPrivacyTest::RunTest(const FString& Parameters)
 	const FBattleSnapshot Snapshot = Engine->GetSnapshotForObserver(
 		MakeNumericId<FTrainerId>(1));
 	TestTrue(TEXT("Private type knowledge does not invalidate the snapshot"), Snapshot.IsValid());
+	const FBattleObservedBattler* Opponent =
+		Snapshot.FindObservedBattler(MakeNumericId<FBattlerId>(21));
+	TestTrue(TEXT("An unknown species reports no current types"),
+		Opponent == nullptr || !Opponent->CurrentTypes.IsSet());
+	const FBattleObservedBattler* Own = Snapshot.FindObservedBattler(MakeNumericId<FBattlerId>(11));
+	TestTrue(TEXT("The observer's own battler reports its current types"),
+		Own != nullptr && Own->CurrentTypes.IsSet());
 	for (const FMoveId MoveId : {ExplicitMoveId, AutomaticMoveId, UnavailableMoveId})
 	{
 		const FBattleMoveEffectivenessKnowledge* Knowledge = FindMoveKnowledge(Snapshot, MoveId);

@@ -23,6 +23,10 @@ namespace BattleVolatilePrivate
 
 	bool IsValidTypePair(const EPokemonType Primary, const EPokemonType Secondary)
 	{
+		if (Primary == EPokemonType::Invalid)
+		{
+			return Secondary == EPokemonType::Invalid;  // Burn Up can leave no type at all.
+		}
 		return FBattleTypeChart::IsKnownType(Primary)
 			&& (Secondary == EPokemonType::Invalid
 				|| (FBattleTypeChart::IsKnownType(Secondary) && Secondary != Primary));
@@ -54,6 +58,9 @@ namespace BattleVolatilePrivate
 		case EBattleVolatileKind::FlySemiInvulnerable: return TEXT("FlySemiInvulnerable");
 		case EBattleVolatileKind::DigSemiInvulnerable: return TEXT("DigSemiInvulnerable");
 		case EBattleVolatileKind::DiveSemiInvulnerable: return TEXT("DiveSemiInvulnerable");
+		case EBattleVolatileKind::Roost: return TEXT("Roost");
+		case EBattleVolatileKind::AquaRing: return TEXT("AquaRing");
+		case EBattleVolatileKind::Ingrain: return TEXT("Ingrain");
 		default: return TEXT("Invalid");
 		}
 	}
@@ -84,8 +91,11 @@ namespace BattleVolatilePrivate
 			return Phase == EBattleTriggerPhase::BeforeHit
 				|| Phase == EBattleTriggerPhase::EndTurn;
 		case EBattleVolatileKind::LeechSeed:
+		case EBattleVolatileKind::Roost:
+		case EBattleVolatileKind::AquaRing:
 			return Phase == EBattleTriggerPhase::EndTurn;
 		case EBattleVolatileKind::PartialTrap:
+		case EBattleVolatileKind::Ingrain:
 			return Phase == EBattleTriggerPhase::SelectionEligibility
 				|| Phase == EBattleTriggerPhase::EndTurn;
 		case EBattleVolatileKind::Trap:
@@ -281,6 +291,21 @@ FConditionId FBattleVolatileRules::GetDiveSemiInvulnerableId()
 		TEXT("Condition.DiveSemiInvulnerable"));
 }
 
+FConditionId FBattleVolatileRules::GetRoostId()
+{
+	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.Roost"));
+}
+
+FConditionId FBattleVolatileRules::GetAquaRingId()
+{
+	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.AquaRing"));
+}
+
+FConditionId FBattleVolatileRules::GetIngrainId()
+{
+	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.Ingrain"));
+}
+
 TArray<FConditionId> FBattleVolatileRules::GetCanonicalIds()
 {
 	return {
@@ -298,7 +323,10 @@ TArray<FConditionId> FBattleVolatileRules::GetCanonicalIds()
 		GetRechargeId(),
 		GetFlySemiInvulnerableId(),
 		GetDigSemiInvulnerableId(),
-		GetDiveSemiInvulnerableId()
+		GetDiveSemiInvulnerableId(),
+		GetRoostId(),
+		GetAquaRingId(),
+		GetIngrainId()
 	};
 }
 
@@ -381,6 +409,9 @@ EBattleVolatileKind FBattleVolatileRules::GetKind(const FConditionId& VolatileId
 	{
 		return EBattleVolatileKind::DiveSemiInvulnerable;
 	}
+	if (VolatileId == GetRoostId()) return EBattleVolatileKind::Roost;
+	if (VolatileId == GetAquaRingId()) return EBattleVolatileKind::AquaRing;
+	if (VolatileId == GetIngrainId()) return EBattleVolatileKind::Ingrain;
 	return EBattleVolatileKind::Invalid;
 }
 
@@ -725,6 +756,10 @@ bool FBattleVolatileRules::ShouldBlockVoluntarySwitch(
 				SecondaryType,
 				EPokemonType::Ghost);
 	}
+	if (Kind == EBattleVolatileKind::Ingrain)
+	{
+		return !BattleVolatilePrivate::HasType(PrimaryType, SecondaryType, EPokemonType::Ghost);
+	}
 	return false;
 }
 
@@ -969,8 +1004,18 @@ bool FBattleVolatileRules::TryBuildTriggerRegistrationSpecs(
 		Add(EBattleTriggerPhase::BeforeHit);
 		Add(EBattleTriggerPhase::EndTurn, DurationOnlyOrder);
 		break;
+	case EBattleVolatileKind::Roost:
+		Add(EBattleTriggerPhase::EndTurn, DurationOnlyOrder);
+		break;
 	case EBattleVolatileKind::LeechSeed:
 		Add(EBattleTriggerPhase::EndTurn, 8);
+		break;
+	case EBattleVolatileKind::AquaRing:
+		Add(EBattleTriggerPhase::EndTurn, 6);
+		break;
+	case EBattleVolatileKind::Ingrain:
+		Add(EBattleTriggerPhase::SelectionEligibility);
+		Add(EBattleTriggerPhase::EndTurn, 7);
 		break;
 	case EBattleVolatileKind::PartialTrap:
 	{

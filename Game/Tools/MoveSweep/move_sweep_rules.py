@@ -136,7 +136,7 @@ DEFENDER_ABILITIES = (
     _ability("defender", "Filter", lambda m: m.formula_damage,
              "damage", "Super-effective damage is cut to 0.75x.", breakable=True,
              observable_if="super_effective"),
-    _ability("defender", "Sturdy", lambda m: m.damaging and not m.one_hit_knockout and not _multi_hit(m),
+    _ability("defender", "Sturdy", lambda m: m.can_knock_out and not m.one_hit_knockout and not _multi_hit(m),
              "survives_at_1", "From full HP, a knockout hit leaves 1 HP.", _KO, breakable=True),
     Rule("defender.Sturdy.ohko", "defender", "Ability.Sturdy", lambda m: m.one_hit_knockout,
          "immune", "One-hit KO moves do not affect the target.", {}, True),
@@ -146,7 +146,7 @@ DEFENDER_ABILITIES = (
              "no_critical", "Critical hits cannot happen.", {"critical": True}, breakable=True),
     _ability("defender", "Multiscale", lambda m: m.formula_damage,
              "damage", "Damage to a full-HP target is halved.", breakable=True),
-    _ability("defender", "MarvelScale", lambda m: m.formula_damage and m.category == "Physical",
+    _ability("defender", "MarvelScale", lambda m: m.formula_damage and m.against_defense,
              "damage", "With a major status, the target's Defense is 1.5x.",
              {"defender_status": "Condition.Burn"}, breakable=True),
     _ability("defender", "Damp", lambda m: "UserFaintsOnUse" in m.flags,
@@ -179,7 +179,7 @@ DEFENDER_ABILITIES = (
     _ability("defender", "BigPecks", lambda m: m.lowers_target_stat("Defense"),
              "stat_drop_blocked", "The target's Defense cannot be lowered.",
              {"secondary": "hit"}, breakable=True),
-    _ability("defender", "LeafGuard", lambda m: m.applies_major_status,
+    _ability("defender", "LeafGuard", lambda m: m.applies_major_status and not m.only_freezes,
              "status_blocked", "In harsh sunlight the target gets no major status.",
              {"secondary": "hit", "weather": "Condition.Sun"}, breakable=True),
     _ability("defender", "Overcoat", lambda m: "Powder" in m.flags and m.targets_opponent,
@@ -219,7 +219,7 @@ DEFENDER_ABILITIES = (
              "attacker_affected", "Being hit may disable the attacker's move.", {"secondary": "hit"}),
     _ability("defender", "LiquidOoze", lambda m: m.has_effect("Drain"),
              "attacker_loses_hp", "Draining moves hurt the attacker instead."),
-    _ability("defender", "Aftermath", lambda m: m.damaging and m.contact and not m.has_effect("Drain"),
+    _ability("defender", "Aftermath", lambda m: m.can_knock_out and m.contact and not m.has_effect("Drain"),
              "attacker_hurt_by_knockout", "A contact knockout costs the attacker 1/4 of its HP.", _KO),
     _ability("defender", "Synchronize", _status_of(*SYNCHRONIZED_STATUS),
              "status_passed_back", "Burn, paralysis, and poison are passed back to the attacker.",
@@ -290,7 +290,7 @@ ATTACKER_ABILITIES = (
     _ability("attacker", "Stench", lambda m: m.damaging and m.priority >= 0 and not m.applies_condition("Condition.Flinch")
              and "UserFaintsOnUse" not in m.flags,
              "target_flinches", "Moves without a flinch gain a 10% flinch.", {"secondary": "hit"}),
-    _ability("attacker", "Moxie", lambda m: m.damaging and "UserFaintsOnUse" not in m.flags,
+    _ability("attacker", "Moxie", lambda m: m.can_knock_out and "UserFaintsOnUse" not in m.flags,
              "ability_stat_change", "Knocking out the target raises the attacker's Attack by 1.",
              {"attacker_stages": {"Attack": 5, "SpecialAttack": 6}, "opponent_reserve": True}),
     _ability("attacker", "Download", lambda m: m.formula_damage,
@@ -311,11 +311,13 @@ CURE_ABILITIES = frozenset({
 DEFENDER_ITEMS = (
     _item("defender", "AirBalloon", lambda m: m.type == "Ground" and m.damaging,
           "immune", "A balloon holder is not hit by Ground moves."),
-    _item("defender", "FocusSash", lambda m: m.damaging and not _multi_hit(m),
+    _item("defender", "FocusSash", lambda m: m.can_knock_out and not _multi_hit(m),
           "survives_at_1", "From full HP, a knockout hit leaves 1 HP and uses the sash.", _KO),
     _item("defender", "SitrusBerry", lambda m: m.formula_damage,
           "damage", "Dropping to half HP or less restores 1/4 HP."),
-    _item("defender", "LumBerry", lambda m: m.applies_major_status or m.applies_condition("Condition.Confusion"),
+    # A multi-hit move (Twineedle) can apply the status again after the berry is gone.
+    _item("defender", "LumBerry", lambda m: (m.applies_major_status or m.applies_condition("Condition.Confusion"))
+          and not _multi_hit(m),
           "status_blocked", "The berry cures the condition at once.", {"secondary": "hit"}),
 )
 
@@ -365,7 +367,8 @@ STATES = (
     _state("substitute", lambda m: m.targets_opponent and "BypassesSubstitute" not in m.flags,
            "hits_substitute", "The target is behind a Substitute.",
            {"defender_condition": "Condition.Substitute"}, subject="Condition.Substitute"),
-    _state("semi_invulnerable_fly", lambda m: m.targets_opponent and not m.always_hits,
+    _state("semi_invulnerable_fly", lambda m: m.targets_opponent and not m.always_hits
+           and "ReachesAirborneSemiInvulnerableTarget" not in m.flags,
            "misses", "The target is in the air (Fly).",
            {"defender_condition": "Condition.FlySemiInvulnerable"}, subject="Condition.FlySemiInvulnerable"),
     _state("semi_invulnerable_dig", lambda m: m.targets_opponent and not m.always_hits
@@ -391,6 +394,11 @@ STATES = (
     _state("raised_defense", lambda m: m.formula_damage,
            "damage", "The target's +2 defense stage reduces damage.",
            {"defender_stages": {"Defense": 2, "SpecialDefense": 2}}),
+    _state("raised_special_defense", lambda m: m.formula_damage and "UsesTargetDefense" in m.damage_rules,
+           "damage", "The target's +2 Sp. Def does not matter to a move that strikes Defense.",
+           {"defender_stages": {"SpecialDefense": 2}}),
+    _state("awake_target", lambda m: m.needs_sleeping_target,
+           "immune", "The move does not affect a target that is awake.", {"defender_status": ""}),
     _state("lowered_attack", lambda m: m.formula_damage,
            "damage", "The attacker's -2 attack stage reduces damage.",
            {"attacker_stages": {"Attack": -2, "SpecialAttack": -2}}),
@@ -423,6 +431,10 @@ STATES = (
     _state("misty_terrain", _typed("Dragon"), "damage",
            "Misty Terrain halves Dragon moves against a grounded target.",
            {"terrain": "Condition.MistyTerrain"}, subject="Condition.MistyTerrain"),
+    _state("water_sport", _typed("Fire"), "damage", "Water Sport cuts the power of Fire moves to about a third.",
+           {"field_effect": "Condition.WaterSport"}, subject="Condition.WaterSport"),
+    _state("mud_sport", _typed("Electric"), "damage", "Mud Sport cuts the power of Electric moves to about a third.",
+           {"field_effect": "Condition.MudSport"}, subject="Condition.MudSport"),
     _state("doubles_spread", lambda m: m.formula_damage and m.spread,
            "damage", "In a Double battle the spread move deals 0.75x to every target it hits.",
            {"format": "Double"}),
@@ -446,6 +458,9 @@ NEUTRAL_ITEMS = frozenset({"Item.Leftovers", "Item.QuickClaw", "Item.HeavyDutyBo
 # other battler's ability or whole form), so no case uses their holder as an ordinary battler.
 FIELD_CHANGERS = frozenset({"Ability.Drizzle", "Ability.Drought", "Ability.CloudNine", "Ability.Unnerve",
                             "Ability.Trace", "Ability.Imposter"})
+
+# No case may put a holder of these to sleep.
+SLEEPLESS_ABILITIES = frozenset({"Ability.Insomnia", "Ability.VitalSpirit"})
 
 # Known abilities the planner cannot target yet, with the reason (shown in every plan).
 BLIND_SPOTS = {

@@ -2,6 +2,7 @@
 
 #include "Battle/BattleAbility.h"
 #include "Battle/BattleActionQueue.h"
+#include "BattleEffectiveTypes.h"
 #include "BattleEntryHazardPrevention.h"
 #include "Battle/BattleFieldSideConditions.h"
 #include "Battle/BattleItem.h"
@@ -163,6 +164,14 @@ namespace BattleEffectExecutorPrivate
 						? EConditionPresence::Present
 						: EConditionPresence::Absent;
 			}
+			if (Definition->Kind == EBattleConditionKind::FieldEffect)
+			{
+				return bWeather || bTerrain || bRoom
+					? EConditionPresence::Invalid
+					: bOtherFieldEffect
+						? EConditionPresence::Present
+						: EConditionPresence::Absent;
+			}
 		}
 		return EConditionPresence::Invalid;
 	}
@@ -318,6 +327,13 @@ namespace BattleEffectExecutorPrivate
 			OutShouldSkip = true;  // Aftermath already knocked the user out.
 			return true;
 		}
+		if (IsGatedByFailedPreviousEffect(Effect)
+			|| (EnumHasAnyFlags(Effect.Flags, EBattleMoveEffectFlags::OnlyIfTargetFainted)
+				&& !DidMoveFaintTargetWithOpponentLeft()))
+		{
+			OutShouldSkip = true;
+			return true;
+		}
 		if (EnumHasAllFlags(Effect.Flags, EBattleMoveEffectFlags::OptionalIfPresent))
 		{
 			const FBattleActivePositionState* Position = State.FindActivePosition(Request.UserSlotId);
@@ -410,7 +426,9 @@ namespace BattleEffectExecutorPrivate
 		const EBattleSide SourceSide,
 		const bool bBypassSideProtection,
 		const bool bIgnoreLevitate,
-		EBattleEffectExecutionOutcome& OutOutcome)
+		EBattleEffectExecutionOutcome& OutOutcome,
+		const bool bReplacesExistingStatus,
+		const bool bRecordLevitate)
 	{
 		OutOutcome = EBattleEffectExecutionOutcome::Invalid;
 		if (Target.GetKind() != EBattleResolvedTargetKind::Battler)
@@ -426,9 +444,11 @@ namespace BattleEffectExecutorPrivate
 		}
 		FBattleMajorStatusApplicationFacts Facts;
 		Facts.RequestedStatusId = StatusId;
-		Facts.ExistingMajorStatusId = Battler->MajorStatusId;
-		Facts.PrimaryType = Species->PrimaryType;
-		Facts.SecondaryType = Species->SecondaryType;
+		Facts.ExistingMajorStatusId = bReplacesExistingStatus
+			? FConditionId() : Battler->MajorStatusId;
+		const FBattleEffectiveTypes Types = FBattleEffectiveTypes::Resolve(*Species, *Battler);
+		Facts.PrimaryType = Types.PrimaryType;
+		Facts.SecondaryType = Types.SecondaryType;
 		bool bTargetGrounded = false;
 		bool bLevitateMadeAirborne = false;
 		if (!TryIsGrounded(*Battler, bTargetGrounded,
@@ -497,7 +517,7 @@ namespace BattleEffectExecutorPrivate
 		default:
 			return false;
 		}
-		if (OutOutcome == EBattleEffectExecutionOutcome::Applied
+		if (bRecordLevitate && OutOutcome == EBattleEffectExecutionOutcome::Applied
 			&& bLevitateMadeAirborne && bTerrainTriggerActive
 			&& FBattleFieldSideConditionRules::ShouldTerrainPreventMajorStatus(
 				TerrainId, StatusId, true)
@@ -520,6 +540,18 @@ namespace BattleEffectExecutorPrivate
 		if (Target.GetKind() != EBattleResolvedTargetKind::Battler)
 		{
 			return true;
+		}
+		if (Effect.Kind == EBattleMoveEffectKind::SplashTargetAllies)
+		{
+			OutSkip = FindSplashTargets(Target).IsEmpty();
+			return true;
+		}
+		if (Effect.Kind == EBattleMoveEffectKind::GroundTarget)
+		{
+			bool bCanGround = false;
+			const bool bResolved = TryCanGroundTarget(Target, bCanGround);
+			OutSkip = !bCanGround;
+			return bResolved;
 		}
 		const bool bSecondary = Effect.ChanceDenominator == 100
 			&& Effect.ChanceNumerator >= 1
@@ -605,9 +637,14 @@ namespace BattleEffectExecutorPrivate
 		const FBattleMoveEffectDescriptor& Effect,
 		const FBattleResolvedTarget& Target)
 	{
+		bPreviousEffectApplied = false;
 		if (!Target.IsValid())
 		{
 			return Outcome(EBattleEffectExecutionOutcome::Failed);
+		}
+		if (Effect.Kind == EBattleMoveEffectKind::SplashTargetAllies)
+		{
+			return Applied();  // The target's own faint or Substitute does not stop the splash.
 		}
 		if (Target.GetKind() == EBattleResolvedTargetKind::Battler)
 		{
@@ -699,6 +736,10 @@ namespace BattleEffectExecutorPrivate
 					bBypassesSubstitute))
 			{
 				return Outcome(EBattleEffectExecutionOutcome::Blocked);
+			}
+			if (Effect.Kind == EBattleMoveEffectKind::RestSleep)
+			{
+				return CheckRest(Target, *Battler);
 			}
 			if ((Effect.Kind == EBattleMoveEffectKind::Heal
 					|| Effect.Kind == EBattleMoveEffectKind::Drain)
@@ -1007,7 +1048,8 @@ namespace BattleEffectExecutorPrivate
 					|| (Family == EBattleConditionKind::Terrain
 						&& Field.Terrain.IsSet()
 						&& Field.Terrain.GetValue().ConditionId == Effect.ConditionId)
-					|| (Family == EBattleConditionKind::Room && HasRoom(Effect.ConditionId));
+					|| (Family == EBattleConditionKind::Room && HasRoom(Effect.ConditionId))
+					|| (Family == EBattleConditionKind::FieldEffect && HasFieldEffect(Effect.ConditionId));
 				Facts.bSnowActive = GetWeatherId()
 					== FBattleFieldSideConditionRules::GetSnowId();
 				Facts.bHailActive = GetWeatherId()
@@ -1067,6 +1109,13 @@ namespace BattleEffectExecutorPrivate
 		const FBattleMoveEffectDescriptor& Effect,
 		const FBattleResolvedTarget& Target)
 	{
+		return TrackPreviousEffect(DispatchNonHpEffect(Effect, Target));
+	}
+
+	FBattleEffectHookResult FStateExecutionContext::DispatchNonHpEffect(
+		const FBattleMoveEffectDescriptor& Effect,
+		const FBattleResolvedTarget& Target)
+	{
 		switch (Effect.Kind)
 		{
 		case EBattleMoveEffectKind::ApplyCondition:
@@ -1085,6 +1134,18 @@ namespace BattleEffectExecutorPrivate
 			return ApplyAllyActionPowerModifierRegistration(Effect, Target);
 		case EBattleMoveEffectKind::Transform:
 			return ApplyTransform(Target);
+		case EBattleMoveEffectKind::RestSleep:
+			return ApplyRest(Target);
+		case EBattleMoveEffectKind::CureMajorStatus:
+			return ApplyStatusCure(Effect, Target);
+		case EBattleMoveEffectKind::ResetStatStages:
+			return ApplyStageReset(Target);
+		case EBattleMoveEffectKind::SplashTargetAllies:
+			return ApplySplash(Effect, Target);
+		case EBattleMoveEffectKind::UserLosesMoveType:
+			return ApplyTypeLoss(Target);
+		case EBattleMoveEffectKind::GroundTarget:
+			return ApplyGroundTarget(Target);
 		case EBattleMoveEffectKind::Charge:
 			return ApplyCharge(Effect, Target);
 		case EBattleMoveEffectKind::Recharge:
@@ -1309,8 +1370,9 @@ namespace BattleEffectExecutorPrivate
 		FBattleVolatileApplicationFacts Facts;
 		Facts.RequestedVolatileId = Effect.ConditionId;
 		Facts.bAlreadyPresent = HasVolatile(Battler, Effect.ConditionId);
-		Facts.PrimaryType = Species->PrimaryType;
-		Facts.SecondaryType = Species->SecondaryType;
+		const FBattleEffectiveTypes Types = FBattleEffectiveTypes::Resolve(*Species, Battler);
+		Facts.PrimaryType = Types.PrimaryType;
+		Facts.SecondaryType = Types.SecondaryType;
 		bool bLevitateMadeAirborne = false;
 		if (!TryIsGrounded(
 				Battler,
@@ -1863,9 +1925,13 @@ namespace BattleEffectExecutorPrivate
 		{
 			return Outcome(EBattleEffectExecutionOutcome::Failed);
 		}
-		const FBattleStatStageChangeResult Change = Battler->Stages.ApplyChange(
-			Effect.Stat,
-			Effect.MagnitudeNumerator);
+		int32 Stages = 0;
+		if (!TryResolveStageChange(Effect, Target, Stages))
+		{
+			SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
+			return Outcome(EBattleEffectExecutionOutcome::Failed);
+		}
+		const FBattleStatStageChangeResult Change = Battler->Stages.ApplyChange(Effect.Stat, Stages);
 		FBattleEffectHookResult Result;
 		Result.NumericBefore = Change.PreviousStage;
 		Result.NumericAfter = Change.NewStage;
@@ -1907,7 +1973,8 @@ namespace BattleEffectExecutorPrivate
 			if (Definition->Kind != Family
 				|| (Family != EBattleConditionKind::Weather
 					&& Family != EBattleConditionKind::Terrain
-					&& Family != EBattleConditionKind::Room))
+					&& Family != EBattleConditionKind::Room
+					&& Family != EBattleConditionKind::FieldEffect))
 			{
 				return Outcome(EBattleEffectExecutionOutcome::Failed);
 			}
@@ -1928,7 +1995,8 @@ namespace BattleEffectExecutorPrivate
 				|| (Family == EBattleConditionKind::Terrain
 					&& Field.Terrain.IsSet()
 					&& Field.Terrain.GetValue().ConditionId == Effect.ConditionId)
-				|| (Family == EBattleConditionKind::Room && HasRoom(Effect.ConditionId));
+				|| (Family == EBattleConditionKind::Room && HasRoom(Effect.ConditionId))
+					|| (Family == EBattleConditionKind::FieldEffect && HasFieldEffect(Effect.ConditionId));
 			Facts.bSnowActive = GetWeatherId()
 				== FBattleFieldSideConditionRules::GetSnowId();
 			Facts.bHailActive = GetWeatherId()
@@ -2008,6 +2076,10 @@ namespace BattleEffectExecutorPrivate
 			else if (Family == EBattleConditionKind::Terrain)
 			{
 				Field.Terrain = MoveTemp(NewCondition);
+			}
+			else if (Family == EBattleConditionKind::FieldEffect)
+			{
+				Field.Effects.Add(MoveTemp(NewCondition));
 			}
 			else
 			{
@@ -2304,6 +2376,14 @@ namespace BattleEffectExecutorPrivate
 			else if (Definition->Kind == EBattleConditionKind::Room)
 			{
 				bRemoved = Field.Rooms.RemoveAll(
+					[&Effect](const FBattleConditionState& Existing)
+					{
+						return Existing.ConditionId == Effect.ConditionId;
+					}) > 0;
+			}
+			else if (Definition->Kind == EBattleConditionKind::FieldEffect)
+			{
+				bRemoved = Field.Effects.RemoveAll(
 					[&Effect](const FBattleConditionState& Existing)
 					{
 						return Existing.ConditionId == Effect.ConditionId;

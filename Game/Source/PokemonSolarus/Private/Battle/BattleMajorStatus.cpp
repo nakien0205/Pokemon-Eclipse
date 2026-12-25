@@ -25,6 +25,10 @@ namespace BattleMajorStatusPrivate
 
 	bool IsValidTypePair(const EPokemonType Primary, const EPokemonType Secondary)
 	{
+		if (Primary == EPokemonType::Invalid)
+		{
+			return Secondary == EPokemonType::Invalid;  // Burn Up can leave no type at all.
+		}
 		return FBattleTypeChart::IsKnownType(Primary)
 			&& (Secondary == EPokemonType::Invalid
 				|| (FBattleTypeChart::IsKnownType(Secondary) && Secondary != Primary));

@@ -10,6 +10,9 @@
 #include "Battle/BattleMoveWeatherRules.h"
 #include "Battle/BattleSnapshot.h"
 #include "Battle/BattleStatCalculator.h"
+#include "BattleEffectiveTypes.h"
+#include "BattleMoveEffectiveness.h"
+#include "BattleOpponentMoveUsability.h"
 #include "Math/NumericLimits.h"
 
 namespace BattleOpponentStrategicSelectorPrivate
@@ -161,8 +164,12 @@ namespace BattleOpponentStrategicSelectorPrivate
 				return FBattleMovePowerRules::IsAuthoredPowerValid(Move)
 					&& FBattleMovePowerRules::IsRuleShapeValid(Move)
 					&& FBattleDirectDamageRules::IsMoveDefinitionValid(Move)
-					&& Move.Effects[0].Order == 0
-					&& Move.Effects[0].Kind == EBattleMoveEffectKind::Damage;
+					&& Move.Effects.ContainsByPredicate(
+						[](const FBattleMoveEffectDescriptor& Effect)
+						{
+							// A multi-hit or charge effect may come before the damage.
+							return Effect.Kind == EBattleMoveEffectKind::Damage;
+						});
 			}
 			return Move.Category == EBattleMoveCategory::Status
 				&& Move.Power == 0;
@@ -381,6 +388,7 @@ namespace BattleOpponentStrategicSelectorPrivate
 			const FBattleSnapshot& Observation,
 			const FBattleDefinitionCatalog& Catalog,
 			const FBattleMoveDefinition& Move,
+			const FBattleEffectiveTypes& ActorTypes,
 			const FScoringTarget& Target,
 			FCheckedRational& OutEffectiveness,
 			bool& bOutKnown,
@@ -419,6 +427,7 @@ namespace BattleOpponentStrategicSelectorPrivate
 			}
 
 			FBattleTypeEffectiveness Effectiveness;
+			bool bUseless = false;
 			if (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::TypelessDamage))
 			{
 				Effectiveness = {1, 1};
@@ -431,20 +440,19 @@ namespace BattleOpponentStrategicSelectorPrivate
 				{
 					return false;
 				}
-				const bool bResolved = Species->SecondaryType == EPokemonType::Invalid
-					? Catalog.GetTypeChart().TryGetEffectiveness(
-						Move.Type,
-						Species->PrimaryType,
-						Effectiveness)
-					: Catalog.GetTypeChart().TryGetDualEffectiveness(
-						Move.Type,
-						Species->PrimaryType,
-						Species->SecondaryType,
-						Effectiveness);
-				if (!bResolved)
+				BattleMoveEffectiveness::FFacts Facts;
+				const FBattleEffectiveTypes TargetTypes =
+					FBattleEffectiveTypes::ResolveObserved(*Species, *Target.Battler);
+				Facts.PrimaryType = TargetTypes.PrimaryType;
+				Facts.SecondaryType = TargetTypes.SecondaryType;
+				Facts.bForcedToGround = Target.Battler->bForcedToGround;
+				if (!BattleMoveEffectiveness::TryResolve(
+						Catalog.GetTypeChart(), Move, Facts, Effectiveness))
 				{
 					return false;
 				}
+				bUseless = BattleOpponentMoveUsability::IsUselessAgainst(
+					Move, ActorTypes, *Target.Battler, TargetTypes);
 			}
 			if (ToKnowledge(Effectiveness) != Knowledge
 				|| !FCheckedRational::TryCreate(
@@ -455,6 +463,12 @@ namespace BattleOpponentStrategicSelectorPrivate
 				return false;
 			}
 			bOutKnown = true;
+			if (bUseless)
+			{
+				OutEffectiveness = FCheckedRational();
+				bOutImmune = true;
+				return true;
+			}
 			bOutImmune = Effectiveness.IsImmune();
 			bOutSuperEffective = Effectiveness.Numerator > Effectiveness.Denominator;
 			return true;
@@ -463,7 +477,7 @@ namespace BattleOpponentStrategicSelectorPrivate
 		bool TryResolveHitChance(
 			const FBattleSnapshot& Observation,
 			const FBattleMoveDefinition& Move,
-			const FBattleSpeciesFormDefinition& ActorSpecies,
+			const FBattleEffectiveTypes& ActorTypes,
 			const FBattleObservedBattler& Actor,
 			const FScoringTarget& Target,
 			FCheckedRational& OutChance)
@@ -496,8 +510,8 @@ namespace BattleOpponentStrategicSelectorPrivate
 				FBattleMoveUserHitQualifiers Qualifiers;
 				if (!FBattleMoveHitRules::TryResolveUserHitQualifiers(
 						Move,
-						ActorSpecies.PrimaryType,
-						ActorSpecies.SecondaryType,
+						ActorTypes.PrimaryType,
+						ActorTypes.SecondaryType,
 						Qualifiers))
 				{
 					return false;
@@ -602,11 +616,13 @@ namespace BattleOpponentStrategicSelectorPrivate
 				return false;
 			}
 
+			const FBattleEffectiveTypes TargetTypes =
+				FBattleEffectiveTypes::ResolveObserved(*TargetSpecies, *EffectTarget.Battler);
 			FBattleMoveHitImmunityResult MoveImmunity;
 			if (!FBattleMoveHitRules::TryResolveMoveImmunity(
 					Move,
-					TargetSpecies->PrimaryType,
-					TargetSpecies->SecondaryType,
+					TargetTypes.PrimaryType,
+					TargetTypes.SecondaryType,
 					Catalog.GetTypeChart(),
 					MoveImmunity))
 			{
@@ -623,8 +639,9 @@ namespace BattleOpponentStrategicSelectorPrivate
 				return false;
 			}
 			FBattleGroundedFacts GroundedFacts;
-			GroundedFacts.PrimaryType = TargetSpecies->PrimaryType;
-			GroundedFacts.SecondaryType = TargetSpecies->SecondaryType;
+			GroundedFacts.PrimaryType = TargetTypes.PrimaryType;
+			GroundedFacts.SecondaryType = TargetTypes.SecondaryType;
+			GroundedFacts.bForcedToGround = EffectTarget.Battler->bForcedToGround;
 			bool bTargetGrounded = false;
 			if (!FBattleFieldSideConditionRules::TryResolveGrounded(
 					GroundedFacts,
@@ -636,8 +653,8 @@ namespace BattleOpponentStrategicSelectorPrivate
 			FBattleMajorStatusApplicationFacts Facts;
 			Facts.RequestedStatusId = Effect.ConditionId;
 			Facts.ExistingMajorStatusId = EffectTarget.Battler->MajorStatusId;
-			Facts.PrimaryType = TargetSpecies->PrimaryType;
-			Facts.SecondaryType = TargetSpecies->SecondaryType;
+			Facts.PrimaryType = TargetTypes.PrimaryType;
+			Facts.SecondaryType = TargetTypes.SecondaryType;
 			Facts.Prevention.bSunActive = Observation.GetWeather().IsSet()
 				&& FBattleFieldSideConditionRules::ShouldSunPreventFreeze(
 					Observation.GetWeather().GetValue().ConditionId);
@@ -963,6 +980,8 @@ namespace BattleOpponentStrategicSelectorPrivate
 
 		TArray<FScoredCandidate> Scored;
 		Scored.Reserve(Candidates.Num());
+		const FBattleEffectiveTypes ActorTypes =
+			FBattleEffectiveTypes::ResolveObserved(*ActorSpecies, *Actor);
 		bool bHasPhysicalDamage = false;
 		bool bHasSpecialDamage = false;
 		for (const FBattleDecision& Candidate : Candidates)
@@ -1030,6 +1049,7 @@ namespace BattleOpponentStrategicSelectorPrivate
 					Observation,
 					Catalog,
 					Move,
+					ActorTypes,
 					Entry.MoveTarget,
 					ExactEffectiveness,
 					Entry.bEffectivenessKnown,
@@ -1068,8 +1088,7 @@ namespace BattleOpponentStrategicSelectorPrivate
 					&& !EnumHasAllFlags(
 						Move.Flags,
 						EBattleMoveFlags::TypelessDamage)
-					&& (Move.Type == ActorSpecies->PrimaryType
-						|| Move.Type == ActorSpecies->SecondaryType);
+					&& ActorTypes.Has(Move.Type);
 				if (!FCheckedRational::TryCreate(
 						bDirectDamage
 							? GetDirectDamageScoringPower(Move, Actor->Level)
@@ -1079,7 +1098,7 @@ namespace BattleOpponentStrategicSelectorPrivate
 					|| !TryResolveHitChance(
 						Observation,
 						Move,
-						*ActorSpecies,
+						ActorTypes,
 						*Actor,
 						Entry.MoveTarget,
 						Accuracy)
@@ -1209,7 +1228,7 @@ namespace BattleOpponentStrategicSelectorPrivate
 						|| !TryResolveHitChance(
 							Observation,
 							Move,
-							*ActorSpecies,
+							ActorTypes,
 							*Actor,
 							PrimaryTarget,
 							Entry.Score.TierAccuracy))

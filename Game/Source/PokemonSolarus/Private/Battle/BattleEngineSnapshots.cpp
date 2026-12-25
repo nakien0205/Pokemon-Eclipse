@@ -13,12 +13,15 @@
 #include "Battle/BattleSwitching.h"
 #include "Battle/BattleVolatile.h"
 #include "Battle/BattleWildFlow.h"
+#include "BattleEffectiveTypes.h"
 #include "BattleEngineCheckpointState.h"
 #include "BattleEngineCommon.h"
 #include "BattleEngineEvents.h"
 #include "BattleEngineQueueBoundary.h"
 #include "BattleEngineSwitchPipeline.h"
 #include "BattleEngineTriggerRuntime.h"
+#include "BattleForcedGrounding.h"
+#include "BattleMoveEffectiveness.h"
 #include "BattleResolutionCommit.h"
 #include "Math/NumericLimits.h"
 
@@ -208,16 +211,13 @@ namespace BattleEngineSnapshotsPrivate
 		}
 
 		FBattleTypeEffectiveness Effectiveness;
-		const bool bFound = Species->SecondaryType == EPokemonType::Invalid
-			? State.Catalog.GetTypeChart().TryGetEffectiveness(
-				Move->Type,
-				Species->PrimaryType,
-				Effectiveness)
-			: State.Catalog.GetTypeChart().TryGetDualEffectiveness(
-				Move->Type,
-				Species->PrimaryType,
-				Species->SecondaryType,
-				Effectiveness);
+		BattleMoveEffectiveness::FFacts Facts;
+		const FBattleEffectiveTypes Types = FBattleEffectiveTypes::Resolve(*Species, *Target);
+		Facts.PrimaryType = Types.PrimaryType;
+		Facts.SecondaryType = Types.SecondaryType;
+		Facts.bForcedToGround = BattleForcedGrounding::IsForcedToGround(*Target);
+		const bool bFound = BattleMoveEffectiveness::TryResolve(
+			State.Catalog.GetTypeChart(), *Move, Facts, Effectiveness);
 		return bFound ? ToKnowledge(Effectiveness) : EBattleEffectivenessKnowledge::Unknown;
 	}
 
@@ -363,6 +363,16 @@ FBattleSnapshot FBattleEngine::BuildSnapshot(const FTrainerId* ObserverTrainerId
 		Projection.bFainted = Battler.bFainted;
 		Projection.MajorStatusId = Battler.MajorStatusId;
 		Projection.StatStages = Battler.Stages;
+		const FBattleSpeciesFormDefinition* Species =
+			State->Catalog.FindSpeciesForm(Battler.SpeciesFormId);
+		if (Species != nullptr
+			&& (!bFiltered || bOwned
+				|| IsActiveSpeciesKnownForEffectiveness(*State, *ObserverTrainerId, Battler)))
+		{
+			const FBattleEffectiveTypes Types = FBattleEffectiveTypes::Resolve(*Species, Battler);
+			Projection.CurrentTypes = FBattleObservedTypes{Types.PrimaryType, Types.SecondaryType};
+			Projection.bForcedToGround = BattleForcedGrounding::IsForcedToGround(Battler);
+		}
 
 		Projection.bAbilityKnown = !bFiltered
 			|| bOwned

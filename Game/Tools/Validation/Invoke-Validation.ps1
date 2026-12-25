@@ -4,7 +4,9 @@
     summarizes the exported index.json. One command for agents and the owner.
 
 .DESCRIPTION
-    Never starts PIE. Uses UnrealEditor-Cmd with -NullRHI, which skips tests
+    Starts PIE only through tests that open their own play session (see the
+    HARD STOP exception in AGENTS.md: agents run those headless only, never
+    with -Rendered). Uses UnrealEditor-Cmd with -NullRHI, which skips tests
     flagged NonNullRHI; -Rendered runs with an offscreen renderer instead and
     includes them. The verdict comes from index.json counters, not the process
     exit code.

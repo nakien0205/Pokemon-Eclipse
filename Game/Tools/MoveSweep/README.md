@@ -118,8 +118,8 @@ Wonder Skin sets an accuracy the forced hit and miss draws cannot show).
 Charge moves give false FAILs, because every case is one turn: Dig and Dive never land their hit, nor does
 Solar Beam outside sun. Check those with MoveBehavior tests instead.
 
-Four more false FAILs come from the setup: item swaps (no case gives both sides an item), forced
-switches (the target has no reserve), a freeze forced in harsh sunlight, and fixed or level damage
+Three more false FAILs come from the setup: item swaps (no case gives both sides an item), forced
+switches (the target has no reserve), and fixed or level damage
 against Sturdy or Focus Sash (the hit cannot knock out).
 
 The sweep cannot judge Transform: it deals no damage and replaces the user, which the plan and the
@@ -131,9 +131,22 @@ Encore and Disable strike before the target has used a move; Thunder, Fire, and 
 effects, and the check for one sees the other; Oblivious ignores Intimidate in the oracle's Gen IX rules but
 not in the engine's Gen VII ones; and Vice Grip is a FAULT, because the calculator spells it Vise Grip.
 
-Two more come from the state cases: a positive-priority move (Quick Attack, Mach Punch) strikes
-before the target sets up its Substitute, Reflect, Fly, Dig, Dive, or weather, and a move that reaches a flying
-target by rule (Gust, Sky Uppercut) connects where the case expects a miss.
+One more comes from the state cases: a positive-priority move (Quick Attack, Mach Punch) strikes
+before the target sets up its Substitute, Reflect, Fly, Dig, Dive, or weather. A move that reaches a flying
+target by rule (Gust, Sky Uppercut, Smack Down) has no Fly case; `MoveBehavior.SemiInvulnerable.*` covers it.
+
+The sweep proves little about moves that deal no damage (healing, cures, Haze, Aqua Ring, Ingrain, the sports themselves):
+the user starts at full HP and every case is one turn. Their proof is `MoveBehavior.Healing`, `StatusCure`, `Roost`,
+`ResidualHealing`, and `FieldPower`. The `water_sport` and `mud_sport` cases do check Fire and Electric moves; the calculator
+does not model the sports, so the oracle scales the move's power itself.
+
+Four rules of Batch 23 do not show in a one-turn single battle: Flame Burst's splash, Clear Smog's reset, Smack Down's
+grounding, and Burn Up's lost type. Fell Stinger's boost is not checked either, and Twineedle has no Lum Berry case (its
+second hit can poison again after the berry is eaten). Their proof is
+`MoveBehavior.SplashDamage`, `ClearSmog`, `SmackDown`, `BurnUp`, and `DamageRule` (FellStinger, Twineedle). The sweep does check the
+damage of all fifteen moves. Burn Up is only given to Fire types, because it fails for
+every other user. Dream Eater's target starts asleep, and cases that need it awake or with another status are
+left out.
 
 ## Oracle rules
 
@@ -147,3 +160,5 @@ Analytic attacker get the same Speeds, because the calculator reads the turn ord
 negative-priority move counts as acting last). No case damages either side before the move or plays an earlier turn, so
 Assurance, Revenge, Avalanche, Stomping Tantrum, and Retaliate are only checked undoubled;
 `MoveBehavior.TurnHistory.*` covers the doubled power.
+Magnitude is always rolled as 70 power (draw 50); `MoveBehavior.Magnitude.*` covers the other powers. The calculator
+returns 0 for Sheer Cold, as for every one-hit knockout, so its cases check the knockout instead.

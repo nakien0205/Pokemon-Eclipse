@@ -277,6 +277,8 @@ struct FBattleLockedActionState
 	EBattleLockedEffectExecutionState EffectExecutionState =
 		EBattleLockedEffectExecutionState::Pending;
 	bool bFinished = false;
+	/** Smack Down ended the Fly or Bounce this action would finish; it ends without starting. */
+	bool bReleaseCanceled = false;
 };
 
 /** One active battler awaiting a choice inside a Trainer-owned Left/Right group. */

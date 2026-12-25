@@ -71,10 +71,15 @@ bool UBattleInfoWidget::ApplyDisplayState(
 		&& !DisplayState.Pokemon.SpeciesFormId.IsNone()
 		? SpeciesDefinitions->FindRow<FBattleSpeciesFormTableRow>(
 			DisplayState.Pokemon.SpeciesFormId, TEXT("BattleInfo"), false) : nullptr;
-	BattleInfoWidgetPrivate::ApplyTexture(*Image_TypeBadge1, Species
-		? TypeBadgeTextures.FindRef(Species->PrimaryType).Get() : nullptr);
-	BattleInfoWidgetPrivate::ApplyTexture(*Image_TypeBadge2, Species
-		? TypeBadgeTextures.FindRef(Species->SecondaryType).Get() : nullptr);
+	const FBattleHUDHealthDisplayState& Pokemon = DisplayState.Pokemon;
+	const FName PrimaryType = Pokemon.bCurrentTypesKnown
+		? Pokemon.CurrentPrimaryType : Species ? Species->PrimaryType : NAME_None;
+	const FName SecondaryType = Pokemon.bCurrentTypesKnown
+		? Pokemon.CurrentSecondaryType : Species ? Species->SecondaryType : NAME_None;
+	BattleInfoWidgetPrivate::ApplyTexture(
+		*Image_TypeBadge1, TypeBadgeTextures.FindRef(PrimaryType).Get());
+	BattleInfoWidgetPrivate::ApplyTexture(
+		*Image_TypeBadge2, TypeBadgeTextures.FindRef(SecondaryType).Get());
 	ApplyStatStage(Stat_Attack, DisplayState.StatStages.Attack);
 	ApplyStatStage(Stat_Defense, DisplayState.StatStages.Defense);
 	ApplyStatStage(Stat_SpAttack, DisplayState.StatStages.SpecialAttack);

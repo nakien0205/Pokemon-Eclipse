@@ -1,6 +1,7 @@
 #include "Battle/BattleTransform.h"
 
 #include "Battle/BattleVolatile.h"
+#include "BattleTypeLoss.h"
 
 namespace BattleTransformPrivate
 {
@@ -108,5 +109,6 @@ bool FBattleTransformRules::TryApplyForm(
 		User.bLostHeldItemSinceEntry = false;
 	}
 	BattleTransformPrivate::CopyFocusEnergy(Target, NextConditionCreationOrdinal, User);
+	BattleTypeLoss::CopyMarker(Target, NextConditionCreationOrdinal, User);
 	return true;
 }

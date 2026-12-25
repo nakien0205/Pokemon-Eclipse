@@ -403,7 +403,8 @@ bool FBattleFinalDamageCalculator::TryCalculateFinalDamage(
 	const EBattleStat OffensiveStat = Input.MoveCategory == EBattleMoveCategory::Physical
 		? EBattleStat::Attack
 		: EBattleStat::SpecialAttack;
-	const EBattleStat DefensiveStat = Input.MoveCategory == EBattleMoveCategory::Physical
+	const EBattleStat DefensiveStat =
+		Input.MoveCategory == EBattleMoveCategory::Physical || Input.bUseDefense
 		? EBattleStat::Defense
 		: EBattleStat::SpecialDefense;
 	int32 StagedOffensiveStat = 0;
@@ -501,6 +502,8 @@ bool FBattleFinalDamageCalculator::TryCalculateFinalDamage(
 	else
 	{
 		EffectiveAttackerStats.SpecialAttack = static_cast<int32>(EffectiveOffensiveStat);
+		// The base calculation reads Special Defense for a special move, so the resolved
+		// defending stat goes there even when it came from Defense.
 		EffectiveDefenderStats.SpecialDefense = static_cast<int32>(EffectiveDefensiveStat);
 	}
 

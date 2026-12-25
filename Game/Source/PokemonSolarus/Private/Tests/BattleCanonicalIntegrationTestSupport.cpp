@@ -967,6 +967,8 @@ bool ValidateCoverageManifest(FAutomationTestBase &Test, const FBattleDefinition
 	Add(TEXT("Condition.TrickRoom"), TEXT("PokemonSolarus.Battle.C11A.Double.Order.PrioritySpeedTiesTrickRoomQuickClawAndLockedStability"), TEXT("next-turn locked actor order reverses all four production Speed values"));
 	Add(TEXT("Condition.MagicRoom"), FieldPath, TEXT("Choice Band damage is suppressed and restored after room toggle removal"));
 	Add(TEXT("Condition.WonderRoom"), FieldPath, TEXT("Defense-Special Defense swap produces a distinguishable engine HP delta"));
+	Add(TEXT("Condition.WaterSport"), FieldPath, TEXT("Fire damage HP delta is lower than the no-sport control"));
+	Add(TEXT("Condition.MudSport"), FieldPath, TEXT("Electric damage HP delta is lower than the no-sport control"));
 	Add(TEXT("Condition.Safeguard"), FieldPath, TEXT("opponent Toxic is prevented while the no-Safeguard control receives it"));
 	Add(TEXT("Condition.Mist"), FieldPath, TEXT("opposing Sticky Web Speed drop is prevented while the control reaches minus one"));
 	Add(TEXT("Condition.Tailwind"), FieldPath, TEXT("doubled Speed changes the next locked-action actor order"));

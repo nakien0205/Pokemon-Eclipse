@@ -51,7 +51,7 @@ class _ItemPlanner:
     # -- moves -------------------------------------------------------------------------------
     def _is_plain(self, move: MoveFacts) -> bool:
         """An ordinary one-hit move whose result nothing but the item should change."""
-        return (move.formula_damage and move.priority == 0 and move.power_rule == "None"
+        return (move.formula_damage and move.priority == 0 and move.power_rule == "None" and not move.damage_rules
                 and move.effect_kinds <= _PLAIN_EFFECTS and move.target_class in _PLAIN_TARGETS
                 and not move.flags & _SPECIAL_FLAGS
                 and all(e["Target"] != "User" for e in self.catalog.moves[move.id]["Effects"]))

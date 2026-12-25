@@ -129,6 +129,7 @@ BASE_POWER_RULES = frozenset({
 # These compute the whole power, so their rows author Power 0.
 WHOLE_POWER_RULES = frozenset({
     "SlowerUser", "FasterUser", "TargetRemainingHP", "UserMissingHP", "TargetRaisedStages",
+    "RandomMagnitude",
 })
 
 TYPES = (
@@ -157,6 +158,8 @@ EFFECT_KINDS = {
     "MultiHit", "SetFieldCondition", "SetSideCondition", "Switch", "ChangeItem",
     "Charge", "Recharge", "Protect", "SemiInvulnerability", "RemoveCondition",
     "RegisterTargetRedirection", "RegisterAllyActionPowerModifier", "Transform",
+    "RestSleep", "CureMajorStatus", "ResetStatStages", "RandomMajorStatus", "SplashTargetAllies",
+    "UserLosesMoveType", "GroundTarget",
 }
 EFFECT_TARGETS = {"User", "ResolvedTarget", "AllResolvedTargets", "UserSide", "TargetSide", "BothSides", "Field"}
 MOVE_FLAGS = {
@@ -172,10 +175,20 @@ MOVE_FLAGS = {
     "AlwaysHitsInHail",
     "HitsUndergroundTargetForDoublePower", "HitsUnderwaterTargetForDoublePower",
 }
-EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent", "SharesPreviousChance"} | DIRECT_DAMAGE_EFFECT_FLAGS
+# Flags that change how the Damage effect works (BattleDamageRuleFlags).
+DAMAGE_RULE_EFFECT_FLAGS = frozenset({
+    "IgnoresTargetStages", "UsesTargetDefense", "LeavesTargetAtOneHP",
+    "RequiresSleepingTarget", "SuperEffectiveAgainstWater", "OneHitKnockOutFavorsOwnType",
+})
+# Effects that follow a move's damage (BattleAddedEffectValidation).
+ADDED_EFFECT_KINDS = frozenset({
+    "RandomMajorStatus", "SplashTargetAllies", "UserLosesMoveType", "GroundTarget"})
+RESTORING_EFFECT_KINDS = {"RestSleep", "CureMajorStatus", "ResetStatStages"}
+RESTORING_EFFECT_FLAGS = {"RequiresPreviousEffect", "ScalesWithWeather", "DoubledInSun"}
+EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent", "SharesPreviousChance", "OnlyIfTargetFainted"} | DIRECT_DAMAGE_EFFECT_FLAGS | RESTORING_EFFECT_FLAGS | DAMAGE_RULE_EFFECT_FLAGS
 HELD_OPERATIONS = {"None", "RemoveCurrent", "ExchangeCurrent", "TransferCurrent", "RestoreLastConsumed"}
 ITEM_KINDS = {"Held", "Battle", "Capture"}
-CONDITION_KINDS = {"MajorStatus", "Volatile", "Weather", "Terrain", "Hazard", "Screen", "Room", "SideCondition"}
+CONDITION_KINDS = {"MajorStatus", "Volatile", "Weather", "Terrain", "Hazard", "Screen", "Room", "SideCondition", "FieldEffect"}
 PREFIXES = {
     "species_forms": "Species.", "natures": "Nature.", "moves": "Move.",
     "abilities": "Ability.", "items": "Item.", "conditions": "Condition.",
@@ -418,7 +431,7 @@ def _validate_flags(items: list[Diagnostic], family: str, row: object, field: st
 def _condition_compatible(kind: str, condition_kind: str) -> bool:
     allowed = {
         "ApplyCondition": {"MajorStatus", "Volatile"},
-        "SetFieldCondition": {"Weather", "Terrain", "Room"},
+        "SetFieldCondition": {"Weather", "Terrain", "Room", "FieldEffect"},
         "SetSideCondition": {"Hazard", "Screen", "SideCondition"},
         "Charge": {"Volatile"}, "Recharge": {"Volatile"},
         "Protect": {"Volatile"}, "SemiInvulnerability": {"Volatile"},
@@ -437,7 +450,7 @@ def _primary_chance(effect: Mapping[str, Any]) -> bool:
 def _removal_target_compatible(target: object, condition_kind: object) -> bool:
     if condition_kind in {"MajorStatus", "Volatile"}:
         return target in {"User", "ResolvedTarget", "AllResolvedTargets"}
-    if condition_kind in {"Weather", "Terrain", "Room"}:
+    if condition_kind in {"Weather", "Terrain", "Room", "FieldEffect"}:
         return target == "Field"
     if condition_kind in {"Hazard", "Screen", "SideCondition"}:
         return target in {"UserSide", "TargetSide", "BothSides"}
@@ -780,6 +793,105 @@ def _shared_chance_shape_is_valid(effects: Sequence[object]) -> bool:
     return True
 
 
+def _restoring_shape_is_valid(move: Mapping[str, Any], effects: Sequence[object]) -> bool:
+    """Mirror FBattleRestoringMoveValidation::IsMoveDefinitionValid for authored source rows."""
+    allowed_targets = {
+        "RestSleep": {("Self", "User")},
+        "CureMajorStatus": {("Self", "User"), ("UserSide", "UserSide")},
+        "ResetStatStages": {("Field", "Field")},
+    }
+    for index, effect in enumerate(effects):
+        if not isinstance(effect, dict) or not isinstance(effect.get("Flags"), list):
+            continue
+        kind, target = effect.get("Kind"), effect.get("Target")
+        flags = RESTORING_EFFECT_FLAGS.intersection(
+            flag for flag in effect["Flags"] if isinstance(flag, str))
+        if not flags and kind not in RESTORING_EFFECT_KINDS:
+            continue
+        # Clear Smog: a damaging move that also returns its target's stages to 0.
+        target_reset = kind == "ResetStatStages" and move.get("Category") != "Status" and (
+            move.get("TargetClass"), target) == ("SelectedOpponent", "ResolvedTarget")
+        if (
+            (move.get("Category") != "Status" and not target_reset)
+            or not _primary_chance(effect)
+            or (not target_reset and kind in allowed_targets
+                and (move.get("TargetClass"), target) not in allowed_targets[kind])
+            or (flags and target != "User")
+        ):
+            return False
+        previous = effects[index - 1] if index else None
+        if "RequiresPreviousEffect" in flags and not (
+            isinstance(previous, dict) and previous.get("Target") == "User"
+        ):
+            return False
+        magnitude = (effect.get("MagnitudeNumerator"), effect.get("MagnitudeDenominator"))
+        if "ScalesWithWeather" in flags and (kind != "Heal" or magnitude != (1, 2)):
+            return False
+        if "DoubledInSun" in flags and (
+            kind != "ModifyStatStage" or not _is_int(magnitude[0]) or magnitude[0] <= 0
+        ):
+            return False
+    return True
+
+
+def _damage_rule_shape_is_valid(move: Mapping[str, Any], effects: Sequence[object]) -> bool:
+    """Mirror BattleDamageRuleFlags::IsMoveDefinitionValid for authored source rows."""
+    after_damage = False
+    for effect in effects:
+        if not isinstance(effect, dict) or not isinstance(effect.get("Flags"), list):
+            continue
+        flags = {flag for flag in effect["Flags"] if isinstance(flag, str)}
+        rules = flags & DAMAGE_RULE_EFFECT_FLAGS
+        direct = flags & DIRECT_DAMAGE_EFFECT_FLAGS
+        if rules and (
+            effect.get("Kind") != "Damage"
+            or move.get("Category") == "Status"
+            or (direct and rules & {
+                "IgnoresTargetStages", "UsesTargetDefense", "LeavesTargetAtOneHP", "SuperEffectiveAgainstWater"})
+            or ("UsesTargetDefense" in rules and move.get("Category") != "Special")
+            or ("OneHitKnockOutFavorsOwnType" in rules and direct != {"OneHitKnockOut"})
+        ):
+            return False
+        if "OnlyIfTargetFainted" in flags and not (
+            after_damage
+            and effect.get("Kind") == "ModifyStatStage"
+            and effect.get("Target") == "User"
+            and _primary_chance(effect)
+        ):
+            return False
+        after_damage = after_damage or effect.get("Kind") == "Damage"
+    return True
+
+
+def _added_effect_shape_is_valid(move: Mapping[str, Any], effects: Sequence[object]) -> bool:
+    """Mirror BattleAddedEffectValidation::IsMoveDefinitionValid for authored source rows."""
+    after_damage = False
+    for effect in effects:
+        if not isinstance(effect, dict):
+            continue
+        kind = effect.get("Kind")
+        after_damage = after_damage or kind == "Damage"
+        if kind not in ADDED_EFFECT_KINDS:
+            continue
+        expected_target = "User" if kind == "UserLosesMoveType" else "ResolvedTarget"
+        if not after_damage or effect.get("Target") != expected_target or effect.get("Flags"):
+            return False
+        if kind != "RandomMajorStatus" and not _primary_chance(effect):
+            return False
+        if kind == "UserLosesMoveType" and move.get("Type") != "Fire":
+            return False  # Condition.BurnedUp only stands for a lost Fire type.
+        if kind == "RandomMajorStatus" and effect.get("ChanceDenominator") != 100:
+            return False
+        numerator, denominator = effect.get("MagnitudeNumerator"), effect.get("MagnitudeDenominator")
+        if kind == "SplashTargetAllies" and (
+            move.get("TargetClass") != "SelectedOpponent"
+            or not _is_int(numerator) or not _is_int(denominator)
+            or not 1 <= numerator < denominator
+        ):
+            return False
+    return True
+
+
 def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditions: Mapping[str, dict[str, Any]], item_ids: set[str]) -> None:
     for index, move in enumerate(rows):
         name = move.get("Name", index)
@@ -863,6 +975,15 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
         if not _shared_chance_shape_is_valid(effects):
             _diag(items, "moves", name, "Effects.SharesPreviousChance", "effect.incompatible",
                   "SharesPreviousChance must directly follow a self stat change with the same percentage chance.")
+        if not _restoring_shape_is_valid(move, effects):
+            _diag(items, "moves", name, "Effects.Restoring", "effect.incompatible",
+                  "A healing, cure, or stage-reset effect does not match an approved shape.")
+        if not _damage_rule_shape_is_valid(move, effects):
+            _diag(items, "moves", name, "Effects.DamageRule", "effect.incompatible",
+                  "A damage rule flag is on an effect or a move that cannot use it.")
+        if not _added_effect_shape_is_valid(move, effects):
+            _diag(items, "moves", name, "Effects.AddedEffect", "effect.incompatible",
+                  "RandomMajorStatus and SplashTargetAllies must follow the damage in their approved shape.")
         _validate_move_rule_flags(items, move, flags)
         _validate_held_item_operations(items, move, effects)
         orders = [effect.get("Order") for effect in effects if isinstance(effect, dict)]

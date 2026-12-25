@@ -701,6 +701,18 @@ namespace BattleCanonicalConditionPrivate
 			{{TEXT("Move.WonderRoom"), TEXT("Move.Bite")}}, WonderControl,
 			{{TEXT("Move.Safeguard"), TEXT("Move.Bite")}}, false);
 
+		struct FSportProof { const TCHAR* Label; const TCHAR* Sport; const TCHAR* Attack; uint64 Seed; };
+		for (const FSportProof& Proof : {
+			FSportProof{TEXT("Water Sport Fire reduction"), TEXT("Move.WaterSport"), TEXT("Move.Flamethrower"), 11505},
+			FSportProof{TEXT("Mud Sport Electric reduction"), TEXT("Move.MudSport"), TEXT("Move.Thunderbolt"), 11507}})
+		{
+			FSetupSpec Sport = ConditionSpec(Proof.Seed, {Proof.Sport}, {Proof.Attack});
+			FSetupSpec SportControl = ConditionSpec(Proof.Seed + 1, {TEXT("Move.Safeguard")}, {Proof.Attack});
+			GroundPlayer(Sport); GroundPlayer(SportControl);
+			bValid &= ComparePlayerDamage(Test, Fixture, Proof.Label, Sport, {{Proof.Sport, Proof.Attack}},
+				SportControl, {{TEXT("Move.Safeguard"), Proof.Attack}}, true);
+		}
+
 		FSetupSpec Safeguard = ConditionSpec(11455, {TEXT("Move.Safeguard")}, {TEXT("Move.Toxic")});
 		FSetupSpec SafeguardControl = ConditionSpec(11456, {TEXT("Move.SwordsDance")}, {TEXT("Move.Toxic")});
 		GroundPlayer(Safeguard); GroundPlayer(SafeguardControl);

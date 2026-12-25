@@ -9,6 +9,13 @@ _TARGET = {"ResolvedTarget", "AllResolvedTargets"}
 _FIXED_DAMAGE = {"FixedDamageAmount", "UserLevelDamage", "TargetCurrentHPFractionDamage", "OneHitKnockOut"}
 _MAJOR_STATUS = {"Condition.Burn", "Condition.Paralysis", "Condition.Sleep", "Condition.Freeze",
                  "Condition.Poison", "Condition.Toxic"}
+# Flags on the Damage effect that give the hit a rule of its own.
+_DAMAGE_RULES = {"IgnoresTargetStages", "UsesTargetDefense", "LeavesTargetAtOneHP", "RequiresSleepingTarget",
+                 "SuperEffectiveAgainstWater", "OneHitKnockOutFavorsOwnType"}
+# The engine runner's pick for a RandomMajorStatus effect (its lowest draw).
+_PICKED_MAJOR_STATUS = "Condition.Burn"
+# Power of the roll the engine runner forces for a RandomMagnitude move.
+FORCED_MAGNITUDE_POWER = 70
 
 
 @dataclass(frozen=True)
@@ -38,6 +45,26 @@ class MoveFacts:
     one_hit_knockout: bool
     power_rule: str
     priority: int
+    damage_rules: frozenset[str] = frozenset()
+    boosts_on_knockout: bool = False
+
+    @property
+    def needs_sleeping_target(self) -> bool:
+        return "RequiresSleepingTarget" in self.damage_rules
+
+    @property
+    def needs_user_of_its_type(self) -> bool:
+        """Burn Up fails for a user that does not have the move's type."""
+        return "UserLosesMoveType" in self.effect_kinds
+
+    @property
+    def can_knock_out(self) -> bool:
+        return self.damaging and "LeavesTargetAtOneHP" not in self.damage_rules
+
+    @property
+    def against_defense(self) -> bool:
+        """The hit is calculated against Defense: every physical move, and Psyshock."""
+        return self.category == "Physical" or "UsesTargetDefense" in self.damage_rules
 
     @property
     def damaging(self) -> bool:
@@ -80,6 +107,12 @@ class MoveFacts:
     def applies_major_status(self) -> bool:
         return self.applies_condition(*_MAJOR_STATUS)
 
+    @property
+    def only_freezes(self) -> bool:
+        """The move's one major status is a freeze, which harsh sunlight prevents by itself."""
+        statuses = {e.condition for e in self.target_effects if e.kind == "ApplyCondition"} & _MAJOR_STATUS
+        return statuses == {"Condition.Freeze"}
+
     def lowers_target_stat(self, stat: str | None = None) -> bool:
         return any(e.kind == "ModifyStatStage" and e.magnitude < 0 and (stat is None or e.stat == stat)
                    for e in self.target_effects)
@@ -88,14 +121,21 @@ class MoveFacts:
         return kind in self.effect_kinds
 
 
+def _target_effect(effect: dict) -> TargetEffect:
+    picked = effect["Kind"] == "RandomMajorStatus"
+    return TargetEffect("ApplyCondition" if picked else effect["Kind"],
+                        _PICKED_MAJOR_STATUS if picked else effect["ConditionId"],
+                        effect["Stat"], effect["MagnitudeNumerator"],
+                        Fraction(effect["ChanceNumerator"], effect["ChanceDenominator"]))
+
+
 def move_facts(row: dict) -> MoveFacts:
     target_effects = tuple(
-        TargetEffect(e["Kind"], e["ConditionId"], e["Stat"], e["MagnitudeNumerator"],
-                     Fraction(e["ChanceNumerator"], e["ChanceDenominator"]))
-        for e in row["Effects"]
-        if e["Target"] in _TARGET and e["Kind"] in {"ApplyCondition", "ModifyStatStage"})
+        _target_effect(e) for e in row["Effects"]
+        if e["Target"] in _TARGET and e["Kind"] in {"ApplyCondition", "ModifyStatStage", "RandomMajorStatus"})
     return MoveFacts(
-        id=row["Name"], type=row["Type"], category=row["Category"], power=row["Power"],
+        id=row["Name"], type=row["Type"], category=row["Category"],
+        power=FORCED_MAGNITUDE_POWER if row.get("PowerRule") == "RandomMagnitude" else row["Power"],
         accuracy=row["Accuracy"], always_hits=row["bAlwaysHits"], target_class=row["TargetClass"],
         flags=frozenset(row["Flags"]),
         effect_kinds=frozenset(e["Kind"] for e in row["Effects"]),
@@ -103,5 +143,8 @@ def move_facts(row: dict) -> MoveFacts:
         fixed_damage=any(set(e["Flags"]) & _FIXED_DAMAGE for e in row["Effects"]),
         power_rule=row.get("PowerRule", "None"),
         priority=row["Priority"],
+        damage_rules=frozenset(f for e in row["Effects"] if e["Kind"] == "Damage"
+                               for f in e["Flags"] if f in _DAMAGE_RULES),
+        boosts_on_knockout=any("OnlyIfTargetFainted" in e["Flags"] for e in row["Effects"]),
         one_hit_knockout=any("OneHitKnockOut" in e["Flags"] for e in row["Effects"]),
     )

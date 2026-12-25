@@ -22,8 +22,10 @@
 #include "BattleEngineStatusAbilityUpdate.h"
 #include "BattleEngineTriggerRuntime.h"
 #include "BattleAllyActionPowerModifier.h"
+#include "BattleEffectiveTypes.h"
 #include "BattleRampage.h"
 #include "BattleResolutionCommit.h"
+#include "BattleTypeLoss.h"
 #include "Math/NumericLimits.h"
 
 namespace BattleEnginePreMovePrivate
@@ -840,9 +842,19 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 			{
 				FBattleMajorStatusActionFacts Facts;
 				Facts.StatusId = StatusBeforeGate;
+				const FBattleSpeciesFormDefinition* ActorSpecies =
+					State->Catalog.FindSpeciesForm(Battler.SpeciesFormId);
+				if (ActorSpecies == nullptr)
+				{
+					return RejectCheckpoint(
+						EBattleRejectionReason::CheckpointPreparationFailed);
+				}
+				// Burn Up cannot thaw a user that lost its Fire type.
 				Facts.bMoveThawsUser = EnumHasAllFlags(
 					Move.Flags,
-					EBattleMoveFlags::ThawsUser);
+					EBattleMoveFlags::ThawsUser)
+					&& BattleTypeLoss::CanUse(
+						Move, FBattleEffectiveTypes::Resolve(*ActorSpecies, Battler));
 				FBattleRandomContext RandomContext;
 				RandomContext.BattleId = Projection.Setup.GetBattleId();
 				RandomContext.TurnId = Projection.TurnId;

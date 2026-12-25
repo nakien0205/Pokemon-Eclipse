@@ -2,7 +2,9 @@
 
 #include "BattleAllyActionPowerModifier.h"
 #include "Battle/BattleAbility.h"
+#include "BattleEffectiveTypes.h"
 #include "BattleEntryHazardPrevention.h"
+#include "BattleIngrain.h"
 #include "Battle/BattleFieldSideConditions.h"
 #include "Battle/BattleItem.h"
 #include "Battle/BattleMajorStatus.h"
@@ -43,6 +45,12 @@ namespace BattleEffectExecutorPrivate
 				|| Outgoing->bRemoved)
 			{
 				Intent.BlockReason = EBattleSwitchBlockReason::ActingBattlerUnavailable;
+				continue;
+			}
+
+			if (BattleIngrain::IsRooted(*Outgoing))
+			{
+				Intent.BlockReason = EBattleSwitchBlockReason::Trapped;
 				continue;
 			}
 
@@ -240,20 +248,12 @@ namespace BattleEffectExecutorPrivate
 			{
 				return false;
 			}
+			const FBattleEffectiveTypes Types = FBattleEffectiveTypes::Resolve(*Species, Incoming);
 			FBattleTypeEffectiveness RockEffectiveness{1, 1};
 			if (HazardId == FBattleFieldSideConditionRules::GetStealthRockId())
 			{
-				const bool bTypeFound = Species->SecondaryType == EPokemonType::Invalid
-					? State.Catalog.GetTypeChart().TryGetEffectiveness(
-						EPokemonType::Rock,
-						Species->PrimaryType,
-						RockEffectiveness)
-					: State.Catalog.GetTypeChart().TryGetDualEffectiveness(
-						EPokemonType::Rock,
-						Species->PrimaryType,
-						Species->SecondaryType,
-						RockEffectiveness);
-				if (!bTypeFound)
+				if (!Types.TryGetEffectiveness(
+						State.Catalog.GetTypeChart(), EPokemonType::Rock, RockEffectiveness))
 				{
 					return false;
 				}
@@ -272,8 +272,8 @@ namespace BattleEffectExecutorPrivate
 			FBattleMajorStatusApplicationFacts StatusFacts;
 			StatusFacts.RequestedStatusId = HazardStatusId;
 			StatusFacts.ExistingMajorStatusId = Incoming.MajorStatusId;
-			StatusFacts.PrimaryType = Species->PrimaryType;
-			StatusFacts.SecondaryType = Species->SecondaryType;
+			StatusFacts.PrimaryType = Types.PrimaryType;
+			StatusFacts.SecondaryType = Types.SecondaryType;
 			const FConditionId TerrainId = GetTerrainId();
 			bool bTerrainTriggerActive = false;
 			if (FBattleFieldSideConditionRules::IsCanonical(TerrainId)
@@ -331,8 +331,8 @@ namespace BattleEffectExecutorPrivate
 			Facts.Layers = HazardRequest.Layers;
 			Facts.BaseMaximumHP = Incoming.PermanentStats.MaxHP;
 			Facts.CurrentHP = Incoming.CurrentHP;
-			Facts.PrimaryType = Species->PrimaryType;
-			Facts.SecondaryType = Species->SecondaryType;
+			Facts.PrimaryType = Types.PrimaryType;
+			Facts.SecondaryType = Types.SecondaryType;
 			Facts.bGrounded = bGrounded;
 			const bool bBootsBypassActive = !Incoming.HeldItem.bConsumed
 				&& !Incoming.HeldItem.bTemporarilyRemoved

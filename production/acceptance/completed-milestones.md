@@ -183,6 +183,16 @@ transient diagnostics and are deleted when the session ends.
   Band, Wise Glasses, and Expert Belt are complete by automated checks and not owner-accepted.
   56 items. All 670 Battle tests pass (two new tests after a tolerance fix, in a focused run), Python tooling
   130 of 130, and every item matches the damage calculator in the move sweep. Nothing was checked on screen.
+- **2026-12-25 — National Dex 051–150 Part 2, Batch 22 (healing and field):** Moonlight, Synthesis, Growth, Haze,
+  Refresh, Aromatherapy, Rest, Roost, Aqua Ring, Ingrain, Water Sport, and Mud Sport are complete by automated checks,
+  uncommitted, and not owner-accepted. 357 moves, 355 presentations, 51 conditions. Battle suite 686 of 686 (MoveBehavior
+  115 of 115), a forced-Unity build, Python tooling 154 of 154, and a move sweep without FAIL or FAULT. Nothing was
+  checked on screen.
+- **2026-12-25 — National Dex 051–150 Part 2, Batch 23 (small damage rules):** Chip Away, Magnitude, Flame Burst, False
+  Swipe, Tri Attack, Psyshock, Psystrike, Dream Eater, Sheer Cold, Freeze-Dry, Twineedle, Fell Stinger, Clear Smog, Smack
+  Down, and Burn Up are complete by automated checks, uncommitted, and not owner-accepted. 372 moves, 370 presentations,
+  53 conditions. Battle suite 713 of 713 (MoveBehavior 133 of 133), a forced-Unity build, Python tooling 172 of 172, and a
+  move sweep without FAIL or FAULT. Nothing was checked on screen.
 
 ## StartTown exterior acceptance
 

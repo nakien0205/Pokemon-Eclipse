@@ -15,12 +15,14 @@ _SETUP_MOVES = {
     "Condition.GrassyTerrain": "Move.GrassyTerrain",
     "Condition.ElectricTerrain": "Move.ElectricTerrain", "Condition.PsychicTerrain": "Move.PsychicTerrain",
     "Condition.MistyTerrain": "Move.MistyTerrain",
+    "Condition.WaterSport": "Move.WaterSport", "Condition.MudSport": "Move.MudSport",
 }
 
 
 def engine_setup(setup: dict, roll: str, idle_move: str = "Move.Harden") -> dict:
     """Translates a case's setup into what the engine runner does: sides' extras, setup move, dice."""
-    setup_condition = next((setup[k] for k in ("defender_condition", "defender_side", "weather", "terrain")
+    setup_condition = next((setup[k] for k in ("defender_condition", "defender_side", "weather", "terrain",
+                                              "field_effect")
                             if k in setup), None)
     opponent_move = setup.get("opponent_move") or _SETUP_MOVES.get(setup_condition, idle_move)
     return {

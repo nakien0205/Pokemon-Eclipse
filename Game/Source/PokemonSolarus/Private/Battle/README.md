@@ -39,6 +39,8 @@ Important focused engine files include:
 * `BattleEngineMoveEffects.cpp` — move-effect resolution orchestration.
 * `BattleEngineOpponentPolicy.cpp` — Singles opponent-policy validation,
   transaction staging, queue preparation, and atomic publication.
+* `BattleOpponentMoveUsability.cpp` — moves the opponent AI must treat as doing nothing: Dream Eater on
+  an awake target, Sheer Cold on an Ice type, and Burn Up by a user without its type.
 * `BattleOpponentStrategicSelector.cpp` — immutable observer-filtered Step 7
   candidate scoring and exact-top-tie selection.
 * `BattleEngineVoluntarySwitch.cpp` — voluntary-switch execution/checkpoint.
@@ -126,8 +128,22 @@ Start with the narrowest matching implementation:
 * `BattleMoveWeatherRules.cpp`
 * `BattleDirectDamage.cpp` — pure direct-damage rules (fixed amount, user level, current-HP fraction, one-hit knockout). The executor hit loop calls them instead of the calculator; focused tests are `Private/Tests/BattleDirectDamageTests.cpp`.
 * `BattleMovePower.cpp` — pure power rules for moves whose power depends on HP, Speed, status, held item, raised stats, or turn history (`EBattleMovePowerRule`). `BattleEffectExecutorMovePower.cpp` collects the battle facts and calls them; focused tests are `Private/Tests/BattleMovePowerTests.cpp`.
+* `BattleDamageRuleFlags.cpp` — where a row may author the flags that change one move's damage rules (Chip Away, Psyshock, Freeze-Dry, False Swipe, Dream Eater, Sheer Cold, Fell Stinger). `BattleEffectExecutorDamageRules.cpp` applies those that need battle state.
+* `BattleMoveEffectiveness.cpp` — the exact type effectiveness of a move against a set of types, with Scrappy, Freeze-Dry, forced grounding, and no type. The executor, the snapshot, and the opponent AI all call it.
+* `BattleMagnitude.cpp` — Magnitude's table from the 0-99 roll to a power; `BattleEffectExecutorMagnitude.cpp` draws once per use.
+* `BattleEffectExecutorRandomStatus.cpp` (Tri Attack) and `BattleEffectExecutorSplash.cpp` (Flame Burst) each own one effect kind. `BattleAddedEffectValidation.cpp` holds the authoring rules for them, `UserLosesMoveType`, and `GroundTarget`. Focused tests for this group: `Private/Tests/BattleDamageRuleTests.cpp` and `BattleTypeLossRuleTests.cpp`.
 * `BattleTurnHistory.cpp` — read-only questions about this turn and last turn (has the target acted, was it damaged, did the user's last action fail, did a party member faint), answered from the ordered events and locked actions. It stores nothing; Payback, Assurance, Revenge, Avalanche, Stomping Tantrum, and Retaliate use it. Focused tests are `Private/Tests/BattleTurnHistoryTests.cpp`.
 * `BattleMoveSharedChance.cpp` — the authoring rule for effects that share one chance roll (`SharesPreviousChance`: Ancient Power, Silver Wind, Ominous Wind). `BattleEffectExecutor.cpp` reuses the roll.
+* `BattleHealingMoveRules.cpp` — how weather changes a healing move's amount (Moonlight, Synthesis) and a stat boost (Growth). `BattleEffectExecutorHealingMoves.cpp` applies it and handles `RequiresPreviousEffect`.
+* `BattleRestoringMoveValidation.cpp` — the authoring rules for the healing, cure, and stage-reset effects and their flags.
+* `BattleEffectExecutorRest.cpp`, `BattleEffectExecutorStatusCure.cpp` (Refresh, Aromatherapy, benched party members included), and `BattleEffectExecutorStageReset.cpp` (Haze for every battler, Clear Smog for its target) each own one effect kind.
+* `BattleEffectiveTypes.cpp` — a battler's types right now: its species' types without Fire after Burn Up and without Flying while Roost is active. A battler can have no type at all (both `Invalid`), which every matchup treats as neutral. Read this, not the species, wherever a type matters; an observer's code reads `ResolveObserved`.
+* `BattleTypeLoss.cpp` — Burn Up's marker (`Condition.BurnedUp`): who has it, who can use the move, and copying it with Transform. `BattleEffectExecutorTypeLoss.cpp` fails the move before it runs or takes the type away after a hit.
+* `BattleForcedGrounding.cpp` — the one place that asks whether a battler is held on the ground (Smack Down's `Condition.SmackDown`, or Ingrain). `BattleEffectExecutorGroundTarget.cpp` applies Smack Down: it adds the marker, ends Fly or Bounce, and marks the target's waiting second turn as `bReleaseCanceled`, which `BattleEngineActionStart.cpp` ends without a start.
+* `BattleEffectExecutorFieldPower.cpp` — the power cut of Water Sport and Mud Sport, which live in `Field.Effects` (`EBattleConditionKind::FieldEffect`).
+* `BattleEngineResidualHealing.cpp` — end-of-turn healing of Aqua Ring and Ingrain. `BattleIngrain.cpp` is the one place that asks whether a battler is rooted (grounded, and not dragged out).
+
+  Focused tests: `Private/Tests/BattleRestoringMoveRuleTests.cpp` and `BattleLastingEffectRuleTests.cpp`.
 
 For a basic damage-formula bug, do not begin in `BattleEngine*`.
 

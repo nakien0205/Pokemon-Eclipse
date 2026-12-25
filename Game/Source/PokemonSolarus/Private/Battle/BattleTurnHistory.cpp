@@ -61,6 +61,7 @@ namespace BattleTurnHistoryPrivate
 		case EBattleEventType::TargetRedirectionRegistered:
 		case EBattleEventType::ActionPowerModifierRegistered:
 		case EBattleEventType::Transformed:
+		case EBattleEventType::StatStagesReset:
 			return true;
 		default:
 			return false;

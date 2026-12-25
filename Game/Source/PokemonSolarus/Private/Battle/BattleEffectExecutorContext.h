@@ -2,6 +2,7 @@
 
 #include "Battle/BattleEffectExecutor.h"
 
+struct FBattleEffectiveTypes;
 struct FBattleMoveUserHitQualifiers;
 
 namespace BattleEffectExecutorPrivate
@@ -49,6 +50,23 @@ namespace BattleEffectExecutorPrivate
 			FBattleEffectExecutionResult& Result,
 			bool& bOutPrevented,
 			EBattleEffectExecutorError& OutError);
+
+		/** Burn Up: fails for a user without the move's type (BattleEffectExecutorTypeLoss.cpp). */
+		bool TryApplyTypeLossFailure(
+			FBattleEffectExecutionResult& Result,
+			bool& bOutPrevented,
+			EBattleEffectExecutorError& OutError) const;
+		/** Burn Up: the user stops having the move's type. */
+		FBattleEffectHookResult ApplyTypeLoss(const FBattleResolvedTarget& Target);
+		/** Smack Down: whether the target is off the ground (BattleEffectExecutorGroundTarget.cpp). */
+		bool TryCanGroundTarget(const FBattleResolvedTarget& Target, bool& bOutCanGround) const;
+		FBattleEffectHookResult ApplyGroundTarget(const FBattleResolvedTarget& Target);
+		/** Ends the target's Fly or Bounce and asks for its second turn to be canceled. */
+		bool TryLandTarget(FBattleBattlerState& Battler);
+		/** Adds a marker condition without triggers and reports it. */
+		FBattleEffectHookResult ApplyMarkerVolatile(
+			const FConditionId& MarkerId,
+			const FBattleResolvedTarget& Target);
 
 		virtual bool PrevalidateRequest(
 			const FBattleEffectExecutionRequest& CandidateRequest) const override;
@@ -106,6 +124,13 @@ namespace BattleEffectExecutorPrivate
 			bool bSpreadAcrossMultipleTargets,
 			bool bActualCritical,
 			FBattleFinalDamageInput& OutInput) override;
+		/** Magnitude's one roll per use (BattleEffectExecutorMagnitude.cpp). */
+		virtual bool TryPrepareMovePower(const FBattleMoveDefinition& Move) override;
+		/** Tri Attack's status after its roll passed (BattleEffectExecutorRandomStatus.cpp). */
+		virtual bool TryPickRandomMajorStatus(
+			const FBattleMoveEffectDescriptor& Effect,
+			const FBattleResolvedTarget& Target,
+			TOptional<FBattleMoveEffectDescriptor>& OutStatusEffect) override;
 		virtual bool TryApplyReachedContactAbility(
 			const FBattleMoveDefinition& Move,
 			const FBattleResolvedTarget& Target,
@@ -162,6 +187,11 @@ namespace BattleEffectExecutorPrivate
 		virtual bool TryGetForcedMultiHitCount(
 			const FBattleMoveEffectDescriptor& MultiHit,
 			int32& OutCount) override;
+
+		virtual bool TryAdjustHealAmount(
+			const FBattleMoveEffectDescriptor& Effect,
+			int32 MaximumHP,
+			int32& InOutHeal) override;
 
 		virtual bool TryGetHp(
 			const FBattleResolvedTarget& Target,
@@ -221,6 +251,8 @@ namespace BattleEffectExecutorPrivate
 		FConditionId GetTerrainId() const;
 
 		bool HasRoom(const FConditionId& RoomId) const;
+		/** Whether this non-Room field effect is active (BattleEffectExecutorFieldPower.cpp). */
+		bool HasFieldEffect(const FConditionId& ConditionId) const;
 
 		bool HasSideCondition(const EBattleSide Side, const FConditionId& ConditionId) const;
 
@@ -267,6 +299,11 @@ namespace BattleEffectExecutorPrivate
 			FActiveSlotId TargetSlotId,
 			bool bActualDamageBuild,
 			FBattleFinalDamageInput& InOutInput);
+		/** Adds the base-power cut of Water Sport and Mud Sport (BattleEffectExecutorFieldPower.cpp). */
+		bool TryAppendFieldEffectPowerModifiers(
+			const FBattleMoveDefinition& Move,
+			FActiveSlotId TargetSlotId,
+			FBattleFinalDamageInput& InOutInput);
 		/** Adds the user's damage-boost item at this hook point (BattleEffectExecutorItemDamageBoost.cpp). */
 		bool TryAppendItemDamageBoost(
 			const FBattleMoveDefinition& Move,
@@ -290,11 +327,15 @@ namespace BattleEffectExecutorPrivate
 			const FBattleBattlerState& Target,
 			FBattleStatStages& InOutAttackerStages,
 			FBattleStatStages& InOutDefenderStages) const;
-		/** Type effectiveness of the move against the species, with the user's Scrappy. */
+		/**
+		 * Type effectiveness of the move against the target's current types, with the user's
+		 * Scrappy and a target held on the ground.
+		 */
 		bool TryGetMoveEffectivenessForUser(
 			const FBattleMoveDefinition& Move,
 			const FBattleBattlerState& User,
-			const FBattleSpeciesFormDefinition& TargetSpecies,
+			const FBattleBattlerState& Target,
+			const FBattleEffectiveTypes& TargetTypes,
 			FBattleTypeEffectiveness& OutEffectiveness) const;
 		/** Whether the user's Mold Breaker ignores the defender's hook at this point. */
 		bool TryIsDefenderAbilityHookIgnored(
@@ -561,7 +602,9 @@ namespace BattleEffectExecutorPrivate
 			EBattleSide SourceSide,
 			bool bBypassSideProtection,
 			bool bIgnoreLevitate,
-			EBattleEffectExecutionOutcome& OutOutcome);
+			EBattleEffectExecutionOutcome& OutOutcome,
+			bool bReplacesExistingStatus = false,
+			bool bRecordLevitate = true);
 		bool TryPreventStatusAbilityEffect(
 			const FBattleMoveEffectDescriptor& Effect,
 			const FBattleResolvedTarget& Target,
@@ -645,6 +688,11 @@ namespace BattleEffectExecutorPrivate
 			EBattleTriggerPhase Phase,
 			uint16 HitIndex);
 
+		/** Runs the one handler for an effect that is not plain damage or healing. */
+		FBattleEffectHookResult DispatchNonHpEffect(
+			const FBattleMoveEffectDescriptor& Effect,
+			const FBattleResolvedTarget& Target);
+
 		FBattleEffectHookResult ApplyStatStage(
 			const FBattleMoveEffectDescriptor& Effect,
 			const FBattleResolvedTarget& Target);
@@ -660,6 +708,70 @@ namespace BattleEffectExecutorPrivate
 		FBattleEffectHookResult RemoveCondition(
 			const FBattleMoveEffectDescriptor& Effect,
 			const FBattleResolvedTarget& Target);
+
+		/** Growth: the stages one effect asks for, doubled in sun (BattleEffectExecutorHealingMoves.cpp). */
+		bool TryResolveStageChange(
+			const FBattleMoveEffectDescriptor& Effect,
+			const FBattleResolvedTarget& Target,
+			int32& OutStages);
+		/** Remembers whether this effect changed something, for a RequiresPreviousEffect one after it. */
+		FBattleEffectHookResult TrackPreviousEffect(const FBattleEffectHookResult& Result);
+		/** Whether a RequiresPreviousEffect effect is skipped because the one before it did nothing. */
+		bool IsGatedByFailedPreviousEffect(const FBattleMoveEffectDescriptor& Effect) const;
+
+		/** Rest: full HP, or anything that keeps the user awake (BattleEffectExecutorRest.cpp). */
+		FBattleEffectHookResult CheckRest(
+			const FBattleResolvedTarget& Target,
+			const FBattleBattlerState& Battler);
+		/** Rest: replaces the user's status with a sleep of fixed length. */
+		FBattleEffectHookResult ApplyRest(const FBattleResolvedTarget& Target);
+
+		/** Whom Refresh or Aromatherapy cures now (BattleEffectExecutorStatusCure.cpp). */
+		TArray<FBattlerId> FindStatusCureTargets(
+			const FBattleMoveEffectDescriptor& Effect,
+			const FBattleResolvedTarget& Target) const;
+		/** Refresh and Aromatherapy: cures them all, and fails when there is nobody to cure. */
+		FBattleEffectHookResult ApplyStatusCure(
+			const FBattleMoveEffectDescriptor& Effect,
+			const FBattleResolvedTarget& Target);
+		/** Removes a battler's major status, active or benched, and reports it. */
+		bool TryCureMajorStatusByMove(FBattleBattlerState& Battler);
+		/** Reports a major status the move gave or removed; a benched one only to its trainer. */
+		bool TryAppendMoveStatusEvent(
+			const FBattleBattlerState& Battler,
+			const FConditionId& StatusId,
+			bool bGained);
+
+		/** Dream Eater on an awake target and Sheer Cold on an Ice type (BattleEffectExecutorDamageRules.cpp). */
+		bool TryIsImmuneByDamageRule(
+			const FBattleMoveDefinition& Move,
+			const FBattleResolvedTarget& Target,
+			bool& bOutImmune) const;
+		/** Sheer Cold: the lower base accuracy of a user without the move's type. */
+		bool TryAdjustOneHitKnockOutAccuracy(
+			const FBattleMoveDefinition& Move,
+			const FBattleBattlerState& User,
+			int32& InOutAccuracy) const;
+		/** False Swipe: lowers a hit of the move so that the battler keeps 1 HP. */
+		void CapDamageToLeaveOneHP(const FBattleBattlerState& Battler, int32& InOutDamage) const;
+		/** Whether a hit counts for the holder's reactions; False Swipe's do even at 0 damage. */
+		bool DidHitReachHolder(int64 ActualRemoved, bool bAffectsSubstitute) const;
+		/** Fell Stinger: the move knocked its target out and that did not win the battle. */
+		bool DidMoveFaintTargetWithOpponentLeft() const;
+
+		/** Flame Burst: the target's allies that can lose HP to the splash (BattleEffectExecutorSplash.cpp). */
+		TArray<FBattleResolvedTarget> FindSplashTargets(const FBattleResolvedTarget& Target) const;
+		FBattleEffectHookResult ApplySplash(
+			const FBattleMoveEffectDescriptor& Effect,
+			const FBattleResolvedTarget& Target);
+		/** Takes the splash fraction from one ally and reports it. */
+		bool TryDamageBySplash(
+			const FBattleMoveEffectDescriptor& Effect,
+			const FBattleResolvedTarget& AllyTarget);
+
+		/** Haze and Clear Smog: every active battler's stages, or the target's, return to 0
+		 * (BattleEffectExecutorStageReset.cpp). */
+		FBattleEffectHookResult ApplyStageReset(const FBattleResolvedTarget& Target);
 
 		/** Transform: the user takes the target's form (BattleEffectExecutorTransform.cpp). */
 		FBattleEffectHookResult ApplyTransform(const FBattleResolvedTarget& Target);
@@ -708,8 +820,15 @@ namespace BattleEffectExecutorPrivate
 		TSet<FBattlerId> PendingImmediateItemUpdates;
 		FBattleEffectExecutionResult* ExecutionResult = nullptr;
 		TOptional<bool> CachedFirstTurnChargeSkip;
+		/** Power of this use's Magnitude roll; 0 before it and for every other move. */
+		int32 RolledMovePower = 0;
 		bool bApplyingDirectMoveDamageHit = false;
+		/** Set while Flame Burst's splash is applied, which a Substitute does not stop. */
+		bool bApplyingSplashDamage = false;
+		/** Battlers whose waiting Fly or Bounce release Smack Down canceled. */
+		TArray<FBattlerId> ReleaseCanceledBattlerIds;
 		bool bMoveAffectedDifferentBattler = false;
+		bool bPreviousEffectApplied = false;
 		bool bLifeOrbBoostAppliedThisMove = false;
 		bool bSheerForceBoostAppliedThisMove = false;
 		bool bRuntimeValid = true;

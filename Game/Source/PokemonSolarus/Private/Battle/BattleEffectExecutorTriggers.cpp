@@ -407,7 +407,11 @@ namespace BattleEffectExecutorPrivate
 			{
 				return &Field.Terrain.GetValue();
 			}
-			return Field.Rooms.FindByPredicate(
+			const TArray<FBattleConditionState>& Collection =
+				FBattleFieldSideConditionRules::GetConditionFamily(ConditionId) == EBattleConditionKind::FieldEffect
+					? Field.Effects
+					: Field.Rooms;
+			return Collection.FindByPredicate(
 				[&ConditionId](const FBattleConditionState& Condition)
 				{
 					return Condition.ConditionId == ConditionId;

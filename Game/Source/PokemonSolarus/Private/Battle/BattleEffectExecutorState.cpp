@@ -1,6 +1,8 @@
 #include "BattleEffectExecutorContext.h"
 
+#include "BattleForcedGrounding.h"
 #include "Battle/BattleAbility.h"
+#include "BattleEffectiveTypes.h"
 #include "BattleEntryHazardPrevention.h"
 #include "BattleWeatherSuppression.h"
 #include "Battle/BattleFieldSideConditions.h"
@@ -58,6 +60,7 @@ namespace BattleEffectExecutorPrivate
 		OutPlan.HeldItemLedger = MoveTemp(HeldItemLedger);
 		OutPlan.NextConditionCreationOrdinal = NextConditionCreationOrdinal;
 		OutPlan.NextTriggerReentrancyToken = NextTriggerReentrancyToken;
+		OutPlan.ReleaseCanceledBattlerIds = MoveTemp(ReleaseCanceledBattlerIds);
 	}
 
 	void FStateExecutionContext::BindExecutionResult(FBattleEffectExecutionResult& InResult)
@@ -161,7 +164,8 @@ namespace BattleEffectExecutorPrivate
 			if (Effect.Kind == EBattleMoveEffectKind::SetFieldCondition
 				&& Condition->Kind != EBattleConditionKind::Weather
 				&& Condition->Kind != EBattleConditionKind::Terrain
-				&& Condition->Kind != EBattleConditionKind::Room)
+				&& Condition->Kind != EBattleConditionKind::Room
+				&& Condition->Kind != EBattleConditionKind::FieldEffect)
 			{
 				return false;
 			}
@@ -357,8 +361,9 @@ namespace BattleEffectExecutorPrivate
 			return false;
 		}
 		FBattleGroundedFacts Facts;
-		Facts.PrimaryType = Species->PrimaryType;
-		Facts.SecondaryType = Species->SecondaryType;
+		const FBattleEffectiveTypes Types = FBattleEffectiveTypes::Resolve(*Species, Battler);
+		Facts.PrimaryType = Types.PrimaryType;
+		Facts.SecondaryType = Types.SecondaryType;
 		Facts.bAbilityMakesAirborne = FBattleAbilityRules::IsLevitateAirborne(
 			Battler.AbilityId,
 			false,
@@ -370,6 +375,7 @@ namespace BattleEffectExecutorPrivate
 				Battler.HeldItem.CurrentItemId,
 				Battler.HeldItem.bSuppressed);
 		Facts.bItemSuppressed = Battler.HeldItem.bSuppressed;
+		Facts.bForcedToGround = BattleForcedGrounding::IsForcedToGround(Battler);
 		Facts.bSemiInvulnerable = Battler.Volatiles.ContainsByPredicate(
 			[](const FBattleConditionState& Condition)
 			{
@@ -469,12 +475,15 @@ bool FBattleEffectExecutor::TryPrepareAgainstState(
 	BattleEffectExecutorPrivate::FStateExecutionContext Context(Request, State, Random);
 	Context.BindExecutionResult(OutPlan.Result);
 	bool bDampPrevented = false;
-	if (!Context.TryApplyDampPrevention(OutPlan.Result, bDampPrevented, OutError))
+	bool bTypeLossFailed = false;
+	if (!Context.TryApplyDampPrevention(OutPlan.Result, bDampPrevented, OutError)
+		|| (!bDampPrevented
+			&& !Context.TryApplyTypeLossFailure(OutPlan.Result, bTypeLossFailed, OutError)))
 	{
 		OutPlan = FBattleEffectExecutionPlan();
 		return false;
 	}
-	if (bDampPrevented)
+	if (bDampPrevented || bTypeLossFailed)
 	{
 		// The move fails before it runs: no effects, no self-faint, no post-move steps.
 		Context.MovePreparedState(OutPlan);

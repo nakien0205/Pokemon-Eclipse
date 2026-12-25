@@ -1,5 +1,6 @@
 #pragma once
 
+#include "BattleForcedGrounding.h"
 #include "Battle/BattleAbility.h"
 #include "Battle/BattleEngine.h"
 #include "Battle/BattleFieldSideConditions.h"
@@ -7,6 +8,7 @@
 #include "Battle/BattleState.h"
 #include "Battle/BattleVolatile.h"
 #include "Battle/BattleWildFlow.h"
+#include "BattleEffectiveTypes.h"
 
 namespace BattleEngineCommonPrivate
 {
@@ -105,7 +107,11 @@ namespace BattleEngineCommonPrivate
 			{
 				return &State.Field.Terrain.GetValue();
 			}
-			return State.Field.Rooms.FindByPredicate(
+			const TArray<FBattleConditionState>& Collection =
+				FBattleFieldSideConditionRules::GetConditionFamily(ConditionId) == EBattleConditionKind::FieldEffect
+					? State.Field.Effects
+					: State.Field.Rooms;
+			return Collection.FindByPredicate(
 				[&ConditionId](const FBattleConditionState& Condition)
 				{
 					return Condition.ConditionId == ConditionId;
@@ -163,8 +169,9 @@ namespace BattleEngineCommonPrivate
 			return false;
 		}
 		FBattleGroundedFacts Facts;
-		Facts.PrimaryType = Species->PrimaryType;
-		Facts.SecondaryType = Species->SecondaryType;
+		const FBattleEffectiveTypes Types = FBattleEffectiveTypes::Resolve(*Species, Battler);
+		Facts.PrimaryType = Types.PrimaryType;
+		Facts.SecondaryType = Types.SecondaryType;
 		Facts.bAbilityMakesAirborne = FBattleAbilityRules::IsLevitateAirborne(
 			Battler.AbilityId,
 			Battler.bAbilitySuppressed);
@@ -174,6 +181,7 @@ namespace BattleEngineCommonPrivate
 				Battler.HeldItem.CurrentItemId,
 				Battler.HeldItem.bSuppressed);
 		Facts.bItemSuppressed = Battler.HeldItem.bSuppressed;
+		Facts.bForcedToGround = BattleForcedGrounding::IsForcedToGround(Battler);
 		Facts.bSemiInvulnerable = Battler.Volatiles.ContainsByPredicate(
 			[](const FBattleConditionState& Condition)
 			{

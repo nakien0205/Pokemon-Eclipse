@@ -45,7 +45,7 @@ namespace BattleMoveBehaviorScenarioPrivate
 	{
 		uint32 Accuracy = 0;          // 0 always hits; 99 misses anything below 100.
 		uint32 Critical = Maximum;    // Maximum never crits.
-		uint32 DamageRoll = Maximum;  // Maximum is the 100% roll.
+		uint32 DamageRoll = Maximum;  // 0 is the 100% roll, Maximum the 85% roll.
 		uint32 Secondary = 0;         // 0 always triggers; 99 never does below 100%.
 		uint32 MultiHit = 0;          // 0 -> 2 hits, 7 -> 3, 14 -> 4, 19 -> 5.
 		uint32 FreezeThaw = Maximum;  // Only 0 thaws a frozen battler naturally.
@@ -115,6 +115,8 @@ namespace BattleMoveBehaviorScenarioPrivate
 		int64 CriticalDrawMaximum = -1;
 		/** Damage events from the player's move against the target, one entry per turn. */
 		TArray<int32> DamageEventsByTurn;
+		/** Whether the first player battler used a move on each turn. */
+		TArray<bool> PlayerUsedMoveByTurn;
 		/** Player HP at the end of each turn's actions. */
 		TArray<int32> PlayerHPAfterTurn;
 		bool bTargetUsedMoveLastTurn = false;
@@ -150,6 +152,14 @@ namespace BattleMoveBehaviorScenarioPrivate
 		/** PP of the player's Move spent over the run. */
 		int32 PlayerMovePPSpent = 0;
 		bool bPlayerConfused = false;
+		/** Draws that decided how long a sleep lasts. */
+		int32 SleepLengthDraws = 0;
+		/** Draws that picked the replacement of a dragged-out battler. */
+		int32 ForcedSwitchDraws = 0;
+		/** Events only the owning trainer may see, such as a cure on its bench. */
+		int32 OwnTrainerOnlyEvents = 0;
+		int32 StageResetEvents = 0;
+		int32 StageChangeEvents = 0;
 		/** Read only with FScenario::bReadPlayerNextTurn: the player's next-turn request. */
 		TArray<FMoveId> PlayerNextLegalMoves;
 		TArray<EBattleActionKind> PlayerNextLegalKinds;
@@ -224,6 +234,9 @@ namespace BattleMoveBehaviorScenarioPrivate
 		/** Replace the benched Snorlax of bPlayerReserve or bOpponentReserve. A reserve keeps its natural Speed. */
 		TOptional<FSide> PlayerReserve;
 		TOptional<FSide> OpponentReserve;
+		/** Major status each benched reserve starts with, or none. */
+		FConditionId PlayerReserveStatus;
+		FConditionId OpponentReserveStatus;
 		/** The one move each reserve knows and uses. */
 		const TCHAR* PlayerReserveMove = TEXT("Move.Harden");
 		const TCHAR* OpponentReserveMove = TEXT("Move.Harden");

@@ -4,6 +4,7 @@
 #include "Battle/BattleSnapshot.h"
 #include "UI/BattleCommandWidget.h"
 #include "UI/BattleHUDDisplayState.h"
+#include "BattleDisplayTypeMapping.h"
 
 #define LOCTEXT_NAMESPACE "BattlePresentationAdapter"
 
@@ -352,6 +353,13 @@ namespace
 		Candidate.Level = Battler->Level;
 		Candidate.SpeciesFormId = Battler->SpeciesFormId.GetDefinitionId().GetName();
 		Candidate.MaxHP = Battler->MaxHP;
+		if (Battler->CurrentTypes.IsSet())
+		{
+			const FBattleObservedTypes& Types = Battler->CurrentTypes.GetValue();
+			Candidate.bCurrentTypesKnown = true;
+			Candidate.CurrentPrimaryType = BattleDisplayTypeMapping::GetTypeName(Types.PrimaryType);
+			Candidate.CurrentSecondaryType = BattleDisplayTypeMapping::GetTypeName(Types.SecondaryType);
+		}
 		OutState = MoveTemp(Candidate);
 		return true;
 	}

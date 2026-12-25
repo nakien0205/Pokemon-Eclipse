@@ -859,6 +859,13 @@ bool FBattleC04AStartRulesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Captured-target cancellation ends its committed slot"), Result.bEndsCommittedAction);
 	TestNoResources(TEXT("Captured target"), Result);
 
+	Facts.bReleaseCanceled = true;
+	TestTrue(TEXT("Canceled-release facts are valid"), FBattleActionStartRules::TryEvaluate(Facts, Result));
+	TestEqual(TEXT("An ended charge cancels its release"), Result.Outcome, EBattleActionStartOutcome::ReleaseCanceled);
+	TestTrue(TEXT("Canceled release ends its committed slot"), Result.bEndsCommittedAction);
+	TestNoResources(TEXT("Canceled release"), Result);
+	Facts.bReleaseCanceled = false;
+
 	Facts.bSelectedTargetCaptured = false;
 	Facts.bSubjectToPlayerObedience = true;
 	Facts.ObedienceReferenceLevel = 20;

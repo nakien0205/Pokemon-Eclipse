@@ -1,10 +1,12 @@
 #include "BattleEffectExecutorContext.h"
 
 #include "BattleAllyActionPowerModifier.h"
+#include "BattleDamageRuleFlags.h"
 #include "BattleHeldItemMoveEffects.h"
 #include "Battle/BattleAbility.h"
 #include "Battle/BattleActionQueue.h"
 #include "Battle/BattleDirectDamage.h"
+#include "BattleEffectiveTypes.h"
 #include "BattleEntryHazardPrevention.h"
 #include "Battle/BattleFieldSideConditions.h"
 #include "Battle/BattleItem.h"
@@ -44,12 +46,13 @@ namespace BattleEffectExecutorPrivate
 		const FBattleSpeciesFormDefinition* UserSpecies = User != nullptr
 			? State.Catalog.FindSpeciesForm(User->SpeciesFormId)
 			: nullptr;
-		return UserSpecies != nullptr
-			&& FBattleMoveHitRules::TryResolveUserHitQualifiers(
-				Move,
-				UserSpecies->PrimaryType,
-				UserSpecies->SecondaryType,
-				OutQualifiers);
+		if (UserSpecies == nullptr)
+		{
+			return false;
+		}
+		const FBattleEffectiveTypes UserTypes = FBattleEffectiveTypes::Resolve(*UserSpecies, *User);
+		return FBattleMoveHitRules::TryResolveUserHitQualifiers(
+			Move, UserTypes.PrimaryType, UserTypes.SecondaryType, OutQualifiers);
 	}
 
 	FBattleEffectHookResult FStateExecutionContext::CheckTryHit(
@@ -129,6 +132,15 @@ namespace BattleEffectExecutorPrivate
 		const FBattleMoveDefinition& Move,
 		const FBattleResolvedTarget& Target)
 	{
+		bool bImmuneByDamageRule = false;
+		if (!TryIsImmuneByDamageRule(Move, Target, bImmuneByDamageRule))
+		{
+			return Outcome(EBattleEffectExecutionOutcome::Failed);
+		}
+		if (bImmuneByDamageRule)
+		{
+			return Outcome(EBattleEffectExecutionOutcome::Immune);
+		}
 		const bool bHasMoveImmunityRule = EnumHasAllFlags(
 			Move.Flags,
 			EBattleMoveFlags::RespectsTypeImmunity)
@@ -146,12 +158,17 @@ namespace BattleEffectExecutorPrivate
 		const FBattleSpeciesFormDefinition* TargetSpecies = TargetBattler != nullptr
 			? State.Catalog.FindSpeciesForm(TargetBattler->SpeciesFormId)
 			: nullptr;
+		if (TargetSpecies == nullptr)
+		{
+			return Outcome(EBattleEffectExecutionOutcome::Failed);
+		}
+		const FBattleEffectiveTypes TargetTypes =
+			FBattleEffectiveTypes::Resolve(*TargetSpecies, *TargetBattler);
 		FBattleMoveHitImmunityResult Immunity;
-		if (TargetSpecies == nullptr
-			|| !FBattleMoveHitRules::TryResolveMoveImmunity(
+		if (!FBattleMoveHitRules::TryResolveMoveImmunity(
 				Move,
-				TargetSpecies->PrimaryType,
-				TargetSpecies->SecondaryType,
+				TargetTypes.PrimaryType,
+				TargetTypes.SecondaryType,
 				State.Catalog.GetTypeChart(),
 				Immunity))
 		{
@@ -350,6 +367,10 @@ namespace BattleEffectExecutorPrivate
 			{
 				return false;
 			}
+			if (BattleDamageRuleFlags::HasDamageFlag(Move, EBattleMoveEffectFlags::IgnoresTargetStages))
+			{
+				OutInput.bIgnoreDefenderEvasion = true;
+			}
 			bNoGuard = FBattleAbilityRules::ShouldNoGuardGuaranteeHit(
 				User->AbilityId, User->bAbilitySuppressed,
 				TargetBattler->AbilityId, TargetBattler->bAbilitySuppressed);
@@ -363,6 +384,7 @@ namespace BattleEffectExecutorPrivate
 			FBattleDirectDamageFacts Facts;
 			int32 LevelAccuracy = 0;
 			if (!TryGetDirectDamageFacts(Target, Facts)
+				|| !TryAdjustOneHitKnockOutAccuracy(Move, *User, OutInput.BaseAccuracy)
 				|| !FBattleDirectDamageRules::TryResolveOneHitKnockOutAccuracy(
 					OutInput.BaseAccuracy, Facts, LevelAccuracy))
 			{
@@ -438,6 +460,9 @@ namespace BattleEffectExecutorPrivate
 		{
 			return false;
 		}
+		const FBattleEffectiveTypes UserTypes = FBattleEffectiveTypes::Resolve(*UserSpecies, *User);
+		const FBattleEffectiveTypes TargetTypes =
+			FBattleEffectiveTypes::Resolve(*TargetSpecies, *TargetBattler);
 		int32& DamageInputBuildCount = DamageInputBuildCounts.FindOrAdd(
 			Target.GetBattler().BattlerId);
 		++DamageInputBuildCount;
@@ -494,7 +519,13 @@ namespace BattleEffectExecutorPrivate
 		{
 			return false;
 		}
+		if (BattleDamageRuleFlags::HasDamageFlag(Move, EBattleMoveEffectFlags::IgnoresTargetStages))
+		{
+			OutInput.DefenderStages = FBattleStatStages();
+		}
 		OutInput.MoveCategory = Move.Category;
+		OutInput.bUseDefense = BattleDamageRuleFlags::HasDamageFlag(
+			Move, EBattleMoveEffectFlags::UsesTargetDefense);
 		if (!TryResolveMovePower(Move, *User, *TargetBattler,
 				Target.GetBattler().ActiveSlotId, OutInput.MovePower))
 		{
@@ -808,9 +839,9 @@ namespace BattleEffectExecutorPrivate
 			int32 DefensiveModifierQ12 = FBattleFinalDamageCalculator::Q12Neutral;
 			if (!FBattleFieldSideConditionRules::TryGetWeatherDirectDefensiveModifierQ12(
 					WeatherId,
-					TargetSpecies->PrimaryType,
-					TargetSpecies->SecondaryType,
-					Move.Category,
+					TargetTypes.PrimaryType,
+					TargetTypes.SecondaryType,
+					BattleDamageRuleFlags::GetDefendingCategory(Move),
 					DefensiveModifierQ12))
 			{
 				return false;
@@ -987,6 +1018,12 @@ namespace BattleEffectExecutorPrivate
 			}
 		}
 
+		if (!bValidTypelessStruggle
+			&& !TryAppendFieldEffectPowerModifiers(Move, Target.GetBattler().ActiveSlotId, OutInput))
+		{
+			return false;
+		}
+
 		if (bActualDamageBuild)
 		{
 			EBattleFieldSideConditionKind WeatherKind =
@@ -1102,12 +1139,12 @@ namespace BattleEffectExecutorPrivate
 
 		if (!OutInput.bBypassTypeImmunity)
 		{
-			if (UserSpecies->PrimaryType == Move.Type || UserSpecies->SecondaryType == Move.Type)
+			if (UserTypes.Has(Move.Type))
 			{
 				OutInput.StabModifierQ12 = 6144;
 			}
 			if (!TryGetMoveEffectivenessForUser(
-					Move, *User, *TargetSpecies, OutInput.TypeEffectiveness))
+					Move, *User, *TargetBattler, TargetTypes, OutInput.TypeEffectiveness))
 			{
 				return false;
 			}
@@ -1121,9 +1158,7 @@ namespace BattleEffectExecutorPrivate
 			|| UserAbilityKind == EBattleAbilityKind::TintedLens)
 		{
 			FBattleAbilityDamageFacts Facts = MakeDamageFacts(*User);
-			Facts.bMatchingUserType = !bTypelessDamage
-				&& (UserSpecies->PrimaryType == Move.Type
-					|| UserSpecies->SecondaryType == Move.Type);
+			Facts.bMatchingUserType = !bTypelessDamage && UserTypes.Has(Move.Type);
 			Facts.TypeEffectiveness = OutInput.TypeEffectiveness;
 			FBattleAbilityDamageResult Result;
 			if (!TryQueryBatch1(*User, Facts,
@@ -1288,6 +1323,7 @@ namespace BattleEffectExecutorPrivate
 			}
 			const int32 AppliedDelta = FMath::Min(RequestedDelta, Missing);
 			Battler->CurrentHP += AppliedDelta;
+			bPreviousEffectApplied = AppliedDelta != 0;
 			Result.Outcome = EBattleEffectExecutionOutcome::Applied;
 			Result.bStateMutated = AppliedDelta != 0;
 			Result.bCapped = AppliedDelta < RequestedDelta;
@@ -1310,7 +1346,8 @@ namespace BattleEffectExecutorPrivate
 		const bool bOpposingMoveDamage = Target.GetBattler().ActiveSlotId.GetSide()
 			!= Request.UserSlotId.GetSide();
 		const bool bBypassesSubstitute = MoveBypassesSubstitute(*Request.Move, nullptr);
-		if (Substitute != nullptr && bOpposingMoveDamage && !bBypassesSubstitute)
+		if (Substitute != nullptr && bOpposingMoveDamage && !bBypassesSubstitute
+			&& !bApplyingSplashDamage)
 		{
 			FBattleSubstituteDamageFacts Facts;
 			Facts.SubstituteHP = Substitute->LayerCount;
@@ -1369,6 +1406,7 @@ namespace BattleEffectExecutorPrivate
 		int32 AdjustedDamage = static_cast<int32>(FMath::Min<int64>(
 			RequestedDamage,
 			TNumericLimits<int32>::Max()));
+		CapDamageToLeaveOneHP(*Battler, AdjustedDamage);
 		if (!TryApplySturdyFaintPrevention(*Battler, AdjustedDamage))
 		{
 			return Outcome(EBattleEffectExecutionOutcome::Failed);
@@ -1376,7 +1414,8 @@ namespace BattleEffectExecutorPrivate
 		const FItemId ItemId = Battler->HeldItem.CurrentItemId;
 		if (!Battler->HeldItem.bConsumed
 			&& !Battler->HeldItem.bTemporarilyRemoved
-			&& ItemId == FBattleItemRules::GetFocusSashId())
+			&& ItemId == FBattleItemRules::GetFocusSashId()
+			&& AdjustedDamage > 0)
 		{
 			FBattleFocusSashFacts Facts;
 			Facts.ItemId = ItemId;
@@ -1432,7 +1471,7 @@ namespace BattleEffectExecutorPrivate
 		Result.bStateMutated = AppliedDamage != 0;
 		Result.NumericAfter = Battler->CurrentHP;
 		Result.NumericDelta = -static_cast<int64>(AppliedDamage);
-		if (bApplyingDirectMoveDamageHit && Result.bStateMutated)
+		if (bApplyingDirectMoveDamageHit && DidHitReachHolder(AppliedDamage, false))
 		{
 			PendingDamagingHitConnections.Add(Battler->BattlerId);
 			bMoveAffectedDifferentBattler = bMoveAffectedDifferentBattler

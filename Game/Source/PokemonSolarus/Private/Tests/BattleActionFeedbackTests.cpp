@@ -1723,6 +1723,16 @@ bool FBattleActionFeedbackTransformTest::RunTest(const FString& Parameters)
 		PlayerActionText(Ditto, MakeBattler(
 			2, 21, TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), TEXT("Move.Substitute"))),
 		FString(TEXT("Ditto used Transform! | But it failed!")));
+	TestEqual(TEXT("Burn Up by a user without its type reports its failure"),
+		PlayerActionText(
+			MakeBattler(1, 11, TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), TEXT("Move.BurnUp")),
+			MakeBattler(2, 21, TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), TEXT("Move.Harden"))),
+		FString(TEXT("Blastoise used BurnUp! | But it failed!")));
+	TestEqual(TEXT("Burn Up that hits adds no line about the lost type"),
+		PlayerActionText(
+			MakeBattler(1, 11, TEXT("Species.Arcanine"), TEXT("Ability.Justified"), TEXT("Move.BurnUp")),
+			MakeBattler(2, 21, TEXT("Species.Snorlax"), TEXT("Ability.Immunity"), TEXT("Move.Harden"))),
+		FString(TEXT("Arcanine used BurnUp!")));
 	// Static rolls its paralysis, but the Electric type blocks it.
 	TestEqual(TEXT("Static against an Electric attacker adds no immunity line"),
 		PlayerActionText(

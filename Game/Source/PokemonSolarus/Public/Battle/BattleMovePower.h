@@ -27,6 +27,8 @@ struct POKEMONSOLARUS_API FBattleMovePowerFacts
 	bool bDamagedByTargetThisTurn = false;
 	bool bLastMoveFailed = false;
 	bool bPartyMemberFaintedLastTurn = false;
+	/** Power picked by this use's one roll. Read only by RandomMagnitude, which needs at least 1. */
+	int32 RolledPower = 0;
 };
 
 /** Pure Gen VII rules for moves whose power depends on the battle state. */
@@ -62,7 +64,7 @@ public:
 
 	/**
 	 * Power for estimates made without battle facts: equal Speed, full HP, no raised
-	 * stages, no major status, a held item, and no turn history.
+	 * stages, no major status, a held item, no turn history, and an average Magnitude roll.
 	 */
 	[[nodiscard]] static int32 GetNeutralPower(const FBattleMoveDefinition& Move);
 };

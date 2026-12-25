@@ -2,6 +2,7 @@
 
 #include "Battle/BattleAbility.h"
 #include "Battle/BattleMajorStatus.h"
+#include "BattleEffectiveTypes.h"
 
 namespace BattleEffectExecutorPrivate
 {
@@ -30,7 +31,7 @@ namespace BattleEffectExecutorPrivate
 		{
 			return false;
 		}
-		const bool bReachedHolder = !bAffectsSubstitute && ActualRemoved > 0;
+		const bool bReachedHolder = DidHitReachHolder(ActualRemoved, bAffectsSubstitute);
 		FBattleAbilityContactFacts Facts;
 		Facts.AbilityId = Holder->AbilityId;
 		Facts.bReachedHolder = bReachedHolder
@@ -49,8 +50,8 @@ namespace BattleEffectExecutorPrivate
 			{
 				return false;
 			}
-			bAttackerGrassType = Species->PrimaryType == EPokemonType::Grass
-				|| Species->SecondaryType == EPokemonType::Grass;
+			bAttackerGrassType =
+				FBattleEffectiveTypes::Resolve(*Species, *Attacker).Has(EPokemonType::Grass);
 		}
 		const bool bEligible = Kind == EBattleAbilityKind::Static
 			? FBattleAbilityRules::ShouldStaticDraw(Facts)

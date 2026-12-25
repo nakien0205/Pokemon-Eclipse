@@ -1,5 +1,6 @@
 #include "BattleEffectExecutorContext.h"
 
+#include "BattleForcedGrounding.h"
 #include "Battle/BattleAbility.h"
 #include "Battle/BattleDirectDamage.h"
 #include "BattleEntryHazardPrevention.h"
@@ -280,7 +281,7 @@ namespace BattleEffectExecutorPrivate
 		{
 			return Outcome(EBattleEffectExecutionOutcome::Failed);
 		}
-		if (Defender->AbilityId != FBattleAbilityRules::GetLevitateId())
+		if (Defender->AbilityId != FBattleAbilityRules::GetLevitateId() || BattleForcedGrounding::IsForcedToGround(*Defender))
 		{
 			return Applied();
 		}
@@ -366,6 +367,7 @@ namespace BattleEffectExecutorPrivate
 		const FItemId ItemId = Defender->HeldItem.CurrentItemId;
 		if (Defender->HeldItem.bConsumed
 			|| Defender->HeldItem.bTemporarilyRemoved
+			|| BattleForcedGrounding::IsForcedToGround(*Defender)
 			|| !FBattleItemRules::ShouldAirBalloonPreventMove(
 				ItemId,
 				Move.Type,

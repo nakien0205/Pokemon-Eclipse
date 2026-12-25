@@ -4,10 +4,13 @@
 #include "Battle/BattleMoveHitRules.h"
 #include "Battle/BattleMovePower.h"
 #include "Battle/BattleMoveWeatherRules.h"
+#include "BattleAddedEffectValidation.h"
 #include "BattleAllyActionPowerModifier.h"
+#include "BattleDamageRuleFlags.h"
 #include "BattleHeldItemMoveEffects.h"
 #include "BattleMoveRedirection.h"
 #include "BattleMoveSharedChance.h"
+#include "BattleRestoringMoveValidation.h"
 
 namespace
 {
@@ -57,7 +60,11 @@ namespace
 		| static_cast<uint32>(EBattleMoveEffectFlags::UserLevelDamage)
 		| static_cast<uint32>(EBattleMoveEffectFlags::TargetCurrentHPFractionDamage)
 		| static_cast<uint32>(EBattleMoveEffectFlags::OneHitKnockOut)
-		| static_cast<uint32>(EBattleMoveEffectFlags::SharesPreviousChance);
+		| static_cast<uint32>(EBattleMoveEffectFlags::SharesPreviousChance)
+		| static_cast<uint32>(EBattleMoveEffectFlags::RequiresPreviousEffect)
+		| static_cast<uint32>(EBattleMoveEffectFlags::ScalesWithWeather)
+		| static_cast<uint32>(EBattleMoveEffectFlags::DoubledInSun)
+		| BattleDamageRuleFlags::KnownFlags;
 
 	FConditionId GetMinimizeConditionId()
 	{
@@ -107,13 +114,14 @@ namespace
 			|| Value == EBattleConditionKind::Hazard
 			|| Value == EBattleConditionKind::Screen
 			|| Value == EBattleConditionKind::Room
-			|| Value == EBattleConditionKind::SideCondition;
+			|| Value == EBattleConditionKind::SideCondition
+			|| Value == EBattleConditionKind::FieldEffect;
 	}
 
 	bool IsKnownEffectKind(const EBattleMoveEffectKind Value)
 	{
 		return static_cast<uint8>(Value)
-			<= static_cast<uint8>(EBattleMoveEffectKind::Transform);
+			<= static_cast<uint8>(EBattleMoveEffectKind::GroundTarget);
 	}
 
 	bool IsKnownEffectTarget(const EBattleEffectTarget Value)
@@ -253,7 +261,8 @@ namespace
 		case EBattleMoveEffectKind::SetFieldCondition:
 			return ConditionKind == EBattleConditionKind::Weather
 				|| ConditionKind == EBattleConditionKind::Terrain
-				|| ConditionKind == EBattleConditionKind::Room;
+				|| ConditionKind == EBattleConditionKind::Room
+				|| ConditionKind == EBattleConditionKind::FieldEffect;
 		case EBattleMoveEffectKind::SetSideCondition:
 			return ConditionKind == EBattleConditionKind::Hazard
 				|| ConditionKind == EBattleConditionKind::Screen
@@ -284,6 +293,7 @@ namespace
 		case EBattleConditionKind::Weather:
 		case EBattleConditionKind::Terrain:
 		case EBattleConditionKind::Room:
+		case EBattleConditionKind::FieldEffect:
 			return Target == EBattleEffectTarget::Field;
 		case EBattleConditionKind::Hazard:
 		case EBattleConditionKind::Screen:
@@ -687,6 +697,24 @@ namespace
 			AddMoveDiagnostic(
 				EBattleCatalogDiagnosticCode::IncompatibleEffect,
 				TEXT("Effects.SharesPreviousChance"));
+		}
+		if (!FBattleRestoringMoveValidation::IsMoveDefinitionValid(Move))
+		{
+			AddMoveDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects.Restoring"));
+		}
+		if (!BattleDamageRuleFlags::IsMoveDefinitionValid(Move))
+		{
+			AddMoveDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects.DamageRule"));
+		}
+		if (!BattleAddedEffectValidation::IsMoveDefinitionValid(Move))
+		{
+			AddMoveDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects.AddedEffect"));
 		}
 		if (!FBattleDirectDamageRules::IsMoveDefinitionValid(Move))
 		{

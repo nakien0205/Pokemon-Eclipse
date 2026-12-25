@@ -1713,5 +1713,140 @@
     "Name": "Move.Retaliate",
     "DisplayName": "Retaliate",
     "ShortDescription": "The user gets revenge for a fainted ally. If an ally\r\nfainted in the previous turn, this move’s power\r\nis increased."
+  },
+  {
+    "Name": "Move.Moonlight",
+    "DisplayName": "Moonlight",
+    "ShortDescription": "The user restores its own HP. The amount of HP\r\nregained varies with the weather."
+  },
+  {
+    "Name": "Move.Synthesis",
+    "DisplayName": "Synthesis",
+    "ShortDescription": "The user restores its own HP. The amount of HP\r\nregained varies with the weather."
+  },
+  {
+    "Name": "Move.Growth",
+    "DisplayName": "Growth",
+    "ShortDescription": "The user’s body grows all at once, raising the\r\nAttack and Sp. Atk stats."
+  },
+  {
+    "Name": "Move.Haze",
+    "DisplayName": "Haze",
+    "ShortDescription": "The user creates a haze that eliminates every stat\r\nchange among all the Pokémon engaged in battle."
+  },
+  {
+    "Name": "Move.Refresh",
+    "DisplayName": "Refresh",
+    "ShortDescription": "The user rests to cure itself of poisoning, a burn,\r\nor paralysis."
+  },
+  {
+    "Name": "Move.Aromatherapy",
+    "DisplayName": "Aromatherapy",
+    "ShortDescription": "The user releases a soothing scent that heals all\r\nstatus conditions affecting the user’s party."
+  },
+  {
+    "Name": "Move.Rest",
+    "DisplayName": "Rest",
+    "ShortDescription": "The user goes to sleep for two turns. This fully\r\nrestores the user’s HP and heals any\r\nstatus conditions."
+  },
+  {
+    "Name": "Move.Roost",
+    "DisplayName": "Roost",
+    "ShortDescription": "The user lands and rests its body. It restores the\r\nuser’s HP by up to half of its max HP."
+  },
+  {
+    "Name": "Move.WaterSport",
+    "DisplayName": "Water Sport",
+    "ShortDescription": "The user soaks the battlefield with water. This\r\nweakens Fire-type moves for five turns."
+  },
+  {
+    "Name": "Move.MudSport",
+    "DisplayName": "Mud Sport",
+    "ShortDescription": "The user kicks up mud on the battlefield. This\r\nweakens Electric-type moves for five turns."
+  },
+  {
+    "Name": "Move.AquaRing",
+    "DisplayName": "Aqua Ring",
+    "ShortDescription": "The user envelops itself in a veil made of water.\r\nIt regains some HP every turn."
+  },
+  {
+    "Name": "Move.Ingrain",
+    "DisplayName": "Ingrain",
+    "ShortDescription": "The user lays roots that restore its HP on every turn.\r\nBecause it’s rooted, it can’t switch out."
+  },
+  {
+    "Name": "Move.ChipAway",
+    "DisplayName": "Chip Away",
+    "ShortDescription": "Looking for an opening, the user strikes consistently.\r\nThe target’s stat changes don’t affect this\r\nattack’s damage."
+  },
+  {
+    "Name": "Move.Magnitude",
+    "DisplayName": "Magnitude",
+    "ShortDescription": "The user attacks everything around it with a\r\nground-shaking quake. Its power varies."
+  },
+  {
+    "Name": "Move.FlameBurst",
+    "DisplayName": "Flame Burst",
+    "ShortDescription": "The user attacks the target with a bursting flame.\r\nThe bursting flame damages Pokémon next to the\r\ntarget as well."
+  },
+  {
+    "Name": "Move.FalseSwipe",
+    "DisplayName": "False Swipe",
+    "ShortDescription": "A restrained attack that prevents the target from\r\nfainting. The target is left with at least 1 HP."
+  },
+  {
+    "Name": "Move.TriAttack",
+    "DisplayName": "Tri Attack",
+    "ShortDescription": "The user strikes with a simultaneous three-beam\r\nattack. May also burn, freeze, or paralyze the target."
+  },
+  {
+    "Name": "Move.Psyshock",
+    "DisplayName": "Psyshock",
+    "ShortDescription": "The user materializes an odd psychic wave to attack\r\nthe target. This attack does physical damage."
+  },
+  {
+    "Name": "Move.Psystrike",
+    "DisplayName": "Psystrike",
+    "ShortDescription": "The user materializes an odd psychic wave to attack\r\nthe target. This attack does physical damage."
+  },
+  {
+    "Name": "Move.DreamEater",
+    "DisplayName": "Dream Eater",
+    "ShortDescription": "The user eats the dreams of a sleeping target. It\r\nabsorbs half the damage caused to heal its own HP."
+  },
+  {
+    "Name": "Move.SheerCold",
+    "DisplayName": "Sheer Cold",
+    "ShortDescription": "The target faints instantly. It’s less likely to hit the\r\ntarget if it’s used by Pokémon other than Ice types."
+  },
+  {
+    "Name": "Move.FreezeDry",
+    "DisplayName": "Freeze-Dry",
+    "ShortDescription": "The user rapidly cools the target. This may also\r\nleave the target frozen. This move is super effective\r\non Water types."
+  },
+  {
+    "Name": "Move.Twineedle",
+    "DisplayName": "Twineedle",
+    "ShortDescription": "The user damages the target twice in succession\r\nby jabbing it with two spikes. This may also poison\r\nthe target."
+  },
+  {
+    "Name": "Move.FellStinger",
+    "DisplayName": "Fell Stinger",
+    "ShortDescription": "When the user knocks out a target with this move,\r\nthe user’s Attack stat rises drastically."
+  },
+  {
+    "Name": "Move.ClearSmog",
+    "DisplayName": "Clear Smog",
+    "ShortDescription": "The user attacks by throwing a clump of special\r\nmud. All stat changes are returned to normal."
+  },
+  {
+    "Name": "Move.SmackDown",
+    "DisplayName": "Smack Down",
+    "ShortDescription": "The user throws a stone or similar projectile to\r\nattack an opponent. A flying Pokémon will fall to the\r\nground when it’s hit."
+  },
+  {
+    "Name": "Move.BurnUp",
+    "DisplayName": "Burn Up",
+    "ShortDescription": "To inflict massive damage, the user burns itself out.\r\nAfter using this move, the user will no longer be\r\nFire type."
   }
 ]

@@ -271,6 +271,7 @@ bool FBattleActionStartRules::TryEvaluate(
 	OutResult = FBattleActionStartResult();
 	if (!IsKnownActionKind(Facts.ActionKind)
 		|| (Facts.bSelectedTargetCaptured && Facts.ActionKind != EBattleActionKind::Fight)
+		|| (Facts.bReleaseCanceled && Facts.ActionKind != EBattleActionKind::Fight)
 		|| (Facts.bSubjectToPlayerObedience && Facts.ActionKind != EBattleActionKind::Fight)
 		|| (Facts.bSubjectToPlayerObedience
 			&& (Facts.ObedienceReferenceLevel < 1
@@ -283,6 +284,13 @@ bool FBattleActionStartRules::TryEvaluate(
 	if (!Facts.bActorActive || !Facts.bActorLiving)
 	{
 		OutResult.Outcome = EBattleActionStartOutcome::ActorUnavailable;
+		OutResult.bEndsCommittedAction = true;
+		return true;
+	}
+
+	if (Facts.bReleaseCanceled)
+	{
+		OutResult.Outcome = EBattleActionStartOutcome::ReleaseCanceled;
 		OutResult.bEndsCommittedAction = true;
 		return true;
 	}

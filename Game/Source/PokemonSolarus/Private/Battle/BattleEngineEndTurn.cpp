@@ -13,8 +13,10 @@
 #include "Battle/BattleSwitching.h"
 #include "Battle/BattleVolatile.h"
 #include "Battle/BattleWildFlow.h"
+#include "BattleEffectiveTypes.h"
 #include "BattleEngineAbilityEndTurnCure.h"
 #include "BattleEngineAbilityHealer.h"
+#include "BattleEngineResidualHealing.h"
 #include "BattleEngineAbilityItemRecovery.h"
 #include "BattleEngineCheckpointState.h"
 #include "BattleEngineCommon.h"
@@ -952,8 +954,10 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 					Facts.ConditionId = RequestConditionId;
 					Facts.BaseMaximumHP = FieldBattler->PermanentStats.MaxHP;
 					Facts.CurrentHP = FieldBattler->CurrentHP;
-					Facts.PrimaryType = Species->PrimaryType;
-					Facts.SecondaryType = Species->SecondaryType;
+					const FBattleEffectiveTypes Types =
+						FBattleEffectiveTypes::Resolve(*Species, *FieldBattler);
+					Facts.PrimaryType = Types.PrimaryType;
+					Facts.SecondaryType = Types.SecondaryType;
 					Facts.bGrounded = bGrounded;
 					Facts.bIndirectDamagePrevented = FieldBattler->Volatiles.ContainsByPredicate(
 						[](const FBattleConditionState& Condition)
@@ -1247,7 +1251,14 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 						break;
 					}
 				}
-				else if (StatusId == FBattleVolatileRules::GetFlinchId())
+				else if (StatusId == FBattleVolatileRules::GetAquaRingId()
+					|| StatusId == FBattleVolatileRules::GetIngrainId())
+				{
+					BattleEngineResidualHealing::Resolve(
+						*State, StatusId, *Battler, *Active, ResolutionId, Events);
+				}
+				else if (StatusId == FBattleVolatileRules::GetFlinchId()
+					|| StatusId == FBattleVolatileRules::GetRoostId())
 				{
 					RemoveCurrentVolatile();
 				}

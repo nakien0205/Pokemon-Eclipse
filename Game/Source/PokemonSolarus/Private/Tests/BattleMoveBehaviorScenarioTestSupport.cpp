@@ -1,17 +1,20 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "BattleMoveBehaviorScenarioTestSupport.h"
+#include "BattleMoveBehaviorScenarioReadout.h"
+#include "BattleMoveBehaviorScenarioSetup.h"
 #include "BattleAtomicCheckpointTestHarness.h"
 #include "BattleTestRandom.h"
 #include "Battle/BattleEffectExecutor.h"
 #include "Battle/BattleMajorStatus.h"
+#include "Battle/BattleSwitching.h"
 #include "Battle/BattleRampage.h"
 #include "Battle/BattleVolatile.h"
 #include "Misc/AutomationTest.h"
 
 namespace BattleMoveBehaviorScenarioSupportPrivate
 {
-	using namespace BattleMoveBehaviorSpreadScenarioPrivate;
+	using namespace BattleMoveBehaviorScenarioPrivate;
 
 	FSetupSpec MakeSpec(const FScenario& Scenario)
 	{
@@ -78,21 +81,6 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 		return Spec;
 	}
 
-	/** Adds the draws a scenario names by rule purpose. */
-	void AddOtherDraws(
-		const TArray<TPair<const TCHAR*, uint32>>& OtherDraws,
-		TArray<BattleTest::FBattleExpectedRandomDraw>& Draws)
-	{
-		for (const TPair<const TCHAR*, uint32>& Other : OtherDraws)
-		{
-			FDefinitionId Purpose;
-			if (FDefinitionId::TryCreate(FName(Other.Key), Purpose))
-			{
-				Draws.Add({0, 0, Other.Value, Purpose});
-			}
-		}
-	}
-
 	TUniquePtr<IBattleRandom> MakeDice(const FDice& Dice)
 	{
 		TArray<BattleTest::FBattleExpectedRandomDraw> Draws{
@@ -113,84 +101,6 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 		return MakeUnique<BattleTest::FPurposeBattleRandom>(MoveTemp(Draws));
 	}
 
-	/** A seeded status needs its trigger registrations, as if it had been applied in battle. */
-	bool TrySeedStatus(FBattleEngineState& State, const uint64 BattlerValue, const FConditionId& Status)
-	{
-		if (!Status.IsValid())
-		{
-			return true;
-		}
-		FBattleBattlerState* Battler = State.FindMutableBattler(MakeNumericId<FBattlerId>(BattlerValue));
-		FBattleTriggerSubject Owner;
-		EBattleTriggerError TriggerError = EBattleTriggerError::None;
-		// Asleep for its next two actions: the framework stores the turn count plus one (2 to 4).
-		const TOptional<int32> SleepTurns = Status == FBattleMajorStatusRules::GetSleepId()
-			? TOptional<int32>(3) : TOptional<int32>();
-		if (Battler == nullptr
-			|| !FBattleTriggerSubject::TryCreateBattler(Battler->BattlerId, Owner)
-			|| !FBattleMajorStatusRules::TryRegisterTriggers(State.TriggerFramework,
-				Status, Owner, SleepTurns, TriggerError))
-		{
-			return false;
-		}
-		TArray<FBattleTriggerEffectRequest> Requests;
-		TArray<FBattleTriggerLifecycleFact> Facts;
-		State.TriggerFramework.DrainEffectRequests(Requests);
-		State.TriggerFramework.DrainLifecycleFacts(Facts);
-		Battler->MajorStatusId = Status;
-		return true;
-	}
-
-	/** The battler's usable held item, or None. */
-	FName GetUsableItem(const FBattleBattlerState& Battler)
-	{
-		return Battler.HeldItem.CurrentItemId.IsValid() && !Battler.HeldItem.bConsumed
-				&& !Battler.HeldItem.bTemporarilyRemoved
-			? Battler.HeldItem.CurrentItemId.GetDefinitionId().GetName()
-			: FName();
-	}
-
-	FAbilityObservations ReadAbilityObservations(const FBattleEngineState& State)
-	{
-		FAbilityObservations Result;
-		for (const FBattleEvent& Event : State.OrderedEvents)
-		{
-			const FName Definition = Event.GetSource().DefinitionId.GetName();
-			if (Event.GetType() == EBattleEventType::AbilityActivated)
-			{
-				Result.Activations.Emplace(Event.GetSource().BattlerId.GetValue(), Definition);
-			}
-			else if (Event.GetType() == EBattleEventType::MoveRevealed)
-			{
-				Result.RevealedMoves.Add(Definition);
-			}
-			else if (Event.GetType() == EBattleEventType::ItemRevealed)
-			{
-				Result.RevealedItems.Add(Definition);
-			}
-			else if (Event.GetType() == EBattleEventType::AbilityRevealed)
-			{
-				Result.RevealedAbilities.Emplace(Event.GetSource().BattlerId.GetValue(), Definition);
-			}
-		}
-		return Result;
-	}
-
-	FFormObservations ReadFormObservations(const FBattleEngineState& State)
-	{
-		FFormObservations Result;
-		Result.Battlers = State.Battlers;
-		for (const FBattleEvent& Event : State.OrderedEvents)
-		{
-			if (Event.GetType() == EBattleEventType::Transformed && Event.GetTargets().Num() == 1)
-			{
-				Result.Transformations.Emplace(Event.GetSource().BattlerId.GetValue(),
-					Event.GetTargets()[0].BattlerId.GetValue());
-			}
-		}
-		return Result;
-	}
-
 	/** The scripted move of a turn, or nullptr without a script; the last one repeats. */
 	const TCHAR* GetTurnMove(const TArray<const TCHAR*>& TurnMoves, const int32 Turn)
 	{
@@ -206,102 +116,6 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 				[Own](const FMoveId& Id) { return Id.GetDefinitionId().GetName() == Own; })
 			? Own
 			: Legal[0].GetDefinitionId().GetName();
-	}
-
-	FString DescribeEvent(const FBattleEvent& Event)
-	{
-		FString Text = FString::Printf(TEXT("%u src=%llu/%s"),
-			static_cast<uint32>(Event.GetType()),
-			Event.GetSource().BattlerId.IsValid() ? Event.GetSource().BattlerId.GetValue() : 0,
-			*Event.GetSource().DefinitionId.GetName().ToString());
-		if (Event.GetNumericDelta().IsSet())
-		{
-			Text += FString::Printf(TEXT(" delta=%lld"), Event.GetNumericDelta().GetValue());
-		}
-		if (Event.GetAffectedStat().IsSet())
-		{
-			const TCHAR* const StatNames[] = {TEXT("Attack"), TEXT("Defense"), TEXT("SpecialAttack"),
-				TEXT("SpecialDefense"), TEXT("Speed"), TEXT("Accuracy"), TEXT("Evasion")};
-			Text += FString::Printf(TEXT(" stat=%s"),
-				StatNames[static_cast<uint8>(Event.GetAffectedStat().GetValue())]);
-		}
-		if (Event.GetAffectedConditionId().IsSet())
-		{
-			Text += TEXT(" cond=") + Event.GetAffectedConditionId()->GetDefinitionId().GetName().ToString();
-		}
-		return Text;
-	}
-
-	/** What a battler other than the user does: its own entry in Actions, or Harden at Others' Speed. */
-	FSpreadAction GetSpreadAction(const FSpreadScenario& Scenario, const uint64 BattlerValue)
-	{
-		const FSpreadAction* Own = Scenario.Actions.FindByPredicate(
-			[BattlerValue](const FSpreadAction& Action) { return Action.Battler == BattlerValue; });
-		return Own != nullptr ? *Own
-			: FSpreadAction{BattlerValue, TEXT("Move.Harden"), Scenario.Others.Speed};
-	}
-
-	FSetupSpec MakeSpreadSpec(const FSpreadScenario& Scenario)
-	{
-		FSetupSpec Spec;
-		Spec.BattleValue = 19300;
-		Spec.EncounterKind = EBattleEncounterKind::Trainer;
-		Spec.Format = EBattleFormat::Double;
-		Spec.Trainers = {
-			{PlayerTrainer, EBattleSide::Player, EBattleTrainerRole::Player,
-				EBattleDecisionController::Human, {}},
-			{OpponentTrainer, EBattleSide::Opponent, EBattleTrainerRole::Opponent,
-				EBattleDecisionController::EnemyAI, {}}};
-		auto MakeBattler = [](uint64 Trainer, uint64 Battler, int32 PartyIndex, const FSide& Side, const TCHAR* Move)
-		{
-			FBattlerSpec Spec;
-			Spec.TrainerValue = Trainer;
-			Spec.BattlerValue = Battler;
-			Spec.PartyIndex = PartyIndex;
-			Spec.SpeciesId = FName(Side.Species);
-			Spec.AbilityId = FName(Side.Ability);
-			Spec.Level = Side.Level;
-			Spec.CurrentHP = Side.CurrentHP;
-			Spec.MoveIds = {FName(Move)};
-			Spec.OriginalHeldItemId = Side.HeldItem != nullptr ? FName(Side.HeldItem) : NAME_None;
-			Spec.CurrentHeldItemId = Spec.OriginalHeldItemId;
-			return Spec;
-		};
-		const auto OtherMove = [&Scenario](const uint64 BattlerValue)
-		{
-			return GetSpreadAction(Scenario, BattlerValue).Move;
-		};
-		Spec.Battlers = {
-			MakeBattler(PlayerTrainer, PlayerBattler, 0, Scenario.User, Scenario.Move),
-			MakeBattler(PlayerTrainer, AllyBattler, 1, Scenario.Others, OtherMove(AllyBattler)),
-			MakeBattler(OpponentTrainer, OpponentBattler, 0, Scenario.Others, OtherMove(OpponentBattler)),
-			MakeBattler(OpponentTrainer, OpponentRightBattler, 1,
-				Scenario.OpponentRight.Get(Scenario.Others), OtherMove(OpponentRightBattler))};
-		Spec.Active = {
-			{EBattleSide::Player, EBattlePosition::Left, PlayerTrainer, PlayerBattler},
-			{EBattleSide::Player, EBattlePosition::Right, PlayerTrainer, AllyBattler},
-			{EBattleSide::Opponent, EBattlePosition::Left, OpponentTrainer, OpponentBattler},
-			{EBattleSide::Opponent, EBattlePosition::Right, OpponentTrainer, OpponentRightBattler}};
-		return Spec;
-	}
-
-	/** Always hits, never crits, maximum damage roll, no natural thaw; secondary draws follow the scenario. */
-	TUniquePtr<IBattleRandom> MakeSpreadDice(const FSpreadScenario& Scenario)
-	{
-		FDice Fixed;
-		Fixed.DamageRoll = Scenario.DamageRoll;
-		TArray<BattleTest::FBattleExpectedRandomDraw> Draws{
-			{0, 0, Fixed.Accuracy, FBattleEffectExecutor::GetAccuracyRulePurpose()},
-			{0, 0, Fixed.Critical, FBattleEffectExecutor::GetCriticalRulePurpose()},
-			{0, 0, Fixed.DamageRoll, FBattleEffectExecutor::GetDamageRandomRulePurpose()},
-			{0, 0, Fixed.MultiHit, FBattleEffectExecutor::GetMultiHitRulePurpose()},
-			{0, 0, Fixed.FreezeThaw, FBattleMajorStatusRules::GetFreezeNaturalThawPurpose()}};
-		for (const uint32 Draw : Scenario.SecondaryDraws)
-		{
-			Draws.Add({0, 0, Draw, FBattleEffectExecutor::GetSecondaryChanceRulePurpose()});
-		}
-		AddOtherDraws(Scenario.OtherDraws, Draws);
-		return MakeUnique<BattleTest::FPurposeBattleRandom>(MoveTemp(Draws));
 	}
 }
 
@@ -446,6 +260,12 @@ namespace BattleMoveBehaviorScenarioPrivate
 			OutError = TEXT("The opponent's starting status could not be registered.");
 			return false;
 		}
+		if (!TrySeedStatus(State, PlayerReserveBattler, Scenario.PlayerReserveStatus)
+			|| !TrySeedStatus(State, OpponentReserveBattler, Scenario.OpponentReserveStatus))
+		{
+			OutError = TEXT("A reserve's starting status could not be registered.");
+			return false;
+		}
 		const int32 HPBefore = Opponent->CurrentHP;
 		OutOutcome.PlayerHPBefore = Player->CurrentHP;
 		const FName PlayerMoveName(Scenario.Move);
@@ -587,6 +407,7 @@ namespace BattleMoveBehaviorScenarioPrivate
 		bool bFlinchApplied = false;
 		int32 Turn = 0;
 		OutOutcome.DamageEventsByTurn.Init(0, FMath::Max(1, Scenario.Turns));
+		OutOutcome.PlayerUsedMoveByTurn.Init(false, FMath::Max(1, Scenario.Turns));
 		for (int32 Index = EventStart; Index < After.OrderedEvents.Num(); ++Index)
 		{
 			while (TurnStarts.IsValidIndex(Turn) && Index >= TurnStarts[Turn])
@@ -597,6 +418,8 @@ namespace BattleMoveBehaviorScenarioPrivate
 			}
 			const FBattleEvent& Event = After.OrderedEvents[Index];
 			OutOutcome.EventLog += BattleMoveBehaviorScenarioSupportPrivate::DescribeEvent(Event) + TEXT("\n");
+			OutOutcome.OwnTrainerOnlyEvents +=
+				Event.GetVisibility().Level == EBattleVisibilityLevel::OwningTrainer ? 1 : 0;
 			const bool bFromPlayerMove = Event.GetSource().BattlerId == PlayerId
 				&& Event.GetSource().DefinitionId.GetName() == MoveName;
 			const bool bTargetsOpponent = Event.GetTargets().ContainsByPredicate(
@@ -631,7 +454,14 @@ namespace BattleMoveBehaviorScenarioPrivate
 			case EBattleEventType::EffectFailed:
 				OutOutcome.PlayerMoveFailures += bFromPlayerMove ? 1 : 0;
 				break;
+			case EBattleEventType::StatStagesReset:
+				++OutOutcome.StageResetEvents;
+				break;
+			case EBattleEventType::StatStageChanged:
+				++OutOutcome.StageChangeEvents;
+				break;
 			case EBattleEventType::MoveUsed:
+				OutOutcome.PlayerUsedMoveByTurn[Turn] |= Event.GetSource().BattlerId == PlayerId;
 				OutOutcome.bTargetUsedMove |= Event.GetSource().BattlerId == OpponentId;
 				OutOutcome.bTargetUsedMoveLastTurn |= Event.GetSource().BattlerId == OpponentId;
 				if (!bAnyMoveUsed)
@@ -679,6 +509,10 @@ namespace BattleMoveBehaviorScenarioPrivate
 				OutOutcome.CriticalDrawMaximum = FMath::Max<int64>(
 					OutOutcome.CriticalDrawMaximum, Draw.InclusiveMaximum);
 			}
+			OutOutcome.SleepLengthDraws +=
+				Draw.RulePurpose == FBattleMajorStatusRules::GetSleepDurationPurpose() ? 1 : 0;
+			OutOutcome.ForcedSwitchDraws +=
+				Draw.RulePurpose == FBattleSwitchResolver::GetForcedSelectionRulePurpose() ? 1 : 0;
 			OutOutcome.SecondaryDraws +=
 				Draw.RulePurpose == FBattleEffectExecutor::GetSecondaryChanceRulePurpose() ? 1 : 0;
 		}
@@ -776,201 +610,6 @@ namespace BattleMoveBehaviorScenarioPrivate
 		if (!TryLoadProductionFixture(Test, Fixture, Error))
 		{
 			Test.AddError(Error);
-			return false;
-		}
-		return true;
-	}
-}
-
-namespace BattleMoveBehaviorSpreadScenarioPrivate
-{
-	/** Builds the Double battle, plays one turn, and reports what the spread move did. */
-	bool TryRunSpread(
-		const FBattleDefinitionCatalog& Catalog,
-		const FSpreadScenario& Scenario,
-		FSpreadOutcome& OutOutcome,
-		FString& OutError)
-	{
-		OutOutcome = FSpreadOutcome();
-		FBattleSetup Setup;
-		if (!TryBuildSetup(Catalog, BattleMoveBehaviorScenarioSupportPrivate::MakeSpreadSpec(Scenario), Setup, OutError))
-		{
-			return false;
-		}
-		TUniquePtr<FBattleEngine> Engine;
-		FBattleRejection Rejection;
-		TUniquePtr<IBattleRandom> Dice = BattleMoveBehaviorScenarioSupportPrivate::MakeSpreadDice(Scenario);
-		const IBattleRandom* DiceView = Dice.Get(); // Owned by the engine from here on.
-		if (!FBattleEngine::TryCreate(Setup, Catalog, MoveTemp(Dice), Engine, Rejection))
-		{
-			OutError = FString::Printf(TEXT("Engine creation rejected (%u)."),
-				static_cast<uint8>(Rejection.Reason));
-			return false;
-		}
-		FBattleEngineState& State = FBattleC09BWildFlowEngineFixture::GetMutableState(*Engine);
-		FBattleBattlerState* User = State.FindMutableBattler(MakeNumericId<FBattlerId>(PlayerBattler));
-		if (User == nullptr)
-		{
-			OutError = TEXT("The spread user is missing.");
-			return false;
-		}
-		User->PermanentStats.Speed = Scenario.User.Speed;
-		const int32 UserMovePPBefore = User->Moves.IsEmpty() ? 0 : User->Moves[0].CurrentPP;
-		TMap<uint64, int32> HPBefore;
-		for (const uint64 Value : OtherBattlers)
-		{
-			FBattleBattlerState* Battler = State.FindMutableBattler(MakeNumericId<FBattlerId>(Value));
-			if (Battler == nullptr)
-			{
-				OutError = TEXT("A scenario battler is missing.");
-				return false;
-			}
-			Battler->PermanentStats.Speed =
-				BattleMoveBehaviorScenarioSupportPrivate::GetSpreadAction(Scenario, Value).Speed;
-			HPBefore.Add(Value, Battler->CurrentHP);
-		}
-		using BattleMoveBehaviorScenarioSupportPrivate::TrySeedStatus;
-		if (!TrySeedStatus(State, PlayerBattler, Scenario.UserStatus)
-			|| !TrySeedStatus(State, AllyBattler, Scenario.AllyStatus)
-			|| !TrySeedStatus(State, OpponentBattler, Scenario.OpponentLeftStatus))
-		{
-			OutError = TEXT("A starting status could not be registered.");
-			return false;
-		}
-		const int32 EventStart = State.OrderedEvents.Num();
-
-		const FChoiceProvider Provider = [&Scenario](
-			const FBattleDecisionRequest& Request, FChoice& Choice, FString&)
-		{
-			const uint64 Actor = Request.GetActingBattlerId().GetValue();
-			Choice.Kind = EChoiceKind::Fight;
-			Choice.DefinitionId = FName(Actor == PlayerBattler ? Scenario.Move
-				: BattleMoveBehaviorScenarioSupportPrivate::GetSpreadAction(Scenario, Actor).Move);
-			return true;
-		};
-		FRunEvidence Evidence;
-		int32 SecondTurnStart = INDEX_NONE;
-		for (int32 Turn = 0; Turn < FMath::Max(1, Scenario.Turns); ++Turn)
-		{
-			if (Turn > 0)
-			{
-				if (Engine->GetSnapshot().GetPhase() == EBattlePhase::EndOfTurn
-					&& !ResolveEndTurn(*Engine, Evidence, OutError))
-				{
-					return false;
-				}
-				SecondTurnStart = SecondTurnStart == INDEX_NONE
-					? FBattleC09BWildFlowEngineFixture::GetState(*Engine).OrderedEvents.Num()
-					: SecondTurnStart;
-			}
-			if (!LockTurn(*Engine, Provider, Evidence, OutError)
-				|| !ExecuteLockedQueue(*Engine, Evidence, OutError))
-			{
-				return false;
-			}
-		}
-		if (Scenario.bResolveLastEndTurn
-			&& Engine->GetSnapshot().GetPhase() == EBattlePhase::EndOfTurn
-			&& !ResolveEndTurn(*Engine, Evidence, OutError))
-		{
-			return false;
-		}
-
-		const FBattleEngineState& After = FBattleC09BWildFlowEngineFixture::GetState(*Engine);
-		const FBattlerId UserId = MakeNumericId<FBattlerId>(PlayerBattler);
-		const FName MoveName(Scenario.Move);
-		const FConditionId FlinchId = FBattleVolatileRules::GetFlinchId();
-		TSet<uint64> FlinchApplied;
-		for (int32 Index = EventStart; Index < After.OrderedEvents.Num(); ++Index)
-		{
-			const bool bFirstTurn = SecondTurnStart == INDEX_NONE || Index < SecondTurnStart;
-			const FBattleEvent& Event = After.OrderedEvents[Index];
-			OutOutcome.EventLog += BattleMoveBehaviorScenarioSupportPrivate::DescribeEvent(Event) + TEXT("\n");
-			const bool bFromMove = Event.GetSource().BattlerId == UserId
-				&& Event.GetSource().DefinitionId.GetName() == MoveName;
-			for (const uint64 Value : OtherBattlers)
-			{
-				const FBattlerId Id = MakeNumericId<FBattlerId>(Value);
-				const bool bTargets = Event.GetTargets().ContainsByPredicate(
-					[&Id](const FBattleEventTarget& Target) { return Target.BattlerId == Id; });
-				FTargetOutcome& Target = OutOutcome.For(Value);
-				if (bFromMove && bTargets && Event.GetType() == EBattleEventType::Damage)
-				{
-					++Target.DamageEvents;
-					Target.DamageDealt += static_cast<int32>(FMath::Abs(Event.GetNumericDelta().Get(0)));
-					OutOutcome.FirstTurnDamageEvents += bFirstTurn ? 1 : 0;
-				}
-				// A flinch is the move adding Flinch to this battler, then this battler's
-				// own action being cancelled before it uses its move.
-				if (bFromMove && bTargets
-					&& Event.GetType() == EBattleEventType::StatusChanged
-					&& Event.GetAffectedConditionId() == TOptional<FConditionId>(FlinchId)
-					&& Event.GetNumericDelta() == TOptional<int64>(1))
-				{
-					FlinchApplied.Add(Value);
-				}
-				if (FlinchApplied.Contains(Value)
-					&& Event.GetType() == EBattleEventType::ActionCanceled
-					&& Event.GetSource().BattlerId == Id)
-				{
-					Target.bFlinched = true;
-				}
-			}
-		}
-		for (const FBattleRandomDraw& Draw : DiceView->GetTrace())
-		{
-			OutOutcome.SecondaryDraws +=
-				Draw.RulePurpose == FBattleEffectExecutor::GetSecondaryChanceRulePurpose() ? 1 : 0;
-		}
-		for (const uint64 Value : OtherBattlers)
-		{
-			const FBattleBattlerState* Battler = After.FindBattler(MakeNumericId<FBattlerId>(Value));
-			if (Battler == nullptr)
-			{
-				OutError = TEXT("A scenario battler vanished.");
-				return false;
-			}
-			FTargetOutcome& Target = OutOutcome.For(Value);
-			Target.HPLost = HPBefore[Value] - Battler->CurrentHP;
-			Target.MaxHP = Battler->PermanentStats.MaxHP;
-			Target.MajorStatus = Battler->MajorStatusId;
-			Target.Stages = Battler->Stages;
-			Target.HeldItem = BattleMoveBehaviorScenarioSupportPrivate::GetUsableItem(*Battler);
-		}
-		const FBattleBattlerState* UserAfter = After.FindBattler(UserId);
-		if (UserAfter == nullptr)
-		{
-			OutError = TEXT("The spread user vanished.");
-			return false;
-		}
-		OutOutcome.UserMovePPSpent = UserMovePPBefore
-			- (UserAfter->Moves.IsEmpty() ? 0 : UserAfter->Moves[0].CurrentPP);
-		OutOutcome.UserHPAfter = UserAfter->CurrentHP;
-		OutOutcome.UserStages = UserAfter->Stages;
-		OutOutcome.UserMajorStatus = UserAfter->MajorStatusId;
-		OutOutcome.UserItem = BattleMoveBehaviorScenarioSupportPrivate::GetUsableItem(*UserAfter);
-		OutOutcome.Abilities = BattleMoveBehaviorScenarioSupportPrivate::ReadAbilityObservations(After);
-		OutOutcome.Forms = BattleMoveBehaviorScenarioSupportPrivate::ReadFormObservations(After);
-		return true;
-	}
-
-	/** Runs one spread scenario and reports a failure with the event log when a check fails. */
-	bool CheckSpread(
-		FAutomationTestBase& Test,
-		const FBattleDefinitionCatalog& Catalog,
-		const FSpreadScenario& Scenario,
-		TFunctionRef<bool(FAutomationTestBase&, const FSpreadOutcome&)> Expect)
-	{
-		FSpreadOutcome Outcome;
-		FString Error;
-		if (!TryRunSpread(Catalog, Scenario, Outcome, Error))
-		{
-			Test.AddError(FString::Printf(TEXT("%s: %s"), Scenario.Label, *Error));
-			return false;
-		}
-		if (!Expect(Test, Outcome))
-		{
-			Test.AddInfo(FString::Printf(TEXT("%s events:\n%s"), Scenario.Label, *Outcome.EventLog));
 			return false;
 		}
 		return true;

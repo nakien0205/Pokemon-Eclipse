@@ -5,7 +5,7 @@ namespace
 	bool IsKnownEventType(const EBattleEventType Value)
 	{
 		return static_cast<uint8>(Value)
-			<= static_cast<uint8>(EBattleEventType::Transformed);
+			<= static_cast<uint8>(EBattleEventType::StatStagesReset);
 	}
 
 	bool IsKnownEventCause(const EBattleEventCause Value)
@@ -156,6 +156,20 @@ namespace
 			&& Spec.Targets.Num() == 1
 			&& IsBattleEventBattlerTarget(Spec.Targets[0])
 			&& Spec.Targets[0].BattlerId != Spec.Source.BattlerId
+			&& Spec.Visibility.Level == EBattleVisibilityLevel::Public;
+	}
+
+	/** One public event covers the whole field (Haze) or one battler (Clear Smog); no stat is named. */
+	bool IsStatStagesResetEventShapeValid(const FBattleEventSpec& Spec)
+	{
+		return Spec.Cause == EBattleEventCause::Move
+			&& Spec.ActionId.IsValid()
+			&& Spec.CauseActionKind == EBattleActionKind::Fight
+			&& Spec.OutcomeCause == EBattleOutcomeCause::None
+			&& Spec.Source.BattlerId.IsValid()
+			&& Spec.Source.DefinitionId.IsValid()
+			&& Spec.Targets.Num() == 1
+			&& (Spec.Targets[0].bField || IsBattleEventBattlerTarget(Spec.Targets[0]))
 			&& Spec.Visibility.Level == EBattleVisibilityLevel::Public;
 	}
 
@@ -423,6 +437,10 @@ bool FBattleEvent::TryCreate(const FBattleEventSpec& Spec, FBattleEvent& OutEven
 		return false;
 	}
 	if (Spec.Type == EBattleEventType::Transformed && !IsTransformedEventShapeValid(Spec))
+	{
+		return false;
+	}
+	if (Spec.Type == EBattleEventType::StatStagesReset && !IsStatStagesResetEventShapeValid(Spec))
 	{
 		return false;
 	}

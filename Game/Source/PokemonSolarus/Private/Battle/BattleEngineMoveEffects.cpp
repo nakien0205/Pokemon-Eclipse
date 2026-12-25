@@ -622,6 +622,8 @@ namespace BattleEngineMoveEffectsPrivate
 		FBattleFieldState Field;
 		TArray<FBattleSideState> Sides;
 		FBattleLockedActionState Action;
+		/** Battlers whose waiting Fly or Bounce release this move canceled. */
+		TArray<FBattlerId> ReleaseCanceledBattlerIds;
 
 		bool ImportPreparedEffects(
 			const FBattleEngineState& State,
@@ -656,6 +658,7 @@ namespace BattleEngineMoveEffectsPrivate
 				EffectPlan.NextTriggerReentrancyToken;
 			Field = MoveTemp(EffectPlan.Field);
 			Sides = MoveTemp(EffectPlan.Sides);
+			ReleaseCanceledBattlerIds = MoveTemp(EffectPlan.ReleaseCanceledBattlerIds);
 			Action = *CurrentAction;
 			return true;
 		}
@@ -665,6 +668,7 @@ namespace BattleEngineMoveEffectsPrivate
 	{
 		FAtomicSwitchStateDelta State;
 		FBattleLockedActionState Action;
+		TArray<FBattlerId> ReleaseCanceledBattlerIds;
 	};
 
 	bool TryCaptureMoveEffectsCheckpointDelta(
@@ -706,6 +710,7 @@ namespace BattleEngineMoveEffectsPrivate
 			return false;
 		}
 		OutDelta.Action = Action;
+		OutDelta.ReleaseCanceledBattlerIds = Preparation.ReleaseCanceledBattlerIds;
 		return AreAtomicCheckpointCommonDeltaRecordsValid(
 			Identity.BattlerIdentities,
 			Identity.ActiveIdentities,
@@ -726,6 +731,15 @@ namespace BattleEngineMoveEffectsPrivate
 		check(Action != nullptr);
 		ApplyAtomicSwitchStateDelta(State, Delta.State);
 		*Action = Delta.Action;
+		for (FBattleLockedActionState& Waiting : State.LockedActions)
+		{
+			if (!Waiting.bStarted && !Waiting.bFinished
+				&& Waiting.Decision.GetActionKind() == EBattleActionKind::Fight
+				&& Delta.ReleaseCanceledBattlerIds.Contains(Waiting.Decision.GetActingBattlerId()))
+			{
+				Waiting.bReleaseCanceled = true;
+			}
+		}
 	}
 
 	template <typename TState>

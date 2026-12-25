@@ -28,8 +28,8 @@ namespace BattleEffectExecutorPrivate
 		{
 			return false;
 		}
-		const bool bReachedLivingHolder = ActualRemoved > 0
-			&& !bAffectsSubstitute && Holder->CurrentHP > 0
+		const bool bReachedLivingHolder = DidHitReachHolder(ActualRemoved, bAffectsSubstitute)
+			&& Holder->CurrentHP > 0
 			&& !Holder->bFainted && !Holder->bCaptured && !Holder->bRemoved;
 		int32 Boost = 0;
 		if (!FBattleAbilityRules::TryGetAngerPointAttackDelta(

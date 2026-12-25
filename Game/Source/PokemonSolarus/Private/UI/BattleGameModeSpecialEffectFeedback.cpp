@@ -425,6 +425,10 @@ bool ABattleGameMode::TryAppendAppliedSpecialEffectFeedback(
 		{
 			continue;
 		}
+		if (Event.GetVisibility().Level == EBattleVisibilityLevel::OwningTrainer)
+		{
+			continue;  // A cure on the bench has no battler on screen to report it for.
+		}
 		if (Event.GetVisibility().Level != EBattleVisibilityLevel::Public
 			|| Event.GetTargets().Num() != 1
 			|| !Event.GetTargets()[0].BattlerId.IsValid())

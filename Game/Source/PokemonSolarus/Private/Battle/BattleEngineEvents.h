@@ -155,6 +155,11 @@ namespace BattleEngineEventsPrivate
 			|| Record.Type == EBattleEventType::ItemRemoved
 			|| Record.Type == EBattleEventType::ItemRestored
 			|| Record.Type == EBattleEventType::ItemTransferred;
+		if (Record.OwningTrainerOnlyId.IsValid())
+		{
+			Spec.Visibility.Level = EBattleVisibilityLevel::OwningTrainer;
+			Spec.Visibility.OwningTrainerId = Record.OwningTrainerOnlyId;
+		}
 
 		FBattleEvent Event;
 		const bool bCreated = FBattleEvent::TryCreate(Spec, Event);

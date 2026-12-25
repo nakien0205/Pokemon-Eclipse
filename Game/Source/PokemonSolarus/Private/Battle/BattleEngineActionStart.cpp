@@ -974,6 +974,7 @@ FBattleResolution FBattleEngine::BeginNextLockedAction()
 	Facts.bSelectedTargetCaptured = Facts.ActionKind == EBattleActionKind::Fight
 		&& SelectedTarget != nullptr
 		&& SelectedTarget->bCaptured;
+	Facts.bReleaseCanceled = ExistingAction->bReleaseCanceled;
 	Facts.bSubjectToPlayerObedience = Facts.ActionKind == EBattleActionKind::Fight
 		&& Trainer->Role == EBattleTrainerRole::Player
 		&& Trainer->Controller == EBattleDecisionController::Human

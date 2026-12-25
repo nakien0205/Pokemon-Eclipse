@@ -26,6 +26,12 @@ enum class EBattleVolatileKind : uint8
 	DigSemiInvulnerable = 14,
 	/** Underwater during Dive's charge turn. */
 	DiveSemiInvulnerable = 15,
+	/** Roost took away the Flying type until the end of the turn. */
+	Roost = 16,
+	/** Heals its holder a little at the end of each turn. */
+	AquaRing = 17,
+	/** Rooted: heals like Aqua Ring, stays on the ground, and cannot switch out or be dragged out. */
+	Ingrain = 18,
 	Invalid = 255
 };
 
@@ -307,6 +313,9 @@ public:
 	[[nodiscard]] static FConditionId GetFlySemiInvulnerableId();
 	[[nodiscard]] static FConditionId GetDigSemiInvulnerableId();
 	[[nodiscard]] static FConditionId GetDiveSemiInvulnerableId();
+	[[nodiscard]] static FConditionId GetRoostId();
+	[[nodiscard]] static FConditionId GetAquaRingId();
+	[[nodiscard]] static FConditionId GetIngrainId();
 	/** Whether the condition puts its holder out of reach: airborne, underground, or underwater. */
 	[[nodiscard]] static bool IsSemiInvulnerable(const FConditionId& VolatileId);
 	/** Whether the condition also shelters its holder from sandstorm and hail damage (Dig, Dive). */

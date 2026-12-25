@@ -44,6 +44,13 @@ struct POKEMONSOLARUS_API FBattleObservedTrainer
 	TArray<FBattleBagItemCount> Bag;
 };
 
+/** The types a battler has now, which Roost and Burn Up can change; both Invalid means no type. */
+struct POKEMONSOLARUS_API FBattleObservedTypes
+{
+	EPokemonType PrimaryType = EPokemonType::Invalid;
+	EPokemonType SecondaryType = EPokemonType::Invalid;
+};
+
 /** Observer-filtered battler facts copied from the authoritative state. */
 struct POKEMONSOLARUS_API FBattleObservedBattler
 {
@@ -61,6 +68,10 @@ struct POKEMONSOLARUS_API FBattleObservedBattler
 	bool bFainted = false;
 	FConditionId MajorStatusId;
 	FBattleStatStages StatStages;
+	/** Set when the observer may know the species; the species types apply otherwise. */
+	TOptional<FBattleObservedTypes> CurrentTypes;
+	/** Held on the ground by Smack Down or Ingrain; only set together with CurrentTypes. */
+	bool bForcedToGround = false;
 	bool bAbilityKnown = false;
 	FAbilityId AbilityId;
 	bool bHeldItemKnown = false;

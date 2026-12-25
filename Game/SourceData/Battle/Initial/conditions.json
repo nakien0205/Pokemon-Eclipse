@@ -182,5 +182,33 @@
   {
     "Name": "Condition.DiveSemiInvulnerable",
     "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.Roost",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.AquaRing",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.Ingrain",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.WaterSport",
+    "Kind": "FieldEffect"
+  },
+  {
+    "Name": "Condition.MudSport",
+    "Kind": "FieldEffect"
+  },
+  {
+    "Name": "Condition.BurnedUp",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.SmackDown",
+    "Kind": "Volatile"
   }
 ]

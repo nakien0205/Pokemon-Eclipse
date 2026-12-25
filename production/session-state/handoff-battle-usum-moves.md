@@ -1,6 +1,6 @@
 # Handoff: Battle engine toward USUM — move and ability batches
 
-**Written:** 2026-11-17, updated 2026-12-24 (Ability Batches 1-9 and Move Batches 19-21 complete, uncommitted). Read this, `active.md`,
+**Written:** 2026-11-17, updated 2026-12-25 (Ability Batches 1-9 and Move Batches 19-23 complete; 22 and 23 uncommitted). Read this, `active.md`,
 and the memory notes, then continue from **Next**.
 
 ## Owner decisions (settled; do not reopen)
@@ -41,16 +41,20 @@ and the memory notes, then continue from **Next**.
 | 20b | 12 moves with state-based power + optional `PowerRule` key and `BattleMovePower` rules (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-24) |
 | Ability 9 | Transform (new effect kind) + Imposter, public facts and one message, no false immunity text (profiles `dex_part2_damage`, `dex_part1`) | Complete (automated checks, 2026-12-24) |
 | 21 | 6 moves whose power depends on turn history + 5 `PowerRule` names and `BattleTurnHistory` (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-24); six rule choices await owner review |
+| 22a | 8 healing, cure, and reset moves: Moonlight, Synthesis, Growth, Haze, Refresh, Aromatherapy, Rest, Roost (profile `dex_part2_focus_energy`) | Complete (automated checks, 2026-12-25), uncommitted |
+| 22b | Aqua Ring, Ingrain, Water Sport, Mud Sport + the `FieldEffect` condition kind (same profile) | Complete (automated checks, 2026-12-25), uncommitted |
+| 23a | 12 damaging moves with one small rule each: Chip Away, Magnitude, Flame Burst, False Swipe, Tri Attack, Psyshock, Psystrike, Dream Eater, Sheer Cold, Freeze-Dry, Twineedle, Fell Stinger (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-25), uncommitted |
+| 23b | Clear Smog, Smack Down, Burn Up + `Condition.SmackDown`, `Condition.BurnedUp` (profile `dex_part2_focus_energy`) | Complete (automated checks, 2026-12-25), uncommitted |
 
-- Source catalog: 345 moves, 343 presentations, 46 conditions, 115 abilities. Undefined learnset
-  moves: 103 of 403 in the Dex 051–150 range, 119 across all learnsets.
+- Source catalog: 372 moves, 370 presentations, 53 conditions, 115 abilities. Undefined learnset
+  moves: 92 across all learnsets.
 - Batches 9-17 are committed on `battle/usum-moves-batch9-11` with the content pins
   removed (2026-12-11). Batch 18 was ported here from the old worktree without its
   pins and committed after owner PIE (2026-12-15). Continue on this branch; the old
   worktree `.claude/worktrees/battle-usum-moves-next-ba50e9` is superseded.
-- Battle Automation: 665 of 665 pass (MoveBehavior 102/102, 2026-12-24), plus the 6 debug-menu tests with
-  `-Rendered`. The 20 older failures named below were outdated tests, fixed on 2026-12-24. Python
-  tooling tests: 128 of 128 (SourceData 107, MoveSweep 21).
+- Battle Automation: 713 of 713 pass (MoveBehavior 133/133, 2026-12-25). The 6 debug-menu tests (`-Rendered`) last ran
+  on 2026-12-24. The 20 older failures named below were outdated tests, fixed on 2026-12-24. Python
+  tooling tests: 172 of 172 (SourceData 120, MoveSweep 52).
 
 ## How a move batch is done (recipe)
 
@@ -489,10 +493,56 @@ the sweep and the Battle suite both write `Game/Tools/MoveSweep/out/engine.json`
 `Public/Battle/BattleAbility.h` rebuilds 68 files (10 minutes): make all header edits for a
 batch at once and build in the background.
 
-## Move batches: Next is Batch 22 (owner chooses)
+## Move batches: Next is Batch 24
 
-Batches 19 (Hail, Dig, Dive, Surf), 20 (state-based power), and 21 (turn-history power) are complete and
-uncommitted. Suggested next: healing and field. Nothing is approved yet.
+Batches 19-21 are committed (`1fff44d5`). Batches 22 and 23 are complete and uncommitted. Plans for the rest:
+`plan-move-batch-23.md`, `plan-move-batch-24.md`, `plan-move-batches-25-onward.md`; the owner accepted all their
+recommended defaults. Owner rule: one new session per batch, one at a time, and no subagents in it.
+
+**Batch 23 facts (small damage rules, 2026-12-25; spec in `plan-move-batch-23.md`):**
+- New effect kinds: `RandomMajorStatus` (22), `SplashTargetAllies` (23), `UserLosesMoveType` (24), `GroundTarget` (25);
+  `PowerRule` `RandomMagnitude` (17); effect flag bits 15-21. No new event: Clear Smog reuses `StatStagesReset` with one
+  battler as its target.
+- Type matchups of a move go through `BattleMoveEffectiveness` (Scrappy, Freeze-Dry, forced grounding). The executor, the
+  snapshot, and the opponent AI share it, so a new matchup rule belongs there and nowhere else.
+- A battler can have **no type** (Burn Up by a pure Fire type): both types are `Invalid`, every hit is neutral, and nothing
+  gets a same-type bonus. Code that reads types must accept that pair. The snapshot carries `CurrentTypes`, and the HUD and
+  Battle Info show those types.
+- `Condition.BurnedUp` and `Condition.SmackDown` are volatile markers added from C++, not from the row. Transform copies
+  BurnedUp. Both end when the battler leaves the field.
+- Smack Down ends Fly and Bounce: the target's waiting second turn is marked `bReleaseCanceled` and ends as
+  `EBattleActionStartOutcome::ReleaseCanceled` (5). Ask `BattleForcedGrounding` whether a battler is held on the ground.
+- Burn Up by a user without the Fire type fails before it runs, with the existing "But it failed!" line. No other text was added.
+- Magnitude draws once per use (`Rule.MovePower.Magnitude`, 0-99). Flame Burst's splash is indirect damage: Magic Guard
+  stops it, a Substitute does not, and the hit carries no `HitIndex`.
+- An added effect rolled `PerHit` (Twineedle) can poison again after a Lum Berry cured the first hit.
+- Test species: check `species_forms.json` before pairing a species with an ability. The harness rejects pairs that are not in
+  the catalog (Butterfree has no Shield Dust there, for example).
+- Sweep: the 15 moves plus Gust, Ice Punch, and Thunderbolt: 1426 PASS, 6 NOTE, no FAIL or FAULT. The
+  failures on the way were the sweep's own setup, not the engine: Double cases ignored the forced Magnitude roll, a freeze
+  cannot land in sun, Fell Stinger's own boost left no room for Moxie, and Burn Up was given to users without the Fire type.
+- Move batches need only `-Filter PokemonSolarus.Battle`. The whole `PokemonSolarus` filter and `PokemonSolarus.UI` include six
+  tests that start a play session: run those filters headless only, never with `-Rendered` (exception in `AGENTS.md`).
+
+**Batch 22 facts (healing and field, 2026-12-25; spec in `plan-move-batch-22.md`):**
+- New effect kinds: `RestSleep` (19), `CureMajorStatus` (20), `ResetStatStages` (21); effect flags bits 12-14
+  (`ScalesWithWeather`, `DoubledInSun`, `RequiresPreviousEffect`); event `StatStagesReset` (62), a single field target.
+  Curing a benched Pokemon is an event only its trainer sees, and the battle text skips it.
+- Read types during a turn through `BattleEffectiveTypes`, never from the species: Roost removes Flying until the turn
+  ends. The end-of-turn weather check in `BattleEngineEndTurn.cpp` still reads the species, on purpose: Roost has ended.
+- Aqua Ring (17) and Ingrain (18) are volatiles that heal at the end of the turn. Ingrain blocks a voluntary switch (Ghost
+  types excepted) and forced drags (no random draw), and grounds its user, so Levitate and Air Balloon stop blocking
+  Ground moves.
+- Water Sport (23) and Mud Sport (24) use the new condition kind `FieldEffect` in `Field.Effects`: 5 turns, a repeat
+  fails, power x1352/4096. `Rooms` keep their old rules.
+- Known limits: no test plays U-turn while rooted (the harness cannot pick a self-switch replacement); a rooted Flying
+  type would keep its Ground immunity (no learner has both); Haze, the cures, Aqua Ring, and Ingrain have no battle text
+  line of their own yet (planned as one text pass).
+- Harness damage draw 0 is the 100% roll and `Maximum` (the default) the 85% roll. An old comment said the opposite.
+- `Invoke-Validation.ps1` output with "BUILD: succeeded" can be from an earlier build: check that the new tests are in
+  `report/index.json` before calling a batch proven.
+- Sweep: the 12 moves plus Flamethrower, Thunderbolt, Fire Punch, Thunder Punch: 475 PASS, 2 NOTE, no FAIL or FAULT. Cure
+  moves now start with a burned user in the sweep, because they fail with nothing to cure.
 
 **Batch 21 facts (turn-history power, 2026-12-24; spec and sources in `plan-move-batch-21.md`):**
 - Payback, Assurance, Revenge, Avalanche, Stomping Tantrum, and Retaliate use five new `PowerRule` names
@@ -512,7 +562,7 @@ uncommitted. Suggested next: healing and field. Nothing is approved yet.
 - Proven only on hand-built events: a Bag action before Payback, disobedience, and mixed spread results.
 - Harness: `OpponentSwitchTurn`, `PlayerReserveMove`, `OpponentReserveMove`, `LastUseDamage`, spread
   `Actions`; a knockout at the end of a turn is replaced before the next turn.
-  `BattleMoveBehaviorScenarioTestSupport.cpp` is near 1,000 lines: split it before adding much more.
+  Batch 22 split `BattleMoveBehaviorScenarioTestSupport.cpp` (setup, readout, and spread files).
 - Sweep: Payback and Analytic use the runner's turn order, negative-priority moves meet Agility instead of
   Harden, and they skip Stench. The six moves plus Vital Throw, Dragon Tail, Circle Throw, Gyro Ball,
   Electro Ball, and Tackle: 1028 PASS, 8 NOTE, no FAIL or FAULT. The sweep never reaches the doubled power
@@ -633,12 +683,10 @@ volatile (cleared on switch-out, a second use fails). `TryBuildCriticalInput` ad
 (needs a timed volatile ending after the next turn and refreshing on reuse; one learnset)
 and the "is getting pumped!" battle line (a presentation gap; Minimize has the same gap).
 
-**All 119 undefined learnset moves need engine work.** Laser Focus waits for timed volatiles. Largest groups: about 50 single-target damage
+**All 92 undefined learnset moves need engine work.** Laser Focus waits for timed volatiles. Largest groups: about 50 single-target damage
 moves with special rules (weight power: Low Kick, Heavy Slam; Fake Out, Sucker Punch, Pursuit, Counter, Mirror Coat, Focus Punch,
-Rollout, Fury Cutter, crash damage for Jump Kick and High Jump Kick, Psyshock and
-Psystrike, Freeze-Dry, Twineedle, Tri Attack); about 45 unique moves (Rest, Endure, Baton Pass, Belly Drum, Stockpile/Spit Up/Swallow, Curse, Substitute-like
-and copy moves, Transform, Soak, Psych Up, Spite); heal moves (Roost, Moonlight,
-Synthesis); field moves (Haze, Mud Sport, Water Sport, Gravity, Wide Guard, Quick
-Guard); Dream Eater; Sheer Cold (Gen VII Ice immunity).
+Rollout, Fury Cutter, crash damage for Jump Kick and High Jump Kick); about 45 unique moves (Endure, Baton Pass, Belly Drum, Stockpile/Spit Up/Swallow, Curse, Substitute-like
+and copy moves, Soak, Psych Up, Spite); field moves (Gravity, Wide Guard, Quick
+Guard).
 
-**Suggested order after Batch 21:** healing and field, small damage rules, then turn timing.
+**Order after Batch 23:** 24 (turn timing), then 25 onward; hold 33 until more Berries exist.

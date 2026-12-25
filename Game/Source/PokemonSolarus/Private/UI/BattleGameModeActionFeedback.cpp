@@ -7,6 +7,7 @@
 #include "Battle/BattleMoveDisplayResolver.h"
 #include "Battle/BattleSnapshot.h"
 #include "Battle/BattleTransform.h"
+#include "Battle/BattleTypeLoss.h"
 #include "Battle/BattleVolatile.h"
 #include "UI/BattleHUDWidget.h"
 #include "UI/BattleFightActionFeedbackQueue.h"
@@ -449,7 +450,10 @@ bool ABattleGameMode::TryBuildFightActionFeedback(
 		const bool bTransformFailed =
 			Action.Decision.GetMoveId() == FBattleTransformRules::GetTransformMoveId()
 			&& HasActionEvent(Events, Action.ActionId, EBattleEventType::EffectFailed);
-		if (bFullHpSelfCap || bDuplicateMajorStatus || bTransformFailed)
+		const bool bBurnUpFailed =
+			Action.Decision.GetMoveId() == BattleTypeLoss::GetBurnUpMoveId()
+			&& HasActionEvent(Events, Action.ActionId, EBattleEventType::EffectFailed);
+		if (bFullHpSelfCap || bDuplicateMajorStatus || bTransformFailed || bBurnUpFailed)
 		{
 			Messages.Add(NSLOCTEXT(
 				"BattleGameModeActionFeedback", "MajorStatusAlreadyPresent",

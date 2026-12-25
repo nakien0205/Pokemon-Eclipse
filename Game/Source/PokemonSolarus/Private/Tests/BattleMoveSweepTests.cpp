@@ -32,6 +32,10 @@ namespace BattleMoveSweepTestsPrivate
 		TEXT("Rule.Ability.PoisonTouch.Contact"),
 		TEXT("Rule.Ability.CursedBody.Hit")};
 
+	/** Magnitude always gets its middle roll, power 70, which the oracle also uses. */
+	const TCHAR* const MagnitudePurpose = TEXT("Rule.MovePower.Magnitude");
+	constexpr uint32 MagnitudeDraw = 50;
+
 	const TCHAR* const StatNames[] = {
 		TEXT("Attack"), TEXT("Defense"), TEXT("SpecialAttack"), TEXT("SpecialDefense"),
 		TEXT("Speed"), TEXT("Accuracy"), TEXT("Evasion")};
@@ -59,6 +63,7 @@ namespace BattleMoveSweepTestsPrivate
 		{
 			Dice.OtherDraws.Add({Purpose, Case.bSecondaryHits ? 0u : Maximum});
 		}
+		Dice.OtherDraws.Add({MagnitudePurpose, MagnitudeDraw});
 		return Dice;
 	}
 
@@ -216,6 +221,7 @@ namespace BattleMoveSweepTestsPrivate
 			Scenario.User = MakeSide(Case.Attacker, 200);
 			Scenario.Others = MakeSide(Case.Defender, 50);
 			Scenario.DamageRoll = Case.bMaxRoll ? MaxRollDraw : MinRollDraw;
+			Scenario.OtherDraws.Add({MagnitudePurpose, MagnitudeDraw});
 			FSpreadOutcome First;
 			FSpreadOutcome Second;
 			if (TryRunSpread(Catalog, Scenario, First, Error) && TryRunSpread(Catalog, Scenario, Second, Error))
