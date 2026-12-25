@@ -29,6 +29,14 @@ struct POKEMONSOLARUS_API FBattleMovePowerFacts
 	bool bPartyMemberFaintedLastTurn = false;
 	/** Power picked by this use's one roll. Read only by RandomMagnitude, which needs at least 1. */
 	int32 RolledPower = 0;
+	/** Turns in a row, ending last turn, on which the user hit with this move. Read only by ConsecutiveHits. */
+	int32 ConsecutiveHitTurns = 0;
+	/** Turns of the current lock that already hit, 0 through 4. Read only by RolloutHits. */
+	int32 RolloutTurnsHit = 0;
+	/** Whether the user used Defense Curl since it entered the field. Read only by RolloutHits. */
+	bool bUserDefenseCurled = false;
+	/** Whether the target has a switch still to come this turn. Read only by DoubleIfTargetSwitchingOut. */
+	bool bTargetSwitchingOut = false;
 };
 
 /** Pure Gen VII rules for moves whose power depends on the battle state. */
@@ -37,6 +45,8 @@ class POKEMONSOLARUS_API FBattleMovePowerRules
 public:
 	/** Highest power a move row may author. */
 	static constexpr int32 MaximumAuthoredPower = 1000;
+	/** Hits in a row after which ConsecutiveHits stops growing. */
+	static constexpr int32 MaximumConsecutiveHitTurns = 2;
 
 	/** Whether the rule computes the whole power, so the move row authors zero. */
 	[[nodiscard]] static bool ComputesWholePower(EBattleMovePowerRule Rule);

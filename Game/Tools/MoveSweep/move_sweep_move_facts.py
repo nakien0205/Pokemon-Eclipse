@@ -6,7 +6,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 _TARGET = {"ResolvedTarget", "AllResolvedTargets"}
-_FIXED_DAMAGE = {"FixedDamageAmount", "UserLevelDamage", "TargetCurrentHPFractionDamage", "OneHitKnockOut"}
+_FIXED_DAMAGE = {"FixedDamageAmount", "UserLevelDamage", "TargetCurrentHPFractionDamage", "OneHitKnockOut",
+                 "ReturnsPhysicalDamage", "ReturnsSpecialDamage"}
+# Counter and Mirror Coat: their damage depends on the hit the user took.
+_RETURNED_DAMAGE = {"ReturnsPhysicalDamage", "ReturnsSpecialDamage"}
 _MAJOR_STATUS = {"Condition.Burn", "Condition.Paralysis", "Condition.Sleep", "Condition.Freeze",
                  "Condition.Poison", "Condition.Toxic"}
 # Flags on the Damage effect that give the hit a rule of its own.
@@ -47,10 +50,18 @@ class MoveFacts:
     priority: int
     damage_rules: frozenset[str] = frozenset()
     boosts_on_knockout: bool = False
+    use_rule: str = "None"
+    crash_damage: bool = False
+    returns_damage: bool = False
 
     @property
     def needs_sleeping_target(self) -> bool:
         return "RequiresSleepingTarget" in self.damage_rules
+
+    @property
+    def needs_attacking_target(self) -> bool:
+        """Sucker Punch fails unless the target is about to use a damaging move."""
+        return self.use_rule == "TargetReadyingAttack"
 
     @property
     def needs_user_of_its_type(self) -> bool:
@@ -146,5 +157,8 @@ def move_facts(row: dict) -> MoveFacts:
         damage_rules=frozenset(f for e in row["Effects"] if e["Kind"] == "Damage"
                                for f in e["Flags"] if f in _DAMAGE_RULES),
         boosts_on_knockout=any("OnlyIfTargetFainted" in e["Flags"] for e in row["Effects"]),
+        use_rule=row.get("UseRule", "None"),
+        crash_damage=any("OnMoveFailure" in e["Flags"] for e in row["Effects"]),
+        returns_damage=any(set(e["Flags"]) & _RETURNED_DAMAGE for e in row["Effects"]),
         one_hit_knockout=any("OneHitKnockOut" in e["Flags"] for e in row["Effects"]),
     )

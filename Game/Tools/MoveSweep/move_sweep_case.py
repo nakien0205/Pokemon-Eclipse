@@ -45,8 +45,10 @@ def engine_setup(setup: dict, roll: str, idle_move: str = "Move.Harden") -> dict
 
 
 def idle_move(move: MoveFacts) -> str:
-    """The opponent's do-nothing move. Agility when Harden would change the result: it hides a
+    """The opponent's do-nothing move. A weak attack without contact for Sucker Punch, which needs one; Agility when Harden would change the result: it hides a
     Defense drop, and it comes before a negative-priority move strikes."""
+    if move.needs_attacking_target:
+        return "Move.Swift"
     harden_matters = move.lowers_target_stat("Defense") or move.priority < 0
     return "Move.Agility" if harden_matters else "Move.Harden"
 

@@ -12,6 +12,10 @@ enum class EBattleDirectDamageKind : uint8
 	UserLevel = 2,
 	TargetCurrentHPFraction = 3,
 	OneHitKnockOut = 4,
+	/** Counter: a multiple of the HP lost to the last Physical hit by an opponent this turn. */
+	ReturnPhysical = 5,
+	/** Mirror Coat: the same for Special hits. */
+	ReturnSpecial = 6,
 	/** More than one direct-damage flag is authored on the same descriptor. */
 	Invalid = 255
 };
@@ -23,6 +27,8 @@ struct POKEMONSOLARUS_API FBattleDirectDamageFacts
 	int32 TargetLevel = 0;
 	int32 TargetCurrentHP = 0;
 	int32 TargetMaximumHP = 0;
+	/** HP the user lost to the hit it returns. Read only by the return kinds, which need at least 1. */
+	int32 ReturnedHPLoss = 0;
 };
 
 /**
@@ -53,6 +59,9 @@ public:
 	 * magnitude, no multi-hit descriptor, and no fixed critical rule.
 	 */
 	[[nodiscard]] static bool IsMoveDefinitionValid(const FBattleMoveDefinition& Move);
+
+	/** Returns whether the kind gives back damage the user took (Counter, Mirror Coat). */
+	[[nodiscard]] static bool ReturnsDamage(EBattleDirectDamageKind Kind);
 
 	/** Returns whether a one-hit knockout cannot affect a higher-level target. */
 	[[nodiscard]] static bool IsOneHitKnockOutBlockedByLevel(

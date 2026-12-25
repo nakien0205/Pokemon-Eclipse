@@ -56,10 +56,14 @@ class _Planner:
     def _add(self, class_id: str, check: str, note: str, attacker: dict, defender: dict,
              setup: dict | None = None, subject: str = "", rolls: tuple[str, ...] | None = None):
         setup = dict(setup or {})
+        if self.move.returns_damage:
+            return self._skip(class_id, "it only returns a hit; proven in MoveBehavior.ReturnDamage")
         if self.move.needs_sleeping_target:
             if reason := self._why_target_cannot_sleep(setup, defender):
                 return self._skip(class_id, reason)
             setup.setdefault("defender_status", "Condition.Sleep")
+        if self.move.needs_attacking_target and _TARGET_ACTS_FIRST & setup.keys():
+            return self._skip(class_id, "the target must still be about to attack")
         engine_rule = True
         if subject.startswith(("Ability.", "Item.")):
             engine_rule = self.catalog.has_engine_rule(subject)

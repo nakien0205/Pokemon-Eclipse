@@ -283,6 +283,48 @@ bool FBattleC02BDataTableValidationDiagnosticsTest::RunTest(const FString& Param
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleMoveUseRuleAdapterNamesTest,
+	"PokemonSolarus.Battle.MoveUseRule.AdapterNames",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleMoveUseRuleAdapterNamesTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	const auto Build = [this](const FName RuleName, FBattleDefinitionCatalog& OutCatalog)
+	{
+		TArray<FString> NatureImportProblems;
+		const FTransientBattleTables Tables = MakeValidTransientTables(NatureImportProblems);
+		FBattleMoveTableRow* MoveRow = Tables.Moves->FindRow<FBattleMoveTableRow>(
+			FName(TEXT("Move.Flamethrower")), TEXT("Use rule names"), false);
+		if (!TestNotNull(TEXT("The use-rule source move exists"), MoveRow))
+		{
+			return false;
+		}
+		MoveRow->UseRule = RuleName;
+		TArray<FBattleCatalogDiagnostic> Diagnostics;
+		return FBattleDataTableAdapter::BuildCatalog(Tables.AsInput(), OutCatalog, Diagnostics);
+	};
+	const TPair<FName, EBattleMoveUseRule> Names[] = {
+		{NAME_None, EBattleMoveUseRule::None},
+		{FName(TEXT("FirstActionOnField")), EBattleMoveUseRule::FirstActionOnField},
+		{FName(TEXT("TargetReadyingAttack")), EBattleMoveUseRule::TargetReadyingAttack},
+		{FName(TEXT("UserNotHitThisTurn")), EBattleMoveUseRule::UserNotHitThisTurn}};
+	for (const TPair<FName, EBattleMoveUseRule>& Name : Names)
+	{
+		FBattleDefinitionCatalog Catalog;
+		TestTrue(*FString::Printf(TEXT("The adapter accepts use rule %s"), *Name.Key.ToString()),
+			Build(Name.Key, Catalog));
+		const FBattleMoveDefinition* Move = Catalog.FindMove(
+			MakeDefinitionId<FMoveId>(TEXT("Move.Flamethrower")));
+		TestTrue(*FString::Printf(TEXT("The catalog keeps use rule %s"), *Name.Key.ToString()),
+			Move != nullptr && Move->UseRule == Name.Value);
+	}
+	FBattleDefinitionCatalog Rejected;
+	TestFalse(TEXT("An unknown use rule is rejected"), Build(FName(TEXT("UnknownUseRule")), Rejected));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 	FBattleC10TargetAdapterNamesTest,
 	"PokemonSolarus.Battle.C04B.C10Targets.Adapter.TargetClassNamesAndUnknownFailure",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)

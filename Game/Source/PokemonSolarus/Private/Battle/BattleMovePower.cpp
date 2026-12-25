@@ -3,12 +3,13 @@
 #include "Battle/BattleDirectDamage.h"
 #include "Battle/BattleMajorStatus.h"
 #include "BattleMagnitude.h"
+#include "BattleRollout.h"
 
 namespace BattleMovePowerPrivate
 {
 	bool IsKnownRule(const EBattleMovePowerRule Rule)
 	{
-		return static_cast<uint8>(Rule) <= static_cast<uint8>(EBattleMovePowerRule::RandomMagnitude);
+		return static_cast<uint8>(Rule) <= static_cast<uint8>(EBattleMovePowerRule::DoubleIfTargetSwitchingOut);
 	}
 
 	bool IsDamaging(const FBattleMoveDefinition& Move)
@@ -91,7 +92,11 @@ bool FBattleMovePowerRules::IsRuleShapeValid(const FBattleMoveDefinition& Move)
 	return Move.PowerRule == EBattleMovePowerRule::None
 		|| (BattleMovePowerPrivate::IsKnownRule(Move.PowerRule)
 			&& BattleMovePowerPrivate::IsDamaging(Move)
-			&& FBattleDirectDamageRules::GetMoveKind(Move) == EBattleDirectDamageKind::None);
+			&& FBattleDirectDamageRules::GetMoveKind(Move) == EBattleDirectDamageKind::None
+			// Both rules act on one chosen opponent: a locked row keeps it, a pursuer replaces it.
+			&& ((Move.PowerRule != EBattleMovePowerRule::RolloutHits
+					&& Move.PowerRule != EBattleMovePowerRule::DoubleIfTargetSwitchingOut)
+				|| Move.TargetClass == EBattleTargetClass::SelectedOpponent));
 }
 
 int32 FBattleMovePowerRules::SumRaisedStages(const FBattleStatStages& Stages)
@@ -193,6 +198,16 @@ bool FBattleMovePowerRules::TryResolvePower(
 	case EBattleMovePowerRule::RandomMagnitude:
 		OutPower = FMath::Max(0, Facts.RolledPower);
 		return OutPower > 0;
+	case EBattleMovePowerRule::ConsecutiveHits:
+		OutPower = Move.Power << FMath::Clamp(Facts.ConsecutiveHitTurns, 0, MaximumConsecutiveHitTurns);
+		return true;
+	case EBattleMovePowerRule::RolloutHits:
+		OutPower = DoubleIf(Facts.bUserDefenseCurled)
+			<< FMath::Clamp(Facts.RolloutTurnsHit, 0, FBattleRolloutRules::TotalTurns - 1);
+		return true;
+	case EBattleMovePowerRule::DoubleIfTargetSwitchingOut:
+		OutPower = DoubleIf(Facts.bTargetSwitchingOut);
+		return true;
 	default:
 		return false;
 	}

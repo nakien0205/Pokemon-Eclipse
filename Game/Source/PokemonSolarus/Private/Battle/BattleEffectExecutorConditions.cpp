@@ -2,6 +2,7 @@
 
 #include "Battle/BattleAbility.h"
 #include "Battle/BattleActionQueue.h"
+#include "BattleCrashDamage.h"
 #include "BattleEffectiveTypes.h"
 #include "BattleEntryHazardPrevention.h"
 #include "Battle/BattleFieldSideConditions.h"
@@ -685,7 +686,9 @@ namespace BattleEffectExecutorPrivate
 				}
 				return Outcome(EBattleEffectExecutionOutcome::Prevented);
 			}
+			// Rock Head stops recoil, not the crash of a missed Jump Kick.
 			if (Effect.Kind == EBattleMoveEffectKind::Recoil
+				&& !BattleCrashDamage::IsCrashEffect(Effect)
 				&& Target.GetBattler().BattlerId == Request.UserBattlerId
 				&& FBattleAbilityRules::GetKind(Battler->AbilityId)
 					== EBattleAbilityKind::RockHead)

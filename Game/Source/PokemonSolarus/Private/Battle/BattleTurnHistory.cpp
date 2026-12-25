@@ -36,13 +36,41 @@ namespace BattleTurnHistoryPrivate
 				== FBattleBuiltInMoveDefinitions::GetStruggleMoveId().GetDefinitionId();
 	}
 
-	/** Struggle has no catalog row; every other move the battler used has one. */
-	bool IsDamagingMove(const FDefinitionId& MoveDefinitionId, const FBattleDefinitionCatalog& Catalog)
+	/** Struggle, which is Physical, has no catalog row; every other move the battler used has one. */
+	EBattleMoveCategory GetCategory(
+		const FDefinitionId& MoveDefinitionId,
+		const FBattleDefinitionCatalog& Catalog)
 	{
 		FMoveId MoveId;
 		const FBattleMoveDefinition* Move = FMoveId::TryCreate(MoveDefinitionId.GetName(), MoveId)
 			? Catalog.FindMove(MoveId) : nullptr;
-		return Move == nullptr || Move->Category != EBattleMoveCategory::Status;
+		return Move == nullptr ? EBattleMoveCategory::Physical : Move->Category;
+	}
+
+	/** The last event of the current turn in which a matching move's hit took HP from the battler. */
+	const FBattleEvent* FindLastHit(
+		const TConstArrayView<FBattleEvent> Events,
+		const uint64 CurrentTurn,
+		const FBattlerId BattlerId,
+		const TFunctionRef<bool(const FBattleEvent&)> Matches)
+	{
+		for (int32 Index = Events.Num() - 1; Index >= 0; --Index)
+		{
+			const FBattleEvent& Event = Events[Index];
+			if (Event.GetTurnId().GetValue() < CurrentTurn || IsFieldChange(Event, BattlerId))
+			{
+				return nullptr;
+			}
+			// Only a move's own hits carry a hit index; recoil and contact damage do not.
+			if (IsHPLoss(Event, BattlerId)
+				&& Event.GetCause() == EBattleEventCause::Move
+				&& Event.GetHitIndex().IsSet()
+				&& Matches(Event))
+			{
+				return &Event;
+			}
+		}
+		return nullptr;
 	}
 
 	/** A change a status move makes when it works. */
@@ -126,7 +154,8 @@ namespace BattleTurnHistoryPrivate
 				return;
 			case EBattleEventType::MoveUsed:
 				bMoveUsed = true;
-				bDamagingMove = IsDamagingMove(Event.GetSource().DefinitionId, Catalog);
+				bDamagingMove = GetCategory(Event.GetSource().DefinitionId, Catalog)
+					!= EBattleMoveCategory::Status;
 				return;
 			case EBattleEventType::ActionCanceled:
 				CanceledIn = Event.GetResolutionId();
@@ -221,21 +250,66 @@ bool FBattleTurnHistory::WasDamagedThisTurn(const FBattlerId BattlerId) const
 
 bool FBattleTurnHistory::WasHitThisTurn(const FBattlerId BattlerId, const FBattlerId SourceId) const
 {
+	return BattleTurnHistoryPrivate::FindLastHit(OrderedEvents, CurrentTurn, BattlerId,
+		[SourceId](const FBattleEvent& Event) { return Event.GetSource().BattlerId == SourceId; })
+		!= nullptr;
+}
+
+bool FBattleTurnHistory::WasHitByMoveThisTurn(const FBattlerId BattlerId) const
+{
+	return BattleTurnHistoryPrivate::FindLastHit(OrderedEvents, CurrentTurn, BattlerId,
+		[](const FBattleEvent&) { return true; }) != nullptr;
+}
+
+bool FBattleTurnHistory::TryFindLastOpposingHit(
+	const FBattlerId BattlerId,
+	const EBattleMoveCategory Category,
+	const FBattleDefinitionCatalog& Catalog,
+	FBattleReceivedHit& OutHit) const
+{
 	using namespace BattleTurnHistoryPrivate;
+	OutHit = FBattleReceivedHit();
+	const FBattleEvent* Hit = FindLastHit(OrderedEvents, CurrentTurn, BattlerId,
+		[BattlerId, Category, &Catalog](const FBattleEvent& Event)
+		{
+			const FBattleEventTarget* Victim = Event.GetTargets().FindByPredicate(
+				[BattlerId](const FBattleEventTarget& Target) { return Target.BattlerId == BattlerId; });
+			return Victim != nullptr
+				&& Event.GetSource().ActiveSlotId.GetSide() != Victim->ActiveSlotId.GetSide()
+				&& GetCategory(Event.GetSource().DefinitionId, Catalog) == Category;
+		});
+	if (Hit == nullptr)
+	{
+		return false;
+	}
+	OutHit.AttackerId = Hit->GetSource().BattlerId;
+	OutHit.AttackerSlotId = Hit->GetSource().ActiveSlotId;
+	OutHit.HPLost = static_cast<int32>(-Hit->GetNumericDelta().Get(0));
+	return true;
+}
+
+bool FBattleTurnHistory::TryFindLastHitSlot(
+	const FBattlerId BattlerId,
+	const FMoveId& MoveId,
+	FActiveSlotId& OutSlotId) const
+{
+	using namespace BattleTurnHistoryPrivate;
+	OutSlotId = FActiveSlotId();
 	for (int32 Index = OrderedEvents.Num() - 1; Index >= 0; --Index)
 	{
 		const FBattleEvent& Event = OrderedEvents[Index];
-		if (Event.GetTurnId().GetValue() < CurrentTurn || IsFieldChange(Event, BattlerId))
+		if (IsFieldChange(Event, BattlerId))
 		{
 			return false;
 		}
-		// Only a move's own hits carry a hit index; recoil and contact damage do not.
-		if (IsHPLoss(Event, BattlerId)
-			&& Event.GetCause() == EBattleEventCause::Move
+		if (Event.GetType() == EBattleEventType::Damage
 			&& Event.GetHitIndex().IsSet()
-			&& Event.GetSource().BattlerId == SourceId)
+			&& Event.GetSource().BattlerId == BattlerId
+			&& Event.GetSource().DefinitionId == MoveId.GetDefinitionId()
+			&& Event.GetTargets().Num() == 1)
 		{
-			return true;
+			OutSlotId = Event.GetTargets()[0].ActiveSlotId;
+			return OutSlotId.IsValid();
 		}
 	}
 	return false;
@@ -284,4 +358,55 @@ bool FBattleTurnHistory::DidPartyMemberFaintLastTurn(const FTrainerId TrainerId)
 		}
 	}
 	return false;
+}
+
+bool FBattleTurnHistory::HasStartedEarlierAction(
+	const FBattlerId BattlerId,
+	const FActionId CurrentActionId) const
+{
+	using namespace BattleTurnHistoryPrivate;
+	for (int32 Index = OrderedEvents.Num() - 1; Index >= 0; --Index)
+	{
+		const FBattleEvent& Event = OrderedEvents[Index];
+		if (IsFieldChange(Event, BattlerId))
+		{
+			return false;
+		}
+		if (Event.GetType() == EBattleEventType::ActionStarted
+			&& Event.GetSource().BattlerId == BattlerId
+			&& Event.GetActionId() != CurrentActionId)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+int32 FBattleTurnHistory::CountConsecutiveHitTurns(
+	const FBattlerId BattlerId,
+	const FMoveId& MoveId,
+	const int32 Cap) const
+{
+	using namespace BattleTurnHistoryPrivate;
+	int32 Count = 0;
+	for (int32 Index = OrderedEvents.Num() - 1; Index >= 0 && Count < Cap; --Index)
+	{
+		const FBattleEvent& Event = OrderedEvents[Index];
+		// Turns until the one whose hit is wanted next: 0 inside it, negative once it had none.
+		const int64 TurnsAfterWanted = static_cast<int64>(Event.GetTurnId().GetValue())
+			- (static_cast<int64>(CurrentTurn) - 1 - Count);
+		if (TurnsAfterWanted < 0 || IsFieldChange(Event, BattlerId))
+		{
+			break;
+		}
+		if (TurnsAfterWanted == 0
+			&& Event.GetType() == EBattleEventType::Damage
+			&& Event.GetHitIndex().IsSet()
+			&& Event.GetSource().BattlerId == BattlerId
+			&& Event.GetSource().DefinitionId == MoveId.GetDefinitionId())
+		{
+			++Count;
+		}
+	}
+	return Count;
 }

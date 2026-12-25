@@ -76,7 +76,7 @@ Start here for move hit rules, damage math, stat calculation, type effectiveness
 * `BattleMoveCategory.h`
 * `BattleMoveHitRules.h`
 * `BattleMoveWeatherRules.h`
-* `BattleDirectDamage.h` — fixed, user-level, current-HP-fraction, and one-hit-knockout damage that bypasses the damage formula.
+* `BattleDirectDamage.h` — fixed, user-level, current-HP-fraction, one-hit-knockout, and returned (Counter, Mirror Coat) damage that bypasses the damage formula.
 * `BattleMovePower.h` — power that depends on the battle state or turn history (`EBattleMovePowerRule`), its authoring checks, and the neutral power the opponent AI uses.
 
 Pick the narrowest contract first. For example, a type-effectiveness change should normally begin with `BattleTypeChart.h`, not the entire damage stack.

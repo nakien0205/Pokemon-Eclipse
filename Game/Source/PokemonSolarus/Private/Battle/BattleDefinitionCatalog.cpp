@@ -1,15 +1,18 @@
 #include "Battle/BattleDefinitionCatalog.h"
 #include "BattleRampage.h"
+#include "BattleRollout.h"
 #include "Battle/BattleDirectDamage.h"
 #include "Battle/BattleMoveHitRules.h"
 #include "Battle/BattleMovePower.h"
 #include "Battle/BattleMoveWeatherRules.h"
 #include "BattleAddedEffectValidation.h"
 #include "BattleAllyActionPowerModifier.h"
+#include "BattleCrashDamage.h"
 #include "BattleDamageRuleFlags.h"
 #include "BattleHeldItemMoveEffects.h"
 #include "BattleMoveRedirection.h"
 #include "BattleMoveSharedChance.h"
+#include "BattleMoveUseRule.h"
 #include "BattleRestoringMoveValidation.h"
 
 namespace
@@ -64,6 +67,9 @@ namespace
 		| static_cast<uint32>(EBattleMoveEffectFlags::RequiresPreviousEffect)
 		| static_cast<uint32>(EBattleMoveEffectFlags::ScalesWithWeather)
 		| static_cast<uint32>(EBattleMoveEffectFlags::DoubledInSun)
+		| static_cast<uint32>(EBattleMoveEffectFlags::OnMoveFailure)
+		| static_cast<uint32>(EBattleMoveEffectFlags::ReturnsPhysicalDamage)
+		| static_cast<uint32>(EBattleMoveEffectFlags::ReturnsSpecialDamage)
 		| BattleDamageRuleFlags::KnownFlags;
 
 	FConditionId GetMinimizeConditionId()
@@ -661,6 +667,15 @@ namespace
 		{
 			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("Flags"));
 		}
+		if (Move.PowerRule == EBattleMovePowerRule::RolloutHits)
+		{
+			const FBattleConditionDefinition* RolloutLock =
+				FindConditionDefinition(Conditions, FBattleRolloutRules::GetConditionId());
+			if (RolloutLock == nullptr || RolloutLock->Kind != EBattleConditionKind::Volatile)
+			{
+				AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("PowerRule"));
+			}
+		}
 		EBattleMoveHitRuleValidationError HitRuleError =
 			EBattleMoveHitRuleValidationError::None;
 		if (!FBattleMoveHitRules::TryValidateMoveDefinition(Move, HitRuleError))
@@ -691,6 +706,16 @@ namespace
 		if (!FBattleMovePowerRules::IsRuleShapeValid(Move))
 		{
 			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("PowerRule"));
+		}
+		if (!FBattleMoveUseRules::IsRuleShapeValid(Move))
+		{
+			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("UseRule"));
+		}
+		if (!BattleCrashDamage::IsMoveDefinitionValid(Move))
+		{
+			AddMoveDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects.CrashDamage"));
 		}
 		if (!BattleMoveSharedChance::IsMoveDefinitionValid(Move))
 		{

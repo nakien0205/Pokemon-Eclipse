@@ -136,6 +136,10 @@ namespace BattleOpponentStrategicSelectorPrivate
 					1, 100 * Effect->MagnitudeNumerator / Effect->MagnitudeDenominator);
 			case EBattleDirectDamageKind::OneHitKnockOut:
 				return 250;
+			case EBattleDirectDamageKind::ReturnPhysical:
+			case EBattleDirectDamageKind::ReturnSpecial:
+				// Whether an attack will come is unknown, so any real attack scores better.
+				return 1;
 			default:
 				return Move.Power;
 			}

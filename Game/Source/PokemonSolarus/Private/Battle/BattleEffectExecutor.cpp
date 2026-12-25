@@ -13,10 +13,12 @@
 #include "Battle/BattleVolatile.h"
 #include "BattleAddedEffectValidation.h"
 #include "BattleAllyActionPowerModifier.h"
+#include "BattleCrashDamage.h"
 #include "BattleDamageRuleFlags.h"
 #include "BattleHeldItemMoveEffects.h"
 #include "BattleMoveRedirection.h"
 #include "BattleMoveSharedChance.h"
+#include "BattleMoveUseRule.h"
 #include "Math/NumericLimits.h"
 
 namespace BattleEffectExecutorPrivate
@@ -70,6 +72,9 @@ namespace BattleEffectExecutorPrivate
 		| static_cast<uint32>(EBattleMoveEffectFlags::RequiresPreviousEffect)
 		| static_cast<uint32>(EBattleMoveEffectFlags::ScalesWithWeather)
 		| static_cast<uint32>(EBattleMoveEffectFlags::DoubledInSun)
+		| static_cast<uint32>(EBattleMoveEffectFlags::OnMoveFailure)
+		| static_cast<uint32>(EBattleMoveEffectFlags::ReturnsPhysicalDamage)
+		| static_cast<uint32>(EBattleMoveEffectFlags::ReturnsSpecialDamage)
 		| BattleDamageRuleFlags::KnownFlags;
 
 	FDefinitionId MakeRuleId(const TCHAR* Name)
@@ -143,6 +148,7 @@ namespace BattleEffectExecutorPrivate
 			|| Left.Category != Right.Category
 			|| Left.Power != Right.Power
 			|| Left.PowerRule != Right.PowerRule
+			|| Left.UseRule != Right.UseRule
 			|| Left.bAlwaysHits != Right.bAlwaysHits
 			|| Left.Accuracy != Right.Accuracy
 			|| Left.bUsesPP != Right.bUsesPP
@@ -614,6 +620,8 @@ namespace BattleEffectExecutorPrivate
 			|| !FBattleDirectDamageRules::IsMoveDefinitionValid(Move)
 			|| !FBattleMovePowerRules::IsAuthoredPowerValid(Move)
 			|| !FBattleMovePowerRules::IsRuleShapeValid(Move)
+			|| !FBattleMoveUseRules::IsRuleShapeValid(Move)
+			|| !BattleCrashDamage::IsMoveDefinitionValid(Move)
 			|| !BattleMoveSharedChance::IsMoveDefinitionValid(Move)
 			|| !BattleDamageRuleFlags::IsMoveDefinitionValid(Move)
 			|| !BattleAddedEffectValidation::IsMoveDefinitionValid(Move)
@@ -2582,8 +2590,9 @@ bool FBattleEffectExecutor::TryExecute(
 	{
 		for (const FBattleMoveEffectDescriptor& Effect : Request.Move->Effects)
 		{
-			if (Effect.Kind != EBattleMoveEffectKind::Drain
-				&& Effect.Kind != EBattleMoveEffectKind::Recoil)
+			if ((Effect.Kind != EBattleMoveEffectKind::Drain
+					&& Effect.Kind != EBattleMoveEffectKind::Recoil)
+				|| BattleCrashDamage::IsCrashEffect(Effect))
 			{
 				continue;
 			}

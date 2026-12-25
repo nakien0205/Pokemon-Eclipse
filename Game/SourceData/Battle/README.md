@@ -251,6 +251,28 @@ undefined across all learnsets. The import reuses `dex_part2_damage` (`moves`, `
 and `dex_part1` (`species_forms`, `abilities`, `display_names`). Text and values come from the PokeAPI
 commit named in the Batch 17 provenance file.
 
+### National Dex 051–150 Part 2, Batch 24
+
+Batch 24 adds ten damaging moves that depend on turn timing, with Gen VII values.
+
+| Move | Authored as |
+|---|---|
+| Fake Out | `UseRule` `FirstActionOnField`, and a certain flinch |
+| Sucker Punch | `UseRule` `TargetReadyingAttack` |
+| Focus Punch | `UseRule` `UserNotHitThisTurn` |
+| Fury Cutter | `PowerRule` `ConsecutiveHits` |
+| Rollout | `PowerRule` `RolloutHits`; needs `Condition.Rollout` |
+| Pursuit | `PowerRule` `DoubleIfTargetSwitchingOut` |
+| Jump Kick, High Jump Kick | a second `Recoil` effect of 1/2 with the effect flag `OnMoveFailure` |
+| Counter, Mirror Coat | `Damage` of 2/1 with `ReturnsPhysicalDamage` or `ReturnsSpecialDamage`, no power, `RandomLegalOpponent` |
+
+`UseRule` is an optional key like `PowerRule`: a row without it has the rule `None`. It needs a damaging move that
+selects one opponent, and so do `RolloutHits` and `DoubleIfTargetSwitchingOut`. Defense Curl now also applies
+`Condition.DefenseCurl`, the way Minimize applies its condition; Rollout's power doubles while the user has it. The source
+has 382 moves, 380 presentations, and 55 conditions; 82 IDs remain undefined across all learnsets. The import profiles are
+`dex_part2_damage` (24a) and `dex_part2_focus_energy` (24b, with `conditions`). Values and text come from the PokeAPI
+commit named in the Batch 17 provenance file.
+
 ### National Dex 051–150 Part 2, Batch 23
 
 Batch 23 adds 15 damaging moves with Gen VII values and small special rules.

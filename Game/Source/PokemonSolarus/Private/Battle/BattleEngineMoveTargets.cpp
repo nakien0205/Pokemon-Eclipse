@@ -23,7 +23,8 @@
 #include "BattleAllyActionPowerModifier.h"
 #include "BattleResolutionCommit.h"
 #include "BattleMoveRedirection.h"
-#include "BattleRampage.h"
+#include "BattleMoveLock.h"
+#include "BattleReturnDamageTarget.h"
 #include "Math/NumericLimits.h"
 
 namespace BattleEnginePreMovePrivate
@@ -566,6 +567,11 @@ namespace BattleEngineMoveTargetsPrivate
 		{
 			return false;
 		}
+		FBattleReturnDamageTarget::ProposeAttacker(
+			State,
+			State.Catalog.FindMove(Action.Decision.GetMoveId()),
+			User->BattlerId,
+			OutSpec.RedirectionProposals);
 		return true;
 	}
 
@@ -905,13 +911,10 @@ namespace BattleEngineMoveTargetsPrivate
 	{
 		const FBattleMoveDefinition* Move = State.Catalog.FindMove(
 			Identity.ExpectedAction.Decision.GetMoveId());
-		FMoveId RampageMoveId;
 		if (Move == nullptr
 			|| Identity.ExpectedMoveSlotNumber == 255
 			|| Identity.bExpectedReleasingCharge
-			|| (EnumHasAllFlags(Move->Flags, EBattleMoveFlags::RampageLock)
-				&& FBattleRampageRules::TryGetLockedMove(Identity.ExpectedActor, RampageMoveId)
-				&& RampageMoveId == Move->Id))
+			|| FBattleMoveLock::IsLockedTurn(Identity.ExpectedActor, *Move))
 		{
 			return 0;
 		}

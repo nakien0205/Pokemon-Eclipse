@@ -45,6 +45,8 @@ struct POKEMONSOLARUS_API FBattleActionOrderCandidate
 	FBattleActionOrderKey OrderKey;
 	EBattleTargetClass TargetClass = EBattleTargetClass::SelectedOpponent;
 	FBattlerId SelectedTargetBattlerId;
+	/** A move that strikes an opponent before it switches out by choice (Pursuit). */
+	bool bInterceptsSwitch = false;
 };
 
 /** One selected action after queue order and a stable one-based ordinal are frozen. */

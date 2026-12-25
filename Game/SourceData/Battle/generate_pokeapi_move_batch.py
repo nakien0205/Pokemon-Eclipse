@@ -16,7 +16,10 @@ secondaries roll per target, the HighCriticalRatio (crit_rate 1) and AlwaysCriti
 random-opponent rampage moves (target 8, effect 28) as RandomLegalOpponent with RampageLock.
 A damaging move that may raise several of the user's stats rolls once: every stat after the
 first carries SharesPreviousChance. POWER_RULES maps an effect ID to the move's PowerRule;
-rules that compute the whole power have no PokeAPI power and author Power 0.
+rules that compute the whole power have no PokeAPI power and author Power 0. USE_RULES maps an
+effect ID to the move's UseRule. Crash damage (Jump Kick) is added as a Recoil effect with
+OnMoveFailure. Counter and Mirror Coat (RETURN_EFFECTS) give back twice the damage the user took;
+their target is found when they are used, so they are RandomLegalOpponent moves without power.
 Review every row before appending it to Initial/*.json; multi-hit, direct-damage, and
 move-specific flags still need hand mapping (see the Batch 9, 10, and 13 provenance).
 """
@@ -53,7 +56,11 @@ POWER_RULES = {'100': 'UserMissingHP', '127': 'RandomMagnitude', WAKE_UP_SLAP_EF
                '238': 'TargetRemainingHP', '246': 'TargetRaisedStages',
                '284': 'DoubleIfTargetPoisoned', '294': 'FasterUser', '306': 'UserRaisedStages',
                '311': 'DoubleIfTargetHasMajorStatus', '318': 'DoubleIfUserHasNoItem',
-               '320': 'DoubleIfPartyMemberFaintedLastTurn', '409': 'DoubleIfLastMoveFailed'}
+               '320': 'DoubleIfPartyMemberFaintedLastTurn', '409': 'DoubleIfLastMoveFailed',
+               '118': 'RolloutHits', '120': 'ConsecutiveHits', '129': 'DoubleIfTargetSwitchingOut'}
+USE_RULES = {'159': 'FirstActionOnField', '171': 'UserNotHitThisTurn', '249': 'TargetReadyingAttack'}
+RETURN_EFFECTS = {'90': 'ReturnsPhysicalDamage', '145': 'ReturnsSpecialDamage'}
+CRASH_EFFECT = '46'  # Jump Kick and High Jump Kick: half the maximum HP when the move hits nobody.
 CANDIDATES = sys.argv[3:]
 
 moves = {r['identifier']: r for r in rows('moves')}
@@ -103,7 +110,8 @@ for ident in CANDIDATES:
     damaging = m['damage_class_id'] in ('2', '3')
     stats = stat_changes[m['id']]
     spread = target in ('11', '9') and (damaging or target == '11')
-    random_target = target == '8' and damaging
+    return_flag = RETURN_EFFECTS.get(g7(m, 'effect_id'))
+    random_target = (target == '8' and damaging) or return_flag is not None
     if target not in ('10', '7') and not spread and not random_target:
         skipped[ident] = f'target {target} (field or unsupported spread)'
         continue
@@ -141,7 +149,8 @@ for ident in CANDIDATES:
     effects = []
     order = 0
     if damaging:
-        effects.append(d(order, 'Damage', hit))
+        effects.append(d(order, 'Damage', hit, num=2, flags=[return_flag]) if return_flag
+                       else d(order, 'Damage', hit))
         order += 1
         drain = int(mm['drain'])
         if drain > 0:
@@ -151,6 +160,9 @@ for ident in CANDIDATES:
         elif drain < 0:
             num, mden = RECOIL[drain]
             effects.append(d(order, 'Recoil', 'User', num=num, mden=mden, flags=['UsesActualDamage', 'MinimumOne']))
+            order += 1
+        if g7(m, 'effect_id') == CRASH_EFFECT:
+            effects.append(d(order, 'Recoil', 'User', num=1, mden=2, flags=['OnMoveFailure']))
             order += 1
         if mm['meta_ailment_id'] == TRAP_AILMENT:
             # Binding moves trap certainly (Wrap shape); PokeAPI stores no chance for them.
@@ -194,10 +206,12 @@ for ident in CANDIDATES:
     acc = g7(m, 'accuracy')
     self_move = target == '7'
     power_rule = POWER_RULES.get(g7(m, 'effect_id'))
+    use_rule = USE_RULES.get(g7(m, 'effect_id'))
     row = {"Name": camel(ident), "Type": TYPES[int(g7(m, 'type_id'))],
            "Category": {'1': 'Status', '2': 'Physical', '3': 'Special'}[m['damage_class_id']],
-           "Power": int(g7(m, 'power') or (0 if power_rule else '')) if damaging else 0,
+           "Power": int(g7(m, 'power') or (0 if power_rule or return_flag else '')) if damaging else 0,
            **({"PowerRule": power_rule} if power_rule else {}),
+           **({"UseRule": use_rule} if use_rule else {}),
            "bAlwaysHits": self_move or acc == '', "Accuracy": 0 if (self_move or acc == '') else int(acc),
            "bUsesPP": True, "BasePP": int(g7(m, 'pp')), "bAllowsPPBoosts": True,
            "Priority": int(g7(m, 'priority')),

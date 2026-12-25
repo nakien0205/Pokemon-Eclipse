@@ -3519,6 +3519,11 @@ namespace BattleEffectExecutorTests
 			Request.UserSlotId = Action.OrderKey.ActingSlotId;
 			Request.Move = &RequestMove;
 			Request.Targets = Action.TargetResolution.GetValue().Targets;
+			RequestMove.UseRule = EBattleMoveUseRule::FirstActionOnField;
+			TestFalse(TEXT("A copied move with another use rule is stale"),
+				FBattleEffectExecutor::TryPrepareAgainstState(
+					Request, Before, ExecutionRandom, Plan, Error));
+			RequestMove.UseRule = Move.UseRule;
 			if (!TestTrue(TEXT("An equivalent copied move prepares an owned plan"),
 					FBattleEffectExecutor::TryPrepareAgainstState(
 						Request,

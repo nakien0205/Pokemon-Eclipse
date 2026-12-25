@@ -134,7 +134,25 @@ enum class EBattleMovePowerRule : uint8
 	/** A member of the user's party fainted last turn. */
 	DoubleIfPartyMemberFaintedLastTurn = 16,
 	/** Magnitude: one roll per use picks the power; the row authors no power. */
-	RandomMagnitude = 17
+	RandomMagnitude = 17,
+	/** Fury Cutter: doubles for each turn in a row the move hit, up to four times the authored power. */
+	ConsecutiveHits = 18,
+	/** Rollout: doubles with each turn of its lock, and once more after Defense Curl. */
+	RolloutHits = 19,
+	/** Pursuit: the target is about to switch out by choice. */
+	DoubleIfTargetSwitchingOut = 20
+};
+
+/** A condition the battle must meet when a move is used, or the move fails; see FBattleMoveUseRules. */
+enum class EBattleMoveUseRule : uint8
+{
+	None = 0,
+	/** The user has started no other action since it entered the field (Fake Out). */
+	FirstActionOnField = 1,
+	/** The target still has a damaging move to start this turn (Sucker Punch). */
+	TargetReadyingAttack = 2,
+	/** No damaging move hit the user this turn; checked before PP is spent (Focus Punch). */
+	UserNotHitThisTurn = 3
 };
 
 /** Data-driven held-item mutation requested by a ChangeItem descriptor. */
@@ -267,7 +285,13 @@ enum class EBattleMoveEffectFlags : uint32
 	/** OneHitKnockOut: targets of the move's type are immune, and users of other types hit less often (Sheer Cold). */
 	OneHitKnockOutFavorsOwnType = 1U << 20,
 	/** ModifyStatStage on the user: runs only when the move knocked its target out (Fell Stinger). */
-	OnlyIfTargetFainted = 1U << 21
+	OnlyIfTargetFainted = 1U << 21,
+	/** Recoil on the user: crash damage that applies only when the move hit no target (Jump Kick). */
+	OnMoveFailure = 1U << 22,
+	/** Damage: a multiple of the HP lost to the last physical hit by an opponent this turn (Counter). */
+	ReturnsPhysicalDamage = 1U << 23,
+	/** Damage: a multiple of the HP lost to the last special hit by an opponent this turn (Mirror Coat). */
+	ReturnsSpecialDamage = 1U << 24
 };
 ENUM_CLASS_FLAGS(EBattleMoveEffectFlags);
 
@@ -327,6 +351,7 @@ struct POKEMONSOLARUS_API FBattleMoveDefinition
 	EBattleMoveFlags Flags = EBattleMoveFlags::None;
 	TArray<FBattleMoveEffectDescriptor> Effects;
 	EBattleMovePowerRule PowerRule = EBattleMovePowerRule::None;
+	EBattleMoveUseRule UseRule = EBattleMoveUseRule::None;
 };
 
 /** Ability identity record; later packages add rule payloads without replacing the ID. */

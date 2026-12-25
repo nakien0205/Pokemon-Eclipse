@@ -1848,5 +1848,55 @@
     "Name": "Move.BurnUp",
     "DisplayName": "Burn Up",
     "ShortDescription": "To inflict massive damage, the user burns itself out.\r\nAfter using this move, the user will no longer be\r\nFire type."
+  },
+  {
+    "Name": "Move.FakeOut",
+    "DisplayName": "Fake Out",
+    "ShortDescription": "This attack hits first and makes the target flinch.\r\nIt only works the first turn the user is in battle."
+  },
+  {
+    "Name": "Move.SuckerPunch",
+    "DisplayName": "Sucker Punch",
+    "ShortDescription": "This move enables the user to attack first. This move\r\nfails if the target is not readying an attack."
+  },
+  {
+    "Name": "Move.FuryCutter",
+    "DisplayName": "Fury Cutter",
+    "ShortDescription": "The target is slashed with scythes or claws. This\r\nattack becomes more powerful if it hits\r\nin succession."
+  },
+  {
+    "Name": "Move.JumpKick",
+    "DisplayName": "Jump Kick",
+    "ShortDescription": "The user jumps up high, then strikes with a kick.\r\nIf the kick misses, the user hurts itself."
+  },
+  {
+    "Name": "Move.HighJumpKick",
+    "DisplayName": "High Jump Kick",
+    "ShortDescription": "The target is attacked with a knee kick from a jump.\r\nIf it misses, the user is hurt instead."
+  },
+  {
+    "Name": "Move.Counter",
+    "DisplayName": "Counter",
+    "ShortDescription": "A retaliation move that counters any physical attack,\r\ninflicting double the damage taken."
+  },
+  {
+    "Name": "Move.MirrorCoat",
+    "DisplayName": "Mirror Coat",
+    "ShortDescription": "A retaliation move that counters any special attack,\r\ninflicting double the damage taken."
+  },
+  {
+    "Name": "Move.FocusPunch",
+    "DisplayName": "Focus Punch",
+    "ShortDescription": "The user focuses its mind before launching a punch.\r\nThis move fails if the user is hit before it is used."
+  },
+  {
+    "Name": "Move.Rollout",
+    "DisplayName": "Rollout",
+    "ShortDescription": "The user continually rolls into the target over five\r\nturns. It becomes more powerful each time it hits."
+  },
+  {
+    "Name": "Move.Pursuit",
+    "DisplayName": "Pursuit",
+    "ShortDescription": "The power of this attack move is doubled if it’s used\r\non a target that’s switching out of battle."
   }
 ]

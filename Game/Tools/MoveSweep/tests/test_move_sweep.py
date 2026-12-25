@@ -82,6 +82,19 @@ class MoveSweepPlanTests(unittest.TestCase):
         self.assertEqual("immune", cases["state.awake_target"]["check"])
         self.assertNotIn("state.protect", cases)
 
+    def test_sucker_punch_meets_a_target_about_to_attack(self):
+        plan = plan_move(self.catalog, "Move.SuckerPunch")
+        self.assertEqual({"Move.Swift"}, {case["engine"]["opponent_move"] for case in plan["cases"]})
+        self.assertFalse(any(case["engine"]["opponent_first"] for case in plan["cases"]))
+        self.assertIn("the target must still be about to attack", {s["reason"] for s in plan["skipped"]})
+
+    def test_crash_damage_is_not_recoil_but_reckless_still_counts_it(self):
+        cases = self.classes("Move.JumpKick")
+        self.assertIn("attacker.Reckless", cases)
+        self.assertNotIn("attacker.RockHead", cases)
+        self.assertNotIn("attacker.MagicGuard", cases)
+        self.assertIn("attacker.RockHead", self.classes("Move.DoubleEdge"))
+
     def test_sheer_cold_does_not_affect_ice_types(self):
         case = self.classes("Move.SheerCold")["type.x0"]
         self.assertEqual("immune", case["check"])

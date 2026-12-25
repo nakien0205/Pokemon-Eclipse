@@ -475,23 +475,28 @@ bool FBattleEffectExecutor::TryPrepareAgainstState(
 	BattleEffectExecutorPrivate::FStateExecutionContext Context(Request, State, Random);
 	Context.BindExecutionResult(OutPlan.Result);
 	bool bDampPrevented = false;
+	bool bUseRuleFailed = false;
 	bool bTypeLossFailed = false;
 	if (!Context.TryApplyDampPrevention(OutPlan.Result, bDampPrevented, OutError)
 		|| (!bDampPrevented
+			&& !Context.TryApplyUseRuleFailure(OutPlan.Result, bUseRuleFailed, OutError))
+		|| (!bDampPrevented && !bUseRuleFailed
 			&& !Context.TryApplyTypeLossFailure(OutPlan.Result, bTypeLossFailed, OutError)))
 	{
 		OutPlan = FBattleEffectExecutionPlan();
 		return false;
 	}
-	if (bDampPrevented || bTypeLossFailed)
+	if (bDampPrevented || bUseRuleFailed || bTypeLossFailed)
 	{
 		// The move fails before it runs: no effects, no self-faint, no post-move steps.
 		Context.MovePreparedState(OutPlan);
 		return true;
 	}
 	if (!TryExecute(Request, Context, Random, OutPlan.Result, OutError)
+		|| !Context.TryApplyPostMoveCrash(OutPlan.Result, OutError)
 		|| !Context.TryApplyPostMoveUserFaint(OutPlan.Result, OutError)
 		|| !Context.TryApplyPostMoveRampage(OutPlan.Result, OutError)
+		|| !Context.TryApplyPostMoveRollout(OutPlan.Result, OutError)
 		|| !Context.TryResolveHeldItemMoveIntents(OutPlan.Result, OutError)
 		|| !Context.TryResolveForcedSwitches(OutPlan.Result, OutError)
 		|| !Context.TryApplyPostMoveLifeOrbRecoil(OutPlan.Result, OutError))

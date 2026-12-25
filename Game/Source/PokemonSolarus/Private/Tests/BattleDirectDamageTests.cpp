@@ -50,6 +50,14 @@ namespace BattleDirectDamageTestsPrivate
 			EBattleMoveEffectFlags::OneHitKnockOut, 0, 1, 30);
 	}
 
+	/** Counter or Mirror Coat: twice the damage the user took. */
+	FBattleMoveDefinition MakeReturnMove(const EBattleMoveEffectFlags Flag)
+	{
+		FBattleMoveDefinition Move = MakeDirectMove(TEXT("Move.DirectDamage.Return"), Flag, 2);
+		Move.TargetClass = EBattleTargetClass::RandomLegalOpponent;
+		return Move;
+	}
+
 	FBattleBattlerState* Battler(FBattleEngine& Engine, const FBattlerId& Id)
 	{
 		return FBattleC09BWildFlowEngineFixture::GetMutableState(Engine).FindMutableBattler(Id);
@@ -184,6 +192,43 @@ bool FBattleDirectDamageRulesTest::RunTest(const FString& Parameters)
 		FBattleDirectDamageRules::TryResolveOneHitKnockOutAccuracy(30, HigherTarget, Accuracy));
 	TestFalse(TEXT("blocked knockout has no damage"),
 		FBattleDirectDamageRules::TryResolveDamage(KnockOut.Effects[0], HigherTarget, Damage));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBattleDirectDamageReturnRulesTest,
+	"PokemonSolarus.Battle.DirectDamage.ReturnRules",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FBattleDirectDamageReturnRulesTest::RunTest(const FString& Parameters)
+{
+	using namespace BattleDirectDamageTestsPrivate;
+	const TPair<EBattleMoveEffectFlags, EBattleDirectDamageKind> Kinds[] = {
+		{EBattleMoveEffectFlags::ReturnsPhysicalDamage, EBattleDirectDamageKind::ReturnPhysical},
+		{EBattleMoveEffectFlags::ReturnsSpecialDamage, EBattleDirectDamageKind::ReturnSpecial}};
+	for (const TPair<EBattleMoveEffectFlags, EBattleDirectDamageKind>& Kind : Kinds)
+	{
+		const FBattleMoveDefinition Move = MakeReturnMove(Kind.Key);
+		TestEqual(TEXT("return kind"), FBattleDirectDamageRules::GetMoveKind(Move), Kind.Value);
+		TestTrue(TEXT("it returns damage"), FBattleDirectDamageRules::ReturnsDamage(Kind.Value));
+		TestTrue(TEXT("it is valid"), FBattleDirectDamageRules::IsMoveDefinitionValid(Move));
+		FBattleMoveDefinition Selected = Move;
+		Selected.TargetClass = EBattleTargetClass::SelectedOpponent;
+		TestFalse(TEXT("the player cannot pick its target"),
+			FBattleDirectDamageRules::IsMoveDefinitionValid(Selected));
+		FBattleMoveDefinition NoMultiple = Move;
+		NoMultiple.Effects[0].MagnitudeNumerator = 0;
+		TestFalse(TEXT("it needs a multiple"), FBattleDirectDamageRules::IsMoveDefinitionValid(NoMultiple));
+
+		FBattleDirectDamageFacts Facts{37, 30, 151, 200};
+		int32 Damage = 0;
+		TestFalse(TEXT("nothing to return"),
+			FBattleDirectDamageRules::TryResolveDamage(Move.Effects[0], Facts, Damage));
+		Facts.ReturnedHPLoss = 43;
+		TestTrue(TEXT("a hit to return"),
+			FBattleDirectDamageRules::TryResolveDamage(Move.Effects[0], Facts, Damage));
+		TestEqual(TEXT("twice the HP lost"), Damage, 86);
+	}
+	TestFalse(TEXT("a fixed amount is not returned damage"),
+		FBattleDirectDamageRules::ReturnsDamage(EBattleDirectDamageKind::FixedAmount));
 	return true;
 }
 

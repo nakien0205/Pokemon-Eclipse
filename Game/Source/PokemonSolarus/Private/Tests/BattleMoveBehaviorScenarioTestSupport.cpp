@@ -5,6 +5,7 @@
 #include "BattleMoveBehaviorScenarioSetup.h"
 #include "BattleAtomicCheckpointTestHarness.h"
 #include "BattleTestRandom.h"
+#include "Battle/BattleActionQueue.h"
 #include "Battle/BattleEffectExecutor.h"
 #include "Battle/BattleMajorStatus.h"
 #include "Battle/BattleSwitching.h"
@@ -15,6 +16,9 @@
 namespace BattleMoveBehaviorScenarioSupportPrivate
 {
 	using namespace BattleMoveBehaviorScenarioPrivate;
+
+	/** The item a scripted Bag turn uses. */
+	const FName BagItem(TEXT("Item.XAttack"));
 
 	FSetupSpec MakeSpec(const FScenario& Scenario)
 	{
@@ -27,6 +31,14 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 				EBattleDecisionController::Human, {}},
 			{OpponentTrainer, EBattleSide::Opponent, EBattleTrainerRole::Opponent,
 				EBattleDecisionController::EnemyAI, {}}};
+		if (Scenario.PlayerBagTurn != INDEX_NONE)
+		{
+			Spec.Trainers[0].Bag.Emplace(BagItem, 1);
+		}
+		if (Scenario.OpponentBagTurn != INDEX_NONE)
+		{
+			Spec.Trainers[1].Bag.Emplace(BagItem, 1);
+		}
 		auto MakeBattler = [](uint64 Trainer, uint64 Battler, const FSide& Side, const TCHAR* Move)
 		{
 			FBattlerSpec Spec;
@@ -66,7 +78,10 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 		}
 		for (const TCHAR* Move : Scenario.OpponentTurnMoves)
 		{
-			OpponentSpec.MoveIds.AddUnique(FName(Move));
+			if (FName(Move) != FBattleBuiltInMoveDefinitions::GetStruggleMoveId().GetDefinitionId().GetName())
+			{
+				OpponentSpec.MoveIds.AddUnique(FName(Move));
+			}
 		}
 		if (Scenario.bOpponentReserve)
 		{
@@ -336,6 +351,13 @@ namespace BattleMoveBehaviorScenarioPrivate
 				Choice.PartyTarget = Request.GetLegalSwitchPartySlots()[0];
 				return true;
 			}
+			if (CurrentTurn == (bPlayer ? Scenario.PlayerBagTurn : Scenario.OpponentBagTurn))
+			{
+				Choice.Kind = EChoiceKind::Bag;
+				Choice.DefinitionId = BattleMoveBehaviorScenarioSupportPrivate::BagItem;
+				Choice.ActiveTarget = Request.GetActingSlotId();
+				return true;
+			}
 			Choice.Kind = EChoiceKind::Fight;
 			using BattleMoveBehaviorScenarioSupportPrivate::GetTurnMove;
 			const int32 ScriptTurn = CurrentTurn + (bReadingNextTurn ? 1 : 0);
@@ -453,6 +475,12 @@ namespace BattleMoveBehaviorScenarioPrivate
 				break;
 			case EBattleEventType::EffectFailed:
 				OutOutcome.PlayerMoveFailures += bFromPlayerMove ? 1 : 0;
+				break;
+			case EBattleEventType::ActionStarted:
+				OutOutcome.StartedActions.Add(Event.GetSource().BattlerId.GetValue());
+				break;
+			case EBattleEventType::ActionCanceled:
+				OutOutcome.PlayerCanceledActions += Event.GetSource().BattlerId == PlayerId ? 1 : 0;
 				break;
 			case EBattleEventType::StatStagesReset:
 				++OutOutcome.StageResetEvents;

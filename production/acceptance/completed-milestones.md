@@ -193,6 +193,11 @@ transient diagnostics and are deleted when the session ends.
   Down, and Burn Up are complete by automated checks, uncommitted, and not owner-accepted. 372 moves, 370 presentations,
   53 conditions. Battle suite 713 of 713 (MoveBehavior 133 of 133), a forced-Unity build, Python tooling 172 of 172, and a
   move sweep without FAIL or FAULT. Nothing was checked on screen.
+- **2026-12-25 — National Dex 051–150 Part 2, Batch 24 (turn timing):** Fake Out, Sucker Punch, Fury Cutter, Jump Kick,
+  High Jump Kick, Counter, Mirror Coat, Focus Punch, Rollout, and Pursuit are complete by automated checks,
+  and not owner-accepted. 382 moves, 380 presentations, 55 conditions. Battle suite 739 of 739 (MoveBehavior 148 of 148),
+  a forced-Unity build, and Python tooling 184 of 184. The move sweep has six FAILs, all Fake Out acting before the sweep's
+  own setup move, and no FAULT. Nothing was checked on screen.
 
 ## StartTown exterior acceptance
 

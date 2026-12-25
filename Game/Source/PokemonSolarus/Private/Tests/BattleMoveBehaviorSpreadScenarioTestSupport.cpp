@@ -61,6 +61,13 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 			MakeBattler(OpponentTrainer, OpponentBattler, 0, Scenario.Others, OtherMove(OpponentBattler)),
 			MakeBattler(OpponentTrainer, OpponentRightBattler, 1,
 				Scenario.OpponentRight.Get(Scenario.Others), OtherMove(OpponentRightBattler))};
+		if (Scenario.bReserves)
+		{
+			const TCHAR* const BenchMove = TEXT("Move.Harden");
+			Spec.Battlers.Add(MakeBattler(PlayerTrainer, PlayerBenchBattler, 2, Scenario.Others, BenchMove));
+			Spec.Battlers.Add(MakeBattler(OpponentTrainer, OpponentBenchBattlers[0], 2, Scenario.Others, BenchMove));
+			Spec.Battlers.Add(MakeBattler(OpponentTrainer, OpponentBenchBattlers[1], 3, Scenario.Others, BenchMove));
+		}
 		Spec.Active = {
 			{EBattleSide::Player, EBattlePosition::Left, PlayerTrainer, PlayerBattler},
 			{EBattleSide::Player, EBattlePosition::Right, PlayerTrainer, AllyBattler},
@@ -146,19 +153,53 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		}
 		const int32 EventStart = State.OrderedEvents.Num();
 
-		const FChoiceProvider Provider = [&Scenario](
+		int32 CurrentTurn = 0;
+		// The two opponents may both switch on the same turn, so each takes its own bench battler.
+		int32 SwitchesChosen = 0;
+		const FChoiceProvider Provider = [&Scenario, &OutOutcome, &CurrentTurn, &SwitchesChosen](
 			const FBattleDecisionRequest& Request, FChoice& Choice, FString&)
 		{
 			const uint64 Actor = Request.GetActingBattlerId().GetValue();
+			const bool bUser = Actor == PlayerBattler;
+			const FSpreadAction Action =
+				BattleMoveBehaviorScenarioSupportPrivate::GetSpreadAction(Scenario, Actor);
+			if (!bUser && Action.bSwitchesOut && CurrentTurn == 0)
+			{
+				const TConstArrayView<FPartySlotId> Slots = Request.GetLegalSwitchPartySlots();
+				Choice.Kind = EChoiceKind::Switch;
+				Choice.PartyTarget = Slots.IsEmpty() ? FPartySlotId()
+					: Slots[FMath::Min(SwitchesChosen++, Slots.Num() - 1)];
+				return true;
+			}
 			Choice.Kind = EChoiceKind::Fight;
-			Choice.DefinitionId = FName(Actor == PlayerBattler ? Scenario.Move
-				: BattleMoveBehaviorScenarioSupportPrivate::GetSpreadAction(Scenario, Actor).Move);
+			Choice.DefinitionId = FName(bUser ? Scenario.Move : Action.Move);
+			TArray<FActiveSlotId> Legal;
+			for (const FBattleMoveTargetOption& Option : Request.GetLegalMoveTargets())
+			{
+				if (Option.MoveId.GetDefinitionId().GetName() == Choice.DefinitionId)
+				{
+					Legal.Add(Option.ActiveSlotId);
+				}
+			}
+			if (bUser)
+			{
+				OutOutcome.UserLegalTargets = Legal;
+			}
+			const FActiveSlotId Selected = MakeActiveSlotId(
+				Request.GetActingSlotId().GetSide() == EBattleSide::Player
+					? EBattleSide::Opponent : EBattleSide::Player,
+				bUser ? Scenario.UserTarget : Action.Target);
+			if (Legal.Contains(Selected))
+			{
+				Choice.ActiveTarget = Selected;
+			}
 			return true;
 		};
 		FRunEvidence Evidence;
 		int32 SecondTurnStart = INDEX_NONE;
 		for (int32 Turn = 0; Turn < FMath::Max(1, Scenario.Turns); ++Turn)
 		{
+			CurrentTurn = Turn;
 			if (Turn > 0)
 			{
 				if (Engine->GetSnapshot().GetPhase() == EBattlePhase::EndOfTurn
@@ -195,6 +236,12 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 			OutOutcome.EventLog += BattleMoveBehaviorScenarioSupportPrivate::DescribeEvent(Event) + TEXT("\n");
 			const bool bFromMove = Event.GetSource().BattlerId == UserId
 				&& Event.GetSource().DefinitionId.GetName() == MoveName;
+			OutOutcome.UserMoveFailures +=
+				bFromMove && Event.GetType() == EBattleEventType::EffectFailed ? 1 : 0;
+			if (Event.GetType() == EBattleEventType::ActionStarted)
+			{
+				OutOutcome.StartedActions.Add(Event.GetSource().BattlerId.GetValue());
+			}
 			for (const uint64 Value : OtherBattlers)
 			{
 				const FBattlerId Id = MakeNumericId<FBattlerId>(Value);

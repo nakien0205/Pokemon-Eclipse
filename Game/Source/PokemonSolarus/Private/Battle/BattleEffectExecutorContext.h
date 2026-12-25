@@ -37,6 +37,25 @@ namespace BattleEffectExecutorPrivate
 			FBattleEffectExecutionResult& Result,
 			EBattleEffectExecutorError& OutError);
 
+		/** Hurts the user of a crash move that hit no target (BattleEffectExecutorCrashDamage.cpp). */
+		bool TryApplyPostMoveCrash(
+			FBattleEffectExecutionResult& Result,
+			EBattleEffectExecutorError& OutError);
+
+		/** Starts, continues, or ends Rollout's lock (BattleEffectExecutorRollout.cpp). */
+		bool TryApplyPostMoveRollout(
+			FBattleEffectExecutionResult& Result,
+			EBattleEffectExecutorError& OutError);
+
+		/**
+		 * Fails a move whose use rule is not met, or that has no damage to return
+		 * (BattleEffectExecutorUseRule.cpp).
+		 */
+		bool TryApplyUseRuleFailure(
+			FBattleEffectExecutionResult& Result,
+			bool& bOutFailed,
+			EBattleEffectExecutorError& OutError) const;
+
 		bool TryApplyPostMoveLifeOrbRecoil(
 			FBattleEffectExecutionResult& Result,
 			EBattleEffectExecutorError& OutError);

@@ -117,20 +117,28 @@ RULE_COUNTS = MappingProxyType({"natures": 25, "runtime_scenario": 1})
 # Effect flags that select a direct-damage rule (fixed, level, HP fraction, OHKO).
 DIRECT_DAMAGE_EFFECT_FLAGS = frozenset({
     "FixedDamageAmount", "UserLevelDamage", "TargetCurrentHPFractionDamage", "OneHitKnockOut",
+    "ReturnsPhysicalDamage", "ReturnsSpecialDamage",
 })
+# The ones that give back damage the user took (Counter, Mirror Coat).
+RETURN_DAMAGE_EFFECT_FLAGS = frozenset({"ReturnsPhysicalDamage", "ReturnsSpecialDamage"})
 
 # Move power rules (EBattleMovePowerRule). These keep the authored power as their base.
 BASE_POWER_RULES = frozenset({
     "DoubleIfTargetAtHalfHPOrLess", "DoubleIfTargetAsleep", "DoubleIfTargetHasMajorStatus",
     "DoubleIfTargetPoisoned", "DoubleIfUserHasNoItem", "UserRaisedStages",
     "DoubleIfTargetAlreadyActed", "DoubleIfTargetDamagedThisTurn", "DoubleIfDamagedByTargetThisTurn",
-    "DoubleIfLastMoveFailed", "DoubleIfPartyMemberFaintedLastTurn",
+    "DoubleIfLastMoveFailed", "DoubleIfPartyMemberFaintedLastTurn", "ConsecutiveHits",
+    "RolloutHits", "DoubleIfTargetSwitchingOut",
 })
+# These act on one chosen opponent: a locked row keeps it, a pursuer replaces it.
+SELECTED_OPPONENT_POWER_RULES = frozenset({"RolloutHits", "DoubleIfTargetSwitchingOut"})
 # These compute the whole power, so their rows author Power 0.
 WHOLE_POWER_RULES = frozenset({
     "SlowerUser", "FasterUser", "TargetRemainingHP", "UserMissingHP", "TargetRaisedStages",
     "RandomMagnitude",
 })
+# Conditions a move needs when it is used, or it fails (EBattleMoveUseRule).
+USE_RULES = frozenset({"FirstActionOnField", "TargetReadyingAttack", "UserNotHitThisTurn"})
 
 TYPES = (
     "Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting",
@@ -185,7 +193,7 @@ ADDED_EFFECT_KINDS = frozenset({
     "RandomMajorStatus", "SplashTargetAllies", "UserLosesMoveType", "GroundTarget"})
 RESTORING_EFFECT_KINDS = {"RestSleep", "CureMajorStatus", "ResetStatStages"}
 RESTORING_EFFECT_FLAGS = {"RequiresPreviousEffect", "ScalesWithWeather", "DoubledInSun"}
-EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent", "SharesPreviousChance", "OnlyIfTargetFainted"} | DIRECT_DAMAGE_EFFECT_FLAGS | RESTORING_EFFECT_FLAGS | DAMAGE_RULE_EFFECT_FLAGS
+EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent", "SharesPreviousChance", "OnlyIfTargetFainted", "OnMoveFailure"} | DIRECT_DAMAGE_EFFECT_FLAGS | RESTORING_EFFECT_FLAGS | DAMAGE_RULE_EFFECT_FLAGS
 HELD_OPERATIONS = {"None", "RemoveCurrent", "ExchangeCurrent", "TransferCurrent", "RestoreLastConsumed"}
 ITEM_KINDS = {"Held", "Battle", "Capture"}
 CONDITION_KINDS = {"MajorStatus", "Volatile", "Weather", "Terrain", "Hazard", "Screen", "Room", "SideCondition", "FieldEffect"}
@@ -212,7 +220,7 @@ ROW_FIELDS = {
     "single_battle_move_exclusions": {"Name", "Reason"},
 }
 # Fields a source row may leave out, with the value the imported DataTable row then holds.
-OPTIONAL_ROW_FIELDS = MappingProxyType({"moves": MappingProxyType({"PowerRule": "None"})})
+OPTIONAL_ROW_FIELDS = MappingProxyType({"moves": MappingProxyType({"PowerRule": "None", "UseRule": "None"})})
 EFFECT_FIELDS = {"Order", "Kind", "Target", "ConditionId", "ItemId", "HeldItemOperation", "Stat", "ChanceNumerator", "ChanceDenominator", "MagnitudeNumerator", "MagnitudeDenominator", "MinimumCount", "MaximumCount", "DurationTurns", "LayerCount", "Flags"}
 ID_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$")
 
@@ -750,7 +758,9 @@ def _direct_damage_shape_is_valid(move: Mapping[str, Any], move_flags: set[str])
         if not _is_int(numerator) or not _is_int(denominator):
             return False
         flag = next(iter(direct))
-        if flag == "FixedDamageAmount":
+        if flag in RETURN_DAMAGE_EFFECT_FLAGS and move.get("TargetClass") != "RandomLegalOpponent":
+            return False  # The attacker is found when the move is used.
+        if flag == "FixedDamageAmount" or flag in RETURN_DAMAGE_EFFECT_FLAGS:
             valid = numerator >= 1 and denominator == 1
         elif flag == "TargetCurrentHPFractionDamage":
             valid = 1 <= numerator < denominator
@@ -892,6 +902,30 @@ def _added_effect_shape_is_valid(move: Mapping[str, Any], effects: Sequence[obje
     return True
 
 
+def _crash_shape_is_valid(effects: Sequence[object]) -> bool:
+    """Mirror BattleCrashDamage::IsMoveDefinitionValid for authored source rows."""
+    after_damage = False
+    crashes = 0
+    for effect in effects:
+        if not isinstance(effect, dict):
+            continue
+        after_damage = after_damage or effect.get("Kind") == "Damage"
+        flags = effect.get("Flags")
+        if not isinstance(flags, list) or "OnMoveFailure" not in flags:
+            continue
+        crashes += 1
+        numerator, denominator = effect.get("MagnitudeNumerator"), effect.get("MagnitudeDenominator")
+        if (
+            crashes > 1 or not after_damage
+            or effect.get("Kind") != "Recoil" or effect.get("Target") != "User"
+            or flags != ["OnMoveFailure"] or not _primary_chance(effect)
+            or not _is_int(numerator) or not _is_int(denominator)
+            or not 1 <= numerator < denominator
+        ):
+            return False
+    return True
+
+
 def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditions: Mapping[str, dict[str, Any]], item_ids: set[str]) -> None:
     for index, move in enumerate(rows):
         name = move.get("Name", index)
@@ -913,6 +947,19 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
         if power_rule != "None" and (move.get("Category") not in {"Physical", "Special"} or direct_damage):
             _diag(items, "moves", name, "PowerRule", "effect.incompatible",
                   "A power rule needs a damaging move that uses the damage formula.")
+        if power_rule in SELECTED_OPPONENT_POWER_RULES and move.get("TargetClass") != "SelectedOpponent":
+            _diag(items, "moves", name, "PowerRule", "effect.incompatible",
+                  "This power rule needs a move that selects one opponent.")
+        if power_rule == "RolloutHits" and conditions.get("condition.rollout", {}).get("Kind") != "Volatile":
+            _diag(items, "moves", name, "PowerRule", "effect.incompatible",
+                  "RolloutHits needs Condition.Rollout.")
+        use_rule = move.get("UseRule", "None")
+        if (_check_enum(items, "moves", name, "UseRule", use_rule, USE_RULES | {"None"})
+                and use_rule != "None"
+                and (move.get("Category") not in {"Physical", "Special"}
+                     or move.get("TargetClass") != "SelectedOpponent")):
+            _diag(items, "moves", name, "UseRule", "effect.incompatible",
+                  "A use rule needs a damaging move that selects one opponent.")
         if category_valid and power_valid and (
             (move.get("Category") == "Status" and move.get("Power") != 0)
             or (move.get("Category") in {"Physical", "Special"}
@@ -984,6 +1031,9 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
         if not _added_effect_shape_is_valid(move, effects):
             _diag(items, "moves", name, "Effects.AddedEffect", "effect.incompatible",
                   "RandomMajorStatus and SplashTargetAllies must follow the damage in their approved shape.")
+        if not _crash_shape_is_valid(effects):
+            _diag(items, "moves", name, "Effects.CrashDamage", "effect.incompatible",
+                  "OnMoveFailure needs one certain Recoil on the user, a fraction of its maximum HP, after the damage.")
         _validate_move_rule_flags(items, move, flags)
         _validate_held_item_operations(items, move, effects)
         orders = [effect.get("Order") for effect in effects if isinstance(effect, dict)]

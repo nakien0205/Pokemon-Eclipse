@@ -6,7 +6,9 @@ namespace BattleDirectDamagePrivate
 		EBattleMoveEffectFlags::FixedDamageAmount
 		| EBattleMoveEffectFlags::UserLevelDamage
 		| EBattleMoveEffectFlags::TargetCurrentHPFractionDamage
-		| EBattleMoveEffectFlags::OneHitKnockOut;
+		| EBattleMoveEffectFlags::OneHitKnockOut
+		| EBattleMoveEffectFlags::ReturnsPhysicalDamage
+		| EBattleMoveEffectFlags::ReturnsSpecialDamage;
 
 	bool AreFactsValid(const FBattleDirectDamageFacts& Facts)
 	{
@@ -24,6 +26,8 @@ namespace BattleDirectDamagePrivate
 		switch (Kind)
 		{
 		case EBattleDirectDamageKind::FixedAmount:
+		case EBattleDirectDamageKind::ReturnPhysical:
+		case EBattleDirectDamageKind::ReturnSpecial:
 			return Effect.MagnitudeNumerator >= 1 && Effect.MagnitudeDenominator == 1;
 		case EBattleDirectDamageKind::TargetCurrentHPFraction:
 			return Effect.MagnitudeNumerator >= 1
@@ -62,6 +66,14 @@ EBattleDirectDamageKind FBattleDirectDamageRules::GetKind(
 	{
 		return EBattleDirectDamageKind::OneHitKnockOut;
 	}
+	if (Authored == EBattleMoveEffectFlags::ReturnsPhysicalDamage)
+	{
+		return EBattleDirectDamageKind::ReturnPhysical;
+	}
+	if (Authored == EBattleMoveEffectFlags::ReturnsSpecialDamage)
+	{
+		return EBattleDirectDamageKind::ReturnSpecial;
+	}
 	return EBattleDirectDamageKind::Invalid;
 }
 
@@ -97,6 +109,8 @@ bool FBattleDirectDamageRules::IsMoveDefinitionValid(const FBattleMoveDefinition
 		}
 		if (Effect.Kind != EBattleMoveEffectKind::Damage
 			|| Kind == EBattleDirectDamageKind::Invalid
+			// The attacker is found when the move is used, so the player never picks a target.
+			|| (ReturnsDamage(Kind) && Move.TargetClass != EBattleTargetClass::RandomLegalOpponent)
 			|| !IsMagnitudeValid(Kind, Effect))
 		{
 			return false;
@@ -113,6 +127,12 @@ bool FBattleDirectDamageRules::IsMoveDefinitionValid(const FBattleMoveDefinition
 			Move.Flags,
 			EBattleMoveFlags::AlwaysCritical | EBattleMoveFlags::NeverCritical
 				| EBattleMoveFlags::HighCriticalRatio);
+}
+
+bool FBattleDirectDamageRules::ReturnsDamage(const EBattleDirectDamageKind Kind)
+{
+	return Kind == EBattleDirectDamageKind::ReturnPhysical
+		|| Kind == EBattleDirectDamageKind::ReturnSpecial;
 }
 
 bool FBattleDirectDamageRules::IsOneHitKnockOutBlockedByLevel(
@@ -169,6 +189,14 @@ bool FBattleDirectDamageRules::TryResolveDamage(
 		OutDamage = FMath::Max<int32>(1, static_cast<int32>(Scaled));
 		return true;
 	}
+	case EBattleDirectDamageKind::ReturnPhysical:
+	case EBattleDirectDamageKind::ReturnSpecial:
+		if (Facts.ReturnedHPLoss < 1)
+		{
+			return false;
+		}
+		OutDamage = Facts.ReturnedHPLoss * Effect.MagnitudeNumerator;
+		return true;
 	case EBattleDirectDamageKind::OneHitKnockOut:
 		if (IsOneHitKnockOutBlockedByLevel(Facts))
 		{

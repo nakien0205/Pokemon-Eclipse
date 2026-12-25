@@ -1,5 +1,7 @@
 #include "Battle/BattleActionQueue.h"
 
+#include "BattleSwitchInterception.h"
+
 namespace
 {
 	bool IsKnownBand(const EBattleActionCommandBand Value)
@@ -81,10 +83,12 @@ namespace
 				&& Candidate.OrderKey.FractionalPriorityTenths >= 0
 				&& Candidate.OrderKey.FractionalPriorityTenths <= 9
 				&& Candidate.Decision.GetActiveTargetId().IsValid() == bRequiresSelectedTarget
-				&& Candidate.SelectedTargetBattlerId.IsValid() == bRequiresSelectedTarget;
+				&& Candidate.SelectedTargetBattlerId.IsValid() == bRequiresSelectedTarget
+				&& (!Candidate.bInterceptsSwitch || bRequiresSelectedTarget);
 		}
 
-		return Candidate.OrderKey.MovePriority == 0
+		return !Candidate.bInterceptsSwitch
+			&& Candidate.OrderKey.MovePriority == 0
 			&& Candidate.OrderKey.FractionalPriorityTenths == 0;
 	}
 
@@ -247,6 +251,12 @@ bool FBattleActionQueueResolver::TryLock(
 			return false;
 		}
 		GroupStart = GroupEnd;
+	}
+
+	if (!FBattleSwitchInterception::TryApply(Ordered))
+	{
+		OutError = EBattleActionQueueError::InvalidCandidate;
+		return false;
 	}
 
 	OutQueue.Reserve(Ordered.Num());

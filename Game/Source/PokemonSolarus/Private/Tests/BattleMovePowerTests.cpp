@@ -137,7 +137,8 @@ bool FBattleMovePowerRulesTest::RunTest(const FString& Parameters)
 		{ERule::DoubleIfTargetDamagedThisTurn, &FBattleMovePowerFacts::bTargetDamagedThisTurn},
 		{ERule::DoubleIfDamagedByTargetThisTurn, &FBattleMovePowerFacts::bDamagedByTargetThisTurn},
 		{ERule::DoubleIfLastMoveFailed, &FBattleMovePowerFacts::bLastMoveFailed},
-		{ERule::DoubleIfPartyMemberFaintedLastTurn, &FBattleMovePowerFacts::bPartyMemberFaintedLastTurn}};
+		{ERule::DoubleIfPartyMemberFaintedLastTurn, &FBattleMovePowerFacts::bPartyMemberFaintedLastTurn},
+		{ERule::DoubleIfTargetSwitchingOut, &FBattleMovePowerFacts::bTargetSwitchingOut}};
 	for (const TPair<ERule, bool FBattleMovePowerFacts::*>& History : HistoryRules)
 	{
 		const FString Rule = FString::Printf(TEXT("history rule %d"), static_cast<int32>(History.Key));
@@ -153,7 +154,30 @@ bool FBattleMovePowerRulesTest::RunTest(const FString& Parameters)
 		TestEqual(*(Rule + TEXT(" is undoubled when neutral")), FBattleMovePowerRules::GetNeutralPower(Move), 60);
 	}
 
+	const FBattleMoveDefinition FuryCutter = MakeRuleMove(ERule::ConsecutiveHits, 40);
+	for (const TPair<int32, int32>& Hits : {TPair<int32, int32>(0, 40), {1, 80}, {2, 160}, {7, 160}, {-1, 40}})
+	{
+		Facts = MakeFacts();
+		Facts.ConsecutiveHitTurns = Hits.Key;
+		TestEqual(*FString::Printf(TEXT("Fury Cutter after %d hits"), Hits.Key),
+			Resolve(FuryCutter, Facts), Hits.Value);
+	}
+
+	const FBattleMoveDefinition Rollout = MakeRuleMove(ERule::RolloutHits, 30);
+	const int32 RolloutPowers[] = {30, 60, 120, 240, 480, 480};
+	for (int32 Turns = 0; Turns < UE_ARRAY_COUNT(RolloutPowers); ++Turns)
+	{
+		Facts = MakeFacts();
+		Facts.RolloutTurnsHit = Turns;
+		TestEqual(*FString::Printf(TEXT("Rollout after %d hits"), Turns),
+			Resolve(Rollout, Facts), RolloutPowers[Turns]);
+		Facts.bUserDefenseCurled = true;
+		TestEqual(*FString::Printf(TEXT("Rollout after Defense Curl and %d hits"), Turns),
+			Resolve(Rollout, Facts), 2 * RolloutPowers[Turns]);
+	}
+
 	const TPair<FBattleMoveDefinition, int32> Neutral[] = {
+		{FuryCutter, 40}, {Rollout, 30},
 		{Brine, 65}, {MakeRuleMove(ERule::DoubleIfTargetAsleep, 70), 70},
 		{MakeRuleMove(ERule::DoubleIfTargetHasMajorStatus, 65), 65},
 		{MakeRuleMove(ERule::DoubleIfTargetPoisoned, 65), 65},
@@ -196,6 +220,15 @@ bool FBattleMovePowerAuthoringTest::RunTest(const FString& Parameters)
 	DirectDamage.Effects[0].Flags = EBattleMoveEffectFlags::UserLevelDamage;
 	TestTrue(TEXT("direct damage rejects a power rule"),
 		DiagnoseMove(DirectDamage).Contains(FName(TEXT("PowerRule"))));
+
+	const TArray<FName> BadRule{FName(TEXT("PowerRule"))};
+	TestEqual(TEXT("a pursuer picks one opponent"),
+		DiagnoseMove(MakeRuleMove(ERule::DoubleIfTargetSwitchingOut, 40)), Accepted);
+	FBattleMoveDefinition Spread = MakeRuleMove(ERule::DoubleIfTargetSwitchingOut, 40);
+	Spread.TargetClass = EBattleTargetClass::FixedOpponentSpreadSet;
+	TestTrue(TEXT("a pursuer cannot be a spread move"), DiagnoseMove(Spread).Contains(BadRule[0]));
+	TestEqual(TEXT("Rollout needs its lock condition"),
+		DiagnoseMove(MakeRuleMove(ERule::RolloutHits, 30)), BadRule);
 
 	const FBattleMoveDefinition Shared = MakeSharedChanceMove();
 	TestTrue(TEXT("a move without the flag is valid"),

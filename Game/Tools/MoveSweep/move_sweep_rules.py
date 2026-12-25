@@ -71,6 +71,11 @@ def _typed(*types: str) -> Predicate:
     return lambda m: m.damaging and m.type in types
 
 
+def _recoils(move: MoveFacts) -> bool:
+    """Pays recoil for a hit; crash damage (Jump Kick) is paid only for a move that hits nobody."""
+    return move.damaging and move.has_effect("Recoil") and not move.crash_damage
+
+
 def _status_of(*conditions: str) -> Predicate:
     return lambda m: m.applies_condition(*conditions)
 
@@ -240,9 +245,9 @@ ATTACKER_ABILITIES = (
              "damage", "Moves of power 60 or less deal 1.5x."),
     _ability("attacker", "Reckless", lambda m: m.damaging and m.has_effect("Recoil"),
              "damage", "Recoil moves deal 1.2x."),
-    _ability("attacker", "RockHead", lambda m: m.damaging and m.has_effect("Recoil"),
+    _ability("attacker", "RockHead", _recoils,
              "no_recoil", "The attacker takes no recoil."),
-    _ability("attacker", "MagicGuard", lambda m: m.damaging and m.has_effect("Recoil"),
+    _ability("attacker", "MagicGuard", _recoils,
              "no_recoil", "The attacker takes no indirect damage."),
     _ability("attacker", "SkillLink", lambda m: m.has_effect("MultiHit"),
              "damage", "Multi-hit moves always hit the maximum number of times."),

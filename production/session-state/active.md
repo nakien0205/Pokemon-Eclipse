@@ -3,14 +3,14 @@
 Mode: PLAYABLE
 Epic: Battle System and First Playable Area
 Roadmap: Fast reusable Battle roadmap through strategic opponent AI; StartTown first playable area
-Milestone: Battle engine toward USUM — Ability Batches 1-9, Move Batches 19-23, and Item Batch 1 complete
-State: Move Batches 22 (12 healing and field moves) and 23 (15 damaging moves with small rules) are complete and validated by automated tests, uncommitted; everything before it is committed. The Step 10 StartTown exterior is owner-accepted; interiors and opening-story gameplay remain deferred.
+Milestone: Battle engine toward USUM — Ability Batches 1-9, Move Batches 19-24, and Item Batch 1 complete
+State: Move Batch 24 (10 turn-timing moves, from Fake Out to Pursuit) is complete and validated by automated tests, and committed. The Step 10 StartTown exterior is owner-accepted; interiors and opening-story gameplay remain deferred.
 
 <!-- /STATUS -->
 
 # Active Project State
 
-**Updated:** 2026-12-25 (Move Batch 23 complete; the full 2026-11-13 record is
+**Updated:** 2026-12-25 (Move Batch 24 complete; the full 2026-11-13 record is
 `production/session-state/history/active-2026-11-13-full.md`)
 
 Keep this file a short checkpoint (~3 KB). Move finished detail to
@@ -19,11 +19,11 @@ Keep this file a short checkpoint (~3 KB). Move finished detail to
 
 ## Current Job
 
-None in progress. Next is Move Batch 24 in a new session:
+None in progress. Next is Move Batch 25 in a new session:
 `production/session-state/handoff-battle-usum-moves.md` → "Move batches".
 
-Last finished: Move Batch 23 (15 damaging moves, from Chip Away to Burn Up), uncommitted on top of Move Batch 22 (also
-uncommitted). Battle suite: 713 headless tests. Before them: Item Batch 1 (type boosters, Plates, Incenses, Muscle Band, Wise Glasses, Expert Belt), recorded in
+Last finished: Move Batch 24 (10 turn-timing moves), committed. Battle suite: 739 headless tests. Before it: Move Batches
+22 and 23 (committed, `1f67fefb`) and Item Batch 1 (type boosters, Plates, Incenses, Muscle Band, Wise Glasses, Expert Belt), recorded in
 `production/acceptance/completed-milestones.md`. Facts and next item batches:
 `production/session-state/handoff-battle-usum-items.md`.
 
@@ -54,7 +54,7 @@ gameplay are **not** authorized; they need separate scoping.
 ## Known issues
 
 - No known failures in `PokemonSolarus.UI.Battle`: the seven tests that had failed since at least 2026-11-17 were outdated or shared one
-  play session, and are fixed (test code only, uncommitted). `Info.ReferenceRedesignRendered` checks pixels and needs `-Rendered`.
+  play session, and are fixed (test code only). `Info.ReferenceRedesignRendered` checks pixels and needs `-Rendered`.
 - Six `UI.Battle` tests start their own PIE session. Owner decision 2026-12-25: agents may run them headless only
   (`Invoke-Validation.ps1` without `-Rendered`); see the exception in `AGENTS.md` → HARD STOP.
 - None in the Battle Automation suite; any failure is new. The default run skips
@@ -69,7 +69,7 @@ gameplay are **not** authorized; they need separate scoping.
 
 ## Next
 
-1. Owner: review and commit Move Batches 22 and 23. Then Move Batch 24, in its own session. Owner: choose the next
+1. Move Batch 25, in its own session. Owner: choose the next
    item batch (suggested: Choice Specs and Choice Scarf). Open rule questions: the six Batch 21 choices in the
    handoff, and whether Fissure hits a Dig user (today it misses).
 2. Scope and authorize interiors and opening-story gameplay (rival dialogue still open).

@@ -530,6 +530,9 @@ namespace
 			else if (Name == FName(TEXT("SuperEffectiveAgainstWater"))) Flag = EBattleMoveEffectFlags::SuperEffectiveAgainstWater;
 			else if (Name == FName(TEXT("OneHitKnockOutFavorsOwnType"))) Flag = EBattleMoveEffectFlags::OneHitKnockOutFavorsOwnType;
 			else if (Name == FName(TEXT("OnlyIfTargetFainted"))) Flag = EBattleMoveEffectFlags::OnlyIfTargetFainted;
+			else if (Name == FName(TEXT("OnMoveFailure"))) Flag = EBattleMoveEffectFlags::OnMoveFailure;
+			else if (Name == FName(TEXT("ReturnsPhysicalDamage"))) Flag = EBattleMoveEffectFlags::ReturnsPhysicalDamage;
+			else if (Name == FName(TEXT("ReturnsSpecialDamage"))) Flag = EBattleMoveEffectFlags::ReturnsSpecialDamage;
 			else return false;
 
 			if (EnumHasAnyFlags(OutFlags, Flag))
@@ -561,6 +564,19 @@ namespace
 		else if (Name == FName(TEXT("DoubleIfLastMoveFailed"))) OutRule = EBattleMovePowerRule::DoubleIfLastMoveFailed;
 		else if (Name == FName(TEXT("DoubleIfPartyMemberFaintedLastTurn"))) OutRule = EBattleMovePowerRule::DoubleIfPartyMemberFaintedLastTurn;
 		else if (Name == FName(TEXT("RandomMagnitude"))) OutRule = EBattleMovePowerRule::RandomMagnitude;
+		else if (Name == FName(TEXT("ConsecutiveHits"))) OutRule = EBattleMovePowerRule::ConsecutiveHits;
+		else if (Name == FName(TEXT("RolloutHits"))) OutRule = EBattleMovePowerRule::RolloutHits;
+		else if (Name == FName(TEXT("DoubleIfTargetSwitchingOut"))) OutRule = EBattleMovePowerRule::DoubleIfTargetSwitchingOut;
+		else return false;
+		return true;
+	}
+
+	bool TryParseUseRule(const FName Name, EBattleMoveUseRule& OutRule)
+	{
+		if (Name.IsNone()) OutRule = EBattleMoveUseRule::None;
+		else if (Name == FName(TEXT("FirstActionOnField"))) OutRule = EBattleMoveUseRule::FirstActionOnField;
+		else if (Name == FName(TEXT("TargetReadyingAttack"))) OutRule = EBattleMoveUseRule::TargetReadyingAttack;
+		else if (Name == FName(TEXT("UserNotHitThisTurn"))) OutRule = EBattleMoveUseRule::UserNotHitThisTurn;
 		else return false;
 		return true;
 	}
@@ -848,6 +864,11 @@ bool FBattleDataTableAdapter::BuildCatalog(
 			{
 				AddAdapterDiagnostic(OutDiagnostics, EBattleCatalogDiagnosticCode::InvalidAuthoredValue,
 					EBattleDefinitionFamily::Move, OwnerId, FName(TEXT("PowerRule")));
+			}
+			if (!TryParseUseRule(Row.UseRule, Definition.UseRule))
+			{
+				AddAdapterDiagnostic(OutDiagnostics, EBattleCatalogDiagnosticCode::InvalidAuthoredValue,
+					EBattleDefinitionFamily::Move, OwnerId, FName(TEXT("UseRule")));
 			}
 
 			Definition.Power = Row.Power;

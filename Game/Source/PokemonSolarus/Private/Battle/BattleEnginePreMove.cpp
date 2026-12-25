@@ -23,7 +23,9 @@
 #include "BattleEngineTriggerRuntime.h"
 #include "BattleAllyActionPowerModifier.h"
 #include "BattleEffectiveTypes.h"
-#include "BattleRampage.h"
+#include "BattleMoveLock.h"
+#include "BattleMoveUseRule.h"
+#include "BattleTurnHistory.h"
 #include "BattleResolutionCommit.h"
 #include "BattleTypeLoss.h"
 #include "Math/NumericLimits.h"
@@ -597,7 +599,8 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 	TOptional<FBattleMoveDefinition> PreparedMove;
 	bool bStruggle = false;
 	bool bReleasingCharge = false;
-	bool bRampageLockedTurn = false;
+	bool bLockedTurn = false;
+	bool bUseRulePrevents = false;
 	FPreMoveCheckpointIdentity CheckpointIdentity;
 	{
 		const FBattleLockedActionState* Action = State->LockedActions.IsValidIndex(
@@ -663,10 +666,14 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 		ActingSlotId = Action->OrderKey.ActingSlotId;
 		PreparedMove = *Move;
 		bReleasingCharge = IsReleasingCharge(*State, *Battler, Move->Id);
-		FMoveId RampageMoveId;
-		bRampageLockedTurn = EnumHasAllFlags(Move->Flags, EBattleMoveFlags::RampageLock)
-			&& FBattleRampageRules::TryGetLockedMove(*Battler, RampageMoveId)
-			&& RampageMoveId == Move->Id;
+		bLockedTurn = FBattleMoveLock::IsLockedTurn(*Battler, *Move);
+		if (FBattleMoveUseRules::IsCheckedBeforeUse(Move->UseRule))
+		{
+			FBattleMoveUseFacts UseFacts;
+			UseFacts.bUserHitThisTurn = FBattleTurnHistory(State->OrderedEvents, State->TurnId)
+				.WasHitByMoveThisTurn(ActorId);
+			bUseRulePrevents = !FBattleMoveUseRules::CanUse(Move->UseRule, UseFacts);
+		}
 		if (!TryCapturePreMoveCheckpointIdentity(
 				*State,
 				ResolutionId,
@@ -1616,10 +1623,10 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 				const bool bChoiceBandDenied = !ChoiceCommitResult.bMoveAllowed;
 				const bool bNoPP = !bStruggle
 					&& !bReleasingCharge
-					&& !bRampageLockedTurn
+					&& !bLockedTurn
 					&& MoveSlot->CurrentPP <= 0;
 
-				if (bChoiceBandDenied || bNoPP)
+				if (bChoiceBandDenied || bNoPP || bUseRulePrevents)
 				{
 					if (bReleasingCharge
 						&& !TryClearChargeState(
@@ -1634,6 +1641,8 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 						Projection.AllyActionPowerModifierRegistrations,
 						Action.ActionId);
 					Action.bFinished = true;
+					// Lost focus publishes only the cancellation: an EffectPrevented event here would
+					// read as the user's major status stopping it.
 					if (bChoiceBandDenied)
 					{
 						Events.Add(MakeActionDetailEvent(
@@ -1648,7 +1657,7 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 						ResolutionId,
 						Action,
 						EBattleEventType::ActionCanceled,
-						bChoiceBandDenied
+						bChoiceBandDenied || bUseRulePrevents
 							? EBattleEventCause::Rule
 							: EBattleEventCause::Action));
 					Events.Add(MakeActionDetailEvent(
@@ -1675,8 +1684,8 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 						Battler.HeldItem.ChoiceLockedMoveId =
 							ChoiceCommitResult.LockMoveId;
 					}
-					// A locked rampage turn spends no PP (only the first use does).
-					if (MoveSlot != nullptr && !bReleasingCharge && !bRampageLockedTurn)
+					// A locked turn spends no PP (only the first use does).
+					if (MoveSlot != nullptr && !bReleasingCharge && !bLockedTurn)
 					{
 						const int32 PreviousPP = MoveSlot->CurrentPP;
 						--MoveSlot->CurrentPP;

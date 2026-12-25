@@ -1,6 +1,6 @@
 # Move Batch 24 plan: turn timing
 
-**Written:** 2026-12-25. **Status:** plan only; not built. Scope and defaults accepted by the owner 2026-12-25. Checked against HEAD `1fff44d5` plus the uncommitted damage-boost item work.
+**Written:** 2026-12-25. **Status:** built 2026-12-25 as 24a and 24b; results in `handoff-battle-usum-moves.md` → "Batch 24 facts". Scope and defaults accepted by the owner 2026-12-25. Checked against HEAD `1fff44d5` plus the uncommitted damage-boost item work.
 Function names are the reference; line numbers will move.
 
 ## Recommendation

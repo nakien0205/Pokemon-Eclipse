@@ -6,6 +6,9 @@
 #include "Battle/BattleAbility.h"
 #include "Battle/BattleActionQueue.h"
 #include "Battle/BattleDirectDamage.h"
+#include "BattleReturnDamageTarget.h"
+#include "BattleSwitchInterception.h"
+#include "BattleTurnHistory.h"
 #include "BattleEffectiveTypes.h"
 #include "BattleEntryHazardPrevention.h"
 #include "Battle/BattleFieldSideConditions.h"
@@ -341,6 +344,13 @@ namespace BattleEffectExecutorPrivate
 			}
 			if (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::MinimizedTargetHitAndDamage)
 				&& HasVolatile(*TargetBattler, GetMinimizeConditionIdForDamage()))
+			{
+				OutInput.bAlwaysHits = true;
+				OutInput.BaseAccuracy = 0;
+			}
+			if (Move.PowerRule == EBattleMovePowerRule::DoubleIfTargetSwitchingOut
+				&& FBattleSwitchInterception::IsSwitchingOut(
+					State.LockedActions, TargetBattler->BattlerId))
 			{
 				OutInput.bAlwaysHits = true;
 				OutInput.BaseAccuracy = 0;
@@ -1285,6 +1295,12 @@ namespace BattleEffectExecutorPrivate
 		}
 		OutFacts.UserLevel = User->Level;
 		OutFacts.TargetLevel = TargetBattler->Level;
+		FBattleReceivedHit ReturnedHit;
+		if (FBattleReturnDamageTarget::TryFindReturnedHit(
+				State, *Request.Move, Request.UserBattlerId, ReturnedHit))
+		{
+			OutFacts.ReturnedHPLoss = ReturnedHit.HPLost;
+		}
 		return TryGetHp(Target, OutFacts.TargetCurrentHP, OutFacts.TargetMaximumHP);
 	}
 

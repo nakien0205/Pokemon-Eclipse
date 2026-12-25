@@ -3,6 +3,7 @@
 #include "Battle/BattleBagItem.h"
 #include "Battle/BattleEvent.h"
 #include "Battle/BattleDataTableRuntimeSource.h"
+#include "Battle/BattleMajorStatus.h"
 #include "Battle/BattleMoveDisplayResolverFactory.h"
 #include "Battle/BattleRuntimeDataTableRows.h"
 #include "Battle/BattleVolatile.h"
@@ -1632,10 +1633,11 @@ bool FBattleActionFeedbackTransformTest::RunTest(const FString& Parameters)
 	}
 	FBattleActionFeedbackTestFixture::SetPresentationDependencies(*GameMode, Bundle);
 
-	// Plays one turn of forced minimum draws and joins the text of the player's action.
+	// Plays one turn of forced minimum draws, unless Draws says otherwise, and joins the text of the player's action.
 	const auto PlayerActionText = [&](
 		const Canonical::FBattlerSpec& Player,
-		const Canonical::FBattlerSpec& Opponent) -> FString
+		const Canonical::FBattlerSpec& Opponent,
+		const TArray<BattleTest::FBattleExpectedRandomDraw>& Draws = {}) -> FString
 	{
 		Canonical::FSetupSpec Spec;
 		Spec.BattleValue = 15840;
@@ -1663,7 +1665,7 @@ bool FBattleActionFeedbackTransformTest::RunTest(const FString& Parameters)
 				TArray<FMoveId>{Record.MoveId}, TArray<FBattleMovePresentationSourceRecord>{Record},
 				StruggleText, Displays, DisplayError)
 			|| !FBattleEngine::TryCreate(Setup, Catalog.Catalog,
-				MakeUnique<BattleTest::FPurposeBattleRandom>(TArray<BattleTest::FBattleExpectedRandomDraw>()),
+				MakeUnique<BattleTest::FPurposeBattleRandom>(Draws),
 				Engine, Rejection)
 			|| !Engine->TryBeginActionDecisionSequence(Rejection))
 		{
@@ -1733,6 +1735,51 @@ bool FBattleActionFeedbackTransformTest::RunTest(const FString& Parameters)
 			MakeBattler(1, 11, TEXT("Species.Arcanine"), TEXT("Ability.Justified"), TEXT("Move.BurnUp")),
 			MakeBattler(2, 21, TEXT("Species.Snorlax"), TEXT("Ability.Immunity"), TEXT("Move.Harden"))),
 		FString(TEXT("Arcanine used BurnUp!")));
+	// These two have no text of their own yet; the feedback must still accept their events.
+	TestEqual(TEXT("A Sucker Punch that met no attack is only announced"),
+		PlayerActionText(
+			MakeBattler(1, 11, TEXT("Species.Raticate"), TEXT("Ability.RunAway"), TEXT("Move.SuckerPunch")),
+			MakeBattler(2, 21, TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), TEXT("Move.Harden"))),
+		FString(TEXT("Raticate used SuckerPunch!")));
+	Canonical::FBattlerSpec Kicker = MakeBattler(
+		1, 11, TEXT("Species.Hitmonlee"), TEXT("Ability.Limber"), TEXT("Move.HighJumpKick"));
+	Kicker.CurrentHP = 10;
+	TestEqual(TEXT("A crash that knocks out the user reports the faint"),
+		PlayerActionText(Kicker, MakeBattler(
+			2, 21, TEXT("Species.Gengar"), TEXT("Ability.CursedBody"), TEXT("Move.Harden"))),
+		FString(TEXT("Hitmonlee used HighJumpKick! | It doesn't affect Gengar... | Hitmonlee fainted!")));
+	const Canonical::FBattlerSpec Puncher = MakeBattler(
+		1, 11, TEXT("Species.Hitmonchan"), TEXT("Ability.IronFist"), TEXT("Move.FocusPunch"));
+	TestEqual(TEXT("A Focus Punch that lost its focus reports that the user could not move"),
+		PlayerActionText(Puncher, MakeBattler(
+			2, 21, TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), TEXT("Move.Tackle"))),
+		FString(TEXT("Hitmonchan couldn't move!")));
+	// Body Slam paralyzes the user first; the user passes that check and loses its focus anyway.
+	TestEqual(TEXT("Lost focus is not blamed on the user's paralysis"),
+		PlayerActionText(Puncher, MakeBattler(
+				2, 21, TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), TEXT("Move.BodySlam")),
+			{{0, 99, 99, FBattleMajorStatusRules::GetParalysisActionGatePurpose()}}),
+		FString(TEXT("Hitmonchan couldn't move!")));
+	TestEqual(TEXT("A Counter with nothing to return is only announced"),
+		PlayerActionText(
+			MakeBattler(1, 11, TEXT("Species.Snorlax"), TEXT("Ability.Immunity"), TEXT("Move.Counter")),
+			MakeBattler(2, 21, TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), TEXT("Move.Harden"))),
+		FString(TEXT("Snorlax used Counter!")));
+	TestEqual(TEXT("A Counter that returns a hit is only announced"),
+		PlayerActionText(
+			MakeBattler(1, 11, TEXT("Species.Snorlax"), TEXT("Ability.Immunity"), TEXT("Move.Counter")),
+			MakeBattler(2, 21, TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), TEXT("Move.Tackle"))),
+		FString(TEXT("Snorlax used Counter!")));
+	TestEqual(TEXT("Rollout adds no line about its lock"),
+		PlayerActionText(
+			MakeBattler(1, 11, TEXT("Species.Snorlax"), TEXT("Ability.Immunity"), TEXT("Move.Rollout")),
+			MakeBattler(2, 21, TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), TEXT("Move.Harden"))),
+		FString(TEXT("Snorlax used Rollout!")));
+	TestEqual(TEXT("Defense Curl reports only the raised stat"),
+		PlayerActionText(
+			MakeBattler(1, 11, TEXT("Species.Snorlax"), TEXT("Ability.Immunity"), TEXT("Move.DefenseCurl")),
+			MakeBattler(2, 21, TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), TEXT("Move.Harden"))),
+		FString(TEXT("Snorlax used DefenseCurl! | Snorlax's Defense rose!")));
 	// Static rolls its paralysis, but the Electric type blocks it.
 	TestEqual(TEXT("Static against an Electric attacker adds no immunity line"),
 		PlayerActionText(

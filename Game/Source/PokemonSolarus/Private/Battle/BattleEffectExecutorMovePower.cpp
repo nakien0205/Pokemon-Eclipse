@@ -4,6 +4,8 @@
 #include "Battle/BattleMovePower.h"
 #include "BattleEngineCommon.h"
 #include "BattleEngineTriggerRuntime.h"
+#include "BattleRollout.h"
+#include "BattleSwitchInterception.h"
 #include "BattleTurnHistory.h"
 
 namespace BattleEffectExecutorMovePowerPrivate
@@ -19,17 +21,17 @@ namespace BattleEffectExecutorMovePowerPrivate
 		uint64& NextTriggerReentrancyToken;
 	};
 
-	/** Fills the one turn-history fact the rule reads; other rules read none. */
+	/** Fills the turn-history or lock facts the rule reads; other rules read none. */
 	void ReadTurnHistoryFact(
 		const FBattleEngineState& State,
 		const FTurnId TurnId,
-		const EBattleMovePowerRule Rule,
+		const FBattleMoveDefinition& Move,
 		const FBattleBattlerState& User,
 		const FBattleBattlerState& Target,
 		FBattleMovePowerFacts& OutFacts)
 	{
 		const FBattleTurnHistory History(State.OrderedEvents, TurnId);
-		switch (Rule)
+		switch (Move.PowerRule)
 		{
 		case EBattleMovePowerRule::DoubleIfTargetAlreadyActed:
 			OutFacts.bTargetAlreadyActed = History.HasNoActionLeft(
@@ -46,6 +48,18 @@ namespace BattleEffectExecutorMovePowerPrivate
 			break;
 		case EBattleMovePowerRule::DoubleIfPartyMemberFaintedLastTurn:
 			OutFacts.bPartyMemberFaintedLastTurn = History.DidPartyMemberFaintLastTurn(User.TrainerId);
+			break;
+		case EBattleMovePowerRule::ConsecutiveHits:
+			OutFacts.ConsecutiveHitTurns = History.CountConsecutiveHitTurns(
+				User.BattlerId, Move.Id, FBattleMovePowerRules::MaximumConsecutiveHitTurns);
+			break;
+		case EBattleMovePowerRule::RolloutHits:
+			OutFacts.RolloutTurnsHit = FBattleRolloutRules::GetTurnsHit(User);
+			OutFacts.bUserDefenseCurled = FBattleRolloutRules::HasDefenseCurled(User);
+			break;
+		case EBattleMovePowerRule::DoubleIfTargetSwitchingOut:
+			OutFacts.bTargetSwitchingOut = FBattleSwitchInterception::IsSwitchingOut(
+				State.LockedActions, Target.BattlerId);
 			break;
 		default:
 			break;
@@ -99,7 +113,7 @@ namespace BattleEffectExecutorPrivate
 		Facts.TargetMajorStatusId = Target.MajorStatusId;
 		Facts.RolledPower = RolledMovePower;
 		BattleEffectExecutorMovePowerPrivate::ReadTurnHistoryFact(
-			State, Request.TurnId, Move.PowerRule, User, Target, Facts);
+			State, Request.TurnId, Move, User, Target, Facts);
 		return FBattleMovePowerRules::TryResolvePower(Move, Facts, OutPower);
 	}
 }

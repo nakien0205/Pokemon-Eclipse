@@ -128,6 +128,10 @@ struct POKEMONSOLARUS_API FBattleMoveTableRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Battle", meta = (DataTableImportOptional))
 	FName PowerRule = NAME_None;
 
+	/** Optional EBattleMoveUseRule name; None lets the move always be tried. Source JSON may leave it out. */
+	UPROPERTY(EditAnywhere, Category = "Battle", meta = (DataTableImportOptional))
+	FName UseRule = NAME_None;
+
 	UPROPERTY(EditAnywhere, Category = "Battle")
 	bool bAlwaysHits = false;
 

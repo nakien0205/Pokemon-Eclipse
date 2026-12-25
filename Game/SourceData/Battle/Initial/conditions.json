@@ -210,5 +210,13 @@
   {
     "Name": "Condition.SmackDown",
     "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.Rollout",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.DefenseCurl",
+    "Kind": "Volatile"
   }
 ]

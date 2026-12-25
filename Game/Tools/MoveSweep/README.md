@@ -122,6 +122,15 @@ Three more false FAILs come from the setup: item swaps (no case gives both sides
 switches (the target has no reserve), and fixed or level damage
 against Sturdy or Focus Sash (the hit cannot knock out).
 
+Moves that depend on turn timing (Batch 24):
+
+- Fake Out gives six false FAILs (Substitute, Fly, Dig, Dive, and Reflect twice): its priority is higher than the
+  opponent's setup move, so the setup is not there yet.
+- Sucker Punch skips every case in which the target acts first, and its target attacks with Swift.
+- Counter and Mirror Coat have no cases, because they need a hit to return.
+- Fury Cutter, Rollout, and Pursuit are checked at their base power only. Crash damage and Focus Punch's lost focus are
+  not checked. `MoveBehavior.*` covers all of these.
+
 The sweep cannot judge Transform: it deals no damage and replaces the user, which the plan and the
 oracle do not model. `MoveBehavior.Transform.*` covers it. No case uses an Imposter holder as an
 ordinary battler, because it would transform on entry.

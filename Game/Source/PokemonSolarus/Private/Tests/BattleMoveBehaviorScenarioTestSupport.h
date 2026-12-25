@@ -151,6 +151,10 @@ namespace BattleMoveBehaviorScenarioPrivate
 		int32 PlayerMoveFailures = 0;
 		/** PP of the player's Move spent over the run. */
 		int32 PlayerMovePPSpent = 0;
+		/** ActionCanceled events of the player's battler. */
+		int32 PlayerCanceledActions = 0;
+		/** Battler of every action in the order the actions started, over the whole run. */
+		TArray<uint64> StartedActions;
 		bool bPlayerConfused = false;
 		/** Draws that decided how long a sleep lasts. */
 		int32 SleepLengthDraws = 0;
@@ -231,6 +235,9 @@ namespace BattleMoveBehaviorScenarioPrivate
 		int32 PlayerSwitchBackTurn = INDEX_NONE;
 		/** 0-based turn on which the opponent switches to its reserve instead of using a move (needs bOpponentReserve). */
 		int32 OpponentSwitchTurn = INDEX_NONE;
+		/** 0-based turn on which that side uses an X Attack from the Bag on its battler instead of a move. */
+		int32 PlayerBagTurn = INDEX_NONE;
+		int32 OpponentBagTurn = INDEX_NONE;
 		/** Replace the benched Snorlax of bPlayerReserve or bOpponentReserve. A reserve keeps its natural Speed. */
 		TOptional<FSide> PlayerReserve;
 		TOptional<FSide> OpponentReserve;
@@ -281,6 +288,9 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 
 	inline constexpr uint64 AllyBattler = 12;
 	inline constexpr uint64 OpponentRightBattler = 22;
+	/** Benched battlers of a scenario with bReserves: one for the player, two for the opponent. */
+	inline constexpr uint64 PlayerBenchBattler = 13;
+	inline constexpr uint64 OpponentBenchBattlers[] = {23, 24};
 	inline constexpr uint64 OtherBattlers[] = {AllyBattler, OpponentBattler, OpponentRightBattler};
 
 	/** What the player's spread move did to one other active battler. */
@@ -302,9 +312,12 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 	struct FSpreadAction
 	{
 		uint64 Battler = 0;
-		/** A single-target move strikes the left battler of the other side. */
 		const TCHAR* Move = TEXT("Move.Harden");
 		int32 Speed = 50;
+		/** The battler of the other side that a single-target move selects. */
+		EBattlePosition Target = EBattlePosition::Left;
+		/** Switches to the bench on the first turn instead of using Move (needs bReserves). */
+		bool bSwitchesOut = false;
 	};
 
 	/**
@@ -337,6 +350,10 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		TArray<TPair<const TCHAR*, uint32>> OtherDraws;
 		/** Moves and Speeds of single battlers other than the user. */
 		TArray<FSpreadAction> Actions;
+		/** The battler of the other side that the user's single-target move selects. */
+		EBattlePosition UserTarget = EBattlePosition::Left;
+		/** Adds benched battlers like Others that use Harden. */
+		bool bReserves = false;
 	};
 
 	struct FSpreadOutcome
@@ -350,6 +367,12 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		int32 FirstTurnDamageEvents = 0;
 		/** PP of the spread move spent over the run. */
 		int32 UserMovePPSpent = 0;
+		/** EffectFailed events published by the user's move. */
+		int32 UserMoveFailures = 0;
+		/** Battler of every action in the order the actions started, over the whole run. */
+		TArray<uint64> StartedActions;
+		/** Active slots the user could select for its move in its last request. */
+		TArray<FActiveSlotId> UserLegalTargets;
 		/** The spread user's HP and stat stages after the run. */
 		int32 UserHPAfter = 0;
 		FBattleStatStages UserStages;

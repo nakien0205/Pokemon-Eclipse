@@ -124,6 +124,16 @@ FreezeDry, FalseSwipe, DreamEater, SheerCold, Twineedle, FellStinger), `BattleMo
 `BattleMoveBehaviorSmackDownTests.cpp` (`SmackDown.*`: Grounds, EndsFly). The pure rules are in `BattleDamageRuleTests.cpp`
 (`DamageRule.*`) and `BattleTypeLossRuleTests.cpp` (`TypeLoss.*`). What the opponent AI does with these moves is in
 `BattleOpponentStrategicPolicyTests.cpp` (`DamageRuleMoves`, `ChangedTypes`).
+Batch 24a rows live in `BattleMoveBehaviorUseRuleTests.cpp` (`MoveBehavior.UseRule.*`: FakeOut, SuckerPunch),
+`BattleMoveBehaviorConsecutiveHitTests.cpp` (Fury Cutter), and `BattleMoveBehaviorCrashDamageTests.cpp`. Batch 24b rows
+live in `BattleMoveBehaviorReturnDamageTests.cpp` (`ReturnDamage.*`: Counter, Mirror Coat),
+`BattleMoveBehaviorFocusPunchTests.cpp`, `BattleMoveBehaviorRolloutTests.cpp`, and `BattleMoveBehaviorPursuitTests.cpp`.
+The pure rules are in `BattleMoveUseRuleTests.cpp` (`MoveUseRule.*`, `CrashDamage.*`), `BattleTurnHistoryTests.cpp`,
+`BattleMovePowerTests.cpp`, `BattleDirectDamageTests.cpp`, and `BattleSwitchInterceptionTests.cpp`, which locks every mix of
+move, Pursuit, switch, and Bag for up to four battlers. `BattleOpponentChoiceNeutralityTests.cpp` proves that the
+opponent AI's choice does not change with the player's choice. New scenario fields: Bag turns (`PlayerBagTurn`,
+`OpponentBagTurn`), cancelled actions and the order actions started in, and for Double battles a target per action,
+switching battlers, and the user's legal targets.
 Ability Batch 1 rows live in `BattleMoveBehaviorDefenderAbilityTests.cpp`
 (`MoveBehavior.Ability.*`: CriticalImmunity, Sturdy, TypeAbsorb, DrySkin, Damp, DamageTaken);
 rows can seed the opponent's major status (`OpponentStatus`) and compare a holder's damage

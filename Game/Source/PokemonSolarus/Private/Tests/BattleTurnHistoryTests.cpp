@@ -26,6 +26,13 @@ namespace BattleTurnHistoryTestsPrivate
 		return MakeNumericId<FTrainerId>(Battler < 20 ? 1 : 2);
 	}
 
+	/** Each trainer's side of the field; battlers 12 and 22 stand on the right. */
+	FActiveSlotId SlotOf(const uint64 Battler)
+	{
+		return MakeActiveSlotId(Battler < 20 ? EBattleSide::Player : EBattleSide::Opponent,
+			Battler % 10 == 2 ? EBattlePosition::Right : EBattlePosition::Left);
+	}
+
 	/** Builds an event log one event at a time; turn, action, and resolution hold until changed. */
 	struct FLog
 	{
@@ -55,12 +62,14 @@ namespace BattleTurnHistoryTestsPrivate
 			Spec.CauseActionKind = Kind;
 			Spec.Source.TrainerId = TrainerOf(Source);
 			Spec.Source.BattlerId = MakeNumericId<FBattlerId>(Source);
+			Spec.Source.ActiveSlotId = SlotOf(Source);
 			Spec.Source.DefinitionId = MakeDefinitionId<FDefinitionId>(Move);
 			if (Target != 0)
 			{
 				FBattleEventTarget& Entry = Spec.Targets.AddDefaulted_GetRef();
 				Entry.TrainerId = TrainerOf(Target);
 				Entry.BattlerId = MakeNumericId<FBattlerId>(Target);
+				Entry.ActiveSlotId = SlotOf(Target);
 			}
 			Spec.NumericDelta = Delta;
 			if (bHit)
@@ -305,6 +314,188 @@ bool FBattleTurnHistoryPartyFaintTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("a party member fainted two turns ago"), Fainted(Now - 2, 12));
 	TestFalse(TEXT("a party member fainted this turn"), Fainted(Now, 12));
 	TestFalse(TEXT("an opponent fainted last turn"), Fainted(Now - 1, Foe));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBattleTurnHistoryEarlierActionTest,
+	"PokemonSolarus.Battle.TurnHistory.HasStartedEarlierAction",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FBattleTurnHistoryEarlierActionTest::RunTest(const FString& Parameters)
+{
+	using namespace BattleTurnHistoryTestsPrivate;
+	// FLog names an action after its turn and battler.
+	const FActionId Current = MakeNumericId<FActionId>(Now * 100 + Me);
+	const auto Earlier = [Current](const FLog& Log)
+	{
+		return Log.History().HasStartedEarlierAction(Id(Me), Current);
+	};
+	const auto Started = [](const uint64 Turn, const uint64 Battler, const EBattleActionKind Kind)
+	{
+		FLog Log;
+		Log.Turn = Turn;
+		Log.Kind = Kind;
+		return Log.Add(EType::ActionStarted, ECause::Action, Battler);
+	};
+	TestFalse(TEXT("nothing happened yet"), Earlier(FLog()));
+	TestFalse(TEXT("the current action does not count"), Earlier(Started(Now, Me, EBattleActionKind::Fight)));
+	TestTrue(TEXT("a move last turn counts"), Earlier(Started(Now - 1, Me, EBattleActionKind::Fight)));
+	TestTrue(TEXT("a move several turns ago counts"), Earlier(Started(Now - 3, Me, EBattleActionKind::Fight)));
+	TestTrue(TEXT("a Bag action counts"), Earlier(Started(Now - 1, Me, EBattleActionKind::Bag)));
+	TestFalse(TEXT("another battler's action does not count"),
+		Earlier(Started(Now - 1, Foe, EBattleActionKind::Fight)));
+	FLog Entered = Started(Now - 1, Me, EBattleActionKind::Fight);
+	Entered.Add(EType::EnteredActiveSlot, ECause::Action, Me, Me);
+	TestFalse(TEXT("an action before entering does not count"), Earlier(Entered));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBattleTurnHistoryConsecutiveHitTest,
+	"PokemonSolarus.Battle.TurnHistory.CountConsecutiveHitTurns",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FBattleTurnHistoryConsecutiveHitTest::RunTest(const FString& Parameters)
+{
+	using namespace BattleTurnHistoryTestsPrivate;
+	const TCHAR* const FuryCutter = TEXT("Move.FuryCutter");
+	const FMoveId MoveId = MakeDefinitionId<FMoveId>(FuryCutter);
+	const auto Count = [MoveId](const FLog& Log, const int32 Cap = 9)
+	{
+		return Log.History().CountConsecutiveHitTurns(Id(Me), MoveId, Cap);
+	};
+	/** A log in which the move hits on each listed turn. */
+	const auto HitOn = [FuryCutter](const TArray<uint64>& Turns)
+	{
+		FLog Log;
+		Log.Move = FuryCutter;
+		for (const uint64 Turn : Turns)
+		{
+			Log.Turn = Turn;
+			Log.Hurt(ECause::Move, Me, Foe, true);
+		}
+		return Log;
+	};
+	TestEqual(TEXT("no hits"), Count(FLog()), 0);
+	TestEqual(TEXT("one hit last turn"), Count(HitOn({Now - 1})), 1);
+	TestEqual(TEXT("three turns in a row"), Count(HitOn({Now - 3, Now - 2, Now - 1})), 3);
+	TestEqual(TEXT("the cap holds"), Count(HitOn({Now - 3, Now - 2, Now - 1}), 2), 2);
+	TestEqual(TEXT("this turn's hit does not count"), Count(HitOn({Now - 1, Now})), 1);
+	TestEqual(TEXT("a turn without a hit ends the row"), Count(HitOn({Now - 4, Now - 3, Now - 1})), 1);
+	TestEqual(TEXT("no hit last turn"), Count(HitOn({Now - 3, Now - 2})), 0);
+	TestEqual(TEXT("two hits on one turn count once"), Count(HitOn({Now - 1, Now - 1})), 1);
+
+	FLog Miss = HitOn({Now - 2});
+	Miss.Turn = Now - 1;
+	TestEqual(TEXT("a miss ends the row"), Count(Miss.Add(EType::Missed, ECause::Move, Me, Foe)), 0);
+	FLog Shielded;
+	Shielded.Move = FuryCutter;
+	Shielded.Turn = Now - 1;
+	TestEqual(TEXT("a hit on a Substitute counts"),
+		Count(Shielded.Add(EType::Damage, ECause::Move, Me, Foe, -10, true)), 1);
+	FLog Other;
+	Other.Turn = Now - 1;
+	TestEqual(TEXT("another move does not count"), Count(Other.Hurt(ECause::Move, Me, Foe, true)), 0);
+	FLog Theirs;
+	Theirs.Move = FuryCutter;
+	Theirs.Turn = Now - 1;
+	TestEqual(TEXT("another battler's hit does not count"), Count(Theirs.Hurt(ECause::Move, Foe, Me, true)), 0);
+	FLog Left = HitOn({Now - 2, Now - 1});
+	TestEqual(TEXT("leaving the field ends the row"),
+		Count(Left.Add(EType::LeftActiveSlot, ECause::Action, Me, Me)), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBattleTurnHistoryLastOpposingHitTest,
+	"PokemonSolarus.Battle.TurnHistory.LastOpposingHit",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FBattleTurnHistoryLastOpposingHitTest::RunTest(const FString& Parameters)
+{
+	using namespace BattleTurnHistoryTestsPrivate;
+	FCatalogFixture Fixture;
+	FString Error;
+	if (!TryLoadProductionFixture(*this, Fixture, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	constexpr EBattleMoveCategory Physical = EBattleMoveCategory::Physical;
+	constexpr EBattleMoveCategory Special = EBattleMoveCategory::Special;
+	const auto Find = [&Fixture](const FLog& Log, const EBattleMoveCategory Category)
+	{
+		FBattleReceivedHit Hit;
+		return Log.History().TryFindLastOpposingHit(Id(Me), Category, Fixture.Catalog, Hit)
+			? Hit : FBattleReceivedHit();
+	};
+	const auto WasHit = [](const FLog& Log) { return Log.History().WasHitByMoveThisTurn(Id(Me)); };
+
+	FLog Two;
+	Two.Hurt(ECause::Move, Foe, Me, true).NextResolution();
+	Two.Move = TEXT("Move.WaterGun");
+	Two.Hurt(ECause::Move, OtherFoe, Me, true);
+	const FBattleReceivedHit PhysicalHit = Find(Two, Physical);
+	TestEqual(TEXT("the Physical attacker"), PhysicalHit.AttackerId, Id(Foe));
+	TestTrue(TEXT("its slot"), PhysicalHit.AttackerSlotId == SlotOf(Foe));
+	TestEqual(TEXT("the HP it took"), PhysicalHit.HPLost, 10);
+	TestEqual(TEXT("the Special attacker"), Find(Two, Special).AttackerId, Id(OtherFoe));
+	TestTrue(TEXT("hits count for the user"), WasHit(Two));
+
+	FLog Later;
+	Later.Hurt(ECause::Move, Foe, Me, true).NextResolution().Hurt(ECause::Move, OtherFoe, Me, true);
+	TestEqual(TEXT("the last of two Physical hits"), Find(Later, Physical).AttackerId, Id(OtherFoe));
+	FLog Struggle;
+	Struggle.Move = TEXT("Move.BuiltIn.Struggle");
+	Struggle.Hurt(ECause::Move, Foe, Me, true);
+	TestEqual(TEXT("Struggle is Physical"), Find(Struggle, Physical).HPLost, 10);
+	TestEqual(TEXT("Struggle is not Special"), Find(Struggle, Special).HPLost, 0);
+
+	FLog Ally;
+	Ally.Hurt(ECause::Move, 12, Me, true);
+	TestEqual(TEXT("an ally's hit is not returned"), Find(Ally, Physical).HPLost, 0);
+	TestTrue(TEXT("an ally's hit still counts as a hit"), WasHit(Ally));
+	FLog Shielded;
+	Shielded.Add(EType::Damage, ECause::Move, Foe, Me, -10, true);
+	TestEqual(TEXT("a hit on a Substitute is not returned"), Find(Shielded, Physical).HPLost, 0);
+	TestFalse(TEXT("a hit on a Substitute takes no HP"), WasHit(Shielded));
+	FLog Recoil;
+	Recoil.Hurt(ECause::Move, Foe, Me, false);
+	TestFalse(TEXT("damage without a hit index is not a hit"), WasHit(Recoil));
+	FLog Past;
+	Past.Turn = Now - 1;
+	Past.Hurt(ECause::Move, Foe, Me, true);
+	TestEqual(TEXT("last turn's hit is not returned"), Find(Past, Physical).HPLost, 0);
+	TestFalse(TEXT("last turn's hit does not count"), WasHit(Past));
+	FLog Entered;
+	Entered.Hurt(ECause::Move, Foe, Me, true).Add(EType::EnteredActiveSlot, ECause::Action, Me, Me);
+	TestFalse(TEXT("a hit before entering does not count"), WasHit(Entered));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBattleTurnHistoryLastHitSlotTest,
+	"PokemonSolarus.Battle.TurnHistory.LastHitSlot",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FBattleTurnHistoryLastHitSlotTest::RunTest(const FString& Parameters)
+{
+	using namespace BattleTurnHistoryTestsPrivate;
+	const FMoveId MoveId = MakeDefinitionId<FMoveId>(TEXT("Move.Tackle"));
+	const auto Find = [MoveId](const FLog& Log)
+	{
+		FActiveSlotId SlotId;
+		return Log.History().TryFindLastHitSlot(Id(Me), MoveId, SlotId) ? SlotId : FActiveSlotId();
+	};
+	FLog Log;
+	TestFalse(TEXT("no hit"), Find(Log).IsValid());
+	Log.Turn = Now - 2;
+	Log.Hurt(ECause::Move, Me, Foe, true);
+	Log.Turn = Now - 1;
+	Log.Hurt(ECause::Move, Me, OtherFoe, true);
+	TestTrue(TEXT("the last slot hit"), Find(Log) == SlotOf(OtherFoe));
+	FLog Shielded;
+	Shielded.Add(EType::Damage, ECause::Move, Me, Foe, -10, true);
+	TestTrue(TEXT("a hit on a Substitute counts"), Find(Shielded) == SlotOf(Foe));
+	FLog Other;
+	Other.Move = TEXT("Move.WaterGun");
+	Other.Hurt(ECause::Move, Me, Foe, true);
+	TestFalse(TEXT("another move does not count"), Find(Other).IsValid());
+	Log.Add(EType::LeftActiveSlot, ECause::Action, Me, Me);
+	TestFalse(TEXT("leaving the field ends it"), Find(Log).IsValid());
 	return true;
 }
 

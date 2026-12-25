@@ -1,6 +1,6 @@
 # Handoff: Battle engine toward USUM — move and ability batches
 
-**Written:** 2026-11-17, updated 2026-12-25 (Ability Batches 1-9 and Move Batches 19-23 complete; 22 and 23 uncommitted). Read this, `active.md`,
+**Written:** 2026-11-17, updated 2026-12-25 (Ability Batches 1-9 and Move Batches 19-24 complete and committed). Read this, `active.md`,
 and the memory notes, then continue from **Next**.
 
 ## Owner decisions (settled; do not reopen)
@@ -41,20 +41,22 @@ and the memory notes, then continue from **Next**.
 | 20b | 12 moves with state-based power + optional `PowerRule` key and `BattleMovePower` rules (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-24) |
 | Ability 9 | Transform (new effect kind) + Imposter, public facts and one message, no false immunity text (profiles `dex_part2_damage`, `dex_part1`) | Complete (automated checks, 2026-12-24) |
 | 21 | 6 moves whose power depends on turn history + 5 `PowerRule` names and `BattleTurnHistory` (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-24); six rule choices await owner review |
-| 22a | 8 healing, cure, and reset moves: Moonlight, Synthesis, Growth, Haze, Refresh, Aromatherapy, Rest, Roost (profile `dex_part2_focus_energy`) | Complete (automated checks, 2026-12-25), uncommitted |
-| 22b | Aqua Ring, Ingrain, Water Sport, Mud Sport + the `FieldEffect` condition kind (same profile) | Complete (automated checks, 2026-12-25), uncommitted |
-| 23a | 12 damaging moves with one small rule each: Chip Away, Magnitude, Flame Burst, False Swipe, Tri Attack, Psyshock, Psystrike, Dream Eater, Sheer Cold, Freeze-Dry, Twineedle, Fell Stinger (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-25), uncommitted |
-| 23b | Clear Smog, Smack Down, Burn Up + `Condition.SmackDown`, `Condition.BurnedUp` (profile `dex_part2_focus_energy`) | Complete (automated checks, 2026-12-25), uncommitted |
+| 22a | 8 healing, cure, and reset moves: Moonlight, Synthesis, Growth, Haze, Refresh, Aromatherapy, Rest, Roost (profile `dex_part2_focus_energy`) | Complete (automated checks, 2026-12-25) |
+| 22b | Aqua Ring, Ingrain, Water Sport, Mud Sport + the `FieldEffect` condition kind (same profile) | Complete (automated checks, 2026-12-25) |
+| 23a | 12 damaging moves with one small rule each: Chip Away, Magnitude, Flame Burst, False Swipe, Tri Attack, Psyshock, Psystrike, Dream Eater, Sheer Cold, Freeze-Dry, Twineedle, Fell Stinger (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-25) |
+| 23b | Clear Smog, Smack Down, Burn Up + `Condition.SmackDown`, `Condition.BurnedUp` (profile `dex_part2_focus_energy`) | Complete (automated checks, 2026-12-25) |
+| 24a | Fake Out, Sucker Punch, Fury Cutter, Jump Kick, High Jump Kick + optional `UseRule` key and crash damage (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-25) |
+| 24b | Counter, Mirror Coat, Focus Punch, Rollout, Pursuit + `Condition.Rollout`, `Condition.DefenseCurl` (profile `dex_part2_focus_energy`) | Complete (automated checks, 2026-12-25) |
 
-- Source catalog: 372 moves, 370 presentations, 53 conditions, 115 abilities. Undefined learnset
-  moves: 92 across all learnsets.
+- Source catalog: 382 moves, 380 presentations, 55 conditions, 115 abilities. Undefined learnset
+  moves: 82 across all learnsets.
 - Batches 9-17 are committed on `battle/usum-moves-batch9-11` with the content pins
   removed (2026-12-11). Batch 18 was ported here from the old worktree without its
   pins and committed after owner PIE (2026-12-15). Continue on this branch; the old
   worktree `.claude/worktrees/battle-usum-moves-next-ba50e9` is superseded.
-- Battle Automation: 713 of 713 pass (MoveBehavior 133/133, 2026-12-25). The 6 debug-menu tests (`-Rendered`) last ran
+- Battle Automation: 739 of 739 pass (MoveBehavior 148/148, 2026-12-25). The 6 debug-menu tests (`-Rendered`) last ran
   on 2026-12-24. The 20 older failures named below were outdated tests, fixed on 2026-12-24. Python
-  tooling tests: 172 of 172 (SourceData 120, MoveSweep 52).
+  tooling tests: 184 of 184 (SourceData 130, MoveSweep 54).
 
 ## How a move batch is done (recipe)
 
@@ -493,11 +495,34 @@ the sweep and the Battle suite both write `Game/Tools/MoveSweep/out/engine.json`
 `Public/Battle/BattleAbility.h` rebuilds 68 files (10 minutes): make all header edits for a
 batch at once and build in the background.
 
-## Move batches: Next is Batch 24
+## Move batches: Next is Batch 25
 
-Batches 19-21 are committed (`1fff44d5`). Batches 22 and 23 are complete and uncommitted. Plans for the rest:
-`plan-move-batch-23.md`, `plan-move-batch-24.md`, `plan-move-batches-25-onward.md`; the owner accepted all their
-recommended defaults. Owner rule: one new session per batch, one at a time, and no subagents in it.
+Batches 19-21 are committed (`1fff44d5`), and 22 and 23 (`1f67fefb`). Batch 24 is complete and committed. Plan for the
+rest: `plan-move-batches-25-onward.md`; the owner accepted all its recommended defaults. Owner rule: one new session per batch, one at a time, and no subagents in it.
+
+**Batch 24 facts (turn timing, 2026-12-25; spec in `plan-move-batch-24.md`):**
+- New enum values: `PowerRule` `ConsecutiveHits` (18), `RolloutHits` (19), `DoubleIfTargetSwitchingOut` (20); effect flag
+  bits 22-24; direct-damage kinds 5 and 6; `EBattleMoveUseRule` 1-3. No new event, effect kind, move flag, or target class.
+- `UseRule` is checked after PP is spent, except Focus Punch's `UserNotHitThisTurn`, which is checked in
+  `BattleEnginePreMove.cpp` and spends none. Lost focus publishes `ActionCanceled` without `EffectPrevented`, because the
+  battle text reads `EffectPrevented` as the user's major status stopping it.
+- Any move lock goes through `BattleMoveLock`, not `BattleRampage`. Locked options still carry the reason `RampageLocked`,
+  so during Rollout the menu says "rampage".
+- Rollout's turn count is the remaining time of `Condition.Rollout`. Its target slot, Fury Cutter's row, and the hit that
+  Counter returns are read from the event log, not stored.
+- Counter and Mirror Coat are `RandomLegalOpponent` moves; the attacker's slot is a redirection proposal, and Follow Me
+  wins over it. With nothing to return the move fails.
+- Pursuit is moved in front of the opposing switch when the queue is locked (`BattleSwitchInterception`), after the tie
+  draw, so it adds no random draw. It never misses the leaving battler. A knocked-out switcher is replaced normally.
+- The opponent AI reads none of this: `OpponentPolicy.IgnoresPlayerChoice` compares its choice after an attack, a status
+  move, and a switch.
+- Known limits (owner-accepted): Pursuit does not interrupt U-turn; with two Pursuit users in Doubles both strike before
+  the switch; the AI scores Focus Punch at 150; no new battle text, so a failed Fake Out, Sucker Punch, or Counter shows only
+  "X used Y!", and nothing warns that a Pokemon is tightening its focus.
+- Found, not fixed: a paralyzed Pokemon that flinches shows "is paralyzed! It can't move!", for the same
+  `EffectPrevented` reason. It is older than this batch.
+- Sweep: 24a 469 PASS, 5 NOTE, 6 FAIL; all six are Fake Out acting before the opponent's setup move, a sweep limit listed in
+  its README. 24b and Defense Curl 288 PASS, 5 NOTE; Counter and Mirror Coat have no cases.
 
 **Batch 23 facts (small damage rules, 2026-12-25; spec in `plan-move-batch-23.md`):**
 - New effect kinds: `RandomMajorStatus` (22), `SplashTargetAllies` (23), `UserLosesMoveType` (24), `GroundTarget` (25);
@@ -683,10 +708,9 @@ volatile (cleared on switch-out, a second use fails). `TryBuildCriticalInput` ad
 (needs a timed volatile ending after the next turn and refreshing on reuse; one learnset)
 and the "is getting pumped!" battle line (a presentation gap; Minimize has the same gap).
 
-**All 92 undefined learnset moves need engine work.** Laser Focus waits for timed volatiles. Largest groups: about 50 single-target damage
-moves with special rules (weight power: Low Kick, Heavy Slam; Fake Out, Sucker Punch, Pursuit, Counter, Mirror Coat, Focus Punch,
-Rollout, Fury Cutter, crash damage for Jump Kick and High Jump Kick); about 45 unique moves (Endure, Baton Pass, Belly Drum, Stockpile/Spit Up/Swallow, Curse, Substitute-like
+**All 82 undefined learnset moves need engine work.** Laser Focus waits for timed volatiles. Largest groups: single-target damage
+moves with special rules (weight power: Low Kick, Heavy Slam); about 45 unique moves (Endure, Baton Pass, Belly Drum, Stockpile/Spit Up/Swallow, Curse, Substitute-like
 and copy moves, Soak, Psych Up, Spite); field moves (Gravity, Wide Guard, Quick
 Guard).
 
-**Order after Batch 23:** 24 (turn timing), then 25 onward; hold 33 until more Berries exist.
+**Order after Batch 24:** 25 onward; hold 33 until more Berries exist.
