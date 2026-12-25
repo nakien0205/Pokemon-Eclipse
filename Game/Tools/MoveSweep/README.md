@@ -66,7 +66,7 @@ critical on draw 0; secondary and contact-ability rolls hit or miss per case). A
 - The opponent's idle move is Harden, or Agility when the move lowers Defense or has negative
   priority (it would strike after Harden raised Defense).
 - A Poison-user-never-misses move (Toxic) uses a non-Poison attacker.
-- Items and states use the neutral baseline attacker and defender.
+- Items and states use the neutral baseline attacker and defender; Expert Belt gets a target weak to the move.
 - Knockout checks (Sturdy, Focus Sash) use the frailest suitable target and a +6 attacker.
   They skip multi-hit moves (later hits knock out) and judge the move's own damage, so a later
   confusion self-hit does not count. The oracle doubles damage for Minimize-punishing moves

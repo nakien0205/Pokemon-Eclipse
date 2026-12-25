@@ -140,6 +140,9 @@ NextTurn, Failure, Ability, Volatile, Restore) and `BattleMoveBehaviorImposterAb
 opponent's choices, and checkpoint identity of a transformed battler are in
 `BattleTransformRuntimeTests.cpp`, and its battle text in `BattleActionFeedbackTests.cpp`
 (both `PokemonSolarus.Battle.Transform.*`).
+Item Batch 1 rows live in `BattleMoveBehaviorDamageBoostItemTests.cpp` (`MoveBehavior.Item.*`: TypeBoost,
+GeneralBoost, BoostInteractions); the item table's pure rules are in `BattleItemDamageBoostTests.cpp`
+(`PokemonSolarus.Battle.ItemDamageBoost.*`).
 Put a new batch's rows in their own behavior-family file on the harness. On failure the
 test logs the run's event list. When a move batch lands, add rows here instead of asking the owner
 for a mechanics PIE check; the owner's PIE pass then only covers presentation.

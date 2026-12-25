@@ -5,7 +5,7 @@
 #include "Battle/BattleMoveCategory.h"
 #include "Battle/BattleTypeChart.h"
 
-/** The nine canonical held-item behaviors owned by C08C. */
+/** Held-item behaviors. DamageBoost covers every item in the damage-boost table (BattleItemDamageBoost). */
 enum class EBattleHeldItemRuleKind : uint8
 {
 	None = 0,
@@ -18,6 +18,7 @@ enum class EBattleHeldItemRuleKind : uint8
 	HeavyDutyBoots = 7,
 	AirBalloon = 8,
 	QuickClaw = 9,
+	DamageBoost = 10,
 	Invalid = 255
 };
 

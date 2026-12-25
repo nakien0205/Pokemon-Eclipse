@@ -1,5 +1,7 @@
 #include "Battle/BattleItem.h"
 
+#include "BattleItemDamageBoost.h"
+
 namespace BattleItemPrivate
 {
 	template <typename IdType>
@@ -11,26 +13,16 @@ namespace BattleItemPrivate
 		return Result;
 	}
 
-	const TCHAR* GetKindName(const EBattleHeldItemRuleKind Kind)
+	/** The item's own name: "Leftovers" for Item.Leftovers. */
+	FString GetLocalName(const FItemId& ItemId)
 	{
-		switch (Kind)
-		{
-		case EBattleHeldItemRuleKind::Leftovers: return TEXT("Leftovers");
-		case EBattleHeldItemRuleKind::SitrusBerry: return TEXT("SitrusBerry");
-		case EBattleHeldItemRuleKind::LumBerry: return TEXT("LumBerry");
-		case EBattleHeldItemRuleKind::FocusSash: return TEXT("FocusSash");
-		case EBattleHeldItemRuleKind::LifeOrb: return TEXT("LifeOrb");
-		case EBattleHeldItemRuleKind::ChoiceBand: return TEXT("ChoiceBand");
-		case EBattleHeldItemRuleKind::HeavyDutyBoots: return TEXT("HeavyDutyBoots");
-		case EBattleHeldItemRuleKind::AirBalloon: return TEXT("AirBalloon");
-		case EBattleHeldItemRuleKind::QuickClaw: return TEXT("QuickClaw");
-		default: return TEXT("Invalid");
-		}
+		FString Name = ItemId.GetDefinitionId().GetName().ToString();
+		Name.RemoveFromStart(TEXT("Item."));
+		return Name;
 	}
 
 	FBattleAbilityItemHookDefinition MakeHookDefinition(
 		const FItemId& ItemId,
-		const EBattleHeldItemRuleKind Kind,
 		const TCHAR* HookName,
 		const EBattleAbilityItemHookPoint HookPoint,
 		const EBattleAbilityItemEffectKind EffectKind,
@@ -40,15 +32,15 @@ namespace BattleItemPrivate
 		const int32 Suborder = 0,
 		const bool bRepeatable = false)
 	{
-		const TCHAR* KindName = GetKindName(Kind);
+		const FString ItemName = GetLocalName(ItemId);
 		FBattleAbilityItemHookDefinition Definition;
 		Definition.HookId = MakeNamedId<FDefinitionId>(
-			*FString::Printf(TEXT("Hook.Item.%s.%s"), KindName, HookName));
+			*FString::Printf(TEXT("Hook.Item.%s.%s"), *ItemName, HookName));
 		Definition.HookPoint = HookPoint;
 		Definition.EffectKind = EffectKind;
 		Definition.TriggerRule.Phase = Phase;
 		Definition.TriggerRule.EffectId = MakeNamedId<FBattleTriggerEffectId>(
-			*FString::Printf(TEXT("HookEffect.Item.%s.%s"), KindName, HookName));
+			*FString::Printf(TEXT("HookEffect.Item.%s.%s"), *ItemName, HookName));
 		Definition.TriggerRule.PayloadId = ItemId.GetDefinitionId();
 		Definition.TriggerRule.Order = Order;
 		Definition.TriggerRule.Suborder = Suborder;
@@ -119,7 +111,7 @@ FItemId FBattleItemRules::GetQuickClawId()
 
 TArray<FItemId> FBattleItemRules::GetCanonicalIds()
 {
-	return {
+	TArray<FItemId> Ids = {
 		GetLeftoversId(),
 		GetSitrusBerryId(),
 		GetLumBerryId(),
@@ -130,6 +122,11 @@ TArray<FItemId> FBattleItemRules::GetCanonicalIds()
 		GetAirBalloonId(),
 		GetQuickClawId()
 	};
+	for (const FBattleItemDamageBoost& Boost : FBattleItemDamageBoosts::GetAll())
+	{
+		Ids.Add(Boost.ItemId);
+	}
+	return Ids;
 }
 
 EBattleHeldItemRuleKind FBattleItemRules::GetKind(const FItemId& ItemId)
@@ -144,6 +141,7 @@ EBattleHeldItemRuleKind FBattleItemRules::GetKind(const FItemId& ItemId)
 	if (ItemId == GetHeavyDutyBootsId()) return EBattleHeldItemRuleKind::HeavyDutyBoots;
 	if (ItemId == GetAirBalloonId()) return EBattleHeldItemRuleKind::AirBalloon;
 	if (ItemId == GetQuickClawId()) return EBattleHeldItemRuleKind::QuickClaw;
+	if (FBattleItemDamageBoosts::Find(ItemId) != nullptr) return EBattleHeldItemRuleKind::DamageBoost;
 	return EBattleHeldItemRuleKind::Invalid;
 }
 
@@ -169,7 +167,7 @@ bool FBattleItemRules::TryBuildHookDefinitions(
 	using EEffect = EBattleAbilityItemEffectKind;
 	using EReveal = EBattleAbilityItemRevealPolicy;
 
-	auto Add = [&OutDefinitions, &ItemId, Kind](
+	auto Add = [&OutDefinitions, &ItemId](
 		const TCHAR* HookName,
 		const EHook HookPoint,
 		const EEffect EffectKind,
@@ -181,7 +179,6 @@ bool FBattleItemRules::TryBuildHookDefinitions(
 	{
 		OutDefinitions.Add(BattleItemPrivate::MakeHookDefinition(
 			ItemId,
-			Kind,
 			HookName,
 			HookPoint,
 			EffectKind,
@@ -255,6 +252,15 @@ bool FBattleItemRules::TryBuildHookDefinitions(
 			EBattleTriggerPhase::ActionOrderCalculation, EReveal::OnAppliedEffect,
 			0, 0, true);
 		break;
+	case EBattleHeldItemRuleKind::DamageBoost:
+	{
+		const FBattleItemDamageBoost* Boost = FBattleItemDamageBoosts::Find(ItemId);
+		check(Boost != nullptr);
+		Add(TEXT("DamageBoost"), Boost->HookPoint, EEffect::Modify,
+			EBattleTriggerPhase::BeforeDamage, EReveal::Never,
+			0, 0, true);
+		break;
+	}
 	default:
 		return false;
 	}

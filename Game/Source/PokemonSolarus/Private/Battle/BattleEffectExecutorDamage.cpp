@@ -824,8 +824,8 @@ namespace BattleEffectExecutorPrivate
 			}
 		}
 
-		// Priority 23 Reckless and priority 19 Technician precede priority 10
-		// ally-action, priority 6 terrain, and priority 0 weather/item modifiers.
+		// Priority 23 Reckless and priority 19 Technician precede priority 15-16
+		// damage-boost items, priority 10 ally-action, priority 6 terrain, and priority 0 weather/item modifiers.
 		if (UserAbilityKind == EBattleAbilityKind::Reckless)
 		{
 			const FBattleAbilityDamageFacts Facts = MakeDamageFacts(*User);
@@ -864,7 +864,9 @@ namespace BattleEffectExecutorPrivate
 			}
 		}
 		if (!TryAppendAttackerAbilityModifiers(Move, *User,
-				Target.GetBattler().ActiveSlotId, bActualDamageBuild, OutInput))
+				Target.GetBattler().ActiveSlotId, bActualDamageBuild, OutInput)
+			|| !TryAppendItemDamageBoost(Move, *User,
+				EBattleAbilityItemHookPoint::Power, bActualDamageBuild, OutInput))
 		{
 			return false;
 		}
@@ -1109,6 +1111,11 @@ namespace BattleEffectExecutorPrivate
 			{
 				return false;
 			}
+		}
+		if (!TryAppendItemDamageBoost(Move, *User,
+				EBattleAbilityItemHookPoint::FinalDamage, bActualDamageBuild, OutInput))
+		{
+			return false;
 		}
 		if (UserAbilityKind == EBattleAbilityKind::Adaptability
 			|| UserAbilityKind == EBattleAbilityKind::TintedLens)

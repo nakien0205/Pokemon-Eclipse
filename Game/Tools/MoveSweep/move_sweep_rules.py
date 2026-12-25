@@ -58,8 +58,9 @@ def _ability(role, name, applies, check, note, setup=None, breakable=False, obse
                 setup or {}, breakable, observable_if)
 
 
-def _item(role, name, applies, check, note, setup=None):
-    return Rule(f"{role}.item.{name}", role, f"Item.{name}", applies, check, note, setup or {})
+def _item(role, name, applies, check, note, setup=None, observable_if=""):
+    return Rule(f"{role}.item.{name}", role, f"Item.{name}", applies, check, note, setup or {},
+                observable_if=observable_if)
 
 
 def _state(name, applies, check, note, setup, subject=""):
@@ -318,11 +319,43 @@ DEFENDER_ITEMS = (
           "status_blocked", "The berry cures the condition at once.", {"secondary": "hit"}),
 )
 
+# Held items that raise the power of one move type 1.2x (engine table: BattleItemDamageBoost.cpp).
+TYPE_BOOST_ITEMS = {
+    "Normal": ("SilkScarf",),
+    "Fire": ("Charcoal", "FlamePlate",),
+    "Water": ("MysticWater", "SplashPlate", "SeaIncense", "WaveIncense",),
+    "Electric": ("Magnet", "ZapPlate",),
+    "Grass": ("MiracleSeed", "MeadowPlate", "RoseIncense",),
+    "Ice": ("NeverMeltIce", "IciclePlate",),
+    "Fighting": ("BlackBelt", "FistPlate",),
+    "Poison": ("PoisonBarb", "ToxicPlate",),
+    "Ground": ("SoftSand", "EarthPlate",),
+    "Flying": ("SharpBeak", "SkyPlate",),
+    "Psychic": ("TwistedSpoon", "MindPlate", "OddIncense",),
+    "Bug": ("SilverPowder", "InsectPlate",),
+    "Rock": ("HardStone", "StonePlate", "RockIncense",),
+    "Ghost": ("SpellTag", "SpookyPlate",),
+    "Dragon": ("DragonFang", "DracoPlate",),
+    "Dark": ("BlackGlasses", "DreadPlate",),
+    "Steel": ("MetalCoat", "IronPlate",),
+    "Fairy": ("PixiePlate",),
+}
+
 ATTACKER_ITEMS = (
     _item("attacker", "LifeOrb", lambda m: m.damaging,
           "damage", "Damage is 1.3x; the attacker loses 1/10 HP."),
     _item("attacker", "ChoiceBand", lambda m: m.damaging and m.category == "Physical",
           "damage", "Physical damage is 1.5x."),
+    _item("attacker", "MuscleBand", lambda m: m.formula_damage and m.category == "Physical",
+          "damage", "Physical moves have 1.1x power."),
+    _item("attacker", "WiseGlasses", lambda m: m.formula_damage and m.category == "Special",
+          "damage", "Special moves have 1.1x power."),
+    _item("attacker", "ExpertBelt", lambda m: m.formula_damage,
+          "damage", "Super-effective hits deal 1.2x.", observable_if="super_effective"),
+) + tuple(
+    _item("attacker", name, lambda m, boosted=move_type: m.formula_damage and m.type == boosted,
+          "damage", f"{move_type} moves have 1.2x power.")
+    for move_type, names in TYPE_BOOST_ITEMS.items() for name in names
 )
 
 STATES = (

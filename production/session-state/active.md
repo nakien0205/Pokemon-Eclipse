@@ -3,14 +3,14 @@
 Mode: PLAYABLE
 Epic: Battle System and First Playable Area
 Roadmap: Fast reusable Battle roadmap through strategic opponent AI; StartTown first playable area
-Milestone: Battle engine toward USUM — Ability Batches 1-9 and Move Batches 19-21 complete
-State: Ability Batches 1-9 and Move Batches 19-21 are complete and validated by automated tests, uncommitted. The Step 10 StartTown exterior is owner-accepted; interiors and opening-story gameplay remain deferred.
+Milestone: Battle engine toward USUM — Ability Batches 1-9, Move Batches 19-21, and Item Batch 1 complete
+State: Item Batch 1 (42 damage-boost held items) is complete and validated by automated tests; Ability Batches 1-9 and Move Batches 19-21 are committed (`1fff44d5`). The Step 10 StartTown exterior is owner-accepted; interiors and opening-story gameplay remain deferred.
 
 <!-- /STATUS -->
 
 # Active Project State
 
-**Updated:** 2026-12-24 (Move Batch 21 complete; the full 2026-11-13 record is
+**Updated:** 2026-12-25 (Item Batch 1 complete; the full 2026-11-13 record is
 `production/session-state/history/active-2026-11-13-full.md`)
 
 Keep this file a short checkpoint (~3 KB). Move finished detail to
@@ -22,9 +22,9 @@ Keep this file a short checkpoint (~3 KB). Move finished detail to
 None in progress. The next move batch is the owner's choice:
 `production/session-state/handoff-battle-usum-moves.md` → "Move batches".
 
-Last finished: Move Batch 21 (power that depends on turn history: Payback, Assurance, Revenge,
-Avalanche, Stomping Tantrum, Retaliate), recorded in `production/acceptance/completed-milestones.md`,
-uncommitted. Battle suite: 665/665 headless, debug-menu tests 6/6 with `-Rendered`.
+Last finished: Item Batch 1 (type boosters, Plates, Incenses, Muscle Band, Wise Glasses, Expert Belt), recorded in
+`production/acceptance/completed-milestones.md`. Facts and next item batches:
+`production/session-state/handoff-battle-usum-items.md`. Battle suite: 670 headless tests.
 
 ## Step 10 (StartTown)
 
@@ -64,7 +64,7 @@ gameplay are **not** authorized; they need separate scoping.
 
 ## Next
 
-1. Owner: commit Ability Batches 1-9, Move Batches 19-21, and the test fixes, then choose the next
-   batch (suggested: healing and field). Open rule questions: the six Batch 21 choices in the
+1. Move Batch 22 (healing and field) is next in another session, in this same checkout. Owner: choose the next
+   item batch (suggested: Choice Specs and Choice Scarf). Open rule questions: the six Batch 21 choices in the
    handoff, and whether Fissure hits a Dig user (today it misses).
 2. Scope and authorize interiors and opening-story gameplay (rival dialogue still open).

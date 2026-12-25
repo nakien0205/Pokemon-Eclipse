@@ -77,6 +77,7 @@ DEX_PART2_RAMPAGE_IMPORT_FAMILIES = ("moves", "move_presentations", "conditions"
 DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES = ("move_presentations",)
 DEX_PART1_IMPORT_FAMILIES = ("species_forms", "abilities", "display_names")
 DEBUG_LEARNSETS_IMPORT_FAMILIES = ("move_learnsets",)
+HELD_ITEMS_IMPORT_FAMILIES = ("items",)
 VALIDATE_ONLY_FAMILIES = ("type_chart",)
 APPROVED_IMPORT_PROFILES = (
     MUTABLE_FAMILIES,
@@ -106,6 +107,7 @@ APPROVED_IMPORT_PROFILES = (
     DEFINED_MOVE_PRESENTATIONS_IMPORT_FAMILIES,
     DEX_PART1_IMPORT_FAMILIES,
     DEBUG_LEARNSETS_IMPORT_FAMILIES,
+    HELD_ITEMS_IMPORT_FAMILIES,
 )
 # Row counts fixed by the game rules, not by how much content exists.
 # Families not listed here may hold any number of rows.

@@ -33,6 +33,15 @@ class MoveSweepPlanTests(unittest.TestCase):
         self.assertEqual("Ability.MoldBreaker", cases["defender.Levitate+MoldBreaker"]["attacker"]["ability"])
         self.assertEqual("immune", cases["defender.item.AirBalloon"]["check"])
 
+    def test_damage_boost_items_meet_only_the_moves_they_raise(self):
+        cases = self.classes("Move.Earthquake")
+        for item in ("SoftSand", "EarthPlate", "MuscleBand"):
+            self.assertEqual("damage", cases[f"attacker.item.{item}"]["check"])
+        self.assertNotIn("attacker.item.Charcoal", cases)
+        self.assertNotIn("attacker.item.WiseGlasses", cases)
+        belt_target = cases["attacker.item.ExpertBelt"]["defender"]["species"]
+        self.assertGreater(self.catalog.effectiveness("Ground", belt_target), 1)
+
     def test_case_count_does_not_scale_with_species(self):
         plan = plan_move(self.catalog, "Move.Earthquake")
         self.assertLess(plan["case_count"], 100)

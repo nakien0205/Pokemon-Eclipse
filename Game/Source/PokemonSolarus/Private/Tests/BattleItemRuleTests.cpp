@@ -2,6 +2,7 @@
 
 #include "Battle/BattleEvent.h"
 #include "Battle/BattleItem.h"
+#include "Battle/BattleItemDamageBoost.h"
 #include "Battle/BattleHeldItemMoveEffects.h"
 #include "BattleTestFactories.h"
 
@@ -211,7 +212,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 bool FBattleC08CHeldItemRuleHooksTest::RunTest(const FString& Parameters)
 {
 	const TArray<FItemId> ItemIds = FBattleItemRules::GetCanonicalIds();
-	const TArray<EBattleHeldItemRuleKind> ExpectedKinds = {
+	TArray<EBattleHeldItemRuleKind> ExpectedKinds = {
 		EBattleHeldItemRuleKind::Leftovers,
 		EBattleHeldItemRuleKind::SitrusBerry,
 		EBattleHeldItemRuleKind::LumBerry,
@@ -222,9 +223,15 @@ bool FBattleC08CHeldItemRuleHooksTest::RunTest(const FString& Parameters)
 		EBattleHeldItemRuleKind::AirBalloon,
 		EBattleHeldItemRuleKind::QuickClaw
 	};
-	const TArray<int32> ExpectedHookCounts = {1, 1, 1, 1, 2, 4, 1, 3, 1};
+	TArray<int32> ExpectedHookCounts = {1, 1, 1, 1, 2, 4, 1, 3, 1};
+	// The damage-boost table follows the nine items with rules of their own, one hook each.
+	const int32 DamageBoostCount = FBattleItemDamageBoosts::GetAll().Num();
+	for (int32 Index = 0; Index < DamageBoostCount; ++Index)
+	{
+		ExpectedKinds.Add(EBattleHeldItemRuleKind::DamageBoost);
+		ExpectedHookCounts.Add(1);
+	}
 
-	TestEqual(TEXT("C08C owns exactly nine canonical held-item IDs"), ItemIds.Num(), 9);
 	TestEqual(TEXT("Every canonical ID has an expected rule kind"),
 		ExpectedKinds.Num(),
 		ItemIds.Num());
@@ -403,9 +410,9 @@ bool FBattleC08CHeldItemRuleHooksTest::RunTest(const FString& Parameters)
 		}
 	}
 
-	TestEqual(TEXT("The nine held items expose exactly fifteen semantic hooks"),
+	TestEqual(TEXT("The nine held items expose fifteen semantic hooks, each damage-boost item one"),
 		SeenHookIds.Num(),
-		15);
+		15 + DamageBoostCount);
 
 	auto CheckHook = [this](
 		const FItemId& ItemId,

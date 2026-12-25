@@ -1061,6 +1061,15 @@ class ImportInitialBattleDataTests(unittest.TestCase):
         self.assertEqual(SOURCE_COUNTS["move_learnsets"], len(service.get_row_names(
             service.tables[importer.TABLE_SPECS["move_learnsets"].asset_path])))
 
+    def test_held_items_profile_imports_only_the_item_table(self):
+        expected = ("items",)
+        with mock.patch.dict(importer.os.environ, {"C10B_IMPORT_PROFILE": "held_items"}):
+            self.assertEqual(expected, importer.selected_import_families())
+        service = FakeTableService()
+        self.assertTrue(self.run_import(service, expected).validation_result.is_valid)
+        self.assertEqual(["items"], service.live_fills)
+        self.assertEqual(1, len(service.save_calls))
+
     def test_debug_learnsets_failed_live_fill_restores_the_table(self):
         service = FakeTableService(live_failure="move_learnsets")
         with self.assertRaises(importer.ImportFailure):

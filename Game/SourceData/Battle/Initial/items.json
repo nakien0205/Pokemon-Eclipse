@@ -45,6 +45,216 @@
     "bCanBeTakenByMove": true
   },
   {
+    "Name": "Item.SilkScarf",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.Charcoal",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.MysticWater",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.Magnet",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.MiracleSeed",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.NeverMeltIce",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.BlackBelt",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.PoisonBarb",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.SoftSand",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.SharpBeak",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.TwistedSpoon",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.SilverPowder",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.HardStone",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.SpellTag",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.DragonFang",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.BlackGlasses",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.MetalCoat",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.FlamePlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.SplashPlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.ZapPlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.MeadowPlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.IciclePlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.FistPlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.ToxicPlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.EarthPlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.SkyPlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.MindPlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.InsectPlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.StonePlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.SpookyPlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.DracoPlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.DreadPlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.IronPlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.PixiePlate",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.SeaIncense",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.WaveIncense",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.RoseIncense",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.OddIncense",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.RockIncense",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.MuscleBand",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.WiseGlasses",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
+    "Name": "Item.ExpertBelt",
+    "Kind": "Held",
+    "bCanBeTakenByMove": true
+  },
+  {
     "Name": "Item.PokeBall",
     "Kind": "Capture",
     "bCanBeTakenByMove": false

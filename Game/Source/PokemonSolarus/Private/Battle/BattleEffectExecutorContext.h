@@ -267,6 +267,13 @@ namespace BattleEffectExecutorPrivate
 			FActiveSlotId TargetSlotId,
 			bool bActualDamageBuild,
 			FBattleFinalDamageInput& InOutInput);
+		/** Adds the user's damage-boost item at this hook point (BattleEffectExecutorItemDamageBoost.cpp). */
+		bool TryAppendItemDamageBoost(
+			const FBattleMoveDefinition& Move,
+			const FBattleBattlerState& User,
+			EBattleAbilityItemHookPoint HookPoint,
+			bool bActualDamageBuild,
+			FBattleFinalDamageInput& InOutInput);
 		/** Analytic: no other active battler still has a move to use this turn. */
 		bool IsLastToMoveThisTurn(FBattlerId UserBattlerId) const;
 		/** Sheer Force: the user's ability drops this secondary effect before its roll. */

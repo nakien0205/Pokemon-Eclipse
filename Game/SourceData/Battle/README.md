@@ -679,6 +679,9 @@ conditions
 Next-Battle debug foundation import profile (`debug_learnsets`):
 move_learnsets
 
+Held-item import profile (`held_items`):
+items
+
 Defined move presentation gap import profile (`defined_move_presentations`):
 move_presentations
 

@@ -89,6 +89,7 @@ Important files include:
 * `BattleEffectExecutorAbilityItems.cpp` — Ability/item behavior during effect execution.
 * `BattleEffectExecutorTriggers.cpp` — executor-side trigger registration, dispatch, and cleanup.
 * `BattleEffectExecutorItemMoves.cpp` — held-item move operations.
+* `BattleEffectExecutorItemDamageBoost.cpp` — adds the user's damage-boost item to a hit.
 * `BattleEffectExecutorSwitching.cpp` — forced-switch and switch-related effect execution.
 * `BattleEffectExecutorActionModifiers.cpp` — action-power modifier execution.
 * `BattleEffectExecutorRampage.cpp` — the post-move rampage step of a `RampageLock` move (Outrage, Thrash, Petal Dance): starts, continues, or ends `Condition.Rampage` and applies the final-turn confusion. The pure rules (roll, locked-turn resolution, locked move) live in `BattleRampage.h/.cpp`; `BattleEngineQueueBoundary.cpp` locks the decision request, `BattleEnginePreMove.cpp` skips PP on locked turns, and `BattleEngineEndTurn.cpp` drops a lock its holder never acted on.
@@ -248,7 +249,7 @@ Start with the matching behavior family:
   other). Read `GetOwnSpeciesFormId`, `GetOwnStats`, `GetOwnMoves`, and `GetOwnAbilityId` for
   anything that outlives the battle.
 * `BattleAbilityItemContracts*`
-* `BattleItem*`
+* `BattleItem*` — `BattleItemDamageBoost.h/.cpp` is the table of held items that only raise damage (type boosters, Plates, Incenses, Muscle Band, Wise Glasses, Expert Belt); a new one is one row there and one in `items.json`.
 * `BattleBagItem*`
 * `BattleHeldItemMoveEffects*`
 

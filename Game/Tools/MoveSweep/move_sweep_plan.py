@@ -346,6 +346,10 @@ class _Planner:
             key = "defender_item" if rule.role == "defender" else "attacker_item"
             setup[key] = rule.subject
             target = (self._frail_defender() or defender) if rule.check == "survives_at_1" else defender
+            if rule.observable_if == "super_effective":
+                target = next((rep for key, rep in buckets.items() if key > 1), None)
+                if target is None:
+                    return self._skip(rule.id, "no catalog species is weak to the move")
             return self._add(rule.id, rule.check, rule.note, attacker, target, setup, rule.subject)
 
         return self._add(rule.id, rule.check, rule.note, attacker, defender, setup, rule.subject)

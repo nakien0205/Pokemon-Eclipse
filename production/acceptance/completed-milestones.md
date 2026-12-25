@@ -179,6 +179,10 @@ transient diagnostics and are deleted when the session ends.
   665 of 665 (MoveBehavior 102 of 102), the debug-menu tests with `-Rendered`, Python tooling
   128 of 128, and a move sweep without FAIL or FAULT. Nothing was checked on screen. Six
   rule choices wait for the owner's review (handoff, "Batch 21 facts").
+- **2026-12-25 — Item Batch 1 (damage-boost held items):** 17 type boosters, 17 Plates, 5 Incenses, Muscle
+  Band, Wise Glasses, and Expert Belt are complete by automated checks and not owner-accepted.
+  56 items. All 670 Battle tests pass (two new tests after a tolerance fix, in a focused run), Python tooling
+  130 of 130, and every item matches the damage calculator in the move sweep. Nothing was checked on screen.
 
 ## StartTown exterior acceptance
 
