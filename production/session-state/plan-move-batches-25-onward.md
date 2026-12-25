@@ -1,6 +1,6 @@
 # Move Batches 25 onward: outline for the last 82 level-up moves
 
-**Written:** 2026-12-25. **Status:** outline only; not built. Scope and defaults accepted by the owner 2026-12-25. Checked against HEAD `1fff44d5`.
+**Written:** 2026-12-25. **Status:** outline; Batch 25 is built (results in `handoff-battle-usum-moves.md` → "Batch 25 facts"), 26 onward are not. Scope and defaults accepted by the owner 2026-12-25. Checked against HEAD `1fff44d5`.
 This is not a file-level design. The session that builds a batch designs it against the code at that time.
 The plans for Batches 23 and 24 did not exist yet when this was written; only their move lists were known.
 

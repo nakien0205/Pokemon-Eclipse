@@ -254,6 +254,8 @@ namespace BattleMoveBehaviorScenarioPrivate
 		TArray<const TCHAR*> PlayerTurnMoves;
 		/** When set, the move the first opponent uses on each turn, replacing OpponentMove; the last one repeats. */
 		TArray<const TCHAR*> OpponentTurnMoves;
+		/** A wild battle that allows Run; the opponent has no Bag and no reserve. */
+		bool bWild = false;
 		/** When set, the PP the player's Move starts with. */
 		int32 PlayerMoveStartPP = INDEX_NONE;
 	};

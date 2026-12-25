@@ -211,8 +211,12 @@ namespace BattleCanonicalSingleEffectsPrivate
 			{
 				return false;
 			}
-			if (!Test.TestTrue(FString::Printf(TEXT("%s reaches an accepted, blocked, no-effect, or target-loss path"), *MoveName.ToString()),
-				MoveUsed->GetActionId().IsValid() && HasReachedEffectPath(Evidence.Replay, MoveUsed->GetActionId()))) return false;
+			// Splash works and does nothing, so it must publish no effect at all.
+			const bool bPublishesEffect = !Move.Effects.ContainsByPredicate([](const FBattleMoveEffectDescriptor& Effect)
+				{ return Effect.Kind == EBattleMoveEffectKind::NoEffect; });
+			if (!Test.TestTrue(FString::Printf(TEXT("%s has an action"), *MoveName.ToString()), MoveUsed->GetActionId().IsValid())
+				|| !Test.TestEqual(FString::Printf(TEXT("%s reaches an accepted, blocked, no-effect, or target-loss path"), *MoveName.ToString()),
+					HasReachedEffectPath(Evidence.Replay, MoveUsed->GetActionId()), bPublishesEffect)) return false;
 			if (!Test.TestEqual(FString::Printf(TEXT("%s action completes at most once"), *MoveName.ToString()),
 				CountActionEvents(Evidence.Replay, MoveUsed->GetActionId(), EBattleEventType::ActionCompleted), 1)) return false;
 			Exercised.Add(MoveName);

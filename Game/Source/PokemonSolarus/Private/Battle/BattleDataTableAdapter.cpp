@@ -313,7 +313,9 @@ namespace
 			{FName(TEXT("RandomMajorStatus")), EBattleMoveEffectKind::RandomMajorStatus},
 			{FName(TEXT("SplashTargetAllies")), EBattleMoveEffectKind::SplashTargetAllies},
 			{FName(TEXT("UserLosesMoveType")), EBattleMoveEffectKind::UserLosesMoveType},
-			{FName(TEXT("GroundTarget")), EBattleMoveEffectKind::GroundTarget}
+			{FName(TEXT("GroundTarget")), EBattleMoveEffectKind::GroundTarget},
+			{FName(TEXT("NoEffect")), EBattleMoveEffectKind::NoEffect},
+			{FName(TEXT("EndWildBattle")), EBattleMoveEffectKind::EndWildBattle}
 		};
 		for (const auto& Mapping : Mappings)
 		{
@@ -491,6 +493,10 @@ namespace
 			{
 				Flag = EBattleMoveFlags::HitsUnderwaterTargetForDoublePower;
 			}
+			else if (Name == FName(TEXT("UserFaintsOnHit")))
+			{
+				Flag = EBattleMoveFlags::UserFaintsOnHit;
+			}
 			else return false;
 
 			if (EnumHasAnyFlags(OutFlags, Flag))
@@ -533,6 +539,10 @@ namespace
 			else if (Name == FName(TEXT("OnMoveFailure"))) Flag = EBattleMoveEffectFlags::OnMoveFailure;
 			else if (Name == FName(TEXT("ReturnsPhysicalDamage"))) Flag = EBattleMoveEffectFlags::ReturnsPhysicalDamage;
 			else if (Name == FName(TEXT("ReturnsSpecialDamage"))) Flag = EBattleMoveEffectFlags::ReturnsSpecialDamage;
+			else if (Name == FName(TEXT("HPDifferenceDamage"))) Flag = EBattleMoveEffectFlags::HPDifferenceDamage;
+			else if (Name == FName(TEXT("RandomUserLevelDamage"))) Flag = EBattleMoveEffectFlags::RandomUserLevelDamage;
+			else if (Name == FName(TEXT("UserCurrentHPDamage"))) Flag = EBattleMoveEffectFlags::UserCurrentHPDamage;
+			else if (Name == FName(TEXT("OnChargeTurn"))) Flag = EBattleMoveEffectFlags::OnChargeTurn;
 			else return false;
 
 			if (EnumHasAnyFlags(OutFlags, Flag))

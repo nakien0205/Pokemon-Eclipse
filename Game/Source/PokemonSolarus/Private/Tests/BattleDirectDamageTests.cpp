@@ -232,6 +232,54 @@ bool FBattleDirectDamageReturnRulesTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBattleDirectDamageUserFactRulesTest,
+	"PokemonSolarus.Battle.DirectDamage.UserFactRules",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FBattleDirectDamageUserFactRulesTest::RunTest(const FString& Parameters)
+{
+	using namespace BattleDirectDamageTestsPrivate;
+	using EFlag = EBattleMoveEffectFlags;
+	using EKind = EBattleDirectDamageKind;
+	const TPair<EFlag, EKind> Kinds[] = {
+		{EFlag::HPDifferenceDamage, EKind::HPDifference},
+		{EFlag::RandomUserLevelDamage, EKind::RandomUserLevel},
+		{EFlag::UserCurrentHPDamage, EKind::UserCurrentHP}};
+	for (const TPair<EFlag, EKind>& Kind : Kinds)
+	{
+		const TCHAR* const Name = TEXT("Move.DirectDamage.UserFact");
+		TestEqual(TEXT("kind"), FBattleDirectDamageRules::GetMoveKind(MakeDirectMove(Name, Kind.Key)), Kind.Value);
+		TestTrue(TEXT("it is valid"),
+			FBattleDirectDamageRules::IsMoveDefinitionValid(MakeDirectMove(Name, Kind.Key)));
+		TestFalse(TEXT("it takes no magnitude"),
+			FBattleDirectDamageRules::IsMoveDefinitionValid(MakeDirectMove(Name, Kind.Key, 1)));
+	}
+	const auto Resolve = [](const EFlag Flag, const int32 UserLevel, const int32 TargetHP, const int32 UserHP,
+		const int32 Percent)
+	{
+		FBattleDirectDamageFacts Facts{UserLevel, 30, TargetHP, 200};
+		Facts.UserCurrentHP = UserHP;
+		Facts.RolledLevelPercent = Percent;
+		int32 Damage = 0;
+		return FBattleDirectDamageRules::TryResolveDamage(
+			MakeDirectMove(TEXT("Move.DirectDamage.UserFact"), Flag).Effects[0], Facts, Damage) ? Damage : INDEX_NONE;
+	};
+	TestEqual(TEXT("HP difference"), Resolve(EFlag::HPDifferenceDamage, 37, 151, 50, 0), 101);
+	TestEqual(TEXT("equal HP"), Resolve(EFlag::HPDifferenceDamage, 37, 50, 50, 0), static_cast<int32>(INDEX_NONE));
+	TestEqual(TEXT("user HP"), Resolve(EFlag::UserCurrentHPDamage, 37, 151, 50, 0), 50);
+	TestEqual(TEXT("user HP is unknown"), Resolve(EFlag::UserCurrentHPDamage, 37, 151, 0, 0),
+		static_cast<int32>(INDEX_NONE));
+	TestEqual(TEXT("half the level, rounded down"), Resolve(EFlag::RandomUserLevelDamage, 37, 151, 0, 50), 18);
+	TestEqual(TEXT("one and a half levels, rounded down"),
+		Resolve(EFlag::RandomUserLevelDamage, 37, 151, 0, 150), 55);
+	TestEqual(TEXT("at least 1"), Resolve(EFlag::RandomUserLevelDamage, 1, 151, 0, 50), 1);
+	for (const int32 Percent : {49, 151})
+	{
+		TestEqual(TEXT("a roll out of range"), Resolve(EFlag::RandomUserLevelDamage, 37, 151, 0, Percent),
+			static_cast<int32>(INDEX_NONE));
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBattleDirectDamageFixedLevelFractionTest,
 	"PokemonSolarus.Battle.DirectDamage.FixedLevelAndFraction",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

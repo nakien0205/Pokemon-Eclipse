@@ -23,7 +23,7 @@ from pathlib import Path
 
 from move_sweep_catalog import load_catalog
 from move_sweep_item_checks import ITEM_CHECKS, judge_item
-from move_sweep_move_facts import MoveFacts, move_facts
+from move_sweep_move_facts import FORCED_RANDOM_LEVEL_DAMAGE, MoveFacts, move_facts
 from move_sweep_rules import ABILITY_STAT_CHANGES, GUARDED_STAT, SYNCHRONIZED_STATUS
 
 DEFAULT_OUT = Path(__file__).resolve().parent / "out"
@@ -89,7 +89,12 @@ def ability_stat_totals(ability: str, result: dict) -> dict[str, int]:
     return dict(totals)
 
 
-def _expected_damage(case: dict, oracle: dict, move: MoveFacts) -> int | None:
+def _expected_damage(case: dict, oracle: dict, move: MoveFacts, result: dict) -> int | None:
+    # The oracle answers 0 for these two, so their damage is worked out here.
+    if move.hp_difference:
+        return result["target_max_hp"] - result["player_hp_before"]
+    if move.random_level_damage:
+        return min(FORCED_RANDOM_LEVEL_DAMAGE, result["target_max_hp"])
     entry = oracle.get(case["id"])
     if not entry or "error" in entry:
         return None
@@ -115,7 +120,7 @@ def judge(case: dict, result: dict, move: MoveFacts, oracle: dict) -> tuple[str,
 
     if check == "damage":
         if "targets" in result:
-            expected = _expected_damage(case, oracle, move)
+            expected = _expected_damage(case, oracle, move, result)
             got = {t["slot"]: t["hp_lost"] for t in result["targets"]}
             want = {"opponent_left": expected, "opponent_right": expected,
                     "ally": expected if move.hits_ally else 0}
@@ -130,7 +135,7 @@ def judge(case: dict, result: dict, move: MoveFacts, oracle: dict) -> tuple[str,
             return "FAIL", "the forced secondary effect did not land"
         if case["setup"].get("secondary") == "miss" and move.secondary and effect_landed(move, result):
             return "FAIL", "the secondary effect landed although its roll was forced to fail"
-        expected = _expected_damage(case, oracle, move)
+        expected = _expected_damage(case, oracle, move, result)
         if expected is None:
             return ("PASS" if damage > 0 else "FAIL"), f"dealt {damage} (no oracle for this move)"
         return ("PASS" if damage == expected else "FAIL"), f"dealt {damage}, oracle {expected}"

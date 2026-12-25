@@ -20,6 +20,9 @@ rules that compute the whole power have no PokeAPI power and author Power 0. USE
 effect ID to the move's UseRule. Crash damage (Jump Kick) is added as a Recoil effect with
 OnMoveFailure. Counter and Mirror Coat (RETURN_EFFECTS) give back twice the damage the user took;
 their target is found when they are used, so they are RandomLegalOpponent moves without power.
+DIRECT_EFFECTS maps an effect ID to the Damage flag that replaces the damage formula, HIT_FAINT_EFFECTS
+adds UserFaintsOnHit, ITEM_EFFECTS adds a held-item change, SOLE_EFFECTS builds a self move with one
+effect, and CHARGE_STAGE_EFFECT is Skull Bash (its stat change runs on the charging turn).
 Review every row before appending it to Initial/*.json; multi-hit, direct-damage, and
 move-specific flags still need hand mapping (see the Batch 9, 10, and 13 provenance).
 """
@@ -61,6 +64,11 @@ POWER_RULES = {'100': 'UserMissingHP', '127': 'RandomMagnitude', WAKE_UP_SLAP_EF
 USE_RULES = {'159': 'FirstActionOnField', '171': 'UserNotHitThisTurn', '249': 'TargetReadyingAttack'}
 RETURN_EFFECTS = {'90': 'ReturnsPhysicalDamage', '145': 'ReturnsSpecialDamage'}
 CRASH_EFFECT = '46'  # Jump Kick and High Jump Kick: half the maximum HP when the move hits nobody.
+DIRECT_EFFECTS = {'89': 'RandomUserLevelDamage', '190': 'HPDifferenceDamage', '321': 'UserCurrentHPDamage'}
+HIT_FAINT_EFFECTS = {'169', '321'}  # Memento and Final Gambit: the user faints only when the move hits.
+ITEM_EFFECTS = {'106': 'TransferCurrent', '178': 'ExchangeCurrent'}  # Thief and Trick.
+SOLE_EFFECTS = {'86': 'NoEffect', '154': 'EndWildBattle'}  # Splash and Teleport.
+CHARGE_STAGE_EFFECT = '146'  # Skull Bash: charges, raising Defense at once, then hits.
 CANDIDATES = sys.argv[3:]
 
 moves = {r['identifier']: r for r in rows('moves')}
@@ -94,9 +102,10 @@ def camel(i):
     return 'Move.' + ''.join(w.capitalize() for w in i.split('-'))
 
 
-def d(order, kind, target='ResolvedTarget', condition='None', stat='None', chance=1, den=1, num=0, mden=1, flags=()):
+def d(order, kind, target='ResolvedTarget', condition='None', stat='None', chance=1, den=1, num=0, mden=1, flags=(),
+      operation='None'):
     return {"Order": order, "Kind": kind, "Target": target, "ConditionId": condition, "ItemId": "None",
-            "HeldItemOperation": "None", "Stat": stat, "ChanceNumerator": chance, "ChanceDenominator": den,
+            "HeldItemOperation": operation, "Stat": stat, "ChanceNumerator": chance, "ChanceDenominator": den,
             "MagnitudeNumerator": num, "MagnitudeDenominator": mden, "MinimumCount": 0, "MaximumCount": 0,
             "DurationTurns": 0, "LayerCount": 0, "Flags": list(flags)}
 
@@ -111,6 +120,8 @@ for ident in CANDIDATES:
     stats = stat_changes[m['id']]
     spread = target in ('11', '9') and (damaging or target == '11')
     return_flag = RETURN_EFFECTS.get(g7(m, 'effect_id'))
+    direct_flag = return_flag or DIRECT_EFFECTS.get(g7(m, 'effect_id'))
+    charge_stage = g7(m, 'effect_id') == CHARGE_STAGE_EFFECT
     random_target = (target == '8' and damaging) or return_flag is not None
     if target not in ('10', '7') and not spread and not random_target:
         skipped[ident] = f'target {target} (field or unsupported spread)'
@@ -140,6 +151,8 @@ for ident in CANDIDATES:
         flags.append('ThawsUser')
     if g7(m, 'effect_id') == SELF_KO_EFFECT:
         flags.append('UserFaintsOnUse')
+    if g7(m, 'effect_id') in HIT_FAINT_EFFECTS:
+        flags.append('UserFaintsOnHit')
     if g7(m, 'effect_id') == RAMPAGE_EFFECT:
         flags.append('RampageLock')
     if mm['crit_rate'] == '1':
@@ -149,8 +162,14 @@ for ident in CANDIDATES:
     effects = []
     order = 0
     if damaging:
-        effects.append(d(order, 'Damage', hit, num=2, flags=[return_flag]) if return_flag
-                       else d(order, 'Damage', hit))
+        if charge_stage:
+            effects.append(d(order, 'Charge', 'User', condition='Condition.Charging'))
+            order += 1
+            # PokeAPI names the Defense raise only in the effect text.
+            effects.append(d(order, 'ModifyStatStage', 'User', stat='Defense', num=1, flags=['OnChargeTurn']))
+            order += 1
+        effects.append(d(order, 'Damage', hit, num=2 if return_flag else 0,
+                         flags=[direct_flag] if direct_flag else []))
         order += 1
         drain = int(mm['drain'])
         if drain > 0:
@@ -192,6 +211,8 @@ for ident in CANDIDATES:
         if g7(m, 'effect_id') == WAKE_UP_SLAP_EFFECT:
             effects.append(d(order, 'RemoveCondition', hit, condition='Condition.Sleep', flags=['OptionalIfAbsent']))
             order += 1
+    elif g7(m, 'effect_id') in SOLE_EFFECTS:
+        effects.append(d(order, SOLE_EFFECTS[g7(m, 'effect_id')], 'User'))
     else:
         if target == '7':
             for stat, change in stats:
@@ -203,13 +224,15 @@ for ident in CANDIDATES:
             for stat, change in stats:
                 effects.append(d(order, 'ModifyStatStage', hit, stat=STATS[stat], num=change))
                 order += 1
+    if g7(m, 'effect_id') in ITEM_EFFECTS:
+        effects.append(d(order, 'ChangeItem', hit, operation=ITEM_EFFECTS[g7(m, 'effect_id')]))
     acc = g7(m, 'accuracy')
     self_move = target == '7'
     power_rule = POWER_RULES.get(g7(m, 'effect_id'))
     use_rule = USE_RULES.get(g7(m, 'effect_id'))
     row = {"Name": camel(ident), "Type": TYPES[int(g7(m, 'type_id'))],
            "Category": {'1': 'Status', '2': 'Physical', '3': 'Special'}[m['damage_class_id']],
-           "Power": int(g7(m, 'power') or (0 if power_rule or return_flag else '')) if damaging else 0,
+           "Power": int(g7(m, 'power') or (0 if power_rule or direct_flag else '')) if damaging else 0,
            **({"PowerRule": power_rule} if power_rule else {}),
            **({"UseRule": use_rule} if use_rule else {}),
            "bAlwaysHits": self_move or acc == '', "Accuracy": 0 if (self_move or acc == '') else int(acc),

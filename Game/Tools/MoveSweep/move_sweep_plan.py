@@ -58,10 +58,14 @@ class _Planner:
         setup = dict(setup or {})
         if self.move.returns_damage:
             return self._skip(class_id, "it only returns a hit; proven in MoveBehavior.ReturnDamage")
+        if self.move.has_effect("EndWildBattle"):
+            return self._skip(class_id, "it fails in the sweep's trainer battles; proven in MoveBehavior.Teleport")
         if self.move.needs_sleeping_target:
             if reason := self._why_target_cannot_sleep(setup, defender):
                 return self._skip(class_id, reason)
             setup.setdefault("defender_status", "Condition.Sleep")
+        if self.move.hp_difference:
+            setup.setdefault("attacker_hp", "1/3")  # Endeavor fails unless the target has more HP
         if self.move.needs_attacking_target and _TARGET_ACTS_FIRST & setup.keys():
             return self._skip(class_id, "the target must still be about to attack")
         engine_rule = True

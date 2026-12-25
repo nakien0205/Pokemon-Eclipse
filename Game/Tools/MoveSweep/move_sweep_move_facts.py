@@ -7,7 +7,8 @@ from fractions import Fraction
 
 _TARGET = {"ResolvedTarget", "AllResolvedTargets"}
 _FIXED_DAMAGE = {"FixedDamageAmount", "UserLevelDamage", "TargetCurrentHPFractionDamage", "OneHitKnockOut",
-                 "ReturnsPhysicalDamage", "ReturnsSpecialDamage"}
+                 "ReturnsPhysicalDamage", "ReturnsSpecialDamage", "HPDifferenceDamage", "RandomUserLevelDamage",
+                 "UserCurrentHPDamage"}
 # Counter and Mirror Coat: their damage depends on the hit the user took.
 _RETURNED_DAMAGE = {"ReturnsPhysicalDamage", "ReturnsSpecialDamage"}
 _MAJOR_STATUS = {"Condition.Burn", "Condition.Paralysis", "Condition.Sleep", "Condition.Freeze",
@@ -19,6 +20,8 @@ _DAMAGE_RULES = {"IgnoresTargetStages", "UsesTargetDefense", "LeavesTargetAtOneH
 _PICKED_MAJOR_STATUS = "Condition.Burn"
 # Power of the roll the engine runner forces for a RandomMagnitude move.
 FORCED_MAGNITUDE_POWER = 70
+# Psywave's damage at the engine runner's level 50 and lowest roll (50%).
+FORCED_RANDOM_LEVEL_DAMAGE = 25
 
 
 @dataclass(frozen=True)
@@ -53,6 +56,8 @@ class MoveFacts:
     use_rule: str = "None"
     crash_damage: bool = False
     returns_damage: bool = False
+    hp_difference: bool = False
+    random_level_damage: bool = False
 
     @property
     def needs_sleeping_target(self) -> bool:
@@ -70,7 +75,12 @@ class MoveFacts:
 
     @property
     def can_knock_out(self) -> bool:
-        return self.damaging and "LeavesTargetAtOneHP" not in self.damage_rules
+        return self.damaging and "LeavesTargetAtOneHP" not in self.damage_rules and not self.hp_difference
+
+    @property
+    def user_faints(self) -> bool:
+        """The user is gone after a hit, so nothing can show on it."""
+        return bool(self.flags & {"UserFaintsOnUse", "UserFaintsOnHit"})
 
     @property
     def against_defense(self) -> bool:
@@ -160,5 +170,7 @@ def move_facts(row: dict) -> MoveFacts:
         use_rule=row.get("UseRule", "None"),
         crash_damage=any("OnMoveFailure" in e["Flags"] for e in row["Effects"]),
         returns_damage=any(set(e["Flags"]) & _RETURNED_DAMAGE for e in row["Effects"]),
+        hp_difference=any("HPDifferenceDamage" in e["Flags"] for e in row["Effects"]),
+        random_level_damage=any("RandomUserLevelDamage" in e["Flags"] for e in row["Effects"]),
         one_hit_knockout=any("OneHitKnockOut" in e["Flags"] for e in row["Effects"]),
     )

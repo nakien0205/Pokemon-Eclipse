@@ -6,6 +6,20 @@ bool BattleAddedEffectValidation::IsMoveDefinitionValid(const FBattleMoveDefinit
 	for (const FBattleMoveEffectDescriptor& Effect : Move.Effects)
 	{
 		bAfterDamage |= Effect.Kind == EBattleMoveEffectKind::Damage;
+		if (Effect.Kind == EBattleMoveEffectKind::NoEffect
+			|| Effect.Kind == EBattleMoveEffectKind::EndWildBattle)
+		{
+			if (Move.Effects.Num() != 1
+				|| Move.Category != EBattleMoveCategory::Status
+				|| Move.TargetClass != EBattleTargetClass::Self
+				|| Effect.Target != EBattleEffectTarget::User
+				|| Effect.Flags != EBattleMoveEffectFlags::None
+				|| Effect.ChanceNumerator != 1 || Effect.ChanceDenominator != 1)
+			{
+				return false;
+			}
+			continue;
+		}
 		const bool bRandomStatus = Effect.Kind == EBattleMoveEffectKind::RandomMajorStatus;
 		const bool bSplash = Effect.Kind == EBattleMoveEffectKind::SplashTargetAllies;
 		const bool bTypeLoss = Effect.Kind == EBattleMoveEffectKind::UserLosesMoveType;

@@ -144,6 +144,15 @@ namespace BattleEffectExecutorPrivate
 		{
 			return Outcome(EBattleEffectExecutionOutcome::Immune);
 		}
+		if (FBattleDirectDamageRules::GetMoveKind(Move) == EBattleDirectDamageKind::HPDifference)
+		{
+			FBattleDirectDamageFacts Facts;
+			if (!TryGetDirectDamageFacts(Target, Facts)
+				|| FBattleDirectDamageRules::IsHPDifferenceMissing(Facts))
+			{
+				return Outcome(EBattleEffectExecutionOutcome::Failed);
+			}
+		}
 		const bool bHasMoveImmunityRule = EnumHasAllFlags(
 			Move.Flags,
 			EBattleMoveFlags::RespectsTypeImmunity)
@@ -1295,6 +1304,8 @@ namespace BattleEffectExecutorPrivate
 		}
 		OutFacts.UserLevel = User->Level;
 		OutFacts.TargetLevel = TargetBattler->Level;
+		OutFacts.UserCurrentHP = User->CurrentHP;
+		OutFacts.RolledLevelPercent = RolledLevelPercent;
 		FBattleReceivedHit ReturnedHit;
 		if (FBattleReturnDamageTarget::TryFindReturnedHit(
 				State, *Request.Move, Request.UserBattlerId, ReturnedHit))

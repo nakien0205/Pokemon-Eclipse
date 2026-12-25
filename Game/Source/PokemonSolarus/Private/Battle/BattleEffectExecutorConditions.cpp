@@ -1,5 +1,7 @@
 #include "BattleEffectExecutorContext.h"
 
+#include "BattleChargeTurnEffects.h"
+
 #include "Battle/BattleAbility.h"
 #include "Battle/BattleActionQueue.h"
 #include "BattleCrashDamage.h"
@@ -350,6 +352,15 @@ namespace BattleEffectExecutorPrivate
 				return false;
 			}
 			OutShouldSkip = HasVolatile(*User, Effect.ConditionId);
+			return true;
+		}
+		if (BattleChargeTurnEffects::IsChargeTurnEffect(Effect))
+		{
+			// The release turn starts with the charge still stored, and the effect already ran.
+			FMoveId ChargedMoveId;
+			OutShouldSkip = TryGetVolatilePayloadMoveId(
+					Request.UserBattlerId, FBattleVolatileRules::GetChargingId(), ChargedMoveId)
+				&& ChargedMoveId == Request.Move->Id;
 			return true;
 		}
 		if (Effect.Kind != EBattleMoveEffectKind::Charge
@@ -1149,6 +1160,10 @@ namespace BattleEffectExecutorPrivate
 			return ApplyTypeLoss(Target);
 		case EBattleMoveEffectKind::GroundTarget:
 			return ApplyGroundTarget(Target);
+		case EBattleMoveEffectKind::NoEffect:
+			return ApplyNoEffect();
+		case EBattleMoveEffectKind::EndWildBattle:
+			return ApplyEndWildBattle(Target);
 		case EBattleMoveEffectKind::Charge:
 			return ApplyCharge(Effect, Target);
 		case EBattleMoveEffectKind::Recharge:

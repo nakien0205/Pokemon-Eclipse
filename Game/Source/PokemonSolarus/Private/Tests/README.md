@@ -134,6 +134,11 @@ move, Pursuit, switch, and Bag for up to four battlers. `BattleOpponentChoiceNeu
 opponent AI's choice does not change with the player's choice. New scenario fields: Bag turns (`PlayerBagTurn`,
 `OpponentBagTurn`), cancelled actions and the order actions started in, and for Double battles a target per action,
 switching battlers, and the user's legal targets.
+Batch 25 rows live in `BattleMoveBehaviorTeleportTests.cpp` (`MoveBehavior.Teleport.*`: Player, Wild; and Splash),
+`BattleMoveBehaviorHPDamageTests.cpp` (`HPDamage.*`: Endeavor, Psywave), `BattleMoveBehaviorUserFaintTests.cpp`
+(`UserFaint.*`: FinalGambit, Memento), `BattleMoveBehaviorSkullBashTests.cpp`, and `BattleMoveBehaviorItemMoveTests.cpp`
+(Covet, Switcheroo, Pay Day). The pure rules are in `BattleOneTurnMoveRuleTests.cpp` (`OneTurnMove.*`),
+`BattleDirectDamageTests.cpp`, and `BattleTurnHistoryTests.cpp`. `bWild` makes a scenario a wild battle that allows Run.
 Ability Batch 1 rows live in `BattleMoveBehaviorDefenderAbilityTests.cpp`
 (`MoveBehavior.Ability.*`: CriticalImmunity, Sturdy, TypeAbsorb, DrySkin, Damp, DamageTaken);
 rows can seed the opponent's major status (`OpponentStatus`) and compare a holder's damage

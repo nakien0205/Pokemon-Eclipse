@@ -257,6 +257,8 @@ bool FBattleTurnHistoryLastActionTest::RunTest(const FString& Parameters)
 			{ Used(L).Hurt(ECause::Move, Me, Foe, true).Add(EType::EffectFailed, ECause::Move, Me, Foe); }},
 		{TEXT("a status move that worked"), false, TEXT("Move.Growl"), Reports(EType::StatStageChanged)},
 		{TEXT("a status move at the limit"), true, TEXT("Move.Growl"), Reports(EType::EffectCapped)},
+		{TEXT("an attack whose own stat change met the limit"), false, TEXT("Move.SkullBash"), Reports(EType::EffectCapped)},
+		{TEXT("Teleport ending the battle"), false, TEXT("Move.Teleport"), Reports(EType::Escaped)},
 		{TEXT("a status move that changed one stat of two"), false, TEXT("Move.Tickle"), [Used](FLog& L)
 			{ Used(L).Add(EType::EffectCapped, ECause::Move, Me, Foe)
 				.Add(EType::StatStageChanged, ECause::Move, Me, Foe); }},

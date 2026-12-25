@@ -32,7 +32,7 @@ namespace BattleEffectExecutorPrivate
 			FBattleEffectExecutionResult& Result,
 			EBattleEffectExecutorError& OutError);
 
-		/** Faints a living user of a UserFaintsOnUse move after the move resolves. */
+		/** Faints a living user of a UserFaintsOnUse move, or of a UserFaintsOnHit move that hit. */
 		bool TryApplyPostMoveUserFaint(
 			FBattleEffectExecutionResult& Result,
 			EBattleEffectExecutorError& OutError);
@@ -80,6 +80,12 @@ namespace BattleEffectExecutorPrivate
 		/** Smack Down: whether the target is off the ground (BattleEffectExecutorGroundTarget.cpp). */
 		bool TryCanGroundTarget(const FBattleResolvedTarget& Target, bool& bOutCanGround) const;
 		FBattleEffectHookResult ApplyGroundTarget(const FBattleResolvedTarget& Target);
+		/** Teleport: ends a wild battle the user may leave (BattleEffectExecutorEscape.cpp). */
+		FBattleEffectHookResult ApplyEndWildBattle(const FBattleResolvedTarget& Target);
+		/** Splash: works without changing or reporting anything (BattleEffectExecutorNoEffect.cpp). */
+		FBattleEffectHookResult ApplyNoEffect() const;
+		/** Whether a UserFaintsOnHit move hit its target (BattleEffectExecutorUserFaint.cpp). */
+		bool DidUserFaintMoveHit(const FBattleEffectExecutionResult& Result) const;
 		/** Ends the target's Fly or Bounce and asks for its second turn to be canceled. */
 		bool TryLandTarget(FBattleBattlerState& Battler);
 		/** Adds a marker condition without triggers and reports it. */
@@ -145,6 +151,10 @@ namespace BattleEffectExecutorPrivate
 			FBattleFinalDamageInput& OutInput) override;
 		/** Magnitude's one roll per use (BattleEffectExecutorMagnitude.cpp). */
 		virtual bool TryPrepareMovePower(const FBattleMoveDefinition& Move) override;
+		/** Psywave's one roll per hit (BattleEffectExecutorRandomLevelDamage.cpp). */
+		virtual bool TryRollDirectDamage(
+			EBattleDirectDamageKind Kind,
+			const FBattleResolvedTarget& Target) override;
 		/** Tri Attack's status after its roll passed (BattleEffectExecutorRandomStatus.cpp). */
 		virtual bool TryPickRandomMajorStatus(
 			const FBattleMoveEffectDescriptor& Effect,
@@ -841,6 +851,8 @@ namespace BattleEffectExecutorPrivate
 		TOptional<bool> CachedFirstTurnChargeSkip;
 		/** Power of this use's Magnitude roll; 0 before it and for every other move. */
 		int32 RolledMovePower = 0;
+		/** Percentage of the user's level rolled for a Psywave hit; 0 before it. */
+		int32 RolledLevelPercent = 0;
 		bool bApplyingDirectMoveDamageHit = false;
 		/** Set while Flame Burst's splash is applied, which a Substitute does not stop. */
 		bool bApplyingSplashDamage = false;

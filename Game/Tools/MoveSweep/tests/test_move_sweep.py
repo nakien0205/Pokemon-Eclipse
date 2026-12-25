@@ -95,6 +95,21 @@ class MoveSweepPlanTests(unittest.TestCase):
         self.assertNotIn("attacker.MagicGuard", cases)
         self.assertIn("attacker.RockHead", self.classes("Move.DoubleEdge"))
 
+    def test_endeavor_users_start_with_less_hp_than_the_target(self):
+        cases = self.classes("Move.Endeavor")
+        self.assertEqual({3}, {case["engine"]["attacker_hp_divisor"] for case in cases.values()})
+        self.assertNotIn("attacker.Moxie", cases)  # it never knocks out
+
+    def test_teleport_is_not_judged_in_a_trainer_battle(self):
+        plan = plan_move(self.catalog, "Move.Teleport")
+        self.assertEqual([], plan["cases"])
+        self.assertEqual(1, len(plan["skipped"]))
+
+    def test_a_move_that_costs_the_user_skips_effects_on_the_user(self):
+        cases = self.classes("Move.FinalGambit")
+        for absent in ("defender.CursedBody", "attacker.Moxie", "attacker.Stench", "defender.Damp"):
+            self.assertNotIn(absent, cases)
+
     def test_sheer_cold_does_not_affect_ice_types(self):
         case = self.classes("Move.SheerCold")["type.x0"]
         self.assertEqual("immune", case["check"])
@@ -199,6 +214,14 @@ class MoveSweepCompareTests(unittest.TestCase):
         capped = {"x": {"min": 220, "max": 264, "defender_max_hp": 125}}
         self.assertEqual("PASS", compare.verdict(self.case("damage"), {"damage_dealt": 125, "problems": []},
                                                  self.earthquake, capped)[0])
+
+    def test_damage_the_oracle_does_not_know_is_worked_out_here(self):
+        oracle = {"x": {"min": 0, "max": 0, "defender_max_hp": 170}}
+        for name, dealt in (("Endeavor", 120), ("Psywave", 25)):
+            move = move_facts(self.catalog.moves["Move." + name])
+            for damage, verdict in ((dealt, "PASS"), (dealt - 1, "FAIL")):
+                result = {"damage_dealt": damage, "target_max_hp": 170, "player_hp_before": 50, "problems": []}
+                self.assertEqual(verdict, compare.verdict(self.case("damage"), result, move, oracle)[0], name)
 
     def test_added_effects_that_cannot_show_are_not_expected(self):
         classes = lambda move: {c["class"]: c for c in plan_move(catalog, move)["cases"]}

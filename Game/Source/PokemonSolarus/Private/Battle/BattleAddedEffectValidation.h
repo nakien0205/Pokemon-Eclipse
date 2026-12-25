@@ -4,7 +4,7 @@
 
 /**
  * Authoring rule for RandomMajorStatus, SplashTargetAllies, UserLosesMoveType, and GroundTarget,
- * which follow a move's damage.
+ * which follow a move's damage, and for NoEffect and EndWildBattle, each a self status move's only effect.
  */
 namespace BattleAddedEffectValidation
 {

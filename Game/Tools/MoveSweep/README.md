@@ -131,6 +131,10 @@ Moves that depend on turn timing (Batch 24):
 - Fury Cutter, Rollout, and Pursuit are checked at their base power only. Crash damage and Focus Punch's lost focus are
   not checked. `MoveBehavior.*` covers all of these.
 
+Batch 25: every Endeavor user starts at a third of its HP, because the move fails unless the target has more. Teleport
+has no cases, because the sweep's battles are trainer battles. The oracle answers 0 for Endeavor and Psywave, so the report
+works their damage out itself. Skull Bash is a charge move. `MoveBehavior.*` covers all of these.
+
 The sweep cannot judge Transform: it deals no damage and replaces the user, which the plan and the
 oracle do not model. `MoveBehavior.Transform.*` covers it. No case uses an Imposter holder as an
 ordinary battler, because it would transform on entry.

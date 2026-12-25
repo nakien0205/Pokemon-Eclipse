@@ -198,6 +198,11 @@ transient diagnostics and are deleted when the session ends.
   and not owner-accepted. 382 moves, 380 presentations, 55 conditions. Battle suite 739 of 739 (MoveBehavior 148 of 148),
   a forced-Unity build, and Python tooling 184 of 184. The move sweep has six FAILs, all Fake Out acting before the sweep's
   own setup move, and no FAULT. Nothing was checked on screen.
+- **2026-12-25 — National Dex 051–150 Part 2, Batch 25 (quick one-turn moves):** Teleport, Splash, Endeavor, Psywave, Final
+  Gambit, Memento, Skull Bash, Pay Day, Covet, and Switcheroo are complete by automated checks, and not owner-accepted.
+  392 moves, 390 presentations, 55 conditions. Battle suite 752 of 752 (MoveBehavior 157 of 157), a forced-Unity build, and
+  Python tooling 192 of 192. The move sweep has 81 FAILs and no FAULT: 80 are Skull Bash charging in a one-turn case and one
+  is Switcheroo with no item to swap, both listed sweep limits. Nothing was checked on screen.
 
 ## StartTown exterior acceptance
 

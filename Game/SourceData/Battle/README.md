@@ -251,6 +251,27 @@ undefined across all learnsets. The import reuses `dex_part2_damage` (`moves`, `
 and `dex_part1` (`species_forms`, `abilities`, `display_names`). Text and values come from the PokeAPI
 commit named in the Batch 17 provenance file.
 
+### National Dex 051–150 Part 2, Batch 25
+
+Batch 25 adds ten quick one-turn moves with Gen VII values.
+
+| Move | Authored as |
+|---|---|
+| Teleport | effect kind `EndWildBattle`; priority 0 (−6 is a later change) |
+| Splash | effect kind `NoEffect` |
+| Endeavor | `Damage` with `HPDifferenceDamage`, no power |
+| Psywave | `Damage` with `RandomUserLevelDamage`, no power |
+| Final Gambit | `Damage` with `UserCurrentHPDamage`, no power, and the move flag `UserFaintsOnHit` |
+| Memento | two stat drops and the move flag `UserFaintsOnHit` |
+| Skull Bash | `Charge`, a Defense raise with `OnChargeTurn`, then `Damage` |
+| Pay Day | an ordinary hit; no coins |
+| Covet, Switcheroo | the effects of Thief and Trick |
+
+`NoEffect` and `EndWildBattle` must be the only effect of a self status move. `UserFaintsOnHit` needs one selected opponent.
+`OnChargeTurn` belongs on a certain stat change of the user between the charge and the damage. The source has 392 moves, 390
+presentations, and 55 conditions; 72 IDs remain undefined across all learnsets. The import profile is `dex_part2_damage`.
+Values and text come from the PokeAPI commit named in the Batch 17 provenance file.
+
 ### National Dex 051–150 Part 2, Batch 24
 
 Batch 24 adds ten damaging moves that depend on turn timing, with Gen VII values.

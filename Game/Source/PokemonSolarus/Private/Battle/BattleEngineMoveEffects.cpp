@@ -17,6 +17,7 @@
 #include "BattleEngineCheckpointState.h"
 #include "BattleEngineCommon.h"
 #include "BattleEngineEvents.h"
+#include "BattleEngineMoveEscape.h"
 #include "BattleEngineQueueBoundary.h"
 #include "BattleEngineStatusAbilityUpdate.h"
 #include "BattleEngineSwitchPipeline.h"
@@ -1193,7 +1194,9 @@ FBattleResolution FBattleEngine::ExecuteCurrentMoveEffects()
 				}
 			}
 		}
-		if (FaintResolution.bBattleEnded && !TryCleanupBattleEndTriggers(Projection))
+		BattleEngineMoveEscape::EndBattle(Projection, EffectResult);
+		const bool bBattleEnded = Projection.Phase == EBattlePhase::Terminal;
+		if (bBattleEnded && !TryCleanupBattleEndTriggers(Projection))
 		{
 			return RejectCheckpoint(EBattleRejectionReason::CheckpointPreparationFailed);
 		}
@@ -1206,7 +1209,7 @@ FBattleResolution FBattleEngine::ExecuteCurrentMoveEffects()
 		const uint64 AfterStateVersion =
 			CheckpointIdentity.CommitIdentity.ExpectedStateVersion + 1;
 		TOptional<FBattleDecisionRequest> PivotRequest;
-		if (!FaintResolution.bBattleEnded)
+		if (!bBattleEnded)
 		{
 			for (FBattleSwitchEffectIntent& Intent : EffectResult.SwitchIntents)
 			{
@@ -1450,7 +1453,7 @@ FBattleResolution FBattleEngine::ExecuteCurrentMoveEffects()
 				EBattleEventType::ActionCompleted,
 				EBattleEventCause::Action));
 			++Projection.CurrentLockedActionIndex;
-			if (FaintResolution.bBattleEnded)
+			if (bBattleEnded)
 			{
 				const FBattleEventSource* BattleEndSource = nullptr;
 				for (const FBattleFaintTransitionRecord& Faint : FaintResolution.Faints)
@@ -1483,7 +1486,7 @@ FBattleResolution FBattleEngine::ExecuteCurrentMoveEffects()
 					Projection,
 					ResolutionId,
 					ProjectedAction,
-					FaintResolution.OutcomeCause,
+					Projection.OutcomeCause,
 					BattleEndSource));
 			}
 			else if (!TryAppendAtomicSwitchBoundaryEvents(

@@ -1,6 +1,6 @@
 # Handoff: Battle engine toward USUM — move and ability batches
 
-**Written:** 2026-11-17, updated 2026-12-25 (Ability Batches 1-9 and Move Batches 19-24 complete and committed). Read this, `active.md`,
+**Written:** 2026-11-17, updated 2026-12-25 (Ability Batches 1-9 and Move Batches 19-25 complete and committed). Read this, `active.md`,
 and the memory notes, then continue from **Next**.
 
 ## Owner decisions (settled; do not reopen)
@@ -47,16 +47,17 @@ and the memory notes, then continue from **Next**.
 | 23b | Clear Smog, Smack Down, Burn Up + `Condition.SmackDown`, `Condition.BurnedUp` (profile `dex_part2_focus_energy`) | Complete (automated checks, 2026-12-25) |
 | 24a | Fake Out, Sucker Punch, Fury Cutter, Jump Kick, High Jump Kick + optional `UseRule` key and crash damage (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-25) |
 | 24b | Counter, Mirror Coat, Focus Punch, Rollout, Pursuit + `Condition.Rollout`, `Condition.DefenseCurl` (profile `dex_part2_focus_energy`) | Complete (automated checks, 2026-12-25) |
+| 25 | Teleport, Splash, Endeavor, Psywave, Final Gambit, Memento, Skull Bash, Pay Day, Covet, Switcheroo (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-25) |
 
-- Source catalog: 382 moves, 380 presentations, 55 conditions, 115 abilities. Undefined learnset
-  moves: 82 across all learnsets.
+- Source catalog: 392 moves, 390 presentations, 55 conditions, 115 abilities. Undefined learnset
+  moves: 72 across all learnsets.
 - Batches 9-17 are committed on `battle/usum-moves-batch9-11` with the content pins
   removed (2026-12-11). Batch 18 was ported here from the old worktree without its
   pins and committed after owner PIE (2026-12-15). Continue on this branch; the old
   worktree `.claude/worktrees/battle-usum-moves-next-ba50e9` is superseded.
-- Battle Automation: 739 of 739 pass (MoveBehavior 148/148, 2026-12-25). The 6 debug-menu tests (`-Rendered`) last ran
+- Battle Automation: 752 of 752 pass (MoveBehavior 157/157, 2026-12-25). The 6 debug-menu tests (`-Rendered`) last ran
   on 2026-12-24. The 20 older failures named below were outdated tests, fixed on 2026-12-24. Python
-  tooling tests: 184 of 184 (SourceData 130, MoveSweep 54).
+  tooling tests: 192 of 192 (SourceData 134, MoveSweep 58).
 
 ## How a move batch is done (recipe)
 
@@ -495,10 +496,28 @@ the sweep and the Battle suite both write `Game/Tools/MoveSweep/out/engine.json`
 `Public/Battle/BattleAbility.h` rebuilds 68 files (10 minutes): make all header edits for a
 batch at once and build in the background.
 
-## Move batches: Next is Batch 25
+## Move batches: Next is Batch 26
 
-Batches 19-21 are committed (`1fff44d5`), and 22 and 23 (`1f67fefb`). Batch 24 is complete and committed. Plan for the
+Batches 19-21 are committed (`1fff44d5`), and 22 and 23 (`1f67fefb`). Batches 24 and 25 are
+complete and committed. Plan for the
 rest: `plan-move-batches-25-onward.md`; the owner accepted all its recommended defaults. Owner rule: one new session per batch, one at a time, and no subagents in it.
+
+**Batch 25 facts (quick one-turn moves, 2026-12-25; outline in `plan-move-batches-25-onward.md`):**
+- New enum values: effect kinds `NoEffect` (26) and `EndWildBattle` (27); direct-damage kinds 7-9; effect flag bits 25-28; move
+  flag `UserFaintsOnHit` (bit 31). **The 32 move flag bits are now all used:** the next new move flag needs a wider type first.
+- Teleport ends the battle in the move checkpoint (`BattleEngineMoveEscape`), with the outcome Escape and an `Escaped` event of
+  cause Move. The player follows the Run rules without the Speed roll. A wild user leaves only as the last one of its side and
+  not while an Ability traps it (outcome cause `OpponentFled`).
+- Splash publishes nothing after "X used Splash!" and is not a failure for Stomping Tantrum.
+- `UserFaintsOnHit`: a damaging move counts a hit on a Substitute; Memento does not. Memento still costs the user when the stat
+  drops change nothing. Damp stops neither move.
+- Psywave draws once per hit (`Rule.Move.PsywavePercent`, 50-150). Endeavor's failure is decided with the immunity checks.
+- `OnChargeTurn` effects run before the charge starts and are skipped on the release. A capped stat change no longer makes a
+  damaging move count as failed.
+- Showdown alone supports these choices: Splash not failing, Psywave's rounding, and both user faints only on a hit.
+- Known limits (owner-accepted): Pay Day gives no coins, the opponent AI is not taught these moves, and there is no new text.
+- On-screen check still open: how a battle ended by Teleport looks, for the player's and for a wild Pokemon's use.
+- Sweep: 270 PASS, 7 NOTE, 81 FAIL; 80 are Skull Bash (a charge move) and one is Switcheroo (no item to swap). Teleport has no cases.
 
 **Batch 24 facts (turn timing, 2026-12-25; spec in `plan-move-batch-24.md`):**
 - New enum values: `PowerRule` `ConsecutiveHits` (18), `RolloutHits` (19), `DoubleIfTargetSwitchingOut` (20); effect flag
@@ -708,9 +727,9 @@ volatile (cleared on switch-out, a second use fails). `TryBuildCriticalInput` ad
 (needs a timed volatile ending after the next turn and refreshing on reuse; one learnset)
 and the "is getting pumped!" battle line (a presentation gap; Minimize has the same gap).
 
-**All 82 undefined learnset moves need engine work.** Laser Focus waits for timed volatiles. Largest groups: single-target damage
+**All 72 undefined learnset moves need engine work.** Laser Focus waits for timed volatiles. Largest groups: single-target damage
 moves with special rules (weight power: Low Kick, Heavy Slam); about 45 unique moves (Endure, Baton Pass, Belly Drum, Stockpile/Spit Up/Swallow, Curse, Substitute-like
 and copy moves, Soak, Psych Up, Spite); field moves (Gravity, Wide Guard, Quick
 Guard).
 
-**Order after Batch 24:** 25 onward; hold 33 until more Berries exist.
+**Order after Batch 25:** 26 onward; hold 33 until more Berries exist.

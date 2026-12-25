@@ -6,6 +6,8 @@
 #include "Battle/BattleMovePower.h"
 #include "Battle/BattleMoveWeatherRules.h"
 #include "BattleAddedEffectValidation.h"
+#include "BattleChargeTurnEffects.h"
+#include "BattleUserFaintRules.h"
 #include "BattleAllyActionPowerModifier.h"
 #include "BattleCrashDamage.h"
 #include "BattleDamageRuleFlags.h"
@@ -49,7 +51,8 @@ namespace
 		| static_cast<uint32>(EBattleMoveFlags::Punch)
 		| static_cast<uint32>(EBattleMoveFlags::AlwaysHitsInHail)
 		| static_cast<uint32>(EBattleMoveFlags::HitsUndergroundTargetForDoublePower)
-		| static_cast<uint32>(EBattleMoveFlags::HitsUnderwaterTargetForDoublePower);
+		| static_cast<uint32>(EBattleMoveFlags::HitsUnderwaterTargetForDoublePower)
+		| static_cast<uint32>(EBattleMoveFlags::UserFaintsOnHit);
 
 	constexpr uint32 KnownEffectFlags =
 		static_cast<uint32>(EBattleMoveEffectFlags::BypassesSubstitute)
@@ -70,6 +73,10 @@ namespace
 		| static_cast<uint32>(EBattleMoveEffectFlags::OnMoveFailure)
 		| static_cast<uint32>(EBattleMoveEffectFlags::ReturnsPhysicalDamage)
 		| static_cast<uint32>(EBattleMoveEffectFlags::ReturnsSpecialDamage)
+		| static_cast<uint32>(EBattleMoveEffectFlags::HPDifferenceDamage)
+		| static_cast<uint32>(EBattleMoveEffectFlags::RandomUserLevelDamage)
+		| static_cast<uint32>(EBattleMoveEffectFlags::UserCurrentHPDamage)
+		| static_cast<uint32>(EBattleMoveEffectFlags::OnChargeTurn)
 		| BattleDamageRuleFlags::KnownFlags;
 
 	FConditionId GetMinimizeConditionId()
@@ -127,7 +134,7 @@ namespace
 	bool IsKnownEffectKind(const EBattleMoveEffectKind Value)
 	{
 		return static_cast<uint8>(Value)
-			<= static_cast<uint8>(EBattleMoveEffectKind::GroundTarget);
+			<= static_cast<uint8>(EBattleMoveEffectKind::EndWildBattle);
 	}
 
 	bool IsKnownEffectTarget(const EBattleEffectTarget Value)
@@ -667,6 +674,10 @@ namespace
 		{
 			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("Flags"));
 		}
+		if (!BattleUserFaintRules::AreFlagsValid(Move))
+		{
+			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("Flags"));
+		}
 		if (Move.PowerRule == EBattleMovePowerRule::RolloutHits)
 		{
 			const FBattleConditionDefinition* RolloutLock =
@@ -740,6 +751,12 @@ namespace
 			AddMoveDiagnostic(
 				EBattleCatalogDiagnosticCode::IncompatibleEffect,
 				TEXT("Effects.AddedEffect"));
+		}
+		if (!BattleChargeTurnEffects::IsMoveDefinitionValid(Move))
+		{
+			AddMoveDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects.OnChargeTurn"));
 		}
 		if (!FBattleDirectDamageRules::IsMoveDefinitionValid(Move))
 		{

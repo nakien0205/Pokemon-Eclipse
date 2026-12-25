@@ -122,6 +122,10 @@ struct FBattleEffectExecutionResult
 	TArray<FBattleHeldItemMoveEffectIntent> HeldItemMoveIntents;
 	/** True when a first-turn charge was stored and the remaining move effects must wait. */
 	bool bMoveDeferred = false;
+	/** True when the move passed every gate and its accuracy check for at least one target. */
+	bool bReachedTarget = false;
+	/** Set when the move ended the wild battle (Teleport): why the battle ends. */
+	TOptional<EBattleOutcomeCause> EscapeCause;
 };
 
 /**
@@ -384,6 +388,15 @@ public:
 		(void)Target;
 		OutFacts = FBattleDirectDamageFacts();
 		return false;
+	}
+	/** Psywave: makes the percentage roll of one direct-damage hit before its facts are read. */
+	virtual bool TryRollDirectDamage(
+		EBattleDirectDamageKind Kind,
+		const FBattleResolvedTarget& Target)
+	{
+		(void)Kind;
+		(void)Target;
+		return true;
 	}
 	virtual FBattleEffectHookResult ApplyHpDelta(
 		const FBattleResolvedTarget& Target,

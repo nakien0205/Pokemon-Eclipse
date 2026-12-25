@@ -12,6 +12,8 @@
 #include "Battle/BattleState.h"
 #include "Battle/BattleVolatile.h"
 #include "BattleAddedEffectValidation.h"
+#include "BattleChargeTurnEffects.h"
+#include "BattleUserFaintRules.h"
 #include "BattleAllyActionPowerModifier.h"
 #include "BattleCrashDamage.h"
 #include "BattleDamageRuleFlags.h"
@@ -55,7 +57,8 @@ namespace BattleEffectExecutorPrivate
 		| static_cast<uint32>(EBattleMoveFlags::Punch)
 		| static_cast<uint32>(EBattleMoveFlags::AlwaysHitsInHail)
 		| static_cast<uint32>(EBattleMoveFlags::HitsUndergroundTargetForDoublePower)
-		| static_cast<uint32>(EBattleMoveFlags::HitsUnderwaterTargetForDoublePower);
+		| static_cast<uint32>(EBattleMoveFlags::HitsUnderwaterTargetForDoublePower)
+		| static_cast<uint32>(EBattleMoveFlags::UserFaintsOnHit);
 	constexpr uint32 KnownEffectFlags =
 		static_cast<uint32>(EBattleMoveEffectFlags::BypassesSubstitute)
 		| static_cast<uint32>(EBattleMoveEffectFlags::UsesActualDamage)
@@ -75,6 +78,10 @@ namespace BattleEffectExecutorPrivate
 		| static_cast<uint32>(EBattleMoveEffectFlags::OnMoveFailure)
 		| static_cast<uint32>(EBattleMoveEffectFlags::ReturnsPhysicalDamage)
 		| static_cast<uint32>(EBattleMoveEffectFlags::ReturnsSpecialDamage)
+		| static_cast<uint32>(EBattleMoveEffectFlags::HPDifferenceDamage)
+		| static_cast<uint32>(EBattleMoveEffectFlags::RandomUserLevelDamage)
+		| static_cast<uint32>(EBattleMoveEffectFlags::UserCurrentHPDamage)
+		| static_cast<uint32>(EBattleMoveEffectFlags::OnChargeTurn)
 		| BattleDamageRuleFlags::KnownFlags;
 
 	FDefinitionId MakeRuleId(const TCHAR* Name)
@@ -174,7 +181,7 @@ namespace BattleEffectExecutorPrivate
 	bool IsKnownEffectKind(const EBattleMoveEffectKind Kind)
 	{
 		return static_cast<uint8>(Kind)
-			<= static_cast<uint8>(EBattleMoveEffectKind::GroundTarget);
+			<= static_cast<uint8>(EBattleMoveEffectKind::EndWildBattle);
 	}
 
 	bool IsKnownEffectTarget(const EBattleEffectTarget Target)
@@ -301,6 +308,8 @@ namespace BattleEffectExecutorPrivate
 		case EBattleMoveEffectKind::RegisterTargetRedirection:
 		case EBattleMoveEffectKind::RestSleep:
 		case EBattleMoveEffectKind::UserLosesMoveType:
+		case EBattleMoveEffectKind::NoEffect:
+		case EBattleMoveEffectKind::EndWildBattle:
 			return EffectTarget == EBattleEffectTarget::User;
 		case EBattleMoveEffectKind::CureMajorStatus:
 			return EffectTarget == EBattleEffectTarget::User
@@ -625,6 +634,8 @@ namespace BattleEffectExecutorPrivate
 			|| !BattleMoveSharedChance::IsMoveDefinitionValid(Move)
 			|| !BattleDamageRuleFlags::IsMoveDefinitionValid(Move)
 			|| !BattleAddedEffectValidation::IsMoveDefinitionValid(Move)
+			|| !BattleChargeTurnEffects::IsMoveDefinitionValid(Move)
+			|| !BattleUserFaintRules::AreFlagsValid(Move)
 			|| (Move.bAlwaysHits ? Move.Accuracy != 0 : Move.Accuracy < 1 || Move.Accuracy > 100)
 			|| (Move.bUsesPP && (Move.BasePP < 1 || Move.BasePP > 64))
 			|| (!Move.bUsesPP && (Move.BasePP != 0 || Move.bAllowsPPBoosts))
@@ -1760,6 +1771,15 @@ bool FBattleEffectExecutor::TryExecute(
 	if (ChargeEffect != nullptr && !bShouldSkipCharge)
 	{
 		TOptional<bool> SharedChance;
+		for (const FBattleMoveEffectDescriptor& Effect : Request.Move->Effects)
+		{
+			if (BattleChargeTurnEffects::IsChargeTurnEffect(Effect)
+				&& !TryApplyOrdinaryDescriptor(Request, Effect, UserTarget, TOptional<uint16>(),
+					Context, Random, OutResult, OutError, nullptr, SharedChance))
+			{
+				return false;
+			}
+		}
 		if (!TryApplyOrdinaryDescriptor(
 				Request,
 				*ChargeEffect,
@@ -2078,6 +2098,7 @@ bool FBattleEffectExecutor::TryExecute(
 		if (!FirstReachedTarget.IsSet())
 		{
 			FirstReachedTarget = Target;
+			OutResult.bReachedTarget = true;
 		}
 
 		if (!bDamagingMove)
@@ -2277,6 +2298,13 @@ bool FBattleEffectExecutor::TryExecute(
 			{
 				// Direct damage skips the critical roll, the damage calculator,
 				// and the effectiveness report.
+				if (!Context.TryRollDirectDamage(DirectDamageKind, Target))
+				{
+					OutError = Context.IsRuntimeValid()
+						? EBattleEffectExecutorError::InvalidHookResult
+						: Context.GetRuntimeError();
+					return false;
+				}
 				FBattleDirectDamageFacts DirectFacts;
 				if (!Context.TryGetDirectDamageFacts(Target, DirectFacts)
 					|| !FBattleDirectDamageRules::TryResolveDamage(

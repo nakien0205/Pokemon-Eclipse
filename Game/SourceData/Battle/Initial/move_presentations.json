@@ -1898,5 +1898,55 @@
     "Name": "Move.Pursuit",
     "DisplayName": "Pursuit",
     "ShortDescription": "The power of this attack move is doubled if it’s used\r\non a target that’s switching out of battle."
+  },
+  {
+    "Name": "Move.Teleport",
+    "DisplayName": "Teleport",
+    "ShortDescription": "Use it to flee from any wild Pokémon."
+  },
+  {
+    "Name": "Move.Splash",
+    "DisplayName": "Splash",
+    "ShortDescription": "The user just flops and splashes around to no effect\r\nat all..."
+  },
+  {
+    "Name": "Move.Endeavor",
+    "DisplayName": "Endeavor",
+    "ShortDescription": "This attack move cuts down the target’s HP to equal\r\nthe user’s HP."
+  },
+  {
+    "Name": "Move.Psywave",
+    "DisplayName": "Psywave",
+    "ShortDescription": "The target is attacked with an odd psychic wave.\r\nThe attack varies in intensity."
+  },
+  {
+    "Name": "Move.FinalGambit",
+    "DisplayName": "Final Gambit",
+    "ShortDescription": "The user risks everything to attack its target. The\r\nuser faints but does damage equal to its HP."
+  },
+  {
+    "Name": "Move.Memento",
+    "DisplayName": "Memento",
+    "ShortDescription": "The user faints when using this move. In return, this\r\nharshly lowers the target’s Attack and Sp. Atk stats."
+  },
+  {
+    "Name": "Move.SkullBash",
+    "DisplayName": "Skull Bash",
+    "ShortDescription": "The user tucks in its head to raise its Defense\r\nstat on the first turn, then rams the target on the\r\nnext turn."
+  },
+  {
+    "Name": "Move.PayDay",
+    "DisplayName": "Pay Day",
+    "ShortDescription": "Numerous coins are hurled at the target to inflict\r\ndamage. Money is earned after the battle."
+  },
+  {
+    "Name": "Move.Covet",
+    "DisplayName": "Covet",
+    "ShortDescription": "The user endearingly approaches the target, then\r\nsteals the target’s held item."
+  },
+  {
+    "Name": "Move.Switcheroo",
+    "DisplayName": "Switcheroo",
+    "ShortDescription": "The user trades held items with the target faster\r\nthan the eye can follow."
   }
 ]

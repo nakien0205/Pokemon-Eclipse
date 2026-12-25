@@ -8,7 +8,10 @@ namespace BattleDirectDamagePrivate
 		| EBattleMoveEffectFlags::TargetCurrentHPFractionDamage
 		| EBattleMoveEffectFlags::OneHitKnockOut
 		| EBattleMoveEffectFlags::ReturnsPhysicalDamage
-		| EBattleMoveEffectFlags::ReturnsSpecialDamage;
+		| EBattleMoveEffectFlags::ReturnsSpecialDamage
+		| EBattleMoveEffectFlags::HPDifferenceDamage
+		| EBattleMoveEffectFlags::RandomUserLevelDamage
+		| EBattleMoveEffectFlags::UserCurrentHPDamage;
 
 	bool AreFactsValid(const FBattleDirectDamageFacts& Facts)
 	{
@@ -34,6 +37,9 @@ namespace BattleDirectDamagePrivate
 				&& Effect.MagnitudeDenominator > Effect.MagnitudeNumerator;
 		case EBattleDirectDamageKind::UserLevel:
 		case EBattleDirectDamageKind::OneHitKnockOut:
+		case EBattleDirectDamageKind::HPDifference:
+		case EBattleDirectDamageKind::RandomUserLevel:
+		case EBattleDirectDamageKind::UserCurrentHP:
 			return Effect.MagnitudeNumerator == 0 && Effect.MagnitudeDenominator == 1;
 		default:
 			return false;
@@ -73,6 +79,18 @@ EBattleDirectDamageKind FBattleDirectDamageRules::GetKind(
 	if (Authored == EBattleMoveEffectFlags::ReturnsSpecialDamage)
 	{
 		return EBattleDirectDamageKind::ReturnSpecial;
+	}
+	if (Authored == EBattleMoveEffectFlags::HPDifferenceDamage)
+	{
+		return EBattleDirectDamageKind::HPDifference;
+	}
+	if (Authored == EBattleMoveEffectFlags::RandomUserLevelDamage)
+	{
+		return EBattleDirectDamageKind::RandomUserLevel;
+	}
+	if (Authored == EBattleMoveEffectFlags::UserCurrentHPDamage)
+	{
+		return EBattleDirectDamageKind::UserCurrentHP;
 	}
 	return EBattleDirectDamageKind::Invalid;
 }
@@ -133,6 +151,23 @@ bool FBattleDirectDamageRules::ReturnsDamage(const EBattleDirectDamageKind Kind)
 {
 	return Kind == EBattleDirectDamageKind::ReturnPhysical
 		|| Kind == EBattleDirectDamageKind::ReturnSpecial;
+}
+
+FDefinitionId FBattleDirectDamageRules::GetLevelPercentRollPurpose()
+{
+	static const FDefinitionId Purpose = []()
+	{
+		FDefinitionId Value;
+		const bool bCreated = FDefinitionId::TryCreate(FName(TEXT("Rule.Move.PsywavePercent")), Value);
+		check(bCreated);
+		return Value;
+	}();
+	return Purpose;
+}
+
+bool FBattleDirectDamageRules::IsHPDifferenceMissing(const FBattleDirectDamageFacts& Facts)
+{
+	return Facts.TargetCurrentHP <= Facts.UserCurrentHP;
 }
 
 bool FBattleDirectDamageRules::IsOneHitKnockOutBlockedByLevel(
@@ -196,6 +231,28 @@ bool FBattleDirectDamageRules::TryResolveDamage(
 			return false;
 		}
 		OutDamage = Facts.ReturnedHPLoss * Effect.MagnitudeNumerator;
+		return true;
+	case EBattleDirectDamageKind::HPDifference:
+		if (Facts.UserCurrentHP < 1 || IsHPDifferenceMissing(Facts))
+		{
+			return false;
+		}
+		OutDamage = Facts.TargetCurrentHP - Facts.UserCurrentHP;
+		return true;
+	case EBattleDirectDamageKind::RandomUserLevel:
+		if (Facts.RolledLevelPercent < MinimumLevelPercent
+			|| Facts.RolledLevelPercent > MaximumLevelPercent)
+		{
+			return false;
+		}
+		OutDamage = FMath::Max(1, Facts.UserLevel * Facts.RolledLevelPercent / 100);
+		return true;
+	case EBattleDirectDamageKind::UserCurrentHP:
+		if (Facts.UserCurrentHP < 1)
+		{
+			return false;
+		}
+		OutDamage = Facts.UserCurrentHP;
 		return true;
 	case EBattleDirectDamageKind::OneHitKnockOut:
 		if (IsOneHitKnockOutBlockedByLevel(Facts))

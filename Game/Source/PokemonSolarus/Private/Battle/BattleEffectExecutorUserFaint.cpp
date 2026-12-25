@@ -2,6 +2,7 @@
 
 #include "Battle/BattleState.h"
 #include "Battle/BattleTargeting.h"
+#include "Battle/BattleVolatile.h"
 
 namespace BattleEffectExecutorUserFaintPrivate
 {
@@ -31,12 +32,35 @@ namespace BattleEffectExecutorUserFaintPrivate
 
 namespace BattleEffectExecutorPrivate
 {
+	bool FStateExecutionContext::DidUserFaintMoveHit(const FBattleEffectExecutionResult& Result) const
+	{
+		if (!EnumHasAllFlags(Request.Move->Flags, EBattleMoveFlags::UserFaintsOnHit))
+		{
+			return false;
+		}
+		if (Request.Move->Category != EBattleMoveCategory::Status)
+		{
+			// A hit that a Substitute takes counts.
+			return Result.CompletedHitsPerDamageTarget.ContainsByPredicate(
+				[](const int32 Hits) { return Hits > 0; });
+		}
+		// Stat drops that change nothing still count as a hit; a Substitute stops the move.
+		const FBattleBattlerState* TargetBattler = Result.bReachedTarget
+			&& Request.Targets.Num() == 1
+			&& Request.Targets[0].GetKind() == EBattleResolvedTargetKind::Battler
+				? FindBattler(Request.Targets[0].GetBattler().BattlerId) : nullptr;
+		return TargetBattler != nullptr
+			&& (!HasVolatile(*TargetBattler, FBattleVolatileRules::GetSubstituteId())
+				|| MoveBypassesSubstitute(*Request.Move, nullptr));
+	}
+
 	bool FStateExecutionContext::TryApplyPostMoveUserFaint(
 		FBattleEffectExecutionResult& Result,
 		EBattleEffectExecutorError& OutError)
 	{
 		using namespace BattleEffectExecutorUserFaintPrivate;
-		if (!EnumHasAllFlags(Request.Move->Flags, EBattleMoveFlags::UserFaintsOnUse))
+		if (!EnumHasAllFlags(Request.Move->Flags, EBattleMoveFlags::UserFaintsOnUse)
+			&& !DidUserFaintMoveHit(Result))
 		{
 			return true;
 		}

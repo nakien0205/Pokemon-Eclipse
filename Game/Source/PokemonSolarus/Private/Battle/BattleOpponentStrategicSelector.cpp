@@ -130,6 +130,7 @@ namespace BattleOpponentStrategicSelectorPrivate
 			case EBattleDirectDamageKind::FixedAmount:
 				return Effect->MagnitudeNumerator;
 			case EBattleDirectDamageKind::UserLevel:
+			case EBattleDirectDamageKind::RandomUserLevel:  // Its average roll is the level itself.
 				return ActorLevel;
 			case EBattleDirectDamageKind::TargetCurrentHPFraction:
 				return FMath::Max(
@@ -138,7 +139,9 @@ namespace BattleOpponentStrategicSelectorPrivate
 				return 250;
 			case EBattleDirectDamageKind::ReturnPhysical:
 			case EBattleDirectDamageKind::ReturnSpecial:
-				// Whether an attack will come is unknown, so any real attack scores better.
+			case EBattleDirectDamageKind::HPDifference:
+			case EBattleDirectDamageKind::UserCurrentHP:
+				// What they depend on is not weighed here, so any ordinary attack scores better.
 				return 1;
 			default:
 				return Move.Power;

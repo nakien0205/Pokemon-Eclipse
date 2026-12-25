@@ -34,7 +34,7 @@ _ITEM_ABILITIES = frozenset({
 })
 _PLAIN_EFFECTS = {"Damage", "ApplyCondition", "ModifyStatStage"}
 _PLAIN_TARGETS = {"SelectedOpponent", "FixedOpponentSpreadSet", "FixedSpreadSet"}
-_SPECIAL_FLAGS = {"RampageLock", "UserFaintsOnUse", "AlwaysCritical", "RainAlwaysHitsSunAccuracyFifty"}
+_SPECIAL_FLAGS = {"RampageLock", "UserFaintsOnUse", "UserFaintsOnHit", "AlwaysCritical", "RainAlwaysHitsSunAccuracyFifty"}
 _KNOCKOUT = {"attacker_stages": {"Attack": 6, "SpecialAttack": 6}}
 _ANY = lambda move: True
 

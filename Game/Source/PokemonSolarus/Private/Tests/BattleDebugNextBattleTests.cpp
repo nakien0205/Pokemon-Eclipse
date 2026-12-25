@@ -246,8 +246,11 @@ bool FBattleDebugNextBattleCatalogAndRevisionTest::RunTest(const FString&)
 	TestTrue(TEXT("Ditto offers its hidden Ability"),
 		Debug->TryGetRegularAbilities(FName(TEXT("Species.Ditto")), Moves, Error)
 		&& Moves.Contains(FName(TEXT("Ability.Imposter"))));
-	TestFalse(TEXT("Abra still has only undefined or unpresented Teleport"),
-		Debug->TryGetEligibleMoves(FName(TEXT("Species.Abra")), Moves, Error));
+	TestTrue(TEXT("Abra now has presented Teleport"),
+		Debug->TryGetEligibleMoves(FName(TEXT("Species.Abra")), Moves, Error)
+		&& Moves == TArray<FName>{FName(TEXT("Move.Teleport"))});
+	TestFalse(TEXT("A species without a learnset has no moves"),
+		Debug->TryGetEligibleMoves(FName(TEXT("Species.NoSuchSpecies")), Moves, Error));
 	TestTrue(TEXT("Unavailable reason is visible to the widget"), !Error.IsEmpty());
 	TestTrue(TEXT("Squirtle has the approved Rapid Spin presentation"),
 		Debug->TryGetEligibleMoves(FName(TEXT("Species.Squirtle")), Moves, Error)

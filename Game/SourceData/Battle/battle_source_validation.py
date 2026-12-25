@@ -118,6 +118,7 @@ RULE_COUNTS = MappingProxyType({"natures": 25, "runtime_scenario": 1})
 DIRECT_DAMAGE_EFFECT_FLAGS = frozenset({
     "FixedDamageAmount", "UserLevelDamage", "TargetCurrentHPFractionDamage", "OneHitKnockOut",
     "ReturnsPhysicalDamage", "ReturnsSpecialDamage",
+    "HPDifferenceDamage", "RandomUserLevelDamage", "UserCurrentHPDamage",
 })
 # The ones that give back damage the user took (Counter, Mirror Coat).
 RETURN_DAMAGE_EFFECT_FLAGS = frozenset({"ReturnsPhysicalDamage", "ReturnsSpecialDamage"})
@@ -167,7 +168,7 @@ EFFECT_KINDS = {
     "Charge", "Recharge", "Protect", "SemiInvulnerability", "RemoveCondition",
     "RegisterTargetRedirection", "RegisterAllyActionPowerModifier", "Transform",
     "RestSleep", "CureMajorStatus", "ResetStatStages", "RandomMajorStatus", "SplashTargetAllies",
-    "UserLosesMoveType", "GroundTarget",
+    "UserLosesMoveType", "GroundTarget", "NoEffect", "EndWildBattle",
 }
 EFFECT_TARGETS = {"User", "ResolvedTarget", "AllResolvedTargets", "UserSide", "TargetSide", "BothSides", "Field"}
 MOVE_FLAGS = {
@@ -182,6 +183,7 @@ MOVE_FLAGS = {
     "HighCriticalRatio", "UserFaintsOnUse", "RampageLock", "Sound", "Punch",
     "AlwaysHitsInHail",
     "HitsUndergroundTargetForDoublePower", "HitsUnderwaterTargetForDoublePower",
+    "UserFaintsOnHit",
 }
 # Flags that change how the Damage effect works (BattleDamageRuleFlags).
 DAMAGE_RULE_EFFECT_FLAGS = frozenset({
@@ -191,9 +193,11 @@ DAMAGE_RULE_EFFECT_FLAGS = frozenset({
 # Effects that follow a move's damage (BattleAddedEffectValidation).
 ADDED_EFFECT_KINDS = frozenset({
     "RandomMajorStatus", "SplashTargetAllies", "UserLosesMoveType", "GroundTarget"})
+# Each is the only effect of a self status move (BattleAddedEffectValidation).
+SOLE_EFFECT_KINDS = frozenset({"NoEffect", "EndWildBattle"})
 RESTORING_EFFECT_KINDS = {"RestSleep", "CureMajorStatus", "ResetStatStages"}
 RESTORING_EFFECT_FLAGS = {"RequiresPreviousEffect", "ScalesWithWeather", "DoubledInSun"}
-EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent", "SharesPreviousChance", "OnlyIfTargetFainted", "OnMoveFailure"} | DIRECT_DAMAGE_EFFECT_FLAGS | RESTORING_EFFECT_FLAGS | DAMAGE_RULE_EFFECT_FLAGS
+EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent", "SharesPreviousChance", "OnlyIfTargetFainted", "OnMoveFailure", "OnChargeTurn"} | DIRECT_DAMAGE_EFFECT_FLAGS | RESTORING_EFFECT_FLAGS | DAMAGE_RULE_EFFECT_FLAGS
 HELD_OPERATIONS = {"None", "RemoveCurrent", "ExchangeCurrent", "TransferCurrent", "RestoreLastConsumed"}
 ITEM_KINDS = {"Held", "Battle", "Capture"}
 CONDITION_KINDS = {"MajorStatus", "Volatile", "Weather", "Terrain", "Hazard", "Screen", "Room", "SideCondition", "FieldEffect"}
@@ -775,6 +779,38 @@ def _direct_damage_shape_is_valid(move: Mapping[str, Any], move_flags: set[str])
     )
 
 
+def _sole_effect_shape_is_valid(move: Mapping[str, Any], effects: Sequence[object]) -> bool:
+    """Mirror the NoEffect and EndWildBattle rule of BattleAddedEffectValidation."""
+    sole = [effect for effect in effects if isinstance(effect, dict) and effect.get("Kind") in SOLE_EFFECT_KINDS]
+    return not sole or (
+        len(effects) == 1
+        and move.get("Category") == "Status"
+        and move.get("TargetClass") == "Self"
+        and sole[0].get("Target") == "User"
+        and sole[0].get("Flags") == []
+        and _primary_chance(sole[0])
+    )
+
+
+def _charge_turn_shape_is_valid(effects: Sequence[object], move_flags: set[str]) -> bool:
+    """Mirror BattleChargeTurnEffects::IsMoveDefinitionValid for authored source rows."""
+    after_charge = after_damage = False
+    for effect in effects:
+        if not isinstance(effect, dict):
+            continue
+        after_charge |= effect.get("Kind") == "Charge"
+        after_damage |= effect.get("Kind") == "Damage"
+        flags = effect.get("Flags")
+        if not isinstance(flags, list) or "OnChargeTurn" not in flags:
+            continue
+        if (not after_charge or after_damage
+                or effect.get("Kind") != "ModifyStatStage" or effect.get("Target") != "User"
+                or flags != ["OnChargeTurn"] or not _primary_chance(effect)
+                or "SkipsChargeInSun" in move_flags):
+            return False
+    return True
+
+
 def _shared_chance_shape_is_valid(effects: Sequence[object]) -> bool:
     """Mirror BattleMoveSharedChance::IsMoveDefinitionValid for authored source rows."""
     def has_flag(effect: object, flag: str) -> bool:
@@ -990,6 +1026,12 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
         if "UserFaintsOnUse" in flags and move.get("Category") not in {"Physical", "Special"}:
             _diag(items, "moves", name, "Flags", "effect.incompatible",
                   "UserFaintsOnUse needs a damaging move.")
+        if "UserFaintsOnHit" in flags and (
+            move.get("TargetClass") != "SelectedOpponent"
+            or flags & {"UserFaintsOnUse", "RampageLock"}
+        ):
+            _diag(items, "moves", name, "Flags", "effect.incompatible",
+                  "UserFaintsOnHit needs a move that selects one opponent, without UserFaintsOnUse or RampageLock.")
         if "RampageLock" in flags and (
             move.get("Category") not in {"Physical", "Special"}
             or "UserFaintsOnUse" in flags
@@ -1031,6 +1073,12 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
         if not _added_effect_shape_is_valid(move, effects):
             _diag(items, "moves", name, "Effects.AddedEffect", "effect.incompatible",
                   "RandomMajorStatus and SplashTargetAllies must follow the damage in their approved shape.")
+        if not _sole_effect_shape_is_valid(move, effects):
+            _diag(items, "moves", name, "Effects.AddedEffect", "effect.incompatible",
+                  "NoEffect and EndWildBattle must be the only effect of a self status move.")
+        if not _charge_turn_shape_is_valid(effects, flags):
+            _diag(items, "moves", name, "Effects.OnChargeTurn", "effect.incompatible",
+                  "OnChargeTurn needs a certain stat change of the user between the charge and the damage.")
         if not _crash_shape_is_valid(effects):
             _diag(items, "moves", name, "Effects.CrashDamage", "effect.incompatible",
                   "OnMoveFailure needs one certain Recoil on the user, a fraction of its maximum HP, after the damage.")

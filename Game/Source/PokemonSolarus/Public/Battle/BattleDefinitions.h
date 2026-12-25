@@ -98,6 +98,10 @@ enum class EBattleMoveEffectKind : uint8
 	UserLosesMoveType = 24,
 	/** Smack Down: a target off the ground comes down and stays down until it leaves the field. */
 	GroundTarget = 25,
+	/** Splash: the move works and does nothing. */
+	NoEffect = 26,
+	/** Teleport: ends a wild battle when the user may leave it; see BattleEngineMoveEscape. */
+	EndWildBattle = 27,
 	Invalid = 255
 };
 
@@ -240,7 +244,9 @@ enum class EBattleMoveFlags : uint32
 	/** Reaches a target underground (Dig) and has double power against it. */
 	HitsUndergroundTargetForDoublePower = 1U << 29,
 	/** Reaches a target underwater (Dive) and has double power against it. */
-	HitsUnderwaterTargetForDoublePower = 1U << 30
+	HitsUnderwaterTargetForDoublePower = 1U << 30,
+	/** The user faints only when the move reaches its one target (Final Gambit, Memento). */
+	UserFaintsOnHit = 1U << 31
 };
 ENUM_CLASS_FLAGS(EBattleMoveFlags);
 
@@ -291,7 +297,15 @@ enum class EBattleMoveEffectFlags : uint32
 	/** Damage: a multiple of the HP lost to the last physical hit by an opponent this turn (Counter). */
 	ReturnsPhysicalDamage = 1U << 23,
 	/** Damage: a multiple of the HP lost to the last special hit by an opponent this turn (Mirror Coat). */
-	ReturnsSpecialDamage = 1U << 24
+	ReturnsSpecialDamage = 1U << 24,
+	/** Damage: the HP the target has over the user; the move fails when it has none (Endeavor). */
+	HPDifferenceDamage = 1U << 25,
+	/** Damage: the user's level times a random 50 to 150 percent (Psywave). */
+	RandomUserLevelDamage = 1U << 26,
+	/** Damage: the user's current HP (Final Gambit). */
+	UserCurrentHPDamage = 1U << 27,
+	/** ModifyStatStage on the user: runs on the turn the move charges, not on its release (Skull Bash). */
+	OnChargeTurn = 1U << 28
 };
 ENUM_CLASS_FLAGS(EBattleMoveEffectFlags);
 

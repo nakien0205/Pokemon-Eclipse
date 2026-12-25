@@ -24,7 +24,8 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 	{
 		FSetupSpec Spec;
 		Spec.BattleValue = 19100;
-		Spec.EncounterKind = EBattleEncounterKind::Trainer;
+		Spec.EncounterKind = Scenario.bWild ? EBattleEncounterKind::Wild : EBattleEncounterKind::Trainer;
+		Spec.Policies.bRunAllowed = Scenario.bWild;
 		Spec.Format = EBattleFormat::Single;
 		Spec.Trainers = {
 			{PlayerTrainer, EBattleSide::Player, EBattleTrainerRole::Player,
