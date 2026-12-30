@@ -392,6 +392,12 @@ namespace BattleEffectExecutorPrivate
 			return Outcome(EBattleEffectExecutionOutcome::Failed);
 		}
 		AppendIdentityEvent(*ExecutionResult, EBattleEventType::AbilityChanged, UserEventTarget);
+		// A copied Own Tempo ends the user's confusion at once.
+		if (!TryCureVolatileByAbility(*User, UserTarget))
+		{
+			SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
+			return Outcome(EBattleEffectExecutionOutcome::Failed);
+		}
 		FBattleEffectHookResult Result = Applied();
 		Result.bStateMutated = true;
 		Result.bPublishedOwnEvents = true;

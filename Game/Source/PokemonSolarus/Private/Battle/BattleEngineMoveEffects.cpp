@@ -1383,8 +1383,9 @@ FBattleResolution FBattleEngine::ExecuteCurrentMoveEffects()
 			{
 				continue;
 			}
-			// Transform emits Transformed instead of AbilityRevealed; Worry Seed and Role Play reveal.
-			if (!After->IsTransformed())
+			// Transform emits Transformed instead of AbilityRevealed; Worry Seed and Role Play reveal,
+			// also on a battler that had transformed earlier.
+			if (!After->IsTransformed() || Before->IsTransformed())
 			{
 				if (bCopyTargetAbilityMove && After->BattlerId == ActorId)
 				{

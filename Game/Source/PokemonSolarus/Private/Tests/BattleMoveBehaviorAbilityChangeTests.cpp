@@ -181,6 +181,45 @@ bool FBattleMoveBehaviorAbilityChangesTest::RunTest(const FString& Parameters)
 			&& T.TestTrue(TEXT("Player healed above half HP"), O.PlayerHPAfter > O.PlayerHPBefore);
 	});
 
+	// Replacing Unnerve instead of suppressing it frees the Berry too.
+	FScenario WorryUnnerve = GastroUnnerve;
+	WorryUnnerve.Label = TEXT("Worry Seed replaces Unnerve and triggers Berry");
+	WorryUnnerve.Move = WorrySeed;
+	Check(*this, Fixture.Catalog, WorryUnnerve, [](FAutomationTestBase& T, const FOutcome& O)
+	{
+		return T.TestEqual(TEXT("Unnerve replaced"),
+				O.Forms.Get(OpponentBattler).AbilityId, FBattleAbilityRules::GetInsomniaId())
+			&& T.TestFalse(TEXT("Sitrus Berry consumed"), O.bPlayerHoldsItem)
+			&& T.TestTrue(TEXT("Player healed above half HP"), O.PlayerHPAfter > O.PlayerHPBefore);
+	});
+
+	FScenario RolePlayUnnerve{TEXT("An Unnerve holder's Role Play frees the opposing Berry"), RolePlay, Harden};
+	RolePlayUnnerve.Player = {TEXT("Species.Persian"), TEXT("Ability.Unnerve"), 50, 100};
+	RolePlayUnnerve.Opponent = Blastoise;
+	RolePlayUnnerve.Opponent.HeldItem = TEXT("Item.SitrusBerry");
+	RolePlayUnnerve.OpponentHPDivisor = 2;
+	Check(*this, Fixture.Catalog, RolePlayUnnerve, [](FAutomationTestBase& T, const FOutcome& O)
+	{
+		return T.TestEqual(TEXT("AbilityChanged emitted"), O.AbilityChangeEvents, 1)
+			&& T.TestEqual(TEXT("Sitrus Berry consumed"), O.TargetItem, FName());
+	});
+
+	// A battler that transformed on an earlier turn still reveals its new Ability.
+	FScenario WorryTransformed{TEXT("Worry Seed reveals Insomnia on a transformed target"), WorrySeed, Harden};
+	WorryTransformed.Player = Bulbasaur;
+	WorryTransformed.PlayerTurnMoves = {Harden, WorrySeed};
+	WorryTransformed.Opponent = {TEXT("Species.Ditto"), TEXT("Ability.Limber"), 50, 50};
+	WorryTransformed.OpponentTurnMoves = {TEXT("Move.Transform"), Harden};
+	WorryTransformed.Turns = 2;
+	Check(*this, Fixture.Catalog, WorryTransformed, [](FAutomationTestBase& T, const FOutcome& O)
+	{
+		return T.TestTrue(TEXT("Target is transformed"), O.Forms.Get(OpponentBattler).IsTransformed())
+			&& T.TestEqual(TEXT("Target has Insomnia"),
+				O.Forms.Get(OpponentBattler).AbilityId, FBattleAbilityRules::GetInsomniaId())
+			&& T.TestEqual(TEXT("Insomnia revealed"),
+				O.Abilities.CountReveals(OpponentBattler, TEXT("Ability.Insomnia")), 1);
+	});
+
 	// Role Play: copies Intimidate & fires entry effect, bypasses Protect/Sub, fails on same/Trace/Imposter, resets on exit.
 	FScenario RolePlayIntim{TEXT("Role Play copies Intimidate and lowers opponent Attack"), RolePlay, Protect};
 	RolePlayIntim.Player = Kadabra;
@@ -259,6 +298,25 @@ bool FBattleMoveBehaviorAbilityChangesTest::RunTest(const FString& Parameters)
 		return T.TestTrue(TEXT("Limber ID"), FAbilityId::TryCreate(FName(TEXT("Ability.Limber")), LimberId))
 			&& T.TestEqual(TEXT("Copied Limber"), O.Forms.Get(PlayerBattler).AbilityId, LimberId)
 			&& T.TestFalse(TEXT("Paralysis cured"), O.PlayerMajorStatus.IsValid());
+	});
+
+	// Role Play copying Own Tempo cures confusion immediately.
+	FScenario RolePlayOwnTempo{TEXT("Role Play copying Own Tempo cures confusion"), RolePlay, Harden};
+	RolePlayOwnTempo.Player = Kadabra;
+	RolePlayOwnTempo.PlayerTurnMoves = {Harden, RolePlay};
+	RolePlayOwnTempo.Opponent = {TEXT("Species.Slowbro"), TEXT("Ability.OwnTempo"), 50, 200};
+	RolePlayOwnTempo.OpponentTurnMoves = {TEXT("Move.ConfuseRay"), Harden};
+	RolePlayOwnTempo.Dice.OtherDraws = {
+		{TEXT("Rule.Volatile.Confusion.Duration"), Maximum},
+		{TEXT("Rule.Volatile.Confusion.ActionGate"), Maximum}};
+	RolePlayOwnTempo.Turns = 2;
+	Check(*this, Fixture.Catalog, RolePlayOwnTempo, [](FAutomationTestBase& T, const FOutcome& O)
+	{
+		return T.TestEqual(TEXT("Copied Own Tempo"),
+				O.Forms.Get(PlayerBattler).AbilityId, FBattleAbilityRules::GetOwnTempoId())
+			&& T.TestEqual(TEXT("Own Tempo activated for the user"),
+				O.Abilities.CountActivations(PlayerBattler, TEXT("Ability.OwnTempo")), 1)
+			&& T.TestFalse(TEXT("Confusion cured"), O.bPlayerConfused);
 	});
 
 	// Role Play while user is Gastro-Acid-suppressed copies the Ability without firing its entry effect.
