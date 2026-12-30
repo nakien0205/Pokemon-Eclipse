@@ -16,6 +16,11 @@ namespace BattleMoveEffectiveness
 		bool bIgnoresDarkPart = false;
 		/** The target is held on the ground: a Flying part does not count for a Ground move. */
 		bool bForcedToGround = false;
+		/**
+		 * The target floats with Magnet Rise or Telekinesis: a Ground move does not affect it unless
+		 * it is held on the ground. Set by projections; the executor has its own immunity step.
+		 */
+		bool bVolatileMakesAirborne = false;
 	};
 
 	/**

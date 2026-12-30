@@ -147,6 +147,76 @@ namespace BattleOpponentStrategicRuntimeTestsPrivate
 		OutPlayerMove = Player->Moves[0].MoveId.GetDefinitionId().GetName();
 		return TryBuildSetup(Fixture.Catalog, Spec, OutSetup, OutError);
 	}
+
+	/** One level-50 battler and its moves for a hit-control duel. */
+	struct FDuelist
+	{
+		const TCHAR* Species;
+		const TCHAR* Ability;
+		TArray<FName> Moves;
+	};
+
+	/** Creates a real single battle between the player's battler 11 and the AI's battler 21. */
+	bool TryCreateDuel(
+		const FCatalogFixture& Fixture,
+		const FDuelist& Player,
+		const FDuelist& Opponent,
+		TUniquePtr<FBattleEngine>& OutEngine,
+		FString& OutError)
+	{
+		FSetupSpec Spec;
+		Spec.BattleValue = 10701;
+		Spec.Trainers = {
+			{1, EBattleSide::Player, EBattleTrainerRole::Player,
+				EBattleDecisionController::Human, {}},
+			{2, EBattleSide::Opponent, EBattleTrainerRole::Opponent,
+				EBattleDecisionController::EnemyAI, {}}};
+		const auto AddBattler = [&Spec](
+			const FDuelist& Duelist, const uint64 TrainerValue, const uint64 BattlerValue)
+		{
+			FBattlerSpec Battler;
+			Battler.TrainerValue = TrainerValue;
+			Battler.BattlerValue = BattlerValue;
+			Battler.SpeciesId = FName(Duelist.Species);
+			Battler.AbilityId = FName(Duelist.Ability);
+			Battler.MoveIds = Duelist.Moves;
+			Spec.Battlers.Add(MoveTemp(Battler));
+		};
+		AddBattler(Player, 1, 11);
+		AddBattler(Opponent, 2, 21);
+		Spec.Active = {
+			{EBattleSide::Player, EBattlePosition::Left, 1, 11},
+			{EBattleSide::Opponent, EBattlePosition::Left, 2, 21}};
+		FBattleSetup Setup;
+		if (!TryBuildSetup(Fixture.Catalog, Spec, Setup, OutError))
+		{
+			return false;
+		}
+		FBattleRejection Rejection;
+		if (!FBattleEngine::TryCreate(
+			Setup, Fixture.Catalog, MakeUnique<FSeededBattleRandom>(10701ULL), OutEngine, Rejection))
+		{
+			OutError = TEXT("The duel engine could not be created.");
+			return false;
+		}
+		return true;
+	}
+
+	/** What the opponent's own snapshot says about its move against the player's active battler. */
+	EBattleEffectivenessKnowledge OpponentKnowledge(const FBattleEngine& Engine, const TCHAR* Move)
+	{
+		const FBattleSnapshot Observation =
+			Engine.GetSnapshotForObserver(MakeNumericId<FTrainerId>(2));
+		const FMoveId Id = MoveId(Move);
+		const FActiveSlotId PlayerSlot = MakeActiveSlotId(EBattleSide::Player, EBattlePosition::Left);
+		const FBattleTargetEffectivenessKnowledge* Fact =
+			Observation.GetTargetEffectivenessKnowledge().FindByPredicate(
+				[Id, PlayerSlot](const FBattleTargetEffectivenessKnowledge& Candidate)
+				{
+					return Candidate.MoveId == Id && Candidate.TargetSlotId == PlayerSlot;
+				});
+		return Fact != nullptr ? Fact->Value : EBattleEffectivenessKnowledge::Unknown;
+	}
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
@@ -354,6 +424,112 @@ bool FBattleStrategicAuthoredMatchupsTest::RunTest(const FString& Parameters)
 			Scenario.OpponentSpecies),
 			Selected, MoveId(Scenario.ExpectedSecondMove));
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleStrategicIdentifiedGhostTest,
+	"PokemonSolarus.Battle.Step7.Runtime.IdentifiedGhost",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleStrategicIdentifiedGhostTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	using namespace BattleOpponentStrategicRuntimeTestsPrivate;
+	FCatalogFixture Fixture;
+	TUniquePtr<FBattleEngine> Engine;
+	FString Error;
+	FRunEvidence Evidence;
+	FMoveId Selected;
+	const FName Harden(TEXT("Move.Harden"));
+	const FName Foresight(TEXT("Move.Foresight"));
+	const FName KarateChop(TEXT("Move.KarateChop"));
+	const auto PlayForesightTurn = [&](const FBattleDecisionRequest& Request, FChoice& Choice, FString&)
+	{
+		Choice.Kind = EChoiceKind::Fight;
+		Choice.DefinitionId = Request.GetDecisionOwnerTrainerId() == MakeNumericId<FTrainerId>(1)
+			? Harden : Foresight;
+		return true;
+	};
+	const bool bReady = TryLoadProductionFixture(*this, Fixture, Error)
+		&& TryCreateDuel(
+			Fixture,
+			{TEXT("Species.Gengar"), TEXT("Ability.CursedBody"), {Harden}},
+			{TEXT("Species.Machop"), TEXT("Ability.Guts"), {Foresight, KarateChop}},
+			Engine,
+			Error)
+		&& LockTurn(*Engine, PlayForesightTurn, Evidence, Error)
+		&& TryFinishFightTurn(*Engine, Error)
+		&& TrySubmitPlayerFight(*Engine, Harden, Error);
+	if (!TestTrue(TEXT("Foresight lands and the next turn's player choice is in"), bReady))
+	{
+		AddError(Error);
+		return false;
+	}
+	TestEqual(TEXT("Karate Chop is resisted by the Poison part alone"),
+		OpponentKnowledge(*Engine, TEXT("Move.KarateChop")),
+		EBattleEffectivenessKnowledge::NotVeryEffective);
+	if (!TestTrue(TEXT("The opponent AI can still choose a move"),
+		TrySelectOpponentFight(*Engine, Selected, Error)))
+	{
+		AddError(Error);
+		return false;
+	}
+	TestEqual(TEXT("The opponent AI attacks the identified Ghost"), Selected, MoveId(TEXT("Move.KarateChop")));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleStrategicMagnetRiseTargetTest,
+	"PokemonSolarus.Battle.Step7.Runtime.MagnetRiseTarget",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleStrategicMagnetRiseTargetTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	using namespace BattleOpponentStrategicRuntimeTestsPrivate;
+	FCatalogFixture Fixture;
+	TUniquePtr<FBattleEngine> Engine;
+	FString Error;
+	FMoveId Selected;
+	const FName MagnetRise(TEXT("Move.MagnetRise"));
+	const FName Harden(TEXT("Move.Harden"));
+	const bool bReady = TryLoadProductionFixture(*this, Fixture, Error)
+		&& TryCreateDuel(
+			Fixture,
+			{TEXT("Species.Electabuzz"), TEXT("Ability.Static"), {MagnetRise, Harden}},
+			{TEXT("Species.Snorlax"), TEXT("Ability.Immunity"),
+				{FName(TEXT("Move.HighHorsepower")), FName(TEXT("Move.BodySlam"))}},
+			Engine,
+			Error)
+		&& TrySubmitPlayerFight(*Engine, MagnetRise, Error);
+	if (!TestTrue(TEXT("The player chooses Magnet Rise"), bReady))
+	{
+		AddError(Error);
+		return false;
+	}
+	TestEqual(TEXT("High Horsepower is strong against a standing Electric type"),
+		OpponentKnowledge(*Engine, TEXT("Move.HighHorsepower")), EBattleEffectivenessKnowledge::SuperEffective);
+	if (!TestTrue(TEXT("The opponent AI chooses on turn 1"), TrySelectOpponentFight(*Engine, Selected, Error)))
+	{
+		AddError(Error);
+		return false;
+	}
+	TestEqual(TEXT("It uses High Horsepower first"), Selected, MoveId(TEXT("Move.HighHorsepower")));
+	if (!TestTrue(TEXT("The turn ends and the player chooses again"),
+		TryFinishFightTurn(*Engine, Error) && TrySubmitPlayerFight(*Engine, Harden, Error)))
+	{
+		AddError(Error);
+		return false;
+	}
+	TestEqual(TEXT("High Horsepower does not affect the floating target"),
+		OpponentKnowledge(*Engine, TEXT("Move.HighHorsepower")), EBattleEffectivenessKnowledge::Immune);
+	if (!TestTrue(TEXT("The opponent AI chooses on turn 2"), TrySelectOpponentFight(*Engine, Selected, Error)))
+	{
+		AddError(Error);
+		return false;
+	}
+	TestEqual(TEXT("It switches to a move that can hit"), Selected, MoveId(TEXT("Move.BodySlam")));
 	return true;
 }
 

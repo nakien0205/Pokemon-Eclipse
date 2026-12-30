@@ -70,8 +70,14 @@ struct POKEMONSOLARUS_API FBattleObservedBattler
 	FBattleStatStages StatStages;
 	/** Set when the observer may know the species; the species types apply otherwise. */
 	TOptional<FBattleObservedTypes> CurrentTypes;
-	/** Held on the ground by Smack Down or Ingrain; only set together with CurrentTypes. */
+	/** Held on the ground by Smack Down, Ingrain, or Gravity; only set together with CurrentTypes. */
 	bool bForcedToGround = false;
+	/** Floating with Magnet Rise or Telekinesis; bForcedToGround overrides it. */
+	bool bVolatileMakesAirborne = false;
+	/** Identified by Foresight or Odor Sleuth. */
+	bool bHasForesight = false;
+	/** Identified by Miracle Eye. */
+	bool bHasMiracleEye = false;
 	/** Public Stockpile layers, 0 through 3. */
 	int32 StockpileLayers = 0;
 	bool bAbilityKnown = false;

@@ -1,5 +1,6 @@
 #include "BattleHitControl.h"
 
+#include "Battle/BattleSnapshot.h"
 #include "Battle/BattleState.h"
 #include "Battle/BattleVolatile.h"
 
@@ -21,6 +22,16 @@ namespace BattleHitControlPrivate
 			{
 				return Condition.ConditionId == ConditionId;
 			});
+	}
+
+	bool IsForesightMoveType(const EPokemonType MoveType)
+	{
+		return MoveType == EPokemonType::Normal || MoveType == EPokemonType::Fighting;
+	}
+
+	bool IsMiracleEyeMoveType(const EPokemonType MoveType)
+	{
+		return MoveType == EPokemonType::Psychic;
 	}
 }
 
@@ -61,15 +72,28 @@ bool BattleHitControl::IgnoresGhostImmunity(
 	const FBattleBattlerState& Target,
 	const EPokemonType MoveType)
 {
-	return HasForesight(Target)
-		&& (MoveType == EPokemonType::Normal || MoveType == EPokemonType::Fighting);
+	return HasForesight(Target) && BattleHitControlPrivate::IsForesightMoveType(MoveType);
+}
+
+bool BattleHitControl::IgnoresGhostImmunity(
+	const FBattleObservedBattler& Target,
+	const EPokemonType MoveType)
+{
+	return Target.bHasForesight && BattleHitControlPrivate::IsForesightMoveType(MoveType);
 }
 
 bool BattleHitControl::IgnoresDarkImmunity(
 	const FBattleBattlerState& Target,
 	const EPokemonType MoveType)
 {
-	return HasMiracleEye(Target) && MoveType == EPokemonType::Psychic;
+	return HasMiracleEye(Target) && BattleHitControlPrivate::IsMiracleEyeMoveType(MoveType);
+}
+
+bool BattleHitControl::IgnoresDarkImmunity(
+	const FBattleObservedBattler& Target,
+	const EPokemonType MoveType)
+{
+	return Target.bHasMiracleEye && BattleHitControlPrivate::IsMiracleEyeMoveType(MoveType);
 }
 
 bool BattleHitControl::IgnoresPositiveEvasion(const FBattleBattlerState& Target)
