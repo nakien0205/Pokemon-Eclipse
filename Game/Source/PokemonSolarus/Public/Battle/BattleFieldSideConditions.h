@@ -38,6 +38,12 @@ enum class EBattleFieldSideConditionKind : uint8
 	MudSport = 24,
 	/** Grounds all battlers, boosts move accuracy by 5/3, and forbids GravityBanned moves. */
 	Gravity = 25,
+	/** Blocks opposing moves with priority above 0 for the side for one turn. */
+	QuickGuard = 26,
+	/** Blocks opposing spread moves for the side for one turn. */
+	WideGuard = 27,
+	/** Blocks critical hits against the side for five turns. */
+	LuckyChant = 28,
 	Invalid = 255
 };
 
@@ -206,6 +212,9 @@ public:
 	[[nodiscard]] static FConditionId GetWaterSportId();
 	[[nodiscard]] static FConditionId GetMudSportId();
 	[[nodiscard]] static FConditionId GetGravityId();
+	[[nodiscard]] static FConditionId GetQuickGuardId();
+	[[nodiscard]] static FConditionId GetWideGuardId();
+	[[nodiscard]] static FConditionId GetLuckyChantId();
 	[[nodiscard]] static TArray<FConditionId> GetCanonicalIds();
 
 	[[nodiscard]] static EBattleFieldSideConditionKind GetKind(const FConditionId& ConditionId);
@@ -298,6 +307,20 @@ public:
 		bool bAppliedByOpponent,
 		bool bBypassesSideProtection,
 		int32 RequestedStageDelta);
+	/** Quick Guard blocks protectable moves with integer priority above 0. */
+	[[nodiscard]] static bool ShouldQuickGuardBlockMove(
+		bool bQuickGuardActive,
+		bool bMoveBlockedByProtect,
+		bool bMoveBypassesProtect,
+		int32 ResolvedIntegerPriority);
+	/** Wide Guard blocks protectable spread moves targeting multiple slots. */
+	[[nodiscard]] static bool ShouldWideGuardBlockMove(
+		bool bWideGuardActive,
+		bool bMoveBlockedByProtect,
+		bool bMoveBypassesProtect,
+		EBattleTargetClass MoveTargetClass);
+	/** Lucky Chant blocks critical hits against the protected side. */
+	[[nodiscard]] static bool ShouldLuckyChantBlockCritical(bool bLuckyChantActive);
 
 	[[nodiscard]] static bool ShouldReverseSpeedOrder(bool bTrickRoomActive);
 	[[nodiscard]] static bool ShouldSuppressHeldItemEffects(bool bMagicRoomActive);

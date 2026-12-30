@@ -30,6 +30,7 @@ namespace BattleEffectExecutorPrivate
 				&& !TryCleanupAbilityHooks(*User, EBattleTriggerCleanupReason::Removal))
 			|| !FBattleTransformRules::TryApplyForm(
 				State.Catalog, *Copied, NextConditionCreationOrdinal, *User)
+			|| !TrySyncCopiedLaserFocus(*Copied, *User)
 			|| (bAbilityChanges && !TryRegisterAbilityHooks(*User, *UserActive)))
 		{
 			SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);

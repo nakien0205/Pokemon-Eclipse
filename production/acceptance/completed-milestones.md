@@ -221,6 +221,16 @@ transient diagnostics and are deleted when the session ends.
   MoveSweep 61), and MoveSweep 11 non-charge moves (226 PASS, 1 NOTE, 0 FAIL, 0 FAULT; `Fly` and `Bounce` excluded due
   to known 1-turn charge sweep false FAILs). Nothing was checked on screen; battle text is a separate pass and
   `GravityBlocked` uses placeholder UI adapter text.
+- **2026-12-30 — National Dex 051–150 Part 2, Batch 28 (guards and next-move states):** Rage, Destiny Bond, Endure,
+  Quick Guard, Wide Guard, Charge, Lucky Chant, Grudge, and Laser Focus, plus nine conditions (`Condition.Rage`,
+  `Condition.DestinyBond`, `Condition.Grudge`, `Condition.Charge`, `Condition.LaserFocus`, `Condition.Endure`,
+  `Condition.QuickGuard`, `Condition.WideGuard`, `Condition.LuckyChant`), are complete by automated checks on branch
+  `move-batch-28` (stacked on `move-batch-27`) and not owner-accepted. 419 moves, 417 presentations, 71 conditions,
+  45 undefined learnset moves. Editor build, forced-Unity build, DataTable import/verify (`dex_part2_focus_energy`:
+  `DT_InitialBattleMoves`, `DT_InitialBattleMovePresentations`, `DT_InitialBattleConditions`), Battle suite 791 of 791
+  (MoveBehavior 184 of 184, GuardsAndStates 2 of 2, MoveBehavior.GuardsAndStates 8 of 8), Python tooling 205 of 205
+  (255 subtests), and MoveSweep 9 moves (96 PASS, 2 NOTE, 0 FAIL, 0 FAULT; both NOTEs are 20-power Rage not KOing
+  Sturdy/Aftermath targets). Nothing was checked on screen; battle text is a separate pass.
 
 ## StartTown exterior acceptance
 

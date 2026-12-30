@@ -737,6 +737,75 @@ namespace BattleCanonicalConditionPrivate
 			else bValid = false;
 		}
 
+		// Quick Guard: blocks opposing Quick Attack while the control takes damage.
+		{
+			FSetupSpec QuickGuard = ConditionSpec(11511, {TEXT("Move.QuickGuard")}, {TEXT("Move.QuickAttack")});
+			FSetupSpec QuickGuardControl = ConditionSpec(11512, {TEXT("Move.Safeguard")}, {TEXT("Move.QuickAttack")});
+			FBattleSetup QuickGuardSetup;
+			FBattleSetup QuickGuardControlSetup;
+			FRunEvidence QuickGuardEvidence;
+			FRunEvidence QuickGuardControlEvidence;
+			if (RunScenario(Test, Fixture, TEXT("Quick Guard blocks priority move"), QuickGuard,
+					{{TEXT("Move.QuickGuard"), TEXT("Move.QuickAttack")}}, QuickGuardSetup, QuickGuardEvidence, false)
+				&& RunScenario(Test, Fixture, TEXT("Quick Guard control"), QuickGuardControl,
+					{{TEXT("Move.Safeguard"), TEXT("Move.QuickAttack")}}, QuickGuardControlSetup, QuickGuardControlEvidence, false))
+			{
+				const FBattleObservedBattler* Guarded = QuickGuardEvidence.Replay.GetFinalSnapshot().FindObservedBattler(MakeNumericId<FBattlerId>(11));
+				const FBattleObservedBattler* Control = QuickGuardControlEvidence.Replay.GetFinalSnapshot().FindObservedBattler(MakeNumericId<FBattlerId>(11));
+				bValid &= Test.TestTrue(TEXT("Quick Guard blocks opposing Quick Attack while the control takes damage"),
+					Guarded != nullptr && Control != nullptr
+					&& Guarded->CurrentHP > Control->CurrentHP
+					&& SnapshotContainsCondition(QuickGuardEvidence.Replay.GetFinalSnapshot(), TEXT("Condition.QuickGuard")));
+			}
+			else bValid = false;
+		}
+
+		// Wide Guard: blocks opposing Surf while the control takes damage.
+		{
+			FSetupSpec WideGuard = ConditionSpec(11513, {TEXT("Move.WideGuard")}, {TEXT("Move.Surf")});
+			FSetupSpec WideGuardControl = ConditionSpec(11514, {TEXT("Move.Safeguard")}, {TEXT("Move.Surf")});
+			FBattleSetup WideGuardSetup;
+			FBattleSetup WideGuardControlSetup;
+			FRunEvidence WideGuardEvidence;
+			FRunEvidence WideGuardControlEvidence;
+			if (RunScenario(Test, Fixture, TEXT("Wide Guard blocks spread move"), WideGuard,
+					{{TEXT("Move.WideGuard"), TEXT("Move.Surf")}}, WideGuardSetup, WideGuardEvidence, false)
+				&& RunScenario(Test, Fixture, TEXT("Wide Guard control"), WideGuardControl,
+					{{TEXT("Move.Safeguard"), TEXT("Move.Surf")}}, WideGuardControlSetup, WideGuardControlEvidence, false))
+			{
+				const FBattleObservedBattler* Guarded = WideGuardEvidence.Replay.GetFinalSnapshot().FindObservedBattler(MakeNumericId<FBattlerId>(11));
+				const FBattleObservedBattler* Control = WideGuardControlEvidence.Replay.GetFinalSnapshot().FindObservedBattler(MakeNumericId<FBattlerId>(11));
+				bValid &= Test.TestTrue(TEXT("Wide Guard blocks opposing Surf while the control takes damage"),
+					Guarded != nullptr && Control != nullptr
+					&& Guarded->CurrentHP > Control->CurrentHP
+					&& SnapshotContainsCondition(WideGuardEvidence.Replay.GetFinalSnapshot(), TEXT("Condition.WideGuard")));
+			}
+			else bValid = false;
+		}
+
+		// Lucky Chant: blocks opposing always-critical Storm Throw while the control is crit.
+		{
+			FSetupSpec LuckyChant = ConditionSpec(11515, {TEXT("Move.LuckyChant")}, {TEXT("Move.StormThrow")});
+			FSetupSpec LuckyChantControl = ConditionSpec(11516, {TEXT("Move.Safeguard")}, {TEXT("Move.StormThrow")});
+			FBattleSetup LuckyChantSetup;
+			FBattleSetup LuckyChantControlSetup;
+			FRunEvidence LuckyChantEvidence;
+			FRunEvidence LuckyChantControlEvidence;
+			if (RunScenario(Test, Fixture, TEXT("Lucky Chant blocks critical hit"), LuckyChant,
+					{{TEXT("Move.LuckyChant"), TEXT("Move.StormThrow")}}, LuckyChantSetup, LuckyChantEvidence)
+				&& RunScenario(Test, Fixture, TEXT("Lucky Chant control"), LuckyChantControl,
+					{{TEXT("Move.Safeguard"), TEXT("Move.StormThrow")}}, LuckyChantControlSetup, LuckyChantControlEvidence))
+			{
+				const FBattleObservedBattler* Shielded = LuckyChantEvidence.Replay.GetFinalSnapshot().FindObservedBattler(MakeNumericId<FBattlerId>(11));
+				const FBattleObservedBattler* Control = LuckyChantControlEvidence.Replay.GetFinalSnapshot().FindObservedBattler(MakeNumericId<FBattlerId>(11));
+				bValid &= Test.TestTrue(TEXT("Lucky Chant blocks opposing critical hit while the control takes more damage"),
+					Shielded != nullptr && Control != nullptr
+					&& Shielded->CurrentHP > Control->CurrentHP
+					&& SnapshotContainsCondition(LuckyChantEvidence.Replay.GetFinalSnapshot(), TEXT("Condition.LuckyChant")));
+			}
+			else bValid = false;
+		}
+
 		FSetupSpec Safeguard = ConditionSpec(11455, {TEXT("Move.Safeguard")}, {TEXT("Move.Toxic")});
 		FSetupSpec SafeguardControl = ConditionSpec(11456, {TEXT("Move.SwordsDance")}, {TEXT("Move.Toxic")});
 		GroundPlayer(Safeguard); GroundPlayer(SafeguardControl);

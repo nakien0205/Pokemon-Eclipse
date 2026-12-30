@@ -24,6 +24,7 @@
 #include "BattleAllyActionPowerModifier.h"
 #include "BattleEffectiveTypes.h"
 #include "BattleForcedGrounding.h"
+#include "BattleGuardsAndStates.h"
 #include "BattleHitControl.h"
 #include "BattleMoveLock.h"
 #include "BattleMoveUseRule.h"
@@ -786,6 +787,7 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 		{
 			return RejectCheckpoint(EBattleRejectionReason::CheckpointPreparationFailed);
 		}
+		BattleGuardsAndStates::ClearPreMoveVolatiles(Battler);
 		bool bStatusDeniedAction = false;
 		bool bStatusCured = false;
 		FBattleMajorStatusActionResult StatusAction;
@@ -950,6 +952,7 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 
 		if (bStatusDeniedAction)
 		{
+			BattleGuardsAndStates::ClearAbortedMoveVolatiles(Battler, Move.Id);
 			if (bReleasingCharge
 				&& !TryClearChargeState(
 					Projection,
@@ -1529,6 +1532,7 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 
 			if (bVolatileDeniedAction)
 			{
+				BattleGuardsAndStates::ClearAbortedMoveVolatiles(Battler, Move.Id);
 				if (bReleasingCharge
 					&& !TryClearChargeState(
 						Projection,
@@ -1633,6 +1637,7 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 
 				if (bChoiceBandDenied || bNoPP || bUseRulePrevents || bGravityBlocked)
 				{
+					BattleGuardsAndStates::ClearAbortedMoveVolatiles(Battler, Move.Id);
 					if (bReleasingCharge
 						&& !TryClearChargeState(
 							Projection,
@@ -1711,6 +1716,7 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 						EBattleEventType::MoveUsed,
 						EBattleEventCause::Move));
 					Battler.LastMoveId = Move.Id;
+					BattleGuardsAndStates::ClearCommittedMoveVolatiles(Battler, Move.Id);
 					Action.bMoveCommitted = true;
 				}
 			}

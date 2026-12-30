@@ -2038,5 +2038,50 @@
     "Name": "Move.Gravity",
     "DisplayName": "Gravity",
     "ShortDescription": "Enables Flying-type Pokémon or Pokémon with the\r\nLevitate Ability to be hit by Ground-type moves.\r\nFlying moves can’t be used."
+  },
+  {
+    "Name": "Move.Rage",
+    "DisplayName": "Rage",
+    "ShortDescription": "As long as this move is in use, the power of rage\r\nraises the Attack stat each time the user is hit\r\nin battle."
+  },
+  {
+    "Name": "Move.DestinyBond",
+    "DisplayName": "Destiny Bond",
+    "ShortDescription": "After using this move, if the user faints, the\r\nPokémon that landed the knockout hit also faints.\r\nIts chance of failing rises if it is used in succession."
+  },
+  {
+    "Name": "Move.Endure",
+    "DisplayName": "Endure",
+    "ShortDescription": "The user endures any attack with at least 1 HP.\r\nIts chance of failing rises if it is used in succession."
+  },
+  {
+    "Name": "Move.QuickGuard",
+    "DisplayName": "Quick Guard",
+    "ShortDescription": "The user protects itself and its allies from\r\npriority moves."
+  },
+  {
+    "Name": "Move.WideGuard",
+    "DisplayName": "Wide Guard",
+    "ShortDescription": "The user and its allies are protected from\r\nwide-ranging attacks for one turn."
+  },
+  {
+    "Name": "Move.Charge",
+    "DisplayName": "Charge",
+    "ShortDescription": "The user boosts the power of the Electric move it\r\nuses on the next turn. This also raises the user’s\r\nSp. Def stat."
+  },
+  {
+    "Name": "Move.LuckyChant",
+    "DisplayName": "Lucky Chant",
+    "ShortDescription": "The user chants an incantation toward the sky,\r\npreventing opposing Pokémon from landing\r\ncritical hits for five turns."
+  },
+  {
+    "Name": "Move.Grudge",
+    "DisplayName": "Grudge",
+    "ShortDescription": "If the user faints, the user’s grudge fully depletes\r\nthe PP of the opponent’s move that knocked it out."
+  },
+  {
+    "Name": "Move.LaserFocus",
+    "DisplayName": "Laser Focus",
+    "ShortDescription": "The user concentrates intensely. The attack on the\r\nnext turn always results in a critical hit."
   }
 ]

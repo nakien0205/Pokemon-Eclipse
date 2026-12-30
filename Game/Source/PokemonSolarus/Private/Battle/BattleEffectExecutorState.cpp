@@ -491,6 +491,11 @@ bool FBattleEffectExecutor::TryPrepareAgainstState(
 	if (bDampPrevented || bUseRuleFailed || bTypeLossFailed)
 	{
 		// The move fails before it runs: no effects, no self-faint, no post-move steps.
+		if (!Context.TryApplyPostMoveChargeConsume(OutPlan.Result, OutError))
+		{
+			OutPlan = FBattleEffectExecutionPlan();
+			return false;
+		}
 		Context.MovePreparedState(OutPlan);
 		return true;
 	}
@@ -502,7 +507,8 @@ bool FBattleEffectExecutor::TryPrepareAgainstState(
 		|| !Context.TryApplyPostMoveStockpileConsume(OutPlan.Result, OutError)
 		|| !Context.TryResolveHeldItemMoveIntents(OutPlan.Result, OutError)
 		|| !Context.TryResolveForcedSwitches(OutPlan.Result, OutError)
-		|| !Context.TryApplyPostMoveLifeOrbRecoil(OutPlan.Result, OutError))
+		|| !Context.TryApplyPostMoveLifeOrbRecoil(OutPlan.Result, OutError)
+		|| !Context.TryApplyPostMoveChargeConsume(OutPlan.Result, OutError))
 	{
 		OutPlan = FBattleEffectExecutionPlan();
 		return false;

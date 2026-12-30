@@ -774,4 +774,32 @@ Guard).
   `BattleMoveBehaviorTelekinesisTests.cpp`, `BattleMoveBehaviorGravityTests.cpp`,
   `test_dex_part2_hit_control.py`.
 
+**Batch 28 facts (guards and next-move states, 2026-12-30):**
+- 9 moves (`Move.Rage`, `Move.DestinyBond`, `Move.Endure`, `Move.QuickGuard`, `Move.WideGuard`, `Move.Charge`,
+  `Move.LuckyChant`, `Move.Grudge`, `Move.LaserFocus`) and 9 conditions: canonical volatiles `Condition.Endure` (22) and
+  `Condition.LaserFocus` (23), canonical side conditions `Condition.QuickGuard` (26), `Condition.WideGuard` (27), and
+  `Condition.LuckyChant` (28), and plain marker volatiles `Condition.Rage`, `Condition.DestinyBond`, `Condition.Grudge`,
+  and `Condition.Charge`. No new effect kind, move flag, move trait, or event type.
+- **Shared stall chain:** `Condition.Protect` holds the consecutive-use counter; `Endure`, `QuickGuard`, and `WideGuard`
+  suppress its `BeforeHit` phase (leaving `EndTurn` active). `ApplyProtectionBreaking` now checks
+  `IsVolatileActiveForPhase(Protect, BeforeHit)` so Feint does not break `Endure` or a suppressed counter; Feint breaks
+  `QuickGuard` and `WideGuard` and emits `FieldEffectChanged` on the side. `QuickGuard`/`WideGuard` fail when acting last
+  and raise the stall chain without rolling.
+- **Endure:** survives direct move hits (including OHKO and multi-hit) at 1 HP; runs first in `ApplyHpDelta` (before False
+  Swipe, Sturdy, and Focus Sash). Indirect damage still KOs.
+- **Rage & Grudge & Destiny Bond:** `ClearPreMoveVolatiles` clears `Rage` and `Grudge`. `DestinyBond` clears on commit of
+  any other move or on abort; consecutive `DestinyBond` fails and removes it. Simultaneous last-Pokemon KO via
+  `DestinyBond` keeps `Defeat`/`SimultaneousFaint`. `Grudge` empties the knocking-out move's PP to 0.
+- **Charge & Laser Focus:** `Charge` grants +1 Sp. Def and 2x Electric power, cleared after the next move of any type
+  (Gen VII). `LaserFocus` lasts 2 turns (refreshable), forces `Always` crit (still blocked by Battle/Shell Armor and
+  `LuckyChant`), and is copied with its canonical trigger by Psych Up, Transform, and Imposter.
+- **Baton Pass note for Batch 32:** `Condition.LaserFocus` passes by Baton Pass; `Rage`, `DestinyBond`, `Grudge`,
+  `Charge`, and `Endure` do not; `QuickGuard`, `WideGuard`, and `LuckyChant` are side conditions.
+- **Counts (2026-12-30):** 419 moves, 417 presentations, 71 conditions, 45 undefined learnset moves.
+  Battle suite 791/791 (MoveBehavior 184/184, GuardsAndStates 2/2, MoveBehavior.GuardsAndStates 8/8), forced-Unity build
+  succeeded, MoveSweep 96 PASS / 2 NOTE / 0 FAIL / 0 FAULT, Python 205/205 (255 subtests).
+- Tests: `BattleGuardsAndStatesRuleTests.cpp`, `BattleMoveBehaviorRageDestinyGrudgeTests.cpp`,
+  `BattleMoveBehaviorChargeLaserFocusTests.cpp`, `BattleMoveBehaviorGuardsEndureTests.cpp`,
+  `test_dex_part2_guards_and_states.py`.
+
 **Order after Batch 25:** 26 onward; hold 33 until more Berries exist.

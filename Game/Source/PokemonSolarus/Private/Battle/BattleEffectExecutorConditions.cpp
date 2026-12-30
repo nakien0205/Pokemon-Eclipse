@@ -2,6 +2,7 @@
 
 #include "BattleChargeTurnEffects.h"
 #include "BattleForcedGrounding.h"
+#include "BattleGuardsAndStates.h"
 #include "BattleHitControl.h"
 
 #include "Battle/BattleAbility.h"
@@ -258,15 +259,67 @@ namespace BattleEffectExecutorPrivate
 		const FBattleMoveDefinition& Move,
 		const FBattleResolvedTarget& Target)
 	{
-		if (Target.GetKind() == EBattleResolvedTargetKind::Battler
-			&& FBattleVolatileRules::ShouldProtectBlockEffect(
+		if (Target.GetKind() != EBattleResolvedTargetKind::Battler)
+		{
+			return Applied();
+		}
+		const FBattlerId TargetBattlerId = Target.GetBattler().BattlerId;
+		const FActiveSlotId TargetSlotId = Target.GetBattler().ActiveSlotId;
+		const bool bBlockedByProtect = EnumHasAllFlags(Move.Flags, EBattleMoveFlags::BlockedByProtect);
+		const bool bBypassesProtect = EnumHasAllFlags(Move.Flags, EBattleMoveFlags::BypassesProtect)
+			|| EnumHasAllFlags(Move.Flags, EBattleMoveFlags::BreaksProtection);
+		if (FBattleVolatileRules::ShouldProtectBlockEffect(
 				IsVolatileActiveForPhase(
-					Target.GetBattler().BattlerId,
+					TargetBattlerId,
 					FBattleVolatileRules::GetProtectId(),
 					EBattleTriggerPhase::BeforeHit),
-				EnumHasAllFlags(Move.Flags, EBattleMoveFlags::BlockedByProtect),
-				EnumHasAllFlags(Move.Flags, EBattleMoveFlags::BypassesProtect)
-					|| EnumHasAllFlags(Move.Flags, EBattleMoveFlags::BreaksProtection)))
+				bBlockedByProtect,
+				bBypassesProtect))
+		{
+			return Outcome(EBattleEffectExecutionOutcome::Protected);
+		}
+		if (!bBlockedByProtect || bBypassesProtect)
+		{
+			return Applied();
+		}
+		int32 ResolvedIntegerPriority = Move.Priority;
+		const FBattleLockedActionState* LockedAction = State.LockedActions.FindByPredicate(
+			[this](const FBattleLockedActionState& Candidate)
+			{
+				return Candidate.ActionId == Request.ActionId;
+			});
+		if (LockedAction != nullptr)
+		{
+			ResolvedIntegerPriority = LockedAction->OrderKey.MovePriority;
+		}
+		const EBattleSide TargetSide = TargetSlotId.GetSide();
+		bool bQuickGuardActive = false;
+		if (!TryIsFieldSideConditionActiveForPhase(
+				FBattleFieldSideConditionRules::GetQuickGuardId(),
+				TargetSide,
+				EBattleTriggerPhase::BeforeHit,
+				TargetSlotId,
+				bQuickGuardActive))
+		{
+			return Outcome(EBattleEffectExecutionOutcome::Failed);
+		}
+		if (FBattleFieldSideConditionRules::ShouldQuickGuardBlockMove(
+				bQuickGuardActive, bBlockedByProtect, bBypassesProtect, ResolvedIntegerPriority))
+		{
+			return Outcome(EBattleEffectExecutionOutcome::Protected);
+		}
+		bool bWideGuardActive = false;
+		if (!TryIsFieldSideConditionActiveForPhase(
+				FBattleFieldSideConditionRules::GetWideGuardId(),
+				TargetSide,
+				EBattleTriggerPhase::BeforeHit,
+				TargetSlotId,
+				bWideGuardActive))
+		{
+			return Outcome(EBattleEffectExecutionOutcome::Failed);
+		}
+		if (FBattleFieldSideConditionRules::ShouldWideGuardBlockMove(
+				bWideGuardActive, bBlockedByProtect, bBypassesProtect, Move.TargetClass))
 		{
 			return Outcome(EBattleEffectExecutionOutcome::Protected);
 		}
@@ -282,41 +335,98 @@ namespace BattleEffectExecutorPrivate
 		{
 			return Applied();
 		}
-		FBattleBattlerState* Battler = FindMutableBattler(
-			Target.GetBattler().BattlerId);
-		if (Battler == nullptr
-			|| !HasVolatile(*Battler, FBattleVolatileRules::GetProtectId()))
-		{
-			return Applied();
-		}
-		if (!TrySetVolatilePhaseSuppressed(
-				Battler->BattlerId,
-				FBattleVolatileRules::GetProtectId(),
-				EBattleTriggerPhase::BeforeHit,
-				true))
-		{
-			return Outcome(EBattleEffectExecutionOutcome::Failed);
-		}
 		if (ExecutionResult == nullptr)
 		{
 			return Outcome(EBattleEffectExecutionOutcome::Failed);
 		}
-		FBattleEventTarget EventTarget;
-		if (!TryBuildEventTarget(Target, EventTarget))
+		bool bBrokeAny = false;
+		FBattleBattlerState* Battler = FindMutableBattler(
+			Target.GetBattler().BattlerId);
+		if (Battler != nullptr
+			&& IsVolatileActiveForPhase(
+				Battler->BattlerId,
+				FBattleVolatileRules::GetProtectId(),
+				EBattleTriggerPhase::BeforeHit))
 		{
-			return Outcome(EBattleEffectExecutionOutcome::Failed);
+			if (!TrySetVolatilePhaseSuppressed(
+					Battler->BattlerId,
+					FBattleVolatileRules::GetProtectId(),
+					EBattleTriggerPhase::BeforeHit,
+					true))
+			{
+				return Outcome(EBattleEffectExecutionOutcome::Failed);
+			}
+			FBattleEventTarget EventTarget;
+			if (!TryBuildEventTarget(Target, EventTarget))
+			{
+				return Outcome(EBattleEffectExecutionOutcome::Failed);
+			}
+			FBattleEffectExecutionEvent& Event =
+				ExecutionResult->Events.AddDefaulted_GetRef();
+			Event.Type = EBattleEventType::StatusChanged;
+			Event.Cause = EBattleEventCause::Move;
+			Event.Outcome = EBattleEffectExecutionOutcome::Applied;
+			Event.Targets.Add(MoveTemp(EventTarget));
+			Event.NumericBefore = 1;
+			Event.NumericAfter = 0;
+			Event.NumericDelta = -1;
+			bBrokeAny = true;
 		}
-		FBattleEffectExecutionEvent& Event =
-			ExecutionResult->Events.AddDefaulted_GetRef();
-		Event.Type = EBattleEventType::StatusChanged;
-		Event.Cause = EBattleEventCause::Move;
-		Event.Outcome = EBattleEffectExecutionOutcome::Applied;
-		Event.Targets.Add(MoveTemp(EventTarget));
-		Event.NumericBefore = 1;
-		Event.NumericAfter = 0;
-		Event.NumericDelta = -1;
+		const EBattleSide TargetSide = Target.GetBattler().ActiveSlotId.GetSide();
+		FBattleSideState* Side = FindMutableSide(TargetSide);
+		if (Side != nullptr)
+		{
+			const FConditionId GuardIds[] = {
+				FBattleFieldSideConditionRules::GetQuickGuardId(),
+				FBattleFieldSideConditionRules::GetWideGuardId()
+			};
+			for (const FConditionId& GuardId : GuardIds)
+			{
+				const bool bPresent = Side->Conditions.ContainsByPredicate(
+					[&GuardId](const FBattleConditionState& Condition)
+					{
+						return Condition.ConditionId == GuardId;
+					});
+				if (!bPresent)
+				{
+					continue;
+				}
+				if (!TryCleanupFieldSideCondition(
+						GuardId, TargetSide, EBattleTriggerCleanupReason::Removal))
+				{
+					return Outcome(EBattleEffectExecutionOutcome::Failed);
+				}
+				Side->Conditions.RemoveAll(
+					[&GuardId](const FBattleConditionState& Condition)
+					{
+						return Condition.ConditionId == GuardId;
+					});
+				FBattleResolvedTarget SideTarget;
+				FBattleEventTarget SideEventTarget;
+				if (!FBattleResolvedTarget::TryCreateSide(TargetSide, SideTarget)
+					|| !TryBuildEventTarget(SideTarget, SideEventTarget))
+				{
+					return Outcome(EBattleEffectExecutionOutcome::Failed);
+				}
+				FBattleEffectExecutionEvent& SideEvent =
+					ExecutionResult->Events.AddDefaulted_GetRef();
+				SideEvent.Type = EBattleEventType::FieldEffectChanged;
+				SideEvent.Cause = EBattleEventCause::Move;
+				SideEvent.Outcome = EBattleEffectExecutionOutcome::Applied;
+				SideEvent.Targets.Add(MoveTemp(SideEventTarget));
+				SideEvent.NumericBefore = 1;
+				SideEvent.NumericAfter = 0;
+				SideEvent.NumericDelta = -1;
+				bBrokeAny = true;
+			}
+		}
+		if (!bBrokeAny)
+		{
+			return Applied();
+		}
 		FBattleEffectHookResult Result = Applied();
 		Result.bStateMutated = true;
+		Result.bPublishedOwnEvents = true;
 		Result.NumericBefore = 1;
 		Result.NumericAfter = 0;
 		Result.NumericDelta = -1;
@@ -800,11 +910,13 @@ namespace BattleEffectExecutorPrivate
 				if ((Definition->Kind == EBattleConditionKind::MajorStatus
 						&& Battler->MajorStatusId.IsValid())
 					|| (Definition->Kind == EBattleConditionKind::Volatile
-						&& (Battler->Volatiles.ContainsByPredicate(
+						&& ((Battler->Volatiles.ContainsByPredicate(
 								[&Effect](const FBattleConditionState& Existing)
 								{
 									return Existing.ConditionId == Effect.ConditionId;
 								})
+								&& !BattleGuardsAndStates::IsRefreshableVolatile(Effect.ConditionId)
+								&& !BattleGuardsAndStates::IsConsecutiveFailingVolatile(Effect.ConditionId))
 							|| BattleHitControl::IsIdentificationBlocked(*Battler, Effect.ConditionId))))
 				{
 					return Outcome(EBattleEffectExecutionOutcome::Failed);
@@ -976,6 +1088,12 @@ namespace BattleEffectExecutorPrivate
 					return Entry.Side == Target.GetSide();
 				});
 			if (Side == nullptr)
+			{
+				return Outcome(EBattleEffectExecutionOutcome::Failed);
+			}
+			if (Effect.Kind == EBattleMoveEffectKind::SetSideCondition
+				&& BattleGuardsAndStates::IsGuardSideCondition(Effect.ConditionId)
+				&& !HasRemainingQueuedAction())
 			{
 				return Outcome(EBattleEffectExecutionOutcome::Failed);
 			}
@@ -1572,6 +1690,25 @@ namespace BattleEffectExecutorPrivate
 		{
 			RemainingTurns = FBattleVolatileRules::GetTelekinesisDuration();
 		}
+		else if (Kind == EBattleVolatileKind::LaserFocus)
+		{
+			if (HasVolatile(Battler, Effect.ConditionId))
+			{
+				if (!TryCleanupVolatile(
+						Battler,
+						Effect.ConditionId,
+						EBattleTriggerCleanupReason::Removal))
+				{
+					return Outcome(EBattleEffectExecutionOutcome::Failed);
+				}
+				Battler.Volatiles.RemoveAll(
+					[&Effect](const FBattleConditionState& Existing)
+					{
+						return Existing.ConditionId == Effect.ConditionId;
+					});
+			}
+			RemainingTurns = FBattleVolatileRules::GetLaserFocusDuration();
+		}
 		else if (Kind == EBattleVolatileKind::Substitute)
 		{
 			FBattleSubstituteCreationResult Creation;
@@ -1791,6 +1928,10 @@ namespace BattleEffectExecutorPrivate
 		const FBattleMoveEffectDescriptor& Effect,
 		const FBattleResolvedTarget& Target)
 	{
+		if (Effect.ConditionId == FBattleVolatileRules::GetEndureId())
+		{
+			return ApplyEndure(Effect, Target);
+		}
 		if (Effect.ConditionId != FBattleVolatileRules::GetProtectId()
 			|| Target.GetKind() != EBattleResolvedTargetKind::Battler
 			|| Target.GetBattler().BattlerId != Request.UserBattlerId)
@@ -1808,7 +1949,7 @@ namespace BattleEffectExecutorPrivate
 		}
 		FBattleConditionState* Existing = FindMutableVolatile(*Battler, Effect.ConditionId);
 		FBattleProtectAttemptFacts Facts;
-		Facts.bHasQueuedAction = true;
+		Facts.bHasQueuedAction = HasRemainingQueuedAction();
 		Facts.bConsecutiveEligibleUse = Existing != nullptr;
 		Facts.ChainCounter = Existing != nullptr ? Existing->LayerCount : 0;
 		FBattleRandomContext RandomContext;
@@ -1963,12 +2104,24 @@ namespace BattleEffectExecutorPrivate
 			{
 				return ApplyCanonicalVolatile(Effect, Target, *Battler);
 			}
-			if (Battler->Volatiles.ContainsByPredicate(
-				[&Effect](const FBattleConditionState& Condition)
-				{
-					return Condition.ConditionId == Effect.ConditionId;
-				}))
+			FBattleConditionState* ExistingVolatile = FindMutableVolatile(
+				*Battler, Effect.ConditionId);
+			if (ExistingVolatile != nullptr)
 			{
+				if (BattleGuardsAndStates::IsConsecutiveFailingVolatile(Effect.ConditionId))
+				{
+					Battler->Volatiles.RemoveAll(
+						[&Effect](const FBattleConditionState& Condition)
+						{
+							return Condition.ConditionId == Effect.ConditionId;
+						});
+					return Outcome(EBattleEffectExecutionOutcome::Failed);
+				}
+				if (BattleGuardsAndStates::IsRefreshableVolatile(Effect.ConditionId))
+				{
+					ExistingVolatile->CreationOrdinal = NextConditionCreationOrdinal++;
+					return Result;
+				}
 				return Outcome(EBattleEffectExecutionOutcome::Failed);
 			}
 			Battler->Volatiles.Add(MakeConditionState(Effect));
@@ -2308,6 +2461,16 @@ namespace BattleEffectExecutorPrivate
 					Application.Layers))
 			{
 				return Outcome(EBattleEffectExecutionOutcome::Failed);
+			}
+			if (BattleGuardsAndStates::IsGuardSideCondition(Effect.ConditionId))
+			{
+				FBattleBattlerState* GuardUser = FindMutableBattler(Request.UserBattlerId);
+				if (GuardUser == nullptr
+					|| !HasRemainingQueuedAction()
+					|| !TryAdvanceStallChainOnly(*GuardUser))
+				{
+					return Outcome(EBattleEffectExecutionOutcome::Failed);
+				}
 			}
 			Collection->Add(MakeCanonicalConditionState(
 				Effect.ConditionId,
