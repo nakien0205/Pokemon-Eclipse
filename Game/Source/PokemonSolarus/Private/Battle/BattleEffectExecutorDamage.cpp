@@ -2,7 +2,9 @@
 
 #include "BattleAllyActionPowerModifier.h"
 #include "BattleDamageRuleFlags.h"
+#include "BattleForcedGrounding.h"
 #include "BattleHeldItemMoveEffects.h"
+#include "BattleHitControl.h"
 #include "Battle/BattleAbility.h"
 #include "Battle/BattleActionQueue.h"
 #include "Battle/BattleDirectDamage.h"
@@ -270,6 +272,30 @@ namespace BattleEffectExecutorPrivate
 		}
 		OutInput.AttackerStages = User->Stages;
 		bool bNoGuard = false;
+		bool bLockedOnto = false;
+		bool bTelekinesisGuaranteesHit = false;
+		if (!OutInput.bAlwaysHits && BattleForcedGrounding::IsGravityActive(Field))
+		{
+			const TOptional<FActiveSlotId> ActiveSlotId =
+				Target.GetKind() == EBattleResolvedTargetKind::Battler
+					? TOptional<FActiveSlotId>(Target.GetBattler().ActiveSlotId)
+					: TOptional<FActiveSlotId>(Request.UserSlotId);
+			bool bGravityActive = false;
+			if (!TryIsFieldSideConditionActiveForPhase(
+					FBattleFieldSideConditionRules::GetGravityId(),
+					TOptional<EBattleSide>(),
+					EBattleTriggerPhase::BeforeAccuracy,
+					ActiveSlotId,
+					bGravityActive))
+			{
+				return false;
+			}
+			if (bGravityActive)
+			{
+				OutInput.AccuracyModifiersQ12.Add(
+					FBattleFieldSideConditionRules::GetGravityAccuracyModifierQ12());
+			}
+		}
 		const EBattleAbilityKind AttackerAbility = FBattleAbilityRules::GetKind(User->AbilityId);
 		if (AttackerAbility == EBattleAbilityKind::CompoundEyes
 			|| AttackerAbility == EBattleAbilityKind::KeenEye
@@ -390,13 +416,29 @@ namespace BattleEffectExecutorPrivate
 			{
 				OutInput.bIgnoreDefenderEvasion = true;
 			}
+			int32 DefenderEvasion = 0;
+			if (BattleHitControl::IgnoresPositiveEvasion(*TargetBattler)
+				&& OutInput.DefenderStages.TryGetStage(EBattleStat::Evasion, DefenderEvasion)
+				&& DefenderEvasion > 0)
+			{
+				OutInput.DefenderStages.ApplyChange(EBattleStat::Evasion, -DefenderEvasion);
+			}
+			bTelekinesisGuaranteesHit = BattleHitControl::IsTelekinesisActive(*TargetBattler);
+			bLockedOnto = BattleHitControl::IsLockedOnto(*User, TargetBattler->BattlerId);
 			bNoGuard = FBattleAbilityRules::ShouldNoGuardGuaranteeHit(
 				User->AbilityId, User->bAbilitySuppressed,
 				TargetBattler->AbilityId, TargetBattler->bAbilitySuppressed);
 		}
+		const EBattleDirectDamageKind DirectDamageKind =
+			FBattleDirectDamageRules::GetMoveKind(Move);
+		if (bTelekinesisGuaranteesHit
+			&& DirectDamageKind != EBattleDirectDamageKind::OneHitKnockOut)
+		{
+			OutInput.bAlwaysHits = true;
+			OutInput.BaseAccuracy = 0;
+		}
 		if (!OutInput.bAlwaysHits
-			&& FBattleDirectDamageRules::GetMoveKind(Move)
-				== EBattleDirectDamageKind::OneHitKnockOut)
+			&& DirectDamageKind == EBattleDirectDamageKind::OneHitKnockOut)
 		{
 			// One-hit knockouts use only the level advantage: accuracy and evasion
 			// stages and every accuracy modifier are ignored.
@@ -414,9 +456,9 @@ namespace BattleEffectExecutorPrivate
 			OutInput.DefenderStages = FBattleStatStages();
 			OutInput.AccuracyModifiersQ12.Reset();
 		}
-		if (bNoGuard)
+		if (bNoGuard || bLockedOnto)
 		{
-			// No Guard: the move cannot miss, one-hit knockouts included.
+			// No Guard or Lock-On: the move cannot miss, one-hit knockouts included.
 			OutInput.bAlwaysHits = true;
 			OutInput.BaseAccuracy = 0;
 		}

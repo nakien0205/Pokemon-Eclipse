@@ -95,6 +95,7 @@ namespace BattleEngineMoveEffectsPrivate
 			|| Left.Power != Right.Power
 			|| Left.PowerRule != Right.PowerRule
 			|| Left.UseRule != Right.UseRule
+			|| Left.Traits != Right.Traits
 			|| Left.bAlwaysHits != Right.bAlwaysHits
 			|| Left.Accuracy != Right.Accuracy
 			|| Left.bUsesPP != Right.bUsesPP

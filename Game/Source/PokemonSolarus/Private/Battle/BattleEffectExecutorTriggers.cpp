@@ -735,7 +735,9 @@ namespace BattleEffectExecutorPrivate
 		Condition.RemainingTurns = RemainingTurns;
 		Condition.LayerCount = Layers;
 		Condition.CreationOrdinal = NextConditionCreationOrdinal++;
-		Condition.SourceBattlerId = Request.UserBattlerId;
+		Condition.SourceBattlerId = Source.Kind == EBattleTriggerSubjectKind::Battler
+			? Source.BattlerId
+			: Request.UserBattlerId;
 		Battler.Volatiles.Add(MoveTemp(Condition));
 		return true;
 	}
@@ -796,8 +798,7 @@ namespace BattleEffectExecutorPrivate
 			for (const FBattleConditionState& Condition : Candidate.Volatiles)
 			{
 				if (Condition.SourceBattlerId == SourceBattlerId
-					&& (Condition.ConditionId == FBattleVolatileRules::GetPartialTrapId()
-						|| Condition.ConditionId == FBattleVolatileRules::GetTrapId()))
+					&& FBattleVolatileRules::IsSourceDependent(Condition.ConditionId))
 				{
 					ToRemove.Add(Condition.ConditionId);
 				}

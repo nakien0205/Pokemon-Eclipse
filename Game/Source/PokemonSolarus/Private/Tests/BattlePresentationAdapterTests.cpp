@@ -1339,6 +1339,7 @@ namespace BattlePresentationAdapterTests
 			{EBattleOptionUnavailableReason::Disabled, EBattleMoveDisplayUnavailableReason::Disabled},
 			{EBattleOptionUnavailableReason::ChoiceLocked, EBattleMoveDisplayUnavailableReason::ChoiceLocked},
 			{EBattleOptionUnavailableReason::RampageLocked, EBattleMoveDisplayUnavailableReason::RampageLocked},
+			{EBattleOptionUnavailableReason::GravityBlocked, EBattleMoveDisplayUnavailableReason::GravityBlocked},
 		};
 		for (const FLockReason& Lock : Reasons)
 		{

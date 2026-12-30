@@ -61,7 +61,7 @@ namespace
 	bool IsKnownUnavailableReason(const EBattleOptionUnavailableReason Value)
 	{
 		return Value >= EBattleOptionUnavailableReason::NoPP
-			&& Value <= EBattleOptionUnavailableReason::RampageLocked;
+			&& Value <= EBattleOptionUnavailableReason::GravityBlocked;
 	}
 
 	bool IsUnavailableOptionValid(const FBattleUnavailableDecisionOption& Option)
@@ -70,7 +70,8 @@ namespace
 		{
 			return false;
 		}
-		if (Option.Reason == EBattleOptionUnavailableReason::ChoiceLocked
+		if ((Option.Reason == EBattleOptionUnavailableReason::ChoiceLocked
+				|| Option.Reason == EBattleOptionUnavailableReason::GravityBlocked)
 			&& Option.Kind != EBattleDecisionOptionKind::Move)
 		{
 			return false;

@@ -281,7 +281,8 @@ namespace BattleEffectExecutorPrivate
 		{
 			return Outcome(EBattleEffectExecutionOutcome::Failed);
 		}
-		if (Defender->AbilityId != FBattleAbilityRules::GetLevitateId() || BattleForcedGrounding::IsForcedToGround(*Defender))
+		if (Defender->AbilityId != FBattleAbilityRules::GetLevitateId()
+			|| BattleForcedGrounding::IsForcedToGround(*Defender, Field))
 		{
 			return Applied();
 		}
@@ -367,7 +368,7 @@ namespace BattleEffectExecutorPrivate
 		const FItemId ItemId = Defender->HeldItem.CurrentItemId;
 		if (Defender->HeldItem.bConsumed
 			|| Defender->HeldItem.bTemporarilyRemoved
-			|| BattleForcedGrounding::IsForcedToGround(*Defender)
+			|| BattleForcedGrounding::IsForcedToGround(*Defender, Field)
 			|| !FBattleItemRules::ShouldAirBalloonPreventMove(
 				ItemId,
 				Move.Type,

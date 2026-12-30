@@ -1,6 +1,8 @@
 #include "BattleEffectExecutorContext.h"
 
 #include "BattleChargeTurnEffects.h"
+#include "BattleForcedGrounding.h"
+#include "BattleHitControl.h"
 
 #include "Battle/BattleAbility.h"
 #include "Battle/BattleActionQueue.h"
@@ -233,11 +235,12 @@ namespace BattleEffectExecutorPrivate
 		}
 		const FBattleBattlerState* MoveUser = FindBattler(Request.UserBattlerId);
 		if (Facts.bTargetFlySemiInvulnerable && MoveUser != nullptr
-			&& FBattleAbilityRules::ShouldNoGuardGuaranteeHit(
-				MoveUser->AbilityId, MoveUser->bAbilitySuppressed,
-				Battler->AbilityId, Battler->bAbilitySuppressed))
+			&& (FBattleAbilityRules::ShouldNoGuardGuaranteeHit(
+					MoveUser->AbilityId, MoveUser->bAbilitySuppressed,
+					Battler->AbilityId, Battler->bAbilitySuppressed)
+				|| BattleHitControl::IsLockedOnto(*MoveUser, Battler->BattlerId)))
 		{
-			Facts.bMoveReachesFlyTarget = true;  // No Guard reaches a semi-invulnerable target.
+			Facts.bMoveReachesFlyTarget = true;  // No Guard or Lock-On reaches a semi-invulnerable target.
 		}
 		FBattleFlyReachabilityResult Reachability;
 		if (!FBattleVolatileRules::TryResolveFlyReachability(Facts, Reachability))
@@ -797,11 +800,12 @@ namespace BattleEffectExecutorPrivate
 				if ((Definition->Kind == EBattleConditionKind::MajorStatus
 						&& Battler->MajorStatusId.IsValid())
 					|| (Definition->Kind == EBattleConditionKind::Volatile
-						&& Battler->Volatiles.ContainsByPredicate(
-							[&Effect](const FBattleConditionState& Existing)
-							{
-								return Existing.ConditionId == Effect.ConditionId;
-							})))
+						&& (Battler->Volatiles.ContainsByPredicate(
+								[&Effect](const FBattleConditionState& Existing)
+								{
+									return Existing.ConditionId == Effect.ConditionId;
+								})
+							|| BattleHitControl::IsIdentificationBlocked(*Battler, Effect.ConditionId))))
 				{
 					return Outcome(EBattleEffectExecutionOutcome::Failed);
 				}
@@ -933,6 +937,14 @@ namespace BattleEffectExecutorPrivate
 						}
 						return Outcome(EBattleEffectExecutionOutcome::Prevented);
 					}
+				}
+			}
+			if (Effect.Kind == EBattleMoveEffectKind::LockOnTarget)
+			{
+				const FBattleBattlerState* User = FindBattler(Request.UserBattlerId);
+				if (User == nullptr || HasVolatile(*User, FBattleVolatileRules::GetLockOnId()))
+				{
+					return Outcome(EBattleEffectExecutionOutcome::Failed);
 				}
 			}
 			if (Effect.Kind == EBattleMoveEffectKind::RemoveCondition)
@@ -1186,6 +1198,8 @@ namespace BattleEffectExecutorPrivate
 			return ApplyStockpile(Target);
 		case EBattleMoveEffectKind::StockpileHeal:
 			return ApplyStockpileHeal(Target);
+		case EBattleMoveEffectKind::LockOnTarget:
+			return ApplyLockOnTarget(Target);
 		case EBattleMoveEffectKind::Charge:
 			return ApplyCharge(Effect, Target);
 		case EBattleMoveEffectKind::Recharge:
@@ -1462,6 +1476,9 @@ namespace BattleEffectExecutorPrivate
 			&& EnumHasAllFlags(LastMove->Flags, EBattleMoveFlags::Unencoreable);
 		Facts.BaseMaximumHP = Battler.PermanentStats.MaxHP;
 		Facts.CurrentHP = Battler.CurrentHP;
+		Facts.bTargetForcedToGround = BattleForcedGrounding::IsForcedToGround(Battler, Field);
+		Facts.bTargetTelekinesisImmune =
+			BattleHitControl::IsTelekinesisImmuneSpecies(Battler.SpeciesFormId);
 
 		FBattleVolatileApplicationResult Application;
 		if (!FBattleVolatileRules::TryEvaluateApplication(Facts, Application))
@@ -1546,6 +1563,14 @@ namespace BattleEffectExecutorPrivate
 			RemainingTurns = Battler.BattlerId == Request.UserBattlerId
 				? FBattleVolatileRules::GetDisableDurationDuringOwnMove()
 				: FBattleVolatileRules::GetDisableDuration();
+		}
+		else if (Kind == EBattleVolatileKind::MagnetRise)
+		{
+			RemainingTurns = FBattleVolatileRules::GetMagnetRiseDuration();
+		}
+		else if (Kind == EBattleVolatileKind::Telekinesis)
+		{
+			RemainingTurns = FBattleVolatileRules::GetTelekinesisDuration();
 		}
 		else if (Kind == EBattleVolatileKind::Substitute)
 		{
@@ -2132,6 +2157,15 @@ namespace BattleEffectExecutorPrivate
 					return Outcome(EBattleEffectExecutionOutcome::Failed);
 				}
 			}
+			bool bPublishedOwnEvents = false;
+			if (Effect.ConditionId == FBattleFieldSideConditionRules::GetGravityId())
+			{
+				if (!TryApplyGravityStart(Target))
+				{
+					return Outcome(EBattleEffectExecutionOutcome::Failed);
+				}
+				bPublishedOwnEvents = true;
+			}
 			FBattleEffectHookResult Result = Applied();
 			Result.NumericBefore = Application.Outcome
 				== EBattleFieldSideApplicationOutcome::ReplaceExclusive ? 1 : 0;
@@ -2139,6 +2173,7 @@ namespace BattleEffectExecutorPrivate
 			Result.NumericDelta = Application.Outcome
 				== EBattleFieldSideApplicationOutcome::ReplaceExclusive ? 0 : 1;
 			Result.bStateMutated = true;
+			Result.bPublishedOwnEvents = bPublishedOwnEvents;
 			return Result;
 		}
 		if (Definition->Kind == EBattleConditionKind::Weather)

@@ -61,6 +61,9 @@ namespace BattleVolatilePrivate
 		case EBattleVolatileKind::Roost: return TEXT("Roost");
 		case EBattleVolatileKind::AquaRing: return TEXT("AquaRing");
 		case EBattleVolatileKind::Ingrain: return TEXT("Ingrain");
+		case EBattleVolatileKind::LockOn: return TEXT("LockOn");
+		case EBattleVolatileKind::MagnetRise: return TEXT("MagnetRise");
+		case EBattleVolatileKind::Telekinesis: return TEXT("Telekinesis");
 		default: return TEXT("Invalid");
 		}
 	}
@@ -93,6 +96,9 @@ namespace BattleVolatilePrivate
 		case EBattleVolatileKind::LeechSeed:
 		case EBattleVolatileKind::Roost:
 		case EBattleVolatileKind::AquaRing:
+		case EBattleVolatileKind::LockOn:
+		case EBattleVolatileKind::MagnetRise:
+		case EBattleVolatileKind::Telekinesis:
 			return Phase == EBattleTriggerPhase::EndTurn;
 		case EBattleVolatileKind::PartialTrap:
 		case EBattleVolatileKind::Ingrain:
@@ -175,6 +181,15 @@ namespace BattleVolatilePrivate
 				&& (RemainingTurns.GetValue() == FBattleVolatileRules::GetDisableDuration()
 					|| RemainingTurns.GetValue()
 						== FBattleVolatileRules::GetDisableDurationDuringOwnMove());
+		case EBattleVolatileKind::LockOn:
+			return RemainingTurns.IsSet()
+				&& RemainingTurns.GetValue() == FBattleVolatileRules::GetLockOnDuration();
+		case EBattleVolatileKind::MagnetRise:
+			return RemainingTurns.IsSet()
+				&& RemainingTurns.GetValue() == FBattleVolatileRules::GetMagnetRiseDuration();
+		case EBattleVolatileKind::Telekinesis:
+			return RemainingTurns.IsSet()
+				&& RemainingTurns.GetValue() == FBattleVolatileRules::GetTelekinesisDuration();
 		default:
 			return !RemainingTurns.IsSet();
 		}
@@ -306,6 +321,28 @@ FConditionId FBattleVolatileRules::GetIngrainId()
 	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.Ingrain"));
 }
 
+FConditionId FBattleVolatileRules::GetLockOnId()
+{
+	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.LockOn"));
+}
+
+FConditionId FBattleVolatileRules::GetMagnetRiseId()
+{
+	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.MagnetRise"));
+}
+
+FConditionId FBattleVolatileRules::GetTelekinesisId()
+{
+	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.Telekinesis"));
+}
+
+bool FBattleVolatileRules::IsSourceDependent(const FConditionId& VolatileId)
+{
+	return VolatileId == GetPartialTrapId()
+		|| VolatileId == GetTrapId()
+		|| VolatileId == GetLockOnId();
+}
+
 TArray<FConditionId> FBattleVolatileRules::GetCanonicalIds()
 {
 	return {
@@ -326,7 +363,10 @@ TArray<FConditionId> FBattleVolatileRules::GetCanonicalIds()
 		GetDiveSemiInvulnerableId(),
 		GetRoostId(),
 		GetAquaRingId(),
-		GetIngrainId()
+		GetIngrainId(),
+		GetLockOnId(),
+		GetMagnetRiseId(),
+		GetTelekinesisId()
 	};
 }
 
@@ -412,6 +452,9 @@ EBattleVolatileKind FBattleVolatileRules::GetKind(const FConditionId& VolatileId
 	if (VolatileId == GetRoostId()) return EBattleVolatileKind::Roost;
 	if (VolatileId == GetAquaRingId()) return EBattleVolatileKind::AquaRing;
 	if (VolatileId == GetIngrainId()) return EBattleVolatileKind::Ingrain;
+	if (VolatileId == GetLockOnId()) return EBattleVolatileKind::LockOn;
+	if (VolatileId == GetMagnetRiseId()) return EBattleVolatileKind::MagnetRise;
+	if (VolatileId == GetTelekinesisId()) return EBattleVolatileKind::Telekinesis;
 	return EBattleVolatileKind::Invalid;
 }
 
@@ -435,9 +478,20 @@ bool FBattleVolatileRules::TryEvaluateApplication(
 	OutResult.bValid = true;
 	OutResult.Kind = Kind;
 	OutResult.Outcome = EBattleVolatileApplicationOutcome::CanApply;
+	if (Kind == EBattleVolatileKind::Telekinesis && Facts.bTargetTelekinesisImmune)
+	{
+		OutResult.Outcome = EBattleVolatileApplicationOutcome::TypeImmune;
+		return true;
+	}
 	if (Facts.bAlreadyPresent)
 	{
 		OutResult.Outcome = EBattleVolatileApplicationOutcome::AlreadyPresent;
+		return true;
+	}
+	if ((Kind == EBattleVolatileKind::MagnetRise || Kind == EBattleVolatileKind::Telekinesis)
+		&& Facts.bTargetForcedToGround)
+	{
+		OutResult.Outcome = EBattleVolatileApplicationOutcome::Grounded;
 		return true;
 	}
 
@@ -1007,6 +1061,17 @@ bool FBattleVolatileRules::TryBuildTriggerRegistrationSpecs(
 	case EBattleVolatileKind::Roost:
 		Add(EBattleTriggerPhase::EndTurn, DurationOnlyOrder);
 		break;
+	case EBattleVolatileKind::LockOn:
+	case EBattleVolatileKind::MagnetRise:
+	case EBattleVolatileKind::Telekinesis:
+	{
+		FBattleTriggerRegistrationSpec& Spec = Add(
+			EBattleTriggerPhase::EndTurn,
+			DurationOnlyOrder);
+		Spec.RemainingTurns = Facts.RemainingTurns;
+		Spec.Rule.bDecrementDurationBeforeEffect = true;
+		break;
+	}
 	case EBattleVolatileKind::LeechSeed:
 		Add(EBattleTriggerPhase::EndTurn, 8);
 		break;

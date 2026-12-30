@@ -1,6 +1,7 @@
 #include "BattleEffectExecutorContext.h"
 
 #include "BattleForcedGrounding.h"
+#include "BattleHitControl.h"
 #include "Battle/BattleAbility.h"
 #include "BattleEffectiveTypes.h"
 #include "BattleEntryHazardPrevention.h"
@@ -375,7 +376,8 @@ namespace BattleEffectExecutorPrivate
 				Battler.HeldItem.CurrentItemId,
 				Battler.HeldItem.bSuppressed);
 		Facts.bItemSuppressed = Battler.HeldItem.bSuppressed;
-		Facts.bForcedToGround = BattleForcedGrounding::IsForcedToGround(Battler);
+		Facts.bVolatileMakesAirborne = BattleHitControl::HasAirborneVolatile(Battler);
+		Facts.bForcedToGround = BattleForcedGrounding::IsForcedToGround(Battler, Field);
 		Facts.bSemiInvulnerable = Battler.Volatiles.ContainsByPredicate(
 			[](const FBattleConditionState& Condition)
 			{

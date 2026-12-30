@@ -733,4 +733,45 @@ moves with special rules (weight power: Low Kick, Heavy Slam); about 45 unique m
 and copy moves, Soak, Psych Up, Spite); field moves (Gravity, Wide Guard, Quick
 Guard).
 
+**Batch 27 facts (hit and ground rules):**
+- 8 moves (`Move.Foresight`, `Move.OdorSleuth`, `Move.MiracleEye`, `Move.LockOn`, `Move.MindReader`,
+  `Move.MagnetRise`, `Move.Telekinesis`, `Move.Gravity`), 6 conditions (`Condition.Foresight`,
+  `Condition.MiracleEye`, `Condition.LockOn`, `Condition.MagnetRise`, `Condition.Telekinesis`,
+  `Condition.Gravity`), and optional `Traits` (`EBattleMoveTraits::GravityBanned`) on moves (added to
+  existing `Fly`, `Bounce`, `Splash`, `JumpKick`, `HighJumpKick` plus new `MagnetRise`, `Telekinesis`;
+  `SkyAttack` is not Gravity-banned).
+- Identification: `Foresight`/`OdorSleuth` share `Condition.Foresight` (Normal/Fighting hit Ghost);
+  `MiracleEye` applies `Condition.MiracleEye` (Psychic hits Dark via `bIgnoresDarkPart`). Both ignore
+  only **positive** evasion (`DefenderEvasion > 0`), keeping lowered evasion intact; both bypass
+  Substitute, are blocked by Protect, clear on switch-out, and are mutually exclusive.
+- `LockOn`/`MindReader`: dedicated `EBattleMoveEffectKind::LockOnTarget` (36) registers
+  `Condition.LockOn` (2-turn canonical volatile) on the **user** with `SourceBattlerId = TargetBattlerId`.
+  Fixed `TryRegisterVolatile` to store `Source.BattlerId` when `Source.Kind == Battler`, and added
+  `FBattleVolatileRules::IsSourceDependent` (PartialTrap, Trap, LockOn) so Lock-On clears if either
+  battler leaves the field. Guarantees hits (incl. Fly/Dig/Dive and equal-level OHKO; higher-level
+  OHKO immunity, Sturdy, Ice vs Sheer Cold, and Protect/Substitute still block).
+- `MagnetRise` (5 turns, allowed with Levitate) & `Telekinesis` (3 turns, Immune vs `Species.Diglett` /
+  `Species.Dugtrio`): airborne Ground immunity via `CheckVolatileImmunity` after `CheckAbilityImmunity`
+  (still blocks Mold Breaker Earthquake), ungrounded via `FBattleGroundedFacts::bVolatileMakesAirborne`.
+  Telekinesis makes non-OHKO moves always hit (does not boost OHKO or reach Fly/Dig/Dive). Smack Down
+  removes both.
+- `Gravity` (`EBattleFieldSideConditionKind::Gravity = 25`, FieldEffect, 5 turns, `BeforeAccuracy`
+  trigger): `6840/4096` accuracy modifier (added before OHKO reset), grounds all battlers through
+  `BattleForcedGrounding::IsForcedToGround(Battler, Field)`, lands Fly/Bounce on start without touching
+  Dig/Dive/SolarBeam, removes Magnet Rise/Telekinesis on start, bans `GravityBanned` moves with
+  `EBattleOptionUnavailableReason::GravityBlocked` (25) / Struggle fallback, and cancels slower
+  same-turn `GravityBanned` moves in PreMove without PP spend. UI maps `GravityBlocked` with
+  placeholder text `"This move can't be used because of gravity."`.
+- **Baton Pass note for Batch 32:** `Condition.MagnetRise` and `Condition.Telekinesis` pass by Baton
+  Pass; `Condition.Foresight`, `Condition.MiracleEye`, and `Condition.LockOn` do not.
+- **Counts (2026-12-30):** 410 moves, 408 presentations, 62 conditions, 54 undefined learnset moves.
+  Battle suite 778/778 (MoveBehavior 176/176, HitControl 4/4, `MoveLockReasons` 1/1),
+  `UI.Battle.Presentation.Adapter` 5/5, MoveSweep 226 PASS / 1 NOTE / 0 FAIL / 0 FAULT (11 non-charge
+  moves; `Fly`/`Bounce` excluded due to known 1-turn charge sweep false FAILs), Python 204/204
+  (`SourceData/Battle/tests` 143/143, `Tools/MoveSweep/tests` 61/61).
+- Tests: `BattleHitControlRuleTests.cpp`, `BattleMoveBehaviorIdentificationTests.cpp`,
+  `BattleMoveBehaviorLockOnTests.cpp`, `BattleMoveBehaviorMagnetRiseTests.cpp`,
+  `BattleMoveBehaviorTelekinesisTests.cpp`, `BattleMoveBehaviorGravityTests.cpp`,
+  `test_dex_part2_hit_control.py`.
+
 **Order after Batch 25:** 26 onward; hold 33 until more Berries exist.

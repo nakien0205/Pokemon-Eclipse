@@ -323,7 +323,8 @@ namespace
 			{FName(TEXT("ModifyRandomStatStage")), EBattleMoveEffectKind::ModifyRandomStatStage},
 			{FName(TEXT("BoostGroundedGrassTypes")), EBattleMoveEffectKind::BoostGroundedGrassTypes},
 			{FName(TEXT("Stockpile")), EBattleMoveEffectKind::Stockpile},
-			{FName(TEXT("StockpileHeal")), EBattleMoveEffectKind::StockpileHeal}
+			{FName(TEXT("StockpileHeal")), EBattleMoveEffectKind::StockpileHeal},
+			{FName(TEXT("LockOnTarget")), EBattleMoveEffectKind::LockOnTarget}
 		};
 		for (const auto& Mapping : Mappings)
 		{
@@ -512,6 +513,27 @@ namespace
 				return false;
 			}
 			OutFlags |= Flag;
+		}
+		return true;
+	}
+
+	bool TryParseMoveTraits(const TArray<FName>& Names, EBattleMoveTraits& OutTraits)
+	{
+		OutTraits = EBattleMoveTraits::None;
+		for (const FName Name : Names)
+		{
+			EBattleMoveTraits Trait = EBattleMoveTraits::None;
+			if (Name == FName(TEXT("GravityBanned")))
+			{
+				Trait = EBattleMoveTraits::GravityBanned;
+			}
+			else return false;
+
+			if (EnumHasAnyFlags(OutTraits, Trait))
+			{
+				return false;
+			}
+			OutTraits |= Trait;
 		}
 		return true;
 	}
@@ -879,6 +901,11 @@ bool FBattleDataTableAdapter::BuildCatalog(
 			{
 				AddAdapterDiagnostic(OutDiagnostics, EBattleCatalogDiagnosticCode::InvalidAuthoredValue,
 					EBattleDefinitionFamily::Move, OwnerId, FName(TEXT("Flags")));
+			}
+			if (!TryParseMoveTraits(Row.Traits, Definition.Traits))
+			{
+				AddAdapterDiagnostic(OutDiagnostics, EBattleCatalogDiagnosticCode::InvalidAuthoredValue,
+					EBattleDefinitionFamily::Move, OwnerId, FName(TEXT("Traits")));
 			}
 
 			if (!TryParsePowerRule(Row.PowerRule, Definition.PowerRule))

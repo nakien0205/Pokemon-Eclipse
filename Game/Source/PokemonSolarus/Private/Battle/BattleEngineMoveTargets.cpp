@@ -152,6 +152,7 @@ namespace BattleEngineMoveTargetsPrivate
 		const FBattleEngineState& Authority;
 		const FBattleSetup& Setup;
 		const FBattleDefinitionCatalog& Catalog;
+		const FBattleFieldState& Field;
 		const uint64& StateVersion;
 		const FTurnId& TurnId;
 		const EBattleEncounterKind& EncounterKind;
@@ -179,6 +180,7 @@ namespace BattleEngineMoveTargetsPrivate
 			: Authority(InAuthority)
 			, Setup(InAuthority.Setup)
 			, Catalog(InAuthority.Catalog)
+			, Field(InAuthority.Field)
 			, StateVersion(InAuthority.StateVersion)
 			, TurnId(InAuthority.TurnId)
 			, EncounterKind(InAuthority.EncounterKind)

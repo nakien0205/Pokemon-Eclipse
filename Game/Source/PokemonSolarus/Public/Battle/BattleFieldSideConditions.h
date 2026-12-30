@@ -36,6 +36,8 @@ enum class EBattleFieldSideConditionKind : uint8
 	WaterSport = 23,
 	/** Weakens Electric moves while active. */
 	MudSport = 24,
+	/** Grounds all battlers, boosts move accuracy by 5/3, and forbids GravityBanned moves. */
+	Gravity = 25,
 	Invalid = 255
 };
 
@@ -85,6 +87,8 @@ struct POKEMONSOLARUS_API FBattleGroundedFacts
 	bool bAbilitySuppressed = false;
 	bool bItemMakesAirborne = false;
 	bool bItemSuppressed = false;
+	/** Magnet Rise or Telekinesis lifts the battler off the ground unless forced to ground. */
+	bool bVolatileMakesAirborne = false;
 	/** Fly, Dig, or Dive: terrain does not affect a battler that is out of reach. */
 	bool bSemiInvulnerable = false;
 	/** Ingrain: wins over a Flying type, Levitate, and Air Balloon, but not over being out of reach. */
@@ -201,6 +205,7 @@ public:
 	[[nodiscard]] static FConditionId GetMistId();
 	[[nodiscard]] static FConditionId GetWaterSportId();
 	[[nodiscard]] static FConditionId GetMudSportId();
+	[[nodiscard]] static FConditionId GetGravityId();
 	[[nodiscard]] static TArray<FConditionId> GetCanonicalIds();
 
 	[[nodiscard]] static EBattleFieldSideConditionKind GetKind(const FConditionId& ConditionId);
@@ -332,5 +337,6 @@ public:
 	[[nodiscard]] static constexpr int32 GetWeakenedModifierQ12() { return 2048; }
 	[[nodiscard]] static constexpr int32 GetTerrainBoostModifierQ12() { return 5325; }
 	[[nodiscard]] static constexpr int32 GetSportModifierQ12() { return 1352; }
+	[[nodiscard]] static constexpr int32 GetGravityAccuracyModifierQ12() { return 6840; }
 	[[nodiscard]] static constexpr int32 GetDoublesScreenModifierQ12() { return 2732; }
 };

@@ -4,6 +4,7 @@
 #include "Battle/BattleStatStages.h"
 #include "BattleEffectiveTypes.h"
 #include "BattleForcedGrounding.h"
+#include "BattleHitControl.h"
 #include "BattleMoveEffectiveness.h"
 
 namespace BattleEffectExecutorPrivate
@@ -75,8 +76,10 @@ namespace BattleEffectExecutorPrivate
 		Facts.PrimaryType = TargetTypes.PrimaryType;
 		Facts.SecondaryType = TargetTypes.SecondaryType;
 		Facts.bIgnoresGhostPart = FBattleAbilityRules::ShouldScrappyHitGhost(
-			User.AbilityId, User.bAbilitySuppressed, Move.Type);
-		Facts.bForcedToGround = BattleForcedGrounding::IsForcedToGround(Target);
+			User.AbilityId, User.bAbilitySuppressed, Move.Type)
+			|| BattleHitControl::IgnoresGhostImmunity(Target, Move.Type);
+		Facts.bIgnoresDarkPart = BattleHitControl::IgnoresDarkImmunity(Target, Move.Type);
+		Facts.bForcedToGround = BattleForcedGrounding::IsForcedToGround(Target, Field);
 		return BattleMoveEffectiveness::TryResolve(
 			State.Catalog.GetTypeChart(), Move, Facts, OutEffectiveness);
 	}

@@ -867,6 +867,7 @@ remains unchanged and does not attest to the ten Step 5 move additions.
 * `Battle/tests/test_battle_source_validation.py`
 * `Battle/tests/test_import_initial_battle_data.py`
 * `Battle/tests/test_dex_part2_state_power.py` (`PowerRule` and `SharesPreviousChance` rows)
+* `Battle/tests/test_dex_part2_hit_control.py` (Batch 27 moves, conditions, optional `Traits`, and `LockOnTarget` validation)
 
 Use these when changing validation or import behavior. They are separate from Unreal Battle Automation tests under `Private/Tests/`.
 

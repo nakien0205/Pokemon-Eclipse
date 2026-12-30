@@ -97,6 +97,14 @@ namespace BattleEffectExecutorPrivate
 		FBattleEffectHookResult ApplyMarkerVolatile(
 			const FConditionId& MarkerId,
 			const FBattleResolvedTarget& Target);
+		/** Lock-On / Mind Reader: registers Condition.LockOn on the user targeting Target (BattleEffectExecutorHitControl.cpp). */
+		FBattleEffectHookResult ApplyLockOnTarget(const FBattleResolvedTarget& Target);
+		/** Removes Magnet Rise and Telekinesis with cleanup and StatusChanged events (BattleEffectExecutorHitControl.cpp). */
+		bool TryRemoveAirborneVolatiles(
+			FBattleBattlerState& Battler,
+			EBattleEventCause Cause);
+		/** Emits Gravity's FieldEffectChanged event, lands Fly/Bounce, and removes airborne volatiles (BattleEffectExecutorHitControl.cpp). */
+		bool TryApplyGravityStart(const FBattleResolvedTarget& FieldTarget);
 
 		virtual bool PrevalidateRequest(
 			const FBattleEffectExecutionRequest& CandidateRequest) const override;
@@ -126,6 +134,10 @@ namespace BattleEffectExecutorPrivate
 			const FBattleResolvedTarget& Target) override;
 
 		virtual FBattleEffectHookResult CheckItemImmunity(
+			const FBattleMoveDefinition& Move,
+			const FBattleResolvedTarget& Target) override;
+
+		virtual FBattleEffectHookResult CheckVolatileImmunity(
 			const FBattleMoveDefinition& Move,
 			const FBattleResolvedTarget& Target) override;
 

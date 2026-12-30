@@ -1065,6 +1065,9 @@
       "MakesContact",
       "BlockedByProtect"
     ],
+    "Traits": [
+      "GravityBanned"
+    ],
     "Effects": [
       {
         "Order": 0,
@@ -12669,6 +12672,9 @@
     "Priority": 0,
     "TargetClass": "SelectedOtherBattler",
     "Flags": ["MakesContact", "BlockedByProtect"],
+    "Traits": [
+      "GravityBanned"
+    ],
     "Effects": [
       {
         "Order": 0,
@@ -17299,6 +17305,9 @@
     "Priority": 0,
     "TargetClass": "SelectedOpponent",
     "Flags": ["MakesContact", "BlockedByProtect"],
+    "Traits": [
+      "GravityBanned"
+    ],
     "Effects": [
       {
         "Order": 0,
@@ -17351,6 +17360,9 @@
     "Priority": 0,
     "TargetClass": "SelectedOpponent",
     "Flags": ["MakesContact", "BlockedByProtect"],
+    "Traits": [
+      "GravityBanned"
+    ],
     "Effects": [
       {
         "Order": 0,
@@ -17610,6 +17622,9 @@
     "Priority": 0,
     "TargetClass": "Self",
     "Flags": [],
+    "Traits": [
+      "GravityBanned"
+    ],
     "Effects": [
       {
         "Order": 0,
@@ -18338,6 +18353,299 @@
         "Kind": "StockpileHeal",
         "Target": "User",
         "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Foresight",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 40,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "BypassesSubstitute"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Foresight",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.OdorSleuth",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 40,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "BypassesSubstitute"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Foresight",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.MiracleEye",
+    "Type": "Psychic",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 40,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "BypassesSubstitute"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.MiracleEye",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.LockOn",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 5,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "LockOnTarget",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.MindReader",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 5,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "LockOnTarget",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.MagnetRise",
+    "Type": "Electric",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Self",
+    "Flags": [],
+    "Traits": [
+      "GravityBanned"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ApplyCondition",
+        "Target": "User",
+        "ConditionId": "Condition.MagnetRise",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Telekinesis",
+    "Type": "Psychic",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Traits": [
+      "GravityBanned"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Telekinesis",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Gravity",
+    "Type": "Psychic",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 5,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Field",
+    "Flags": [],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "SetFieldCondition",
+        "Target": "Field",
+        "ConditionId": "Condition.Gravity",
         "ItemId": "None",
         "HeldItemOperation": "None",
         "Stat": "None",

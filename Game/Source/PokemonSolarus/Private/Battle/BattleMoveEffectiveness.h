@@ -10,10 +10,17 @@ namespace BattleMoveEffectiveness
 	{
 		EPokemonType PrimaryType = EPokemonType::Invalid;
 		EPokemonType SecondaryType = EPokemonType::Invalid;
-		/** The user's Scrappy: a Ghost part does not count. */
+		/** The user's Scrappy or target's Foresight: a Ghost part does not count. */
 		bool bIgnoresGhostPart = false;
+		/** The target has Miracle Eye: a Dark part does not count for a Psychic move. */
+		bool bIgnoresDarkPart = false;
 		/** The target is held on the ground: a Flying part does not count for a Ground move. */
 		bool bForcedToGround = false;
+		/**
+		 * The target floats with Magnet Rise or Telekinesis: a Ground move does not affect it unless
+		 * it is held on the ground. Set by projections; the executor has its own immunity step.
+		 */
+		bool bVolatileMakesAirborne = false;
 	};
 
 	/**

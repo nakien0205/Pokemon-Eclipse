@@ -120,6 +120,7 @@ namespace BattleCanonicalConditionPrivate
 		if (Snapshot.GetWeather().IsSet() && Snapshot.GetWeather()->ConditionId == ConditionId) return true;
 		if (Snapshot.GetTerrain().IsSet() && Snapshot.GetTerrain()->ConditionId == ConditionId) return true;
 		if (Snapshot.GetRooms().ContainsByPredicate([ConditionId](const FBattleObservedCondition& C) { return C.ConditionId == ConditionId; })) return true;
+		if (Snapshot.GetFieldEffects().ContainsByPredicate([ConditionId](const FBattleObservedCondition& C) { return C.ConditionId == ConditionId; })) return true;
 		for (const FBattleObservedSide& Side : Snapshot.GetObservedSides())
 		{
 			if (Side.Conditions.ContainsByPredicate([ConditionId](const FBattleObservedCondition& C) { return C.ConditionId == ConditionId; })
@@ -711,6 +712,29 @@ namespace BattleCanonicalConditionPrivate
 			GroundPlayer(Sport); GroundPlayer(SportControl);
 			bValid &= ComparePlayerDamage(Test, Fixture, Proof.Label, Sport, {{Proof.Sport, Proof.Attack}},
 				SportControl, {{TEXT("Move.Safeguard"), Proof.Attack}}, true);
+		}
+
+		// Gravity: grounds a Flying target so Earthquake connects while the control is immune.
+		{
+			FSetupSpec Gravity = ConditionSpec(11509, {TEXT("Move.Gravity")}, {TEXT("Move.Earthquake")});
+			FSetupSpec GravityControl = ConditionSpec(11510, {TEXT("Move.Safeguard")}, {TEXT("Move.Earthquake")});
+			FBattleSetup GravitySetup;
+			FBattleSetup GravityControlSetup;
+			FRunEvidence GravityEvidence;
+			FRunEvidence GravityControlEvidence;
+			if (RunScenario(Test, Fixture, TEXT("Gravity grounds Flying target"), Gravity,
+					{{TEXT("Move.Gravity"), TEXT("Move.Earthquake")}}, GravitySetup, GravityEvidence)
+				&& RunScenario(Test, Fixture, TEXT("Gravity control"), GravityControl,
+					{{TEXT("Move.Safeguard"), TEXT("Move.Earthquake")}}, GravityControlSetup, GravityControlEvidence))
+			{
+				const FBattleObservedBattler* Grounded = GravityEvidence.Replay.GetFinalSnapshot().FindObservedBattler(MakeNumericId<FBattlerId>(11));
+				const FBattleObservedBattler* Control = GravityControlEvidence.Replay.GetFinalSnapshot().FindObservedBattler(MakeNumericId<FBattlerId>(11));
+				bValid &= Test.TestTrue(TEXT("Gravity grounds Flying target so Earthquake deals damage while the control is immune"),
+					Grounded != nullptr && Control != nullptr
+					&& Grounded->CurrentHP < Control->CurrentHP
+					&& SnapshotContainsCondition(GravityEvidence.Replay.GetFinalSnapshot(), TEXT("Condition.Gravity")));
+			}
+			else bValid = false;
 		}
 
 		FSetupSpec Safeguard = ConditionSpec(11455, {TEXT("Move.Safeguard")}, {TEXT("Move.Toxic")});

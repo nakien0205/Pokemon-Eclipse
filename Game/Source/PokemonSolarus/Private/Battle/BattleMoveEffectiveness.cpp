@@ -34,10 +34,17 @@ bool BattleMoveEffectiveness::TryResolve(
 	{
 		return false;
 	}
+	if (Move.Type == EPokemonType::Ground && Facts.bVolatileMakesAirborne && !Facts.bForcedToGround)
+	{
+		OutEffectiveness = {0, 1};
+		return true;
+	}
 	for (const EPokemonType Type : {Facts.PrimaryType, Facts.SecondaryType})
 	{
 		if (Type == EPokemonType::Invalid
 			|| (Type == EPokemonType::Ghost && Facts.bIgnoresGhostPart)
+			|| (Type == EPokemonType::Dark && Facts.bIgnoresDarkPart
+				&& Move.Type == EPokemonType::Psychic)
 			|| (Type == EPokemonType::Flying && Facts.bForcedToGround
 				&& Move.Type == EPokemonType::Ground))
 		{

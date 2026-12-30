@@ -173,6 +173,10 @@ namespace BattleMoveBehaviorScenarioPrivate
 		TArray<EBattleActionKind> PlayerNextLegalKinds;
 		/** Unavailable options of any kind in the player's next request with reason RampageLocked. */
 		int32 PlayerNextRampageLockedOptions = 0;
+		/** Moves in the player's next request unavailable with reason GravityBlocked. */
+		TArray<FMoveId> PlayerNextGravityBlockedMoves;
+		/** Field effect conditions active after the run (e.g., Condition.Gravity). */
+		TArray<FConditionId> FieldEffects;
 		/** Battle outcome and cause after the run (InProgress while the battle continues). */
 		EBattleOutcome BattleOutcome = EBattleOutcome::InProgress;
 		EBattleOutcomeCause OutcomeCause = EBattleOutcomeCause::None;

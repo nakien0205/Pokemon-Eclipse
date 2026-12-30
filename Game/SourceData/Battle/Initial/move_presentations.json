@@ -1998,5 +1998,45 @@
     "Name": "Move.Swallow",
     "DisplayName": "Swallow",
     "ShortDescription": "The power stored using the move Stockpile is\r\nabsorbed by the user to heal its HP. Storing more\r\npower heals more HP."
+  },
+  {
+    "Name": "Move.Foresight",
+    "DisplayName": "Foresight",
+    "ShortDescription": "Enables a Ghost-type target to be hit by Normal-\r\nand Fighting-type attacks. This also enables an\r\nevasive target to be hit."
+  },
+  {
+    "Name": "Move.OdorSleuth",
+    "DisplayName": "Odor Sleuth",
+    "ShortDescription": "Enables a Ghost-type target to be hit by Normal-\r\nand Fighting-type attacks. This also enables an\r\nevasive target to be hit."
+  },
+  {
+    "Name": "Move.MiracleEye",
+    "DisplayName": "Miracle Eye",
+    "ShortDescription": "Enables a Dark-type target to be hit by\r\nPsychic-type attacks. This also enables an evasive\r\ntarget to be hit."
+  },
+  {
+    "Name": "Move.LockOn",
+    "DisplayName": "Lock-On",
+    "ShortDescription": "The user takes sure aim at the target. This ensures\r\nthe next attack does not miss the target."
+  },
+  {
+    "Name": "Move.MindReader",
+    "DisplayName": "Mind Reader",
+    "ShortDescription": "The user senses the target’s movements with its\r\nmind to ensure its next attack does not miss\r\nthe target."
+  },
+  {
+    "Name": "Move.MagnetRise",
+    "DisplayName": "Magnet Rise",
+    "ShortDescription": "The user levitates using electrically generated\r\nmagnetism for five turns."
+  },
+  {
+    "Name": "Move.Telekinesis",
+    "DisplayName": "Telekinesis",
+    "ShortDescription": "The user makes the target float with its psychic\r\npower. The target is easier to hit for three turns."
+  },
+  {
+    "Name": "Move.Gravity",
+    "DisplayName": "Gravity",
+    "ShortDescription": "Enables Flying-type Pokémon or Pokémon with the\r\nLevitate Ability to be hit by Ground-type moves.\r\nFlying moves can’t be used."
   }
 ]

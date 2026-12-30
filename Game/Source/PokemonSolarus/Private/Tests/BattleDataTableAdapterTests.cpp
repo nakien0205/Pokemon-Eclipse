@@ -522,6 +522,32 @@ bool FBattleC10HeldItemMoveAdapterContractTest::RunTest(const FString& Parameter
 	Item = PolicyCatalog.FindItem(MakeDefinitionId<FItemId>(TEXT("Item.PokeBall")));
 	TestTrue(TEXT("Later source mutation cannot change the frozen item policy"),
 		Item != nullptr && !Item->bCanBeTakenByMove);
+
+	// Optional Traits parsing and LockOnTarget effect kind.
+	FBattleMoveTableRow* MoveRow = PolicyTables.Moves->FindRow<FBattleMoveTableRow>(
+		FName(TEXT("Move.Flamethrower")), TEXT("Traits"));
+	if (TestNotNull(TEXT("Flamethrower source row exists for Traits check"), MoveRow))
+	{
+		MoveRow->Traits = {FName(TEXT("GravityBanned"))};
+		FBattleDefinitionCatalog TraitCatalog;
+		Diagnostics.Reset();
+		TestTrue(TEXT("Adapter parses GravityBanned move trait"),
+			FBattleDataTableAdapter::BuildCatalog(PolicyTables.AsInput(), TraitCatalog, Diagnostics));
+		const FBattleMoveDefinition* Flamethrower = TraitCatalog.FindMove(
+			MakeDefinitionId<FMoveId>(TEXT("Move.Flamethrower")));
+		TestTrue(TEXT("Frozen move preserves GravityBanned trait"),
+			Flamethrower != nullptr && EnumHasAllFlags(Flamethrower->Traits, EBattleMoveTraits::GravityBanned));
+
+		MoveRow->Traits = {FName(TEXT("UnknownTrait"))};
+		Diagnostics.Reset();
+		TestFalse(TEXT("Adapter rejects unknown move trait"),
+			FBattleDataTableAdapter::BuildCatalog(PolicyTables.AsInput(), TraitCatalog, Diagnostics));
+
+		MoveRow->Traits = {FName(TEXT("GravityBanned")), FName(TEXT("GravityBanned"))};
+		Diagnostics.Reset();
+		TestFalse(TEXT("Adapter rejects duplicate move trait"),
+			FBattleDataTableAdapter::BuildCatalog(PolicyTables.AsInput(), TraitCatalog, Diagnostics));
+	}
 	return true;
 }
 

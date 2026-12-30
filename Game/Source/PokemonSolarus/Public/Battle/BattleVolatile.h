@@ -32,6 +32,12 @@ enum class EBattleVolatileKind : uint8
 	AquaRing = 17,
 	/** Rooted: heals like Aqua Ring, stays on the ground, and cannot switch out or be dragged out. */
 	Ingrain = 18,
+	/** User's next move against SourceBattlerId is guaranteed to hit and reaches semi-invulnerable targets until the end of next turn. */
+	LockOn = 19,
+	/** Levitates the holder for 5 turns, granting Ground immunity and ungrounded status unless forced to ground. */
+	MagnetRise = 20,
+	/** Floats the target for 3 turns: ungrounded Ground immunity, and non-OHKO moves bypass accuracy against it. */
+	Telekinesis = 21,
 	Invalid = 255
 };
 
@@ -49,6 +55,7 @@ enum class EBattleVolatileApplicationOutcome : uint8
 	LastMoveUnencoreable = 8,
 	LastMoveIsStruggle = 9,
 	InsufficientHP = 10,
+	Grounded = 11,
 	Invalid = 255
 };
 
@@ -71,6 +78,8 @@ struct POKEMONSOLARUS_API FBattleVolatileApplicationFacts
 	bool bLastMoveIsStruggle = false;
 	int32 BaseMaximumHP = 0;
 	int32 CurrentHP = 0;
+	bool bTargetForcedToGround = false;
+	bool bTargetTelekinesisImmune = false;
 };
 
 /** Typed, presentation-free volatile application result. */
@@ -316,6 +325,11 @@ public:
 	[[nodiscard]] static FConditionId GetRoostId();
 	[[nodiscard]] static FConditionId GetAquaRingId();
 	[[nodiscard]] static FConditionId GetIngrainId();
+	[[nodiscard]] static FConditionId GetLockOnId();
+	[[nodiscard]] static FConditionId GetMagnetRiseId();
+	[[nodiscard]] static FConditionId GetTelekinesisId();
+	/** Whether the volatile ends automatically when its source battler leaves the field. */
+	[[nodiscard]] static bool IsSourceDependent(const FConditionId& VolatileId);
 	/** Whether the condition puts its holder out of reach: airborne, underground, or underwater. */
 	[[nodiscard]] static bool IsSemiInvulnerable(const FConditionId& VolatileId);
 	/** Whether the condition also shelters its holder from sandstorm and hail damage (Dig, Dive). */
@@ -384,6 +398,9 @@ public:
 	[[nodiscard]] static constexpr int32 GetDisableDuration() { return 5; }
 	/** Disable a battler receives during its own move (Cursed Body): the current turn counts. */
 	[[nodiscard]] static constexpr int32 GetDisableDurationDuringOwnMove() { return 4; }
+	[[nodiscard]] static constexpr int32 GetLockOnDuration() { return 2; }
+	[[nodiscard]] static constexpr int32 GetMagnetRiseDuration() { return 5; }
+	[[nodiscard]] static constexpr int32 GetTelekinesisDuration() { return 3; }
 	[[nodiscard]] static bool TryResolveMoveGate(
 		const FBattleVolatileMoveGateFacts& Facts,
 		FBattleVolatileMoveGateResult& OutResult);

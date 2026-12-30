@@ -64,6 +64,13 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 		{
 			PlayerSpec.MoveIds.Add(FName(Scenario.PlayerSpareMove));
 		}
+		for (const TCHAR* Move : Scenario.PlayerTurnMoves)
+		{
+			if (FName(Move) != FBattleBuiltInMoveDefinitions::GetStruggleMoveId().GetDefinitionId().GetName())
+			{
+				PlayerSpec.MoveIds.AddUnique(FName(Move));
+			}
+		}
 		if (Scenario.bPlayerReserve)
 		{
 			const FSide Reserve = Scenario.PlayerReserve.Get(Bulky);
@@ -317,10 +324,12 @@ namespace BattleMoveBehaviorScenarioPrivate
 		TArray<FMoveId> PlayerLegalMoves;
 		TArray<EBattleActionKind> PlayerLegalKinds;
 		int32 PlayerRampageLockedOptions = 0;
+		TArray<FMoveId> PlayerGravityBlockedMoves;
 		int32 CurrentTurn = 0;
 		bool bReadingNextTurn = false;
 		const FChoiceProvider Provider = [&Scenario, &OpponentLegalKinds, &PlayerLegalMoves,
-			&PlayerLegalKinds, &PlayerRampageLockedOptions, &CurrentTurn, &bReadingNextTurn](
+			&PlayerLegalKinds, &PlayerRampageLockedOptions, &PlayerGravityBlockedMoves,
+			&CurrentTurn, &bReadingNextTurn](
 			const FBattleDecisionRequest& Request, FChoice& Choice, FString&)
 		{
 			const bool bPlayer = Request.GetDecisionOwnerTrainerId()
@@ -336,10 +345,16 @@ namespace BattleMoveBehaviorScenarioPrivate
 				const TConstArrayView<FMoveId> Moves = Request.GetLegalMoveIds();
 				PlayerLegalMoves = TArray<FMoveId>(Moves.GetData(), Moves.Num());
 				PlayerRampageLockedOptions = 0;
+				PlayerGravityBlockedMoves.Reset();
 				for (const FBattleUnavailableDecisionOption& Option : Request.GetUnavailableOptions())
 				{
 					PlayerRampageLockedOptions +=
 						Option.Reason == EBattleOptionUnavailableReason::RampageLocked ? 1 : 0;
+					if (Option.Kind == EBattleDecisionOptionKind::Move
+						&& Option.Reason == EBattleOptionUnavailableReason::GravityBlocked)
+					{
+						PlayerGravityBlockedMoves.Add(Option.MoveId);
+					}
 				}
 			}
 			const bool bSwitchTurn = bPlayer
@@ -369,12 +384,21 @@ namespace BattleMoveBehaviorScenarioPrivate
 				: CurrentTurn == 0 && Scenario.PlayerFirstTurnMove != nullptr
 					? Scenario.PlayerFirstTurnMove
 					: Scenario.Move;
-			// The scenario's move may be blocked on the turn that is only read (Disable).
-			if (bPlayer && bReadingNextTurn && Scenario.PlayerSpareMove != nullptr
-				&& !PlayerLegalMoves.ContainsByPredicate([PlayerMove](const FMoveId& Id)
-					{ return Id.GetDefinitionId().GetName() == FName(PlayerMove); }))
+			// The scenario's move may be blocked on the turn that is only read (Disable, Gravity).
+			const bool bPlayerMoveLegal = PlayerLegalMoves.ContainsByPredicate([PlayerMove](const FMoveId& Id)
+				{ return Id.GetDefinitionId().GetName() == FName(PlayerMove); });
+			if (bPlayer && bReadingNextTurn && !bPlayerMoveLegal)
 			{
-				PlayerMove = Scenario.PlayerSpareMove;
+				if (Scenario.PlayerSpareMove != nullptr)
+				{
+					PlayerMove = Scenario.PlayerSpareMove;
+				}
+				else if (!PlayerLegalMoves.IsEmpty())
+				{
+					Choice.DefinitionId = PlayerLegalMoves[0].GetDefinitionId().GetName();
+					Choice.ActiveTarget = MakeActiveSlotId(EBattleSide::Opponent, EBattlePosition::Left);
+					return true;
+				}
 			}
 			const bool bReserve = Request.GetActingBattlerId()
 				!= MakeNumericId<FBattlerId>(bPlayer ? PlayerBattler : OpponentBattler);
@@ -585,6 +609,10 @@ namespace BattleMoveBehaviorScenarioPrivate
 		{
 			OutOutcome.TargetVolatiles.Add(Condition.ConditionId);
 		}
+		for (const FBattleConditionState& Effect : After.Field.Effects)
+		{
+			OutOutcome.FieldEffects.Add(Effect.ConditionId);
+		}
 		OutOutcome.TargetItem = BattleMoveBehaviorScenarioSupportPrivate::GetUsableItem(*OpponentAfter);
 		OutOutcome.PlayerItem = BattleMoveBehaviorScenarioSupportPrivate::GetUsableItem(*PlayerAfter);
 		OutOutcome.bTargetHoldsItem = !OutOutcome.TargetItem.IsNone();
@@ -605,6 +633,7 @@ namespace BattleMoveBehaviorScenarioPrivate
 			OutOutcome.PlayerNextLegalMoves = PlayerLegalMoves;
 			OutOutcome.PlayerNextLegalKinds = PlayerLegalKinds;
 			OutOutcome.PlayerNextRampageLockedOptions = PlayerRampageLockedOptions;
+			OutOutcome.PlayerNextGravityBlockedMoves = PlayerGravityBlockedMoves;
 		}
 		if (Scenario.bReadTargetSwitchLegality)
 		{
