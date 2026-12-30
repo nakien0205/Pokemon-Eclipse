@@ -92,6 +92,9 @@ namespace BattleTurnHistoryPrivate
 		case EBattleEventType::StatStagesReset:
 		case EBattleEventType::StatStagesCopied:
 		case EBattleEventType::StatStagesSwapped:
+		case EBattleEventType::TypeChanged:
+		case EBattleEventType::AbilityChanged:
+		case EBattleEventType::AbilitySuppressed:
 		case EBattleEventType::Escaped:
 			return true;
 		default:

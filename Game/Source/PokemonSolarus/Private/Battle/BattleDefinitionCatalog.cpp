@@ -20,6 +20,7 @@
 #include "BattleStockpile.h"
 #include "BattleHitControl.h"
 #include "BattleSleepAndCountdowns.h"
+#include "BattleTypeAndAbilityRules.h"
 #include "Battle/BattleVolatile.h"
 
 namespace
@@ -145,7 +146,7 @@ namespace
 	bool IsKnownEffectKind(const EBattleMoveEffectKind Value)
 	{
 		return static_cast<uint8>(Value)
-			<= static_cast<uint8>(EBattleMoveEffectKind::PerishSong);
+			<= static_cast<uint8>(EBattleMoveEffectKind::CopyTargetAbility);
 	}
 
 	bool IsKnownEffectTarget(const EBattleEffectTarget Value)
@@ -497,7 +498,13 @@ namespace
 				|| Effect.Kind == EBattleMoveEffectKind::SwapOffensiveStatStages
 				|| Effect.Kind == EBattleMoveEffectKind::SwapDefensiveStatStages
 				|| Effect.Kind == EBattleMoveEffectKind::LockOnTarget
-				|| Effect.Kind == EBattleMoveEffectKind::Curse)
+				|| Effect.Kind == EBattleMoveEffectKind::Curse
+				|| Effect.Kind == EBattleMoveEffectKind::ChangeTargetType
+				|| Effect.Kind == EBattleMoveEffectKind::CopyTargetTypes
+				|| Effect.Kind == EBattleMoveEffectKind::ChangeUserTypeToResistLastMove
+				|| Effect.Kind == EBattleMoveEffectKind::SetTargetAbilityToInsomnia
+				|| Effect.Kind == EBattleMoveEffectKind::SuppressTargetAbility
+				|| Effect.Kind == EBattleMoveEffectKind::CopyTargetAbility)
 			&& Effect.Target != EBattleEffectTarget::ResolvedTarget)
 		{
 			AddEffectDiagnostic(
@@ -515,7 +522,9 @@ namespace
 		if ((Effect.Kind == EBattleMoveEffectKind::SetStatStageWithHPCost
 				|| Effect.Kind == EBattleMoveEffectKind::ModifyRandomStatStage
 				|| Effect.Kind == EBattleMoveEffectKind::Stockpile
-				|| Effect.Kind == EBattleMoveEffectKind::StockpileHeal)
+				|| Effect.Kind == EBattleMoveEffectKind::StockpileHeal
+				|| Effect.Kind == EBattleMoveEffectKind::ChangeUserTypeToFirstMove
+				|| Effect.Kind == EBattleMoveEffectKind::ChangeUserTypeByTerrain)
 			&& Effect.Target != EBattleEffectTarget::User)
 		{
 			AddEffectDiagnostic(
@@ -829,6 +838,12 @@ namespace
 				TEXT("Effects"));
 		}
 		if (!BattleSleepAndCountdowns::IsMoveDefinitionValid(Move))
+		{
+			AddMoveDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects"));
+		}
+		if (!BattleTypeAndAbilityRules::IsMoveDefinitionValid(Move))
 		{
 			AddMoveDiagnostic(
 				EBattleCatalogDiagnosticCode::IncompatibleEffect,

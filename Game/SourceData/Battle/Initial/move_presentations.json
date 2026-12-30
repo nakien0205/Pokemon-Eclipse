@@ -2113,5 +2113,50 @@
     "Name": "Move.Snore",
     "DisplayName": "Snore",
     "ShortDescription": "This attack can be used only if the user is asleep.\r\nThe harsh noise may also make the target flinch."
+  },
+  {
+    "Name": "Move.Soak",
+    "DisplayName": "Soak",
+    "ShortDescription": "The user shoots a torrent of water at the target and\r\nchanges the target’s type to Water."
+  },
+  {
+    "Name": "Move.ReflectType",
+    "DisplayName": "Reflect Type",
+    "ShortDescription": "The user reflects the target’s type, making it the\r\nsame type as the target."
+  },
+  {
+    "Name": "Move.Synchronoise",
+    "DisplayName": "Synchronoise",
+    "ShortDescription": "Using an odd shock wave, the user inflicts damage\r\non any Pokémon of the same type in the area\r\naround it."
+  },
+  {
+    "Name": "Move.Conversion",
+    "DisplayName": "Conversion",
+    "ShortDescription": "The user changes its type to become the same type\r\nas the move at the top of the list of moves it knows."
+  },
+  {
+    "Name": "Move.Conversion2",
+    "DisplayName": "Conversion 2",
+    "ShortDescription": "The user changes its type to make itself resistant to\r\nthe type of the attack the opponent used last."
+  },
+  {
+    "Name": "Move.Camouflage",
+    "DisplayName": "Camouflage",
+    "ShortDescription": "The user’s type is changed depending on its\r\nenvironment, such as at water’s edge, in grass, or in\r\na cave."
+  },
+  {
+    "Name": "Move.WorrySeed",
+    "DisplayName": "Worry Seed",
+    "ShortDescription": "A seed that causes worry is planted on the target.\r\nIt prevents sleep by making the target’s\r\nAbility Insomnia."
+  },
+  {
+    "Name": "Move.GastroAcid",
+    "DisplayName": "Gastro Acid",
+    "ShortDescription": "The user hurls up its stomach acids on the target.\r\nThe fluid eliminates the effect of the target’s Ability."
+  },
+  {
+    "Name": "Move.RolePlay",
+    "DisplayName": "Role Play",
+    "ShortDescription": "The user mimics the target completely, copying the\r\ntarget’s natural Ability."
   }
 ]

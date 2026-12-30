@@ -3,14 +3,14 @@
 Mode: PLAYABLE
 Epic: Battle System and First Playable Area
 Roadmap: Fast reusable Battle roadmap through strategic opponent AI; StartTown first playable area
-Milestone: Battle engine toward USUM — Ability Batches 1-9, Move Batches 19-29, and Item Batch 1 complete
-State: Move Batch 29 (6 sleep and countdown moves, 5 conditions) is complete and validated by automated tests (PR branch `move-batch-29`, stacked on `move-batch-28`). The Step 10 StartTown exterior is owner-accepted; interiors and opening-story gameplay remain deferred.
+Milestone: Battle engine toward USUM — Ability Batches 1-9, Move Batches 19-30, and Item Batch 1 complete
+State: Move Batch 30 (9 type- and Ability-changing moves, no new conditions) is complete and validated by automated tests (PR branch `move-batch-30`, from `main`). The Step 10 StartTown exterior is owner-accepted; interiors and opening-story gameplay remain deferred.
 
 <!-- /STATUS -->
 
 # Active Project State
 
-**Updated:** 2026-12-30 (Move Batch 29 complete and validated on `move-batch-29`; the full 2026-11-13 record is
+**Updated:** 2026-12-30 (Move Batch 30 complete and validated on `move-batch-30`; the full 2026-11-13 record is
 `production/session-state/history/active-2026-11-13-full.md`)
 
 Keep this file a short checkpoint (~3 KB). Move finished detail to
@@ -19,10 +19,10 @@ Keep this file a short checkpoint (~3 KB). Move finished detail to
 
 ## Current Job
 
-None in progress. Next is Move Batch 30 in a new session:
+None in progress. Next is Move Batch 31 in a new session:
 `production/session-state/handoff-battle-usum-moves.md` → "Move batches".
 
-Last finished: Move Batch 29 (6 sleep and countdown moves + 5 conditions), validated on branch `move-batch-29` (stacked on `move-batch-28`). 425 moves, 423 presentations, 76 conditions, 39 undefined learnset moves. Battle suite: 794/794 headless tests (MoveBehavior 188/188, SleepAndCountdowns 2/2, MoveBehavior.SleepAndCountdowns 4/4); forced-Unity build succeeded; Python tooling 209/209 (SourceData 147, MoveSweep 62); MoveSweep 162 PASS, 1 NOTE, 0 FAIL, 0 FAULT. Before it: Move Batch 28 (PR branch `move-batch-28`), Move Batch 27 (PR branch `move-batch-27`), Move Batch 26 (committed, `f689e82e`), Move Batch 25 (committed, `0e94c394`), Move Batch 24
+Last finished: Move Batch 30 (9 type- and Ability-changing moves, no new conditions), validated on branch `move-batch-30` (from `main`). 434 moves, 432 presentations, 76 conditions, 30 undefined learnset moves. Battle suite: 801/801 headless tests (MoveBehavior 190/190, TypesAndAbilities 2/2, MoveBehavior.TypesAndAbilities 2/2); forced-Unity build succeeded; Python tooling 213/213 (SourceData 150, MoveSweep 63); MoveSweep 72 PASS, 0 NOTE, 0 FAIL, 0 FAULT. Before it: Move Batch 29 (PR #5 merged), Move Batch 28 (PR #4 merged), Move Batch 27 (PR #3 merged), Move Batch 26 (committed, `f689e82e`), Move Batch 25 (committed, `0e94c394`), Move Batch 24
 (committed, `388cb0ca`), Move Batches 22 and 23 (committed, `1f67fefb`) and Item Batch 1 (type boosters, Plates, Incenses, Muscle Band, Wise Glasses, Expert Belt), recorded in
 `production/acceptance/completed-milestones.md`. Facts and next item batches:
 `production/session-state/handoff-battle-usum-items.md`.
@@ -70,7 +70,7 @@ gameplay are **not** authorized; they need separate scoping.
 
 ## Next
 
-1. Review/merge the Move Batch 27, 28, and 29 PRs, then start Move Batch 30 in its own session. Owner: choose the next
+1. Review/merge the Move Batch 30 PR, then start Move Batch 31 in its own session. Owner: choose the next
    item batch (suggested: Choice Specs and Choice Scarf). Open rule questions: the six Batch 21 choices in the
    handoff, and whether Fissure hits a Dig user (today it misses).
 2. Scope and authorize interiors and opening-story gameplay (rival dialogue still open).

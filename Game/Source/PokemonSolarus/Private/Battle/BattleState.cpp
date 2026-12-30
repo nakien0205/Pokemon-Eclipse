@@ -948,6 +948,18 @@ bool FBattleEngineState::ValidateInvariants(EBattleStateValidationError& OutErro
 		{
 			return Fail(EBattleStateValidationError::InvalidBattler);
 		}
+		if (Battler.OverriddenTypes.IsSet())
+		{
+			const FBattleOverriddenTypes& Overridden = Battler.OverriddenTypes.GetValue();
+			const bool bValidPrimary = FBattleTypeChart::IsKnownType(Overridden.PrimaryType);
+			const bool bValidSecondary = Overridden.SecondaryType == EPokemonType::Invalid
+				|| (FBattleTypeChart::IsKnownType(Overridden.SecondaryType)
+					&& Overridden.SecondaryType != Overridden.PrimaryType);
+			if (!bValidPrimary || !bValidSecondary)
+			{
+				return Fail(EBattleStateValidationError::InvalidBattler);
+			}
+		}
 
 		if (bHasCatalog)
 		{

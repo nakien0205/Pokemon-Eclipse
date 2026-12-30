@@ -111,6 +111,16 @@ namespace BattleEffectExecutorPrivate
 		/** Emits Gravity's FieldEffectChanged event, lands Fly/Bounce, and removes airborne volatiles (BattleEffectExecutorHitControl.cpp). */
 		bool TryApplyGravityStart(const FBattleResolvedTarget& FieldTarget);
 
+		/** Batch 30 type- and Ability-change effects (BattleEffectExecutorTypesAndAbilities.cpp). */
+		FBattleEffectHookResult ApplyChangeTargetType(const FBattleResolvedTarget& Target);
+		FBattleEffectHookResult ApplyCopyTargetTypes(const FBattleResolvedTarget& Target);
+		FBattleEffectHookResult ApplyChangeUserTypeToFirstMove(const FBattleResolvedTarget& Target);
+		FBattleEffectHookResult ApplyChangeUserTypeToResistLastMove(const FBattleResolvedTarget& Target);
+		FBattleEffectHookResult ApplyChangeUserTypeByTerrain(const FBattleResolvedTarget& Target);
+		FBattleEffectHookResult ApplySetTargetAbilityToInsomnia(const FBattleResolvedTarget& Target);
+		FBattleEffectHookResult ApplySuppressTargetAbility(const FBattleResolvedTarget& Target);
+		FBattleEffectHookResult ApplyCopyTargetAbility(const FBattleResolvedTarget& Target);
+
 		/** Whether another living active battler still has an unstarted action this turn (BattleEffectExecutorGuardsAndStates.cpp). */
 		bool HasRemainingQueuedAction() const;
 		/** Quick Guard / Wide Guard: advances the shared Protect stall chain without rolling. */

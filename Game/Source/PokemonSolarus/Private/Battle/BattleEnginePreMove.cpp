@@ -131,6 +131,7 @@ namespace BattleEnginePreMovePrivate
 			|| !ArePreMoveConditionsIdentical(Left.Volatiles, Right.Volatiles)
 			|| !ArePreMoveMoveSlotsIdentical(Left.Moves, Right.Moves)
 			|| Left.IsTransformed() != Right.IsTransformed()
+			|| Left.OverriddenTypes != Right.OverriddenTypes
 			|| Left.GetOwnSpeciesFormId() != Right.GetOwnSpeciesFormId()
 			|| !ArePreMoveStatsIdentical(Left.GetOwnStats(), Right.GetOwnStats())
 			|| !ArePreMoveMoveSlotsIdentical(Left.GetOwnMoves(), Right.GetOwnMoves()))

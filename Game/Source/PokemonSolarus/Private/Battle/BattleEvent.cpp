@@ -5,7 +5,7 @@ namespace
 	bool IsKnownEventType(const EBattleEventType Value)
 	{
 		return static_cast<uint8>(Value)
-			<= static_cast<uint8>(EBattleEventType::StatStagesSwapped);
+			<= static_cast<uint8>(EBattleEventType::AbilitySuppressed);
 	}
 
 	bool IsKnownEventCause(const EBattleEventCause Value)
@@ -187,6 +187,23 @@ namespace
 			&& Spec.Targets.Num() == 1
 			&& IsBattleEventBattlerTarget(Spec.Targets[0])
 			&& Spec.Targets[0].BattlerId != Spec.Source.BattlerId
+			&& Spec.Visibility.Level == EBattleVisibilityLevel::Public
+			&& !Spec.AffectedStat.IsSet();
+	}
+
+	/** Type- and Ability-change moves emit one public event naming source and one target (which may be self). */
+	bool IsBattlerIdentityMutationEventShapeValid(const FBattleEventSpec& Spec)
+	{
+		return Spec.Cause == EBattleEventCause::Move
+			&& Spec.ActionId.IsValid()
+			&& Spec.CauseActionKind == EBattleActionKind::Fight
+			&& Spec.OutcomeCause == EBattleOutcomeCause::None
+			&& Spec.Source.TrainerId.IsValid()
+			&& Spec.Source.BattlerId.IsValid()
+			&& Spec.Source.ActiveSlotId.IsValid()
+			&& Spec.Source.DefinitionId.IsValid()
+			&& Spec.Targets.Num() == 1
+			&& IsBattleEventBattlerTarget(Spec.Targets[0])
 			&& Spec.Visibility.Level == EBattleVisibilityLevel::Public
 			&& !Spec.AffectedStat.IsSet();
 	}
@@ -465,6 +482,13 @@ bool FBattleEvent::TryCreate(const FBattleEventSpec& Spec, FBattleEvent& OutEven
 	if ((Spec.Type == EBattleEventType::StatStagesCopied
 			|| Spec.Type == EBattleEventType::StatStagesSwapped)
 		&& !IsStatStageBulkTransferEventShapeValid(Spec))
+	{
+		return false;
+	}
+	if ((Spec.Type == EBattleEventType::TypeChanged
+			|| Spec.Type == EBattleEventType::AbilityChanged
+			|| Spec.Type == EBattleEventType::AbilitySuppressed)
+		&& !IsBattlerIdentityMutationEventShapeValid(Spec))
 	{
 		return false;
 	}

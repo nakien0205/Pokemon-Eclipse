@@ -50,15 +50,15 @@ and the memory notes, then continue from **Next**.
 | 25 | Teleport, Splash, Endeavor, Psywave, Final Gambit, Memento, Skull Bash, Pay Day, Covet, Switcheroo (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-25) |
 | 26 | Psych Up, Belly Drum, Acupressure, Rototiller, Power Swap, Guard Swap, Venom Drench, Stockpile, Spit Up, Swallow + `Condition.Stockpile` (profile `dex_part2_focus_energy`) | Complete (automated checks, 2026-12-30) |
 
-- Source catalog: 425 moves, 423 presentations, 76 conditions, 115 abilities. Undefined learnset
-  moves: 39 across all learnsets.
+- Source catalog: 434 moves, 432 presentations, 76 conditions, 115 abilities. Undefined learnset
+  moves: 30 across all learnsets.
 - Batches 9-17 are committed on `battle/usum-moves-batch9-11` with the content pins
   removed (2026-12-11). Batch 18 was ported here from the old worktree without its
   pins and committed after owner PIE (2026-12-15). Continue on this branch; the old
   worktree `.claude/worktrees/battle-usum-moves-next-ba50e9` is superseded.
-- Battle Automation: 794 of 794 pass (MoveBehavior 188/188, SleepAndCountdowns 2/2, MoveBehavior.SleepAndCountdowns 4/4, 2026-12-30). The 6 debug-menu tests (`-Rendered`) last ran
+- Battle Automation: 801 of 801 pass (MoveBehavior 190/190, TypesAndAbilities 2/2, MoveBehavior.TypesAndAbilities 2/2, 2026-12-30). The 6 debug-menu tests (`-Rendered`) last ran
   on 2026-12-24. The 20 older failures named below were outdated tests, fixed on 2026-12-24. Python
-  tooling tests: 209 of 209 (SourceData 147, MoveSweep 62).
+  tooling tests: 213 of 213 (SourceData 150, MoveSweep 63).
 
 ## How a move batch is done (recipe)
 
@@ -829,5 +829,37 @@ Guard).
 - Tests: `BattleSleepAndCountdownsRuleTests.cpp`, `BattleMoveBehaviorCurseTests.cpp`,
   `BattleMoveBehaviorNightmareYawnTests.cpp`, `BattleMoveBehaviorPerishSongTests.cpp`,
   `BattleMoveBehaviorUproarSnoreTests.cpp`, `test_dex_part2_sleep_and_countdowns.py`.
+
+**Batch 30 facts (types and Abilities, 2026-12-30):**
+- 9 moves (`Move.Soak`, `Move.ReflectType`, `Move.Synchronoise`, `Move.Conversion`, `Move.Conversion2`,
+  `Move.Camouflage`, `Move.WorrySeed`, `Move.GastroAcid`, `Move.RolePlay`), 0 new conditions.
+- New contracts: `EBattleMoveEffectKind` 39–46 (`ChangeTargetType`, `CopyTargetTypes`, `ChangeUserTypeToFirstMove`,
+  `ChangeUserTypeToResistLastMove`, `ChangeUserTypeByTerrain`, `SetTargetAbilityToInsomnia`, `SuppressTargetAbility`,
+  `CopyTargetAbility`), `EBattleMoveEffectFlags::RequiresSharedTypeWithUser` (bit 30), and `EBattleEventType` 65–67
+  (`TypeChanged`, `AbilityChanged`, `AbilitySuppressed`; added to `IsKnownEventType` and `BattleTurnHistory::IsMoveChange`).
+- **Types:** `FBattleBattlerState::OverriddenTypes` (`TOptional<FBattleOverriddenTypes>`) stores runtime base-type
+  overrides, validated in `BattleState.cpp`, reset in `ResetFieldForm()`, copied by `Transform`, included in checkpoint
+  and pre-move identity checks, and read before `BurnedUp`/`Roost` inside `FBattleEffectiveTypes::Resolve`. Type-change
+  moves clear `Condition.BurnedUp` via `BattleTypeLoss::ClearMarker`. `Camouflage` without terrain is always `Normal`.
+  `Conversion 2` uses `Rule.Move.Conversion2Type` when more than one candidate type resists or is immune.
+  `Synchronoise` checks `RequiresSharedTypeWithUser` in `BattleEffectExecutorDamageRules.cpp` and
+  `BattleOpponentMoveUsability.cpp`.
+- **Abilities:** `GastroAcid` is the first writer of `bAbilitySuppressed` (Gen VII `cantsuppress` list in
+  `BattleTypeAndAbilityRules.cpp`), clears `FlashFireCharge.bCharged`, and re-registers hooks as suppressed.
+  `WorrySeed` replaces target's Ability with `Ability.Insomnia`, wakes sleeping targets, and clears `Condition.Nightmare`.
+  `RolePlay` replaces user's Ability with target's (Gen VII `failroleplay` list; does not fire entry effects when the
+  user is already suppressed). `BattleEngineMoveEffects.cpp` now runs a general post-move loop for any active battler
+  whose `AbilityId` changed: reveals non-Transform changes (and Role Play's source target) and runs entry abilities /
+  `TryCureBeforeItemOrAction` when unsuppressed. `TryResolveAbilityEntries` always runs `TryRecheckBerriesAfterUnnerve`.
+- **Baton Pass note for Batch 32:** `GastroAcid` (`bAbilitySuppressed`) passes by Baton Pass; type overrides (`Soak`,
+  `ReflectType`, `Conversion`, `Conversion2`, `Camouflage`) and Ability changes (`WorrySeed`, `RolePlay`) do not.
+- **Pre-existing test fix:** `BattleCanonicalDoubleIntegrationTests.cpp:332` held a dangling pointer into a temporary
+  `FBattleSnapshot` returned by value; fixed by keeping `RefreshSnapshot` in a local variable.
+- **Counts (2026-12-30):** 434 moves, 432 presentations, 76 conditions, 30 undefined learnset moves.
+  Battle suite 801/801 (MoveBehavior 190/190, TypesAndAbilities 2/2, MoveBehavior.TypesAndAbilities 2/2, TurnHistory
+  8/8, OpponentPolicy 1/1), forced-Unity build succeeded, MoveSweep 72 PASS / 0 NOTE / 0 FAIL / 0 FAULT, Python 213/213 (SourceData 150/150,
+  MoveSweep 63/63).
+- Tests: `BattleTypeAndAbilityRuleTests.cpp`, `BattleMoveBehaviorTypeChangeTests.cpp`,
+  `BattleMoveBehaviorAbilityChangeTests.cpp`, `test_dex_part2_types_and_abilities.py`.
 
 **Order after Batch 25:** 26 onward; hold 33 until more Berries exist.

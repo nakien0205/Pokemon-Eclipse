@@ -33,13 +33,16 @@ namespace BattleUnnerve
 			});
 	}
 
-	/** Whether any battler in the battle has the ability, so Berry rechecks can be skipped otherwise. */
+	/**
+	 * Whether any battler brought the Ability into the battle, so Berry rechecks can be skipped otherwise.
+	 * Every copy comes from such an owner, and an owner still counts after a move replaced its Ability.
+	 */
 	inline bool IsPresentInBattle(const TArray<FBattleBattlerState>& Battlers)
 	{
 		return Battlers.ContainsByPredicate(
 			[](const FBattleBattlerState& Battler)
 			{
-				return Battler.AbilityId == FBattleAbilityRules::GetUnnerveId();
+				return Battler.GetOwnAbilityId() == FBattleAbilityRules::GetUnnerveId();
 			});
 	}
 }

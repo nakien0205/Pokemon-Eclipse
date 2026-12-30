@@ -33,6 +33,7 @@ namespace BattleEngineCheckpointStatePrivate
 		bool bFlashFireCharged = false;
 		bool bLostHeldItemSinceEntry = false;
 		bool bTransformed = false;
+		TOptional<FBattleOverriddenTypes> OverriddenTypes;
 	};
 
 	struct FVoluntarySwitchActiveIdentity

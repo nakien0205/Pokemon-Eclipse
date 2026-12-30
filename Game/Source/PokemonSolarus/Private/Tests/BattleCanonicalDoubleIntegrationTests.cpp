@@ -329,14 +329,15 @@ bool FC11ADoubleOrder::RunTest(const FString& Parameters)
 		{
 			return Event.GetType() == EBattleEventType::OpponentRemovalCheckpoint;
 		});
-		const FBattlePartyEntrySetup* RefreshTarget = Engine.GetSnapshot().FindBattler(MakeNumericId<FBattlerId>(12));
+		const FBattleSnapshot RefreshSnapshot = Engine.GetSnapshot();
+		const FBattlePartyEntrySetup* RefreshTarget = RefreshSnapshot.FindBattler(MakeNumericId<FBattlerId>(12));
 		if (Checkpoint == nullptr || RefreshTarget == nullptr)
 		{
 			Error = TEXT("Locked-stability fixture lacks its public refresh facts.");
 			return false;
 		}
 		FBattleBetweenActionsStatRefresh Refresh;
-		Refresh.StateVersion = Engine.GetSnapshot().GetStateVersion();
+		Refresh.StateVersion = RefreshSnapshot.GetStateVersion();
 		Refresh.OpponentRemovalCheckpointEventOrdinal = Checkpoint->GetEventOrdinal();
 		Refresh.BattlerId = RefreshTarget->BattlerId;
 		Refresh.NewLevel = RefreshTarget->Level;

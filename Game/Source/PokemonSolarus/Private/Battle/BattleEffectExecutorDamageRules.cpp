@@ -19,7 +19,9 @@ namespace BattleEffectExecutorPrivate
 			Move, EBattleMoveEffectFlags::RequiresSleepingTarget);
 		const bool bOwnTypeImmune = BattleDamageRuleFlags::HasDamageFlag(
 			Move, EBattleMoveEffectFlags::OneHitKnockOutFavorsOwnType);
-		if (!bNeedsSleep && !bOwnTypeImmune)
+		const bool bNeedsSharedType = BattleDamageRuleFlags::HasDamageFlag(
+			Move, EBattleMoveEffectFlags::RequiresSharedTypeWithUser);
+		if (!bNeedsSleep && !bOwnTypeImmune && !bNeedsSharedType)
 		{
 			return true;
 		}
@@ -31,8 +33,22 @@ namespace BattleEffectExecutorPrivate
 		{
 			return false;
 		}
+		const FBattleEffectiveTypes TargetTypes = FBattleEffectiveTypes::Resolve(*Species, *Battler);
+		bool bNoSharedType = false;
+		if (bNeedsSharedType)
+		{
+			const FBattleBattlerState* User = FindBattler(Request.UserBattlerId);
+			const FBattleSpeciesFormDefinition* UserSpecies = User != nullptr
+				? State.Catalog.FindSpeciesForm(User->SpeciesFormId) : nullptr;
+			if (UserSpecies == nullptr)
+			{
+				return false;
+			}
+			bNoSharedType = !FBattleEffectiveTypes::Resolve(*UserSpecies, *User).SharesAnyTypeWith(TargetTypes);
+		}
 		bOutImmune = (bNeedsSleep && Battler->MajorStatusId != FBattleMajorStatusRules::GetSleepId())
-			|| (bOwnTypeImmune && FBattleEffectiveTypes::Resolve(*Species, *Battler).Has(Move.Type));
+			|| (bOwnTypeImmune && TargetTypes.Has(Move.Type))
+			|| bNoSharedType;
 		return true;
 	}
 

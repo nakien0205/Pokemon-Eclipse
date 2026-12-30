@@ -28,4 +28,7 @@ namespace BattleTypeLoss
 		const FBattleBattlerState& Target,
 		uint64& NextConditionCreationOrdinal,
 		FBattleBattlerState& User);
+
+	/** Removes the Burn Up marker when a type-change move overwrites the battler's types. */
+	void ClearMarker(FBattleBattlerState& Battler);
 }

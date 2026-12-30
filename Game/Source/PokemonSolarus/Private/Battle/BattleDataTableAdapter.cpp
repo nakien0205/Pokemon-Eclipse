@@ -326,7 +326,15 @@ namespace
 			{FName(TEXT("StockpileHeal")), EBattleMoveEffectKind::StockpileHeal},
 			{FName(TEXT("LockOnTarget")), EBattleMoveEffectKind::LockOnTarget},
 			{FName(TEXT("Curse")), EBattleMoveEffectKind::Curse},
-			{FName(TEXT("PerishSong")), EBattleMoveEffectKind::PerishSong}
+			{FName(TEXT("PerishSong")), EBattleMoveEffectKind::PerishSong},
+			{FName(TEXT("ChangeTargetType")), EBattleMoveEffectKind::ChangeTargetType},
+			{FName(TEXT("CopyTargetTypes")), EBattleMoveEffectKind::CopyTargetTypes},
+			{FName(TEXT("ChangeUserTypeToFirstMove")), EBattleMoveEffectKind::ChangeUserTypeToFirstMove},
+			{FName(TEXT("ChangeUserTypeToResistLastMove")), EBattleMoveEffectKind::ChangeUserTypeToResistLastMove},
+			{FName(TEXT("ChangeUserTypeByTerrain")), EBattleMoveEffectKind::ChangeUserTypeByTerrain},
+			{FName(TEXT("SetTargetAbilityToInsomnia")), EBattleMoveEffectKind::SetTargetAbilityToInsomnia},
+			{FName(TEXT("SuppressTargetAbility")), EBattleMoveEffectKind::SuppressTargetAbility},
+			{FName(TEXT("CopyTargetAbility")), EBattleMoveEffectKind::CopyTargetAbility}
 		};
 		for (const auto& Mapping : Mappings)
 		{
@@ -584,6 +592,7 @@ namespace
 			else if (Name == FName(TEXT("UserCurrentHPDamage"))) Flag = EBattleMoveEffectFlags::UserCurrentHPDamage;
 			else if (Name == FName(TEXT("OnChargeTurn"))) Flag = EBattleMoveEffectFlags::OnChargeTurn;
 			else if (Name == FName(TEXT("RequiresPoisonedTarget"))) Flag = EBattleMoveEffectFlags::RequiresPoisonedTarget;
+			else if (Name == FName(TEXT("RequiresSharedTypeWithUser"))) Flag = EBattleMoveEffectFlags::RequiresSharedTypeWithUser;
 			else return false;
 
 			if (EnumHasAnyFlags(OutFlags, Flag))

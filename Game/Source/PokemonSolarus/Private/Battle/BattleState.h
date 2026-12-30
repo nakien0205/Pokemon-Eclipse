@@ -83,6 +83,23 @@ struct FBattleOwnFormState
 	TArray<FBattleMoveSlotState> Moves;
 };
 
+/** Effective base types written by Soak, Reflect Type, Conversion, Conversion 2, or Camouflage. */
+struct FBattleOverriddenTypes
+{
+	EPokemonType PrimaryType = EPokemonType::Invalid;
+	EPokemonType SecondaryType = EPokemonType::Invalid;
+
+	bool operator==(const FBattleOverriddenTypes& Other) const
+	{
+		return PrimaryType == Other.PrimaryType && SecondaryType == Other.SecondaryType;
+	}
+
+	bool operator!=(const FBattleOverriddenTypes& Other) const
+	{
+		return !(*this == Other);
+	}
+};
+
 /** Original and current held-item ownership are separate battle facts. */
 struct FBattleHeldItemState
 {
@@ -157,6 +174,8 @@ struct FBattleBattlerState
 
 	/** The battler's own species, stats, and moves while it is transformed; unset otherwise. */
 	TOptional<FBattleOwnFormState> OwnForm;
+	/** Runtime type override replacing the species base types until leaving the field; unset otherwise. */
+	TOptional<FBattleOverriddenTypes> OverriddenTypes;
 
 	[[nodiscard]] bool IsTransformed() const { return OwnForm.IsSet(); }
 
@@ -210,6 +229,7 @@ struct FBattleBattlerState
 			ReplacedAbilityId = FAbilityId();
 		}
 		bAbilitySuppressed = false;
+		OverriddenTypes.Reset();
 	}
 };
 

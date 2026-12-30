@@ -44,8 +44,16 @@ FBattleEffectiveTypes FBattleEffectiveTypes::Resolve(
 {
 	using namespace BattleEffectiveTypesPrivate;
 	FBattleEffectiveTypes Types;
-	Types.PrimaryType = Species.PrimaryType;
-	Types.SecondaryType = Species.SecondaryType;
+	if (Battler.OverriddenTypes.IsSet())
+	{
+		Types.PrimaryType = Battler.OverriddenTypes->PrimaryType;
+		Types.SecondaryType = Battler.OverriddenTypes->SecondaryType;
+	}
+	else
+	{
+		Types.PrimaryType = Species.PrimaryType;
+		Types.SecondaryType = Species.SecondaryType;
+	}
 	const bool bLostFire = Types.Has(EPokemonType::Fire) && BattleTypeLoss::HasBurnedUp(Battler);
 	if (bLostFire)
 	{
