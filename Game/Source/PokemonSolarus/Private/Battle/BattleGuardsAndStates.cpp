@@ -150,6 +150,18 @@ void BattleGuardsAndStates::ClearAbortedMoveVolatiles(
 	}
 }
 
+void BattleGuardsAndStates::ClearRefusedActionVolatiles(TArray<FBattleConditionState>& Volatiles)
+{
+	Volatiles.RemoveAll(
+		[](const FBattleConditionState& Condition)
+		{
+			return Condition.ConditionId == GetRageId()
+				|| Condition.ConditionId == GetGrudgeId()
+				|| Condition.ConditionId == GetDestinyBondId()
+				|| Condition.ConditionId == GetChargeId();
+		});
+}
+
 void BattleGuardsAndStates::ClearCommittedMoveVolatiles(
 	FBattleBattlerState& Battler,
 	const FMoveId& MoveId)
