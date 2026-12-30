@@ -203,6 +203,13 @@ transient diagnostics and are deleted when the session ends.
   392 moves, 390 presentations, 55 conditions. Battle suite 752 of 752 (MoveBehavior 157 of 157), a forced-Unity build, and
   Python tooling 192 of 192. The move sweep has 81 FAILs and no FAULT: 80 are Skull Bash charging in a one-turn case and one
   is Switcheroo with no item to swap, both listed sweep limits. Nothing was checked on screen.
+- **2026-12-30 — National Dex 051–150 Part 2, Batch 26 (stat stages and Stockpile):** Psych Up, Belly Drum, Acupressure
+  (Self only until Doubles ally targeting), Rototiller, Power Swap, Guard Swap, Venom Drench, Stockpile, Spit Up, and
+  Swallow, plus `Condition.Stockpile` (`Volatile`, does not pass on Baton Pass), are complete by automated checks and not
+  owner-accepted. 402 moves, 400 presentations, 56 conditions, 62 undefined learnset moves. Forced-Unity build,
+  DataTable import/verify (`dex_part2_focus_energy`), Battle suite 764 of 764 (MoveBehavior 166 of 166, StatStageMove 3 of 3),
+  Python tooling 199 of 199 (SourceData 138, MoveSweep 61), and MoveSweep 10 moves (27 PASS, 0 FAIL, 0 FAULT). Nothing was
+  checked on screen; battle text is a separate pass.
 
 ## StartTown exterior acceptance
 

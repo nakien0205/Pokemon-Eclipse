@@ -23,6 +23,7 @@
 #include "BattleForcedGrounding.h"
 #include "BattleMoveEffectiveness.h"
 #include "BattleResolutionCommit.h"
+#include "BattleStockpile.h"
 #include "Math/NumericLimits.h"
 
 namespace BattleEngineSnapshotsPrivate
@@ -363,6 +364,7 @@ FBattleSnapshot FBattleEngine::BuildSnapshot(const FTrainerId* ObserverTrainerId
 		Projection.bFainted = Battler.bFainted;
 		Projection.MajorStatusId = Battler.MajorStatusId;
 		Projection.StatStages = Battler.Stages;
+		Projection.StockpileLayers = FBattleStockpileRules::GetLayers(Battler);
 		const FBattleSpeciesFormDefinition* Species =
 			State->Catalog.FindSpeciesForm(Battler.SpeciesFormId);
 		if (Species != nullptr

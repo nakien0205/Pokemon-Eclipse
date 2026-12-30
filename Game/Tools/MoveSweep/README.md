@@ -115,8 +115,11 @@ The planner reports every catalog ability or held item that has no rule in
 each one a rule or mark it neutral; a held item also needs cases or an `UNCHECKED_ITEMS` entry. Known limits are listed in `BLIND_SPOTS` (for example,
 Wonder Skin sets an accuracy the forced hit and miss draws cannot show).
 
-Charge moves give false FAILs, because every case is one turn: Dig and Dive never land their hit, nor does
-Solar Beam outside sun. Check those with MoveBehavior tests instead.
+- `state.protect` applies only to moves carrying `BlockedByProtect` (so `Move.PsychUp`, which bypasses Protect, is not flagged).
+- `Venom Drench` poisons non-Immunity defenders by default (`POISONPROOF_ABILITIES`), checks `state.healthy_target` (`move_fails`), and `Rototiller` picks a grounded Grass-type defender for its `baseline` case.
+- Stockpile spenders (`Spit Up`, `Swallow`) are skipped because they require Stockpile first; they are proven in `MoveBehavior.Stockpile`.
+- Charge moves give false FAILs, because every case is one turn: Dig and Dive never land their hit, nor does
+  Solar Beam outside sun. Check those with MoveBehavior tests instead.
 
 Three more false FAILs come from the setup: item swaps (no case gives both sides an item), forced
 switches (the target has no reserve), and fixed or level damage

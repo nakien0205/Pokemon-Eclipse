@@ -25,7 +25,7 @@ from move_sweep_item_plan import plan_item
 from move_sweep_move_facts import MoveFacts, move_facts
 from move_sweep_representatives import ADDED_EFFECT_IMMUNITY, TYPE_STATUS_IMMUNITY, Representatives
 from move_sweep_rules import (ALL_RULES, BLIND_SPOTS, CURE_ABILITIES, MOLD_BREAKER, NEUTRAL_ABILITIES,
-                              NEUTRAL_ITEMS, SLEEPLESS_ABILITIES, Rule)
+                              NEUTRAL_ITEMS, POISONPROOF_ABILITIES, SLEEPLESS_ABILITIES, Rule)
 
 DEFAULT_OUT = Path(__file__).resolve().parent / "out"
 # Exit code when --changed finds no difference, so the caller does not replay an old plan.
@@ -60,6 +60,14 @@ class _Planner:
             return self._skip(class_id, "it only returns a hit; proven in MoveBehavior.ReturnDamage")
         if self.move.has_effect("EndWildBattle"):
             return self._skip(class_id, "it fails in the sweep's trainer battles; proven in MoveBehavior.Teleport")
+        if self.move.needs_stockpile:
+            return self._skip(class_id, "needs Stockpile first; proven in MoveBehavior.Stockpile")
+        if self.move.needs_poisoned_target:
+            if setup.get("defender_status"):
+                return self._skip(class_id, "the target already has another status")
+            if defender["ability"] in POISONPROOF_ABILITIES:
+                return self._skip(class_id, "the target cannot be poisoned")
+            setup.setdefault("defender_status", "Condition.Poison")
         if self.move.needs_sleeping_target:
             if reason := self._why_target_cannot_sleep(setup, defender):
                 return self._skip(class_id, reason)
@@ -113,8 +121,17 @@ class _Planner:
             setup = {"secondary": "hit"}
             if move.has_effect("CureMajorStatus"):  # the move fails when there is nothing to cure
                 setup["attacker_status"] = "Condition.Burn"
+            baseline_defender = defender
+            if move.has_effect("BoostGroundedGrassTypes"):
+                baseline_defender = next(
+                    (self.pick.side(s, a) for s in sorted(self.catalog.species)
+                     if "Grass" in self.catalog.types(s)
+                     and "Flying" not in self.catalog.types(s)
+                     and (a := self.pick.neutral_ability(s, self.pick.defender_abilities | {"Ability.Levitate"}))),
+                    defender,
+                )
             self._add("baseline", "effect_applied", "The move's effect lands on an ordinary target.",
-                      attacker, defender, setup)
+                      attacker, baseline_defender, setup)
             if "RespectsTypeImmunity" in move.flags and Fraction(0) in buckets:
                 self._add("type.x0", "immune", "The move respects type immunity.", attacker, buckets[Fraction(0)])
             for condition, immune_types in TYPE_STATUS_IMMUNITY.items():

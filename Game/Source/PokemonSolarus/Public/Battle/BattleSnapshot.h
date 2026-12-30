@@ -72,6 +72,8 @@ struct POKEMONSOLARUS_API FBattleObservedBattler
 	TOptional<FBattleObservedTypes> CurrentTypes;
 	/** Held on the ground by Smack Down or Ingrain; only set together with CurrentTypes. */
 	bool bForcedToGround = false;
+	/** Public Stockpile layers, 0 through 3. */
+	int32 StockpileLayers = 0;
 	bool bAbilityKnown = false;
 	FAbilityId AbilityId;
 	bool bHeldItemKnown = false;

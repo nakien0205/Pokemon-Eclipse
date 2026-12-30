@@ -6,8 +6,8 @@ from fractions import Fraction
 
 from move_sweep_catalog import Catalog
 from move_sweep_move_facts import MoveFacts
-from move_sweep_rules import (ALL_RULES, FIELD_CHANGERS, MOLD_BREAKER, SLEEPLESS_ABILITIES,
-                              SYNCHRONIZED_STATUS)
+from move_sweep_rules import (ALL_RULES, FIELD_CHANGERS, MOLD_BREAKER, POISONPROOF_ABILITIES,
+                              SLEEPLESS_ABILITIES, SYNCHRONIZED_STATUS)
 
 # Contact abilities: attacker types and abilities that cannot receive their status.
 _CONTACT_IMMUNITY = {
@@ -51,6 +51,8 @@ class Representatives:
         self.avoid = avoid | FIELD_CHANGERS | {MOLD_BREAKER}
         if move.needs_sleeping_target:
             self.avoid |= SLEEPLESS_ABILITIES
+        if move.needs_poisoned_target:
+            self.avoid |= POISONPROOF_ABILITIES
         rules = [r for r in ALL_RULES if r.subject.startswith("Ability.") and r.applies(move)]
         self.defender_abilities = {r.subject for r in rules if r.role == "defender"}
         self.attacker_abilities = {r.subject for r in rules if r.role == "attacker"}

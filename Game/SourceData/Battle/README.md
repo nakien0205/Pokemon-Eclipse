@@ -251,6 +251,26 @@ undefined across all learnsets. The import reuses `dex_part2_damage` (`moves`, `
 and `dex_part1` (`species_forms`, `abilities`, `display_names`). Text and values come from the PokeAPI
 commit named in the Batch 17 provenance file.
 
+### National Dex 051–150 Part 2, Batch 26
+
+Batch 26 adds ten stat-stage and Stockpile moves with Gen VII values plus `Condition.Stockpile` (`Volatile`).
+
+| Move | Authored as |
+|---|---|
+| Psych Up | effect kind `CopyStatStages`, `SelectedOtherBattler`, `BypassesProtect`, `BypassesSubstitute` |
+| Power Swap, Guard Swap | effect kinds `SwapOffensiveStatStages` / `SwapDefensiveStatStages`, `SelectedOtherBattler`, `BlockedByProtect`, `BypassesSubstitute` |
+| Belly Drum | effect kind `SetStatStageWithHPCost`, `Self`, `Attack`, magnitude 1/2 |
+| Acupressure | effect kind `ModifyRandomStatStage`, `Self`, magnitude +2 (owner decision: `Self` only until Doubles ally targeting) |
+| Rototiller | effect kind `BoostGroundedGrassTypes`, `Field`, magnitude +1 |
+| Venom Drench | three `ModifyStatStage` effects (`Attack`, `SpecialAttack`, `Speed`, -1) with `RequiresPoisonedTarget`, `FixedOpponentSpreadSet` |
+| Stockpile | effect kind `Stockpile`, `Self`; stores layers and remembered Def/SpD raises in `Condition.Stockpile` |
+| Spit Up | `Damage`, `PowerRule` `StockpileLayers`, `UseRule` `HasStockpile`, no power, accuracy 100 |
+| Swallow | effect kind `StockpileHeal`, `Self`; fails and still consumes Stockpile at full HP |
+
+The source has 402 moves, 400 presentations, and 56 conditions; 62 IDs remain undefined across all learnsets. The import
+profile is `dex_part2_focus_energy` (`moves`, `move_presentations`, `conditions`). Authoring validation mirrors
+`BattleStatStageMoveValidation` in `battle_source_validation.py` and `tests/test_dex_part2_stat_stage_moves.py`.
+
 ### National Dex 051–150 Part 2, Batch 25
 
 Batch 25 adds ten quick one-turn moves with Gen VII values.

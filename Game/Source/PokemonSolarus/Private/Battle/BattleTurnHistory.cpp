@@ -90,6 +90,8 @@ namespace BattleTurnHistoryPrivate
 		case EBattleEventType::ActionPowerModifierRegistered:
 		case EBattleEventType::Transformed:
 		case EBattleEventType::StatStagesReset:
+		case EBattleEventType::StatStagesCopied:
+		case EBattleEventType::StatStagesSwapped:
 		case EBattleEventType::Escaped:
 			return true;
 		default:
@@ -172,7 +174,9 @@ namespace BattleTurnHistoryPrivate
 				return;
 			}
 			bHit |= bFromBattler && Type == EBattleEventType::Damage && Event.GetHitIndex().IsSet();
-			bChanged |= bFromBattler && Event.GetCause() != EBattleEventCause::Item && IsMoveChange(Type);
+			bChanged |= bFromBattler
+				&& (Event.GetCause() == EBattleEventCause::Move || Type == EBattleEventType::Switched)
+				&& IsMoveChange(Type);
 			// A stat already at its limit never makes an attack fail (Skull Bash while it charges).
 			bFailureReported |= IsMoveFailure(Type)
 				&& !(bDamagingMove && Type == EBattleEventType::EffectCapped);

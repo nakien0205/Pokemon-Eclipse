@@ -13,6 +13,7 @@
 #include "BattleEffectiveTypes.h"
 #include "BattleMoveEffectiveness.h"
 #include "BattleOpponentMoveUsability.h"
+#include "BattleStockpile.h"
 #include "Math/NumericLimits.h"
 
 namespace BattleOpponentStrategicSelectorPrivate
@@ -146,6 +147,17 @@ namespace BattleOpponentStrategicSelectorPrivate
 			default:
 				return Move.Power;
 			}
+		}
+
+		/** Power the strategic score uses for a move that goes through the damage formula. */
+		int32 GetFormulaScoringPower(
+			const FBattleMoveDefinition& Move,
+			const FBattleObservedBattler& Actor)
+		{
+			// Spit Up fails without layers, so it is worth nothing until the user has stockpiled.
+			return Move.PowerRule == EBattleMovePowerRule::StockpileLayers
+				? FBattleStockpileRules::GetSpitUpPower(Actor.StockpileLayers)
+				: FBattleMovePowerRules::GetNeutralPower(Move);
 		}
 
 		bool IsMoveShapeValid(const FBattleMoveDefinition& Move)
@@ -1099,7 +1111,7 @@ namespace BattleOpponentStrategicSelectorPrivate
 				if (!FCheckedRational::TryCreate(
 						bDirectDamage
 							? GetDirectDamageScoringPower(Move, Actor->Level)
-							: FBattleMovePowerRules::GetNeutralPower(Move),
+							: GetFormulaScoringPower(Move, *Actor),
 						1,
 						Power)
 					|| !TryResolveHitChance(

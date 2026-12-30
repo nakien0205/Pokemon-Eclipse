@@ -486,6 +486,12 @@ namespace BattleMoveBehaviorScenarioPrivate
 			case EBattleEventType::StatStagesReset:
 				++OutOutcome.StageResetEvents;
 				break;
+			case EBattleEventType::StatStagesCopied:
+				++OutOutcome.StageCopyEvents;
+				break;
+			case EBattleEventType::StatStagesSwapped:
+				++OutOutcome.StageSwapEvents;
+				break;
 			case EBattleEventType::StatStageChanged:
 				++OutOutcome.StageChangeEvents;
 				break;
@@ -564,6 +570,9 @@ namespace BattleMoveBehaviorScenarioPrivate
 			{ return Condition.ConditionId == FBattleVolatileRules::GetPartialTrapId(); });
 		OutOutcome.PlayerStages = PlayerAfter->Stages;
 		OutOutcome.BattleOutcome = Engine->GetSnapshot().GetOutcome();
+		const FBattleSnapshot FinalSnapshot = Engine->GetSnapshot();
+		const FBattleObservedBattler* const ObservedPlayer = FinalSnapshot.FindObservedBattler(PlayerId);
+		OutOutcome.PlayerObservedStockpileLayers = ObservedPlayer != nullptr ? ObservedPlayer->StockpileLayers : INDEX_NONE;
 		OutOutcome.OutcomeCause = Engine->GetSnapshot().GetOutcomeCause();
 		OutOutcome.TargetStages = OpponentAfter->Stages;
 		OutOutcome.TargetHPLost = HPBefore - OutOutcome.TargetHPAfter;

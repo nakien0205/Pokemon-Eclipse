@@ -281,6 +281,38 @@ class MoveSweepCompareTests(unittest.TestCase):
         self.assertEqual("FAULT", compare.verdict(self.case("damage"), result, self.earthquake, {})[0])
         self.assertEqual("FAULT", compare.verdict(self.case("damage"), None, self.earthquake, {})[0])
 
+    def test_stockpile_spenders_are_skipped_by_sweep(self):
+        for move_id in ("Move.SpitUp", "Move.Swallow"):
+            plan = plan_move(self.catalog, move_id)
+            self.assertEqual([], plan["cases"], move_id)
+            self.assertTrue(plan["skipped"], move_id)
+
+    def test_venom_drench_poisons_targets_and_tests_healthy_target(self):
+        cases = {c["class"]: c for c in plan_move(self.catalog, "Move.VenomDrench")["cases"]}
+        self.assertEqual("Condition.Poison", cases["baseline"]["engine"]["defender_status"])
+        self.assertEqual("move_fails", cases["state.healthy_target"]["check"])
+        self.assertEqual("", cases["state.healthy_target"]["engine"]["defender_status"])
+        for name, case in cases.items():
+            self.assertNotEqual("Ability.Immunity", case["defender"]["ability"], name)
+        sub_case = cases["state.substitute"]
+        move = move_facts(self.catalog.moves["Move.VenomDrench"])
+        self.assertEqual(
+            "PASS",
+            compare.verdict(sub_case, {
+                "target_max_hp": 160, "target_hp_after": 160 - 40,
+                "target_status": "Condition.Poison", "target_stages": {}, "problems": [],
+            }, move, {})[0],
+        )
+
+    def test_rototiller_picks_grounded_grass_defender_and_psych_up_skips_protect(self):
+        roto = {c["class"]: c for c in plan_move(self.catalog, "Move.Rototiller")["cases"]}
+        defender_species = roto["baseline"]["defender"]["species"]
+        self.assertIn("Grass", self.catalog.types(defender_species))
+        self.assertNotIn("Flying", self.catalog.types(defender_species))
+        self.assertNotEqual("Ability.Levitate", roto["baseline"]["defender"]["ability"])
+        psych_up = {c["class"]: c for c in plan_move(self.catalog, "Move.PsychUp")["cases"]}
+        self.assertNotIn("state.protect", psych_up)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1948,5 +1948,55 @@
     "Name": "Move.Switcheroo",
     "DisplayName": "Switcheroo",
     "ShortDescription": "The user trades held items with the target faster\r\nthan the eye can follow."
+  },
+  {
+    "Name": "Move.PsychUp",
+    "DisplayName": "Psych Up",
+    "ShortDescription": "The user hypnotizes itself into copying any stat\r\nchange made by the target."
+  },
+  {
+    "Name": "Move.BellyDrum",
+    "DisplayName": "Belly Drum",
+    "ShortDescription": "The user maximizes its Attack stat in exchange for\r\nHP equal to half its max HP."
+  },
+  {
+    "Name": "Move.Acupressure",
+    "DisplayName": "Acupressure",
+    "ShortDescription": "The user applies pressure to stress points, sharply\r\nboosting one of its or its allies’ stats."
+  },
+  {
+    "Name": "Move.Rototiller",
+    "DisplayName": "Rototiller",
+    "ShortDescription": "Tilling the soil, the user makes it easier for plants to\r\ngrow. This raises the Attack and Sp. Atk stats of\r\nGrass-type Pokémon."
+  },
+  {
+    "Name": "Move.PowerSwap",
+    "DisplayName": "Power Swap",
+    "ShortDescription": "The user employs its psychic power to switch\r\nchanges to its Attack and Sp. Atk stats with\r\nthe target."
+  },
+  {
+    "Name": "Move.GuardSwap",
+    "DisplayName": "Guard Swap",
+    "ShortDescription": "The user employs its psychic power to switch\r\nchanges to its Defense and Sp. Def stats with\r\nthe target."
+  },
+  {
+    "Name": "Move.VenomDrench",
+    "DisplayName": "Venom Drench",
+    "ShortDescription": "Opposing Pokémon are drenched in an odd\r\npoisonous liquid. This lowers the Attack, Sp. Atk, and\r\nSpeed stats of a poisoned target."
+  },
+  {
+    "Name": "Move.Stockpile",
+    "DisplayName": "Stockpile",
+    "ShortDescription": "The user charges up power and raises both its\r\nDefense and Sp. Def stats. The move can be used\r\nthree times."
+  },
+  {
+    "Name": "Move.SpitUp",
+    "DisplayName": "Spit Up",
+    "ShortDescription": "The power stored using the move Stockpile is\r\nreleased at once in an attack. The more power\r\nis stored, the greater the move’s power."
+  },
+  {
+    "Name": "Move.Swallow",
+    "DisplayName": "Swallow",
+    "ShortDescription": "The power stored using the move Stockpile is\r\nabsorbed by the user to heal its HP. Storing more\r\npower heals more HP."
   }
 ]

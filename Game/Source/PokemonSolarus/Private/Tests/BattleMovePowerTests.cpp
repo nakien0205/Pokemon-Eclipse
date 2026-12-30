@@ -176,6 +176,18 @@ bool FBattleMovePowerRulesTest::RunTest(const FString& Parameters)
 			Resolve(Rollout, Facts), 2 * RolloutPowers[Turns]);
 	}
 
+	FBattleMoveDefinition SpitUp = MakeRuleMove(ERule::StockpileLayers, 0);
+	SpitUp.UseRule = EBattleMoveUseRule::HasStockpile;
+	Facts = MakeFacts();
+	TestEqual(TEXT("Spit Up with 0 Stockpile layers fails"), Resolve(SpitUp, Facts), -1);
+	for (int32 Layers = 1; Layers <= 3; ++Layers)
+	{
+		Facts = MakeFacts();
+		Facts.StockpileLayers = Layers;
+		TestEqual(*FString::Printf(TEXT("Spit Up with %d Stockpile layers"), Layers),
+			Resolve(SpitUp, Facts), Layers * 100);
+	}
+
 	const TPair<FBattleMoveDefinition, int32> Neutral[] = {
 		{FuryCutter, 40}, {Rollout, 30},
 		{Brine, 65}, {MakeRuleMove(ERule::DoubleIfTargetAsleep, 70), 70},
@@ -184,7 +196,7 @@ bool FBattleMovePowerRulesTest::RunTest(const FString& Parameters)
 		{MakeRuleMove(ERule::DoubleIfUserHasNoItem, 55), 55}, {MakeRuleMove(ERule::SlowerUser, 0), 26},
 		{MakeRuleMove(ERule::FasterUser, 0), 60}, {MakeRuleMove(ERule::TargetRemainingHP, 0), 120},
 		{MakeRuleMove(ERule::UserMissingHP, 0), 20}, {MakeRuleMove(ERule::TargetRaisedStages, 0), 60},
-		{MakeRuleMove(ERule::UserRaisedStages, 20), 20}, {MakeRuleMove(ERule::None, 90), 90}};
+		{MakeRuleMove(ERule::UserRaisedStages, 20), 20}, {SpitUp, 0}, {MakeRuleMove(ERule::None, 90), 90}};
 	for (const TPair<FBattleMoveDefinition, int32>& Case : Neutral)
 	{
 		TestEqual(*FString::Printf(TEXT("neutral power of rule %d"), static_cast<int32>(Case.Key.PowerRule)),
@@ -229,6 +241,15 @@ bool FBattleMovePowerAuthoringTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("a pursuer cannot be a spread move"), DiagnoseMove(Spread).Contains(BadRule[0]));
 	TestEqual(TEXT("Rollout needs its lock condition"),
 		DiagnoseMove(MakeRuleMove(ERule::RolloutHits, 30)), BadRule);
+	FBattleMoveDefinition BadStockpile = MakeRuleMove(ERule::StockpileLayers, 100);
+	BadStockpile.UseRule = EBattleMoveUseRule::HasStockpile;
+	TestTrue(TEXT("StockpileLayers rejects authored power"), DiagnoseMove(BadStockpile).Contains(BadPower[0]));
+	FBattleMoveDefinition StockpileSpread = MakeRuleMove(ERule::StockpileLayers, 0);
+	StockpileSpread.UseRule = EBattleMoveUseRule::HasStockpile;
+	StockpileSpread.TargetClass = EBattleTargetClass::FixedOpponentSpreadSet;
+	TestTrue(TEXT("StockpileLayers rejects non-SelectedOpponent"), DiagnoseMove(StockpileSpread).Contains(BadRule[0]));
+	TestTrue(TEXT("StockpileLayers requires HasStockpile"),
+		DiagnoseMove(MakeRuleMove(ERule::StockpileLayers, 0)).Contains(FName(TEXT("Effects.StatStageMove"))));
 
 	const FBattleMoveDefinition Shared = MakeSharedChanceMove();
 	TestTrue(TEXT("a move without the flag is valid"),

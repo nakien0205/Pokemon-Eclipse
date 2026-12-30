@@ -4,12 +4,13 @@
 #include "Battle/BattleMajorStatus.h"
 #include "BattleMagnitude.h"
 #include "BattleRollout.h"
+#include "BattleStockpile.h"
 
 namespace BattleMovePowerPrivate
 {
 	bool IsKnownRule(const EBattleMovePowerRule Rule)
 	{
-		return static_cast<uint8>(Rule) <= static_cast<uint8>(EBattleMovePowerRule::DoubleIfTargetSwitchingOut);
+		return static_cast<uint8>(Rule) <= static_cast<uint8>(EBattleMovePowerRule::StockpileLayers);
 	}
 
 	bool IsDamaging(const FBattleMoveDefinition& Move)
@@ -67,7 +68,8 @@ bool FBattleMovePowerRules::ComputesWholePower(const EBattleMovePowerRule Rule)
 		|| Rule == EBattleMovePowerRule::TargetRemainingHP
 		|| Rule == EBattleMovePowerRule::UserMissingHP
 		|| Rule == EBattleMovePowerRule::TargetRaisedStages
-		|| Rule == EBattleMovePowerRule::RandomMagnitude;
+		|| Rule == EBattleMovePowerRule::RandomMagnitude
+		|| Rule == EBattleMovePowerRule::StockpileLayers;
 }
 
 bool FBattleMovePowerRules::ReadsSpeed(const EBattleMovePowerRule Rule)
@@ -93,9 +95,10 @@ bool FBattleMovePowerRules::IsRuleShapeValid(const FBattleMoveDefinition& Move)
 		|| (BattleMovePowerPrivate::IsKnownRule(Move.PowerRule)
 			&& BattleMovePowerPrivate::IsDamaging(Move)
 			&& FBattleDirectDamageRules::GetMoveKind(Move) == EBattleDirectDamageKind::None
-			// Both rules act on one chosen opponent: a locked row keeps it, a pursuer replaces it.
+			// These rules act on one chosen opponent: a locked row keeps it, a pursuer replaces it.
 			&& ((Move.PowerRule != EBattleMovePowerRule::RolloutHits
-					&& Move.PowerRule != EBattleMovePowerRule::DoubleIfTargetSwitchingOut)
+					&& Move.PowerRule != EBattleMovePowerRule::DoubleIfTargetSwitchingOut
+					&& Move.PowerRule != EBattleMovePowerRule::StockpileLayers)
 				|| Move.TargetClass == EBattleTargetClass::SelectedOpponent));
 }
 
@@ -208,6 +211,9 @@ bool FBattleMovePowerRules::TryResolvePower(
 	case EBattleMovePowerRule::DoubleIfTargetSwitchingOut:
 		OutPower = DoubleIf(Facts.bTargetSwitchingOut);
 		return true;
+	case EBattleMovePowerRule::StockpileLayers:
+		OutPower = FBattleStockpileRules::GetSpitUpPower(Facts.StockpileLayers);
+		return OutPower > 0;
 	default:
 		return false;
 	}

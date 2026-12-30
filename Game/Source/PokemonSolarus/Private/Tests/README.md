@@ -139,6 +139,14 @@ Batch 25 rows live in `BattleMoveBehaviorTeleportTests.cpp` (`MoveBehavior.Telep
 (`UserFaint.*`: FinalGambit, Memento), `BattleMoveBehaviorSkullBashTests.cpp`, and `BattleMoveBehaviorItemMoveTests.cpp`
 (Covet, Switcheroo, Pay Day). The pure rules are in `BattleOneTurnMoveRuleTests.cpp` (`OneTurnMove.*`),
 `BattleDirectDamageTests.cpp`, and `BattleTurnHistoryTests.cpp`. `bWild` makes a scenario a wild battle that allows Run.
+Batch 26 rows live in `BattleMoveBehaviorStageTransferTests.cpp` (`MoveBehavior.StageTransfer.*`: PsychUp,
+PowerAndGuardSwap), `BattleMoveBehaviorStageSetupTests.cpp` (`StageSetup.*`: BellyDrum, Acupressure),
+`BattleMoveBehaviorFilteredStagesTests.cpp` (`FilteredStages.*`: Rototiller, VenomDrench), and
+`BattleMoveBehaviorStockpileTests.cpp` (`Stockpile.*`: StockpileLayers, SpitUp, Swallow). The pure rules and event
+shape checks are in `BattleStatStageMoveRuleTests.cpp` (`StatStageMove.*`: StockpileRules, Authoring, Events),
+`BattleMovePowerTests.cpp` (`StockpileLayers`), `BattleMoveUseRuleTests.cpp` (`HasStockpile`), and
+`BattleTurnHistoryTests.cpp` (`StatStagesCopied`/`StatStagesSwapped` and `Rule`-caused revert after `EffectFailed`).
+`FOutcome` reports `StageCopyEvents` and `StageSwapEvents`; `FSpreadScenario` accepts `Ally` and `OpponentRightStatus`.
 Ability Batch 1 rows live in `BattleMoveBehaviorDefenderAbilityTests.cpp`
 (`MoveBehavior.Ability.*`: CriticalImmunity, Sturdy, TypeAbsorb, DrySkin, Damp, DamageTaken);
 rows can seed the opponent's major status (`OpponentStatus`) and compare a holder's damage

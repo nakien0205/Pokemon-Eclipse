@@ -102,6 +102,8 @@ Important files include:
 * `BattleEffectExecutorUseRule.cpp` — fails a move before its effects run when its use rule is not met (Fake Out, Sucker Punch) or it has no damage to return (Counter, Mirror Coat). PP is already spent. Pure rules: `BattleMoveUseRule.h/.cpp`; focused tests are `Private/Tests/BattleMoveUseRuleTests.cpp`. Focus Punch is the one rule checked earlier, in `BattleEnginePreMove.cpp`, so it spends no PP.
 * `BattleEffectExecutorCrashDamage.cpp` — half of the user's maximum HP when a crash move hits nobody (Jump Kick, High Jump Kick). Pure rules: `BattleCrashDamage.h/.cpp`.
 * `BattleEffectExecutorRollout.cpp` — the post-move step of a `RolloutHits` move: starts, continues, or ends `Condition.Rollout`. Pure rules (turn count, Defense Curl): `BattleRollout.h/.cpp`.
+* `BattleEffectExecutorStatStageMoves.cpp` — stat-stage transfer, setup, and filtered-stage moves: `CopyStatStages` (Psych Up, copies `Condition.FocusEnergy`), `SwapOffensiveStatStages`/`SwapDefensiveStatStages` (Power Swap, Guard Swap), `SetStatStageWithHPCost` (Belly Drum), `ModifyRandomStatStage` (Acupressure, `Rule.Move.RandomStatStage`), and `BoostGroundedGrassTypes` (Rototiller). Authoring rules: `BattleStatStageMoveValidation.h/.cpp`.
+* `BattleEffectExecutorStockpile.cpp` — Stockpile, Swallow, post-move Spit Up consumption, and `TryConsumeStockpile` (reverts remembered Defense/Special Defense raises with `Cause = Rule` and `Condition.Stockpile` source). Pure rules and `LayerCount` packing: `BattleStockpile.h/.cpp`.
 * `BattleEffectExecutorUserStatusEvent.cpp` — the one event helper Rampage and Rollout share when their lock starts or ends.
 
 Do not read every executor file unless the effect crosses those responsibilities.

@@ -132,14 +132,14 @@ BASE_POWER_RULES = frozenset({
     "RolloutHits", "DoubleIfTargetSwitchingOut",
 })
 # These act on one chosen opponent: a locked row keeps it, a pursuer replaces it.
-SELECTED_OPPONENT_POWER_RULES = frozenset({"RolloutHits", "DoubleIfTargetSwitchingOut"})
+SELECTED_OPPONENT_POWER_RULES = frozenset({"RolloutHits", "DoubleIfTargetSwitchingOut", "StockpileLayers"})
 # These compute the whole power, so their rows author Power 0.
 WHOLE_POWER_RULES = frozenset({
     "SlowerUser", "FasterUser", "TargetRemainingHP", "UserMissingHP", "TargetRaisedStages",
-    "RandomMagnitude",
+    "RandomMagnitude", "StockpileLayers",
 })
 # Conditions a move needs when it is used, or it fails (EBattleMoveUseRule).
-USE_RULES = frozenset({"FirstActionOnField", "TargetReadyingAttack", "UserNotHitThisTurn"})
+USE_RULES = frozenset({"FirstActionOnField", "TargetReadyingAttack", "UserNotHitThisTurn", "HasStockpile"})
 
 TYPES = (
     "Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting",
@@ -169,6 +169,9 @@ EFFECT_KINDS = {
     "RegisterTargetRedirection", "RegisterAllyActionPowerModifier", "Transform",
     "RestSleep", "CureMajorStatus", "ResetStatStages", "RandomMajorStatus", "SplashTargetAllies",
     "UserLosesMoveType", "GroundTarget", "NoEffect", "EndWildBattle",
+    "CopyStatStages", "SwapOffensiveStatStages", "SwapDefensiveStatStages",
+    "SetStatStageWithHPCost", "ModifyRandomStatStage", "BoostGroundedGrassTypes",
+    "Stockpile", "StockpileHeal",
 }
 EFFECT_TARGETS = {"User", "ResolvedTarget", "AllResolvedTargets", "UserSide", "TargetSide", "BothSides", "Field"}
 MOVE_FLAGS = {
@@ -197,7 +200,7 @@ ADDED_EFFECT_KINDS = frozenset({
 SOLE_EFFECT_KINDS = frozenset({"NoEffect", "EndWildBattle"})
 RESTORING_EFFECT_KINDS = {"RestSleep", "CureMajorStatus", "ResetStatStages"}
 RESTORING_EFFECT_FLAGS = {"RequiresPreviousEffect", "ScalesWithWeather", "DoubledInSun"}
-EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent", "SharesPreviousChance", "OnlyIfTargetFainted", "OnMoveFailure", "OnChargeTurn"} | DIRECT_DAMAGE_EFFECT_FLAGS | RESTORING_EFFECT_FLAGS | DAMAGE_RULE_EFFECT_FLAGS
+EFFECT_FLAGS = {"BypassesSubstitute", "UsesActualDamage", "MinimumOne", "StopOnFaint", "PerHit", "OptionalIfAbsent", "OptionalIfPresent", "SharesPreviousChance", "OnlyIfTargetFainted", "OnMoveFailure", "OnChargeTurn", "RequiresPoisonedTarget"} | DIRECT_DAMAGE_EFFECT_FLAGS | RESTORING_EFFECT_FLAGS | DAMAGE_RULE_EFFECT_FLAGS
 HELD_OPERATIONS = {"None", "RemoveCurrent", "ExchangeCurrent", "TransferCurrent", "RestoreLastConsumed"}
 ITEM_KINDS = {"Held", "Battle", "Capture"}
 CONDITION_KINDS = {"MajorStatus", "Volatile", "Weather", "Terrain", "Hazard", "Screen", "Room", "SideCondition", "FieldEffect"}
@@ -688,6 +691,14 @@ def _validate_effect(items: list[Diagnostic], move: dict[str, Any], effect: obje
         "Protect": "User", "SemiInvulnerability": "User",
         "RegisterTargetRedirection": "User", "RegisterAllyActionPowerModifier": "ResolvedTarget",
         "SetFieldCondition": "Field", "Transform": "ResolvedTarget",
+        "CopyStatStages": "ResolvedTarget",
+        "SwapOffensiveStatStages": "ResolvedTarget",
+        "SwapDefensiveStatStages": "ResolvedTarget",
+        "SetStatStageWithHPCost": "User",
+        "ModifyRandomStatStage": "User",
+        "BoostGroundedGrassTypes": "Field",
+        "Stockpile": "User",
+        "StockpileHeal": "User",
     }
     if kind in required_targets and target_valid and target != required_targets[kind]:
         _diag(items, "moves", name, f"{field}.Target", "target.incompatible", f"{kind} requires target {required_targets[kind]}.")
@@ -712,7 +723,7 @@ def _validate_effect(items: list[Diagnostic], move: dict[str, Any], effect: obje
     if kind == "ModifyStatStage":
         if effect.get("Stat") == "None" or effect.get("MagnitudeNumerator") == 0 or effect.get("MagnitudeDenominator") != 1:
             _diag(items, "moves", name, f"{field}.Stat", "range.invalid", "Stat changes require a known stat and non-zero integer magnitude.")
-    elif effect.get("Stat") != "None":
+    elif kind != "SetStatStageWithHPCost" and effect.get("Stat") != "None":
         _diag(items, "moves", name, f"{field}.Stat", "effect.incompatible", "Only stat-stage effects may specify Stat.")
     if kind in {"Heal", "Drain", "Recoil"} and (_is_int(effect.get("MagnitudeNumerator")) and _is_int(effect.get("MagnitudeDenominator"))) and (effect["MagnitudeNumerator"] <= 0 or (effect["MagnitudeDenominator"] > 1 and effect["MagnitudeNumerator"] > effect["MagnitudeDenominator"])):
         _diag(items, "moves", name, f"{field}.Magnitude", "range.invalid", "Fractional magnitude must be positive and at most one.")
@@ -938,6 +949,54 @@ def _added_effect_shape_is_valid(move: Mapping[str, Any], effects: Sequence[obje
     return True
 
 
+def _stat_stage_move_shape_is_valid(move: Mapping[str, Any], effects: Sequence[object]) -> bool:
+    """Mirror BattleStatStageMoveValidation::IsMoveDefinitionValid for authored source rows."""
+    transfer_kinds = {"CopyStatStages", "SwapOffensiveStatStages", "SwapDefensiveStatStages"}
+    stockpile_kinds = {"Stockpile", "StockpileHeal"}
+    batch_kinds = transfer_kinds | stockpile_kinds | {
+        "SetStatStageWithHPCost", "ModifyRandomStatStage", "BoostGroundedGrassTypes",
+    }
+    if move.get("PowerRule", "None") == "StockpileLayers" and move.get("UseRule", "None") != "HasStockpile":
+        return False
+    for effect in effects:
+        if not isinstance(effect, dict):
+            continue
+        kind = effect.get("Kind")
+        flags = effect.get("Flags")
+        if not isinstance(flags, list):
+            return False
+        if "RequiresPoisonedTarget" in flags and (
+            kind != "ModifyStatStage"
+            or move.get("Category") != "Status"
+            or not _primary_chance(effect)
+            or effect.get("Target") not in {"ResolvedTarget", "AllResolvedTargets"}
+            or flags != ["RequiresPoisonedTarget"]
+        ):
+            return False
+        if kind not in batch_kinds:
+            continue
+        if len(effects) != 1 or move.get("Category") != "Status" or not _primary_chance(effect) or flags != []:
+            return False
+        stat = effect.get("Stat")
+        num, den = effect.get("MagnitudeNumerator"), effect.get("MagnitudeDenominator")
+        if kind in transfer_kinds:
+            if stat != "None" or move.get("TargetClass") not in {"SelectedOpponent", "SelectedOtherBattler"} or effect.get("Target") != "ResolvedTarget":
+                return False
+        elif kind == "SetStatStageWithHPCost":
+            if move.get("TargetClass") != "Self" or effect.get("Target") != "User" or stat == "None" or not _is_int(num) or not _is_int(den) or not (1 <= num < den):
+                return False
+        elif kind == "ModifyRandomStatStage":
+            if move.get("TargetClass") != "Self" or effect.get("Target") != "User" or stat != "None" or not _is_int(num) or not _is_int(den) or not (num > 0 and den == 1):
+                return False
+        elif kind == "BoostGroundedGrassTypes":
+            if move.get("TargetClass") != "Field" or effect.get("Target") != "Field" or stat != "None" or not _is_int(num) or not _is_int(den) or not (num > 0 and den == 1):
+                return False
+        elif kind in stockpile_kinds:
+            if move.get("TargetClass") != "Self" or effect.get("Target") != "User" or stat != "None":
+                return False
+    return True
+
+
 def _crash_shape_is_valid(effects: Sequence[object]) -> bool:
     """Mirror BattleCrashDamage::IsMoveDefinitionValid for authored source rows."""
     after_damage = False
@@ -989,6 +1048,9 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
         if power_rule == "RolloutHits" and conditions.get("condition.rollout", {}).get("Kind") != "Volatile":
             _diag(items, "moves", name, "PowerRule", "effect.incompatible",
                   "RolloutHits needs Condition.Rollout.")
+        if power_rule == "StockpileLayers" and conditions.get("condition.stockpile", {}).get("Kind") != "Volatile":
+            _diag(items, "moves", name, "PowerRule", "effect.incompatible",
+                  "StockpileLayers needs Condition.Stockpile.")
         use_rule = move.get("UseRule", "None")
         if (_check_enum(items, "moves", name, "UseRule", use_rule, USE_RULES | {"None"})
                 and use_rule != "None"
@@ -996,6 +1058,9 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
                      or move.get("TargetClass") != "SelectedOpponent")):
             _diag(items, "moves", name, "UseRule", "effect.incompatible",
                   "A use rule needs a damaging move that selects one opponent.")
+        if use_rule == "HasStockpile" and conditions.get("condition.stockpile", {}).get("Kind") != "Volatile":
+            _diag(items, "moves", name, "UseRule", "effect.incompatible",
+                  "HasStockpile needs Condition.Stockpile.")
         if category_valid and power_valid and (
             (move.get("Category") == "Status" and move.get("Power") != 0)
             or (move.get("Category") in {"Physical", "Special"}
@@ -1082,6 +1147,12 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
         if not _crash_shape_is_valid(effects):
             _diag(items, "moves", name, "Effects.CrashDamage", "effect.incompatible",
                   "OnMoveFailure needs one certain Recoil on the user, a fraction of its maximum HP, after the damage.")
+        if not _stat_stage_move_shape_is_valid(move, effects):
+            _diag(items, "moves", name, "Effects.StatStageMove", "effect.incompatible",
+                  "A stat-stage transfer, setup, filtered-stage, or Stockpile effect does not match an approved shape.")
+        if any(isinstance(e, dict) and e.get("Kind") in {"Stockpile", "StockpileHeal"} for e in effects) and conditions.get("condition.stockpile", {}).get("Kind") != "Volatile":
+            _diag(items, "moves", name, "Effects.StatStageMove", "effect.incompatible",
+                  "Stockpile moves require Condition.Stockpile.")
         _validate_move_rule_flags(items, move, flags)
         _validate_held_item_operations(items, move, effects)
         orders = [effect.get("Order") for effect in effects if isinstance(effect, dict)]

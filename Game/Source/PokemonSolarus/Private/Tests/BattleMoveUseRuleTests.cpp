@@ -7,6 +7,7 @@
 #include "Battle/BattleDefinitionCatalog.h"
 #include "../Battle/BattleCrashDamage.h"
 #include "../Battle/BattleMoveUseRule.h"
+#include "../Battle/BattleStockpile.h"
 #include "Misc/AutomationTest.h"
 
 namespace BattleMoveUseRuleTestsPrivate
@@ -37,7 +38,7 @@ namespace BattleMoveUseRuleTestsPrivate
 	}
 
 	/** Whether the catalog reports the field for this move. */
-	bool Reports(const FBattleMoveDefinition& Move, const TCHAR* Field)
+	bool Reports(const FBattleMoveDefinition& Move, const TCHAR* Field, const bool bIncludeStockpile = true)
 	{
 		FBattleDefinitionCatalogInput Input;
 		for (int32 Attacking = 0; Attacking < FBattleTypeChart::TypeCount; ++Attacking)
@@ -47,6 +48,10 @@ namespace BattleMoveUseRuleTestsPrivate
 				Input.TypeChartEntries.Add({static_cast<EPokemonType>(Attacking),
 					static_cast<EPokemonType>(Defending), 1, 1});
 			}
+		}
+		if (bIncludeStockpile)
+		{
+			Input.Conditions.Add({FBattleStockpileRules::GetConditionId(), EBattleConditionKind::Volatile});
 		}
 		Input.Moves.Add(Move);
 		FBattleDefinitionCatalog Catalog;
@@ -74,9 +79,12 @@ bool FBattleMoveUseRuleRulesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("an untouched user goes ahead"), FBattleMoveUseRules::CanUse(ERule::UserNotHitThisTurn, Facts));
 	Facts.bUserHitThisTurn = true;
 	TestFalse(TEXT("a user that was hit does not"), FBattleMoveUseRules::CanUse(ERule::UserNotHitThisTurn, Facts));
+	TestFalse(TEXT("no Stockpile layers fails"), FBattleMoveUseRules::CanUse(ERule::HasStockpile, Facts));
+	Facts.bUserHasStockpile = true;
+	TestTrue(TEXT("with Stockpile layers succeeds"), FBattleMoveUseRules::CanUse(ERule::HasStockpile, Facts));
 	TestTrue(TEXT("lost focus is checked before the move is used"),
 		FBattleMoveUseRules::IsCheckedBeforeUse(ERule::UserNotHitThisTurn));
-	for (const ERule Rule : {ERule::None, ERule::FirstActionOnField, ERule::TargetReadyingAttack})
+	for (const ERule Rule : {ERule::None, ERule::FirstActionOnField, ERule::TargetReadyingAttack, ERule::HasStockpile})
 	{
 		TestFalse(*FString::Printf(TEXT("rule %d is checked after PP is spent"), static_cast<int32>(Rule)),
 			FBattleMoveUseRules::IsCheckedBeforeUse(Rule));
@@ -94,11 +102,13 @@ bool FBattleMoveUseRuleAuthoringTest::RunTest(const FString& Parameters)
 	using namespace BattleMoveUseRuleTestsPrivate;
 	const TCHAR* const Field = TEXT("UseRule");
 	for (const ERule Rule : {ERule::None, ERule::FirstActionOnField, ERule::TargetReadyingAttack,
-		ERule::UserNotHitThisTurn})
+		ERule::UserNotHitThisTurn, ERule::HasStockpile})
 	{
 		TestFalse(*FString::Printf(TEXT("rule %d on a damaging move"), static_cast<int32>(Rule)),
 			Reports(MakeRuleMove(Rule), Field));
 	}
+	TestTrue(TEXT("HasStockpile requires Condition.Stockpile"),
+		Reports(MakeRuleMove(ERule::HasStockpile), Field, false));
 	TestTrue(TEXT("an unknown rule is rejected"), Reports(MakeRuleMove(static_cast<ERule>(200)), Field));
 	FBattleMoveDefinition Spread = MakeRuleMove(ERule::TargetReadyingAttack);
 	Spread.TargetClass = EBattleTargetClass::FixedOpponentSpreadSet;

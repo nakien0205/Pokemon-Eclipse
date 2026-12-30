@@ -366,7 +366,7 @@ ATTACKER_ITEMS = (
 )
 
 STATES = (
-    _state("protect", lambda m: m.targets_opponent,
+    _state("protect", lambda m: m.targets_opponent and "BlockedByProtect" in m.flags,
            "blocked", "The target uses Protect first.", {"opponent_move": "Move.Protect"},
            subject="Condition.Protect"),
     _state("substitute", lambda m: m.targets_opponent and "BypassesSubstitute" not in m.flags,
@@ -404,6 +404,8 @@ STATES = (
            {"defender_stages": {"SpecialDefense": 2}}),
     _state("awake_target", lambda m: m.needs_sleeping_target,
            "immune", "The move does not affect a target that is awake.", {"defender_status": ""}),
+    _state("healthy_target", lambda m: m.needs_poisoned_target,
+           "move_fails", "The move fails on a target that is not poisoned.", {"defender_status": ""}),
     _state("lowered_attack", lambda m: m.formula_damage,
            "damage", "The attacker's -2 attack stage reduces damage.",
            {"attacker_stages": {"Attack": -2, "SpecialAttack": -2}}),
@@ -466,6 +468,9 @@ FIELD_CHANGERS = frozenset({"Ability.Drizzle", "Ability.Drought", "Ability.Cloud
 
 # No case may put a holder of these to sleep.
 SLEEPLESS_ABILITIES = frozenset({"Ability.Insomnia", "Ability.VitalSpirit"})
+
+# No case may poison a holder of these.
+POISONPROOF_ABILITIES = frozenset({"Ability.Immunity"})
 
 # Known abilities the planner cannot target yet, with the reason (shown in every plan).
 BLIND_SPOTS = {

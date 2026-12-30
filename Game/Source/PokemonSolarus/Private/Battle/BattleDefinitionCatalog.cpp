@@ -16,6 +16,8 @@
 #include "BattleMoveSharedChance.h"
 #include "BattleMoveUseRule.h"
 #include "BattleRestoringMoveValidation.h"
+#include "BattleStatStageMoveValidation.h"
+#include "BattleStockpile.h"
 
 namespace
 {
@@ -77,6 +79,7 @@ namespace
 		| static_cast<uint32>(EBattleMoveEffectFlags::RandomUserLevelDamage)
 		| static_cast<uint32>(EBattleMoveEffectFlags::UserCurrentHPDamage)
 		| static_cast<uint32>(EBattleMoveEffectFlags::OnChargeTurn)
+		| static_cast<uint32>(EBattleMoveEffectFlags::RequiresPoisonedTarget)
 		| BattleDamageRuleFlags::KnownFlags;
 
 	FConditionId GetMinimizeConditionId()
@@ -134,7 +137,7 @@ namespace
 	bool IsKnownEffectKind(const EBattleMoveEffectKind Value)
 	{
 		return static_cast<uint8>(Value)
-			<= static_cast<uint8>(EBattleMoveEffectKind::EndWildBattle);
+			<= static_cast<uint8>(EBattleMoveEffectKind::StockpileHeal);
 	}
 
 	bool IsKnownEffectTarget(const EBattleEffectTarget Value)
@@ -482,6 +485,32 @@ namespace
 				EBattleCatalogDiagnosticCode::IncompatibleEffect,
 				TEXT("Effects.Target"));
 		}
+		if ((Effect.Kind == EBattleMoveEffectKind::CopyStatStages
+				|| Effect.Kind == EBattleMoveEffectKind::SwapOffensiveStatStages
+				|| Effect.Kind == EBattleMoveEffectKind::SwapDefensiveStatStages)
+			&& Effect.Target != EBattleEffectTarget::ResolvedTarget)
+		{
+			AddEffectDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects.Target"));
+		}
+		if ((Effect.Kind == EBattleMoveEffectKind::SetStatStageWithHPCost
+				|| Effect.Kind == EBattleMoveEffectKind::ModifyRandomStatStage
+				|| Effect.Kind == EBattleMoveEffectKind::Stockpile
+				|| Effect.Kind == EBattleMoveEffectKind::StockpileHeal)
+			&& Effect.Target != EBattleEffectTarget::User)
+		{
+			AddEffectDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects.Target"));
+		}
+		if (Effect.Kind == EBattleMoveEffectKind::BoostGroundedGrassTypes
+			&& Effect.Target != EBattleEffectTarget::Field)
+		{
+			AddEffectDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects.Target"));
+		}
 		if (Effect.Kind == EBattleMoveEffectKind::SetFieldCondition
 			&& (Effect.Target != EBattleEffectTarget::Field || Move.TargetClass != EBattleTargetClass::Field))
 		{
@@ -556,7 +585,8 @@ namespace
 				AddEffectDiagnostic(EBattleCatalogDiagnosticCode::InvalidRange, TEXT("Effects.StatMagnitude"));
 			}
 		}
-		else if (IsKnownBattleStat(Effect.Stat))
+		else if (Effect.Kind != EBattleMoveEffectKind::SetStatStageWithHPCost
+			&& IsKnownBattleStat(Effect.Stat))
 		{
 			AddEffectDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("Effects.Stat"));
 		}
@@ -763,6 +793,27 @@ namespace
 			AddMoveDiagnostic(
 				EBattleCatalogDiagnosticCode::IncompatibleEffect,
 				TEXT("Effects.DirectDamage"));
+		}
+		if (!BattleStatStageMoveValidation::IsMoveDefinitionValid(Move))
+		{
+			AddMoveDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects.StatStageMove"));
+		}
+		if (BattleStatStageMoveValidation::RequiresStockpileCondition(Move))
+		{
+			const FBattleConditionDefinition* StockpileCondition =
+				FindConditionDefinition(Conditions, FBattleStockpileRules::GetConditionId());
+			if (StockpileCondition == nullptr
+				|| StockpileCondition->Kind != EBattleConditionKind::Volatile)
+			{
+				const TCHAR* Field = Move.PowerRule == EBattleMovePowerRule::StockpileLayers
+					? TEXT("PowerRule")
+					: Move.UseRule == EBattleMoveUseRule::HasStockpile
+						? TEXT("UseRule")
+						: TEXT("Effects.StatStageMove");
+				AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, Field);
+			}
 		}
 
 		if ((Move.bAlwaysHits && Move.Accuracy != 0)

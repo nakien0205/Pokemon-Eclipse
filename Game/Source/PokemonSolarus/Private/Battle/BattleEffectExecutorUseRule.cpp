@@ -6,6 +6,7 @@
 #include "Battle/BattleVolatile.h"
 #include "BattleMoveUseRule.h"
 #include "BattleReturnDamageTarget.h"
+#include "BattleStockpile.h"
 #include "BattleTurnHistory.h"
 
 // Collects the battle facts of a move's use rule and fails the move before it runs. A move that
@@ -80,6 +81,12 @@ namespace BattleEffectExecutorPrivate
 			Facts.bTargetReadyingAttack = BattleEffectExecutorUseRulePrivate::IsReadyingAttack(
 				State, EventTarget.BattlerId);
 			break;
+		case EBattleMoveUseRule::HasStockpile:
+		{
+			const FBattleBattlerState* User = State.FindBattler(Request.UserBattlerId);
+			Facts.bUserHasStockpile = User != nullptr && FBattleStockpileRules::GetLayers(*User) > 0;
+			break;
+		}
 		default:
 			break;
 		}

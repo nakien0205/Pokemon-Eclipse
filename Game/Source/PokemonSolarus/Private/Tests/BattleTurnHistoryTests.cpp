@@ -264,7 +264,19 @@ bool FBattleTurnHistoryLastActionTest::RunTest(const FString& Parameters)
 				.Add(EType::StatStageChanged, ECause::Move, Me, Foe); }},
 		{TEXT("a failed status move and an item's change"), true, TEXT("Move.Growl"), [Used](FLog& L)
 			{ Used(L).Add(EType::EffectFailed, ECause::Move, Me, Foe)
-				.Add(EType::StatStageChanged, ECause::Item, Me, Me); }}};
+				.Add(EType::StatStageChanged, ECause::Item, Me, Me); }},
+		{TEXT("Psych Up copying stages counts as a change"), false, TEXT("Move.PsychUp"),
+			Reports(EType::StatStagesCopied)},
+		{TEXT("Power Swap swapping stages counts as a change"), false, TEXT("Move.PowerSwap"),
+			Reports(EType::StatStagesSwapped)},
+		{TEXT("a failed status move followed by Rule-caused Stockpile revert still fails"), true,
+			TEXT("Move.Swallow"), [Used](FLog& L)
+			{ Used(L).Add(EType::EffectFailed, ECause::Move, Me, Me)
+				.Add(EType::StatusChanged, ECause::Rule, Me, Me)
+				.Add(EType::StatStageChanged, ECause::Rule, Me, Me); }},
+		{TEXT("Roar switching out with Cause Rule still counts as succeeded"), false,
+			TEXT("Move.Roar"), [Used](FLog& L)
+			{ Used(L).Add(EType::Switched, ECause::Rule, Me, Foe); }}};
 	for (const FCase& Case : Cases)
 	{
 		FLog Log;

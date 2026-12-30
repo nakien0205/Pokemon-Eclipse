@@ -94,7 +94,8 @@ namespace BattleCanonicalSingleEffectsPrivate
 				case EBattleEventType::TargetRedirectionRegistered: case EBattleEventType::ActionPowerModifierRegistered:
 				case EBattleEventType::ItemRemoved: case EBattleEventType::ItemRestored: case EBattleEventType::ItemTransferred:
 				case EBattleEventType::Switched: case EBattleEventType::ActionCanceled:
-				case EBattleEventType::Transformed: case EBattleEventType::StatStagesReset: return true;
+				case EBattleEventType::Transformed: case EBattleEventType::StatStagesReset:
+				case EBattleEventType::StatStagesCopied: case EBattleEventType::StatStagesSwapped: return true;
 				default: break;
 				}
 			}

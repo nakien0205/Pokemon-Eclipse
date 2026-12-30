@@ -47,6 +47,11 @@ namespace BattleEffectExecutorPrivate
 			FBattleEffectExecutionResult& Result,
 			EBattleEffectExecutorError& OutError);
 
+		/** Consumes Stockpile layers after Spit Up finishes (BattleEffectExecutorStockpile.cpp). */
+		bool TryApplyPostMoveStockpileConsume(
+			FBattleEffectExecutionResult& Result,
+			EBattleEffectExecutorError& OutError);
+
 		/**
 		 * Fails a move whose use rule is not met, or that has no damage to return
 		 * (BattleEffectExecutorUseRule.cpp).
@@ -801,6 +806,24 @@ namespace BattleEffectExecutorPrivate
 		/** Haze and Clear Smog: every active battler's stages, or the target's, return to 0
 		 * (BattleEffectExecutorStageReset.cpp). */
 		FBattleEffectHookResult ApplyStageReset(const FBattleResolvedTarget& Target);
+
+		/** Psych Up, Power Swap, Guard Swap, Belly Drum, Acupressure, and Rototiller
+		 * (BattleEffectExecutorStatStageMoves.cpp). */
+		FBattleEffectHookResult ApplyCopyStatStages(const FBattleResolvedTarget& Target);
+		FBattleEffectHookResult ApplySwapStatStages(
+			const FBattleResolvedTarget& Target, EBattleStat StatA, EBattleStat StatB);
+		FBattleEffectHookResult ApplySetStatStageWithHPCost(
+			const FBattleMoveEffectDescriptor& Effect, const FBattleResolvedTarget& Target);
+		FBattleEffectHookResult ApplyModifyRandomStatStage(
+			const FBattleMoveEffectDescriptor& Effect, const FBattleResolvedTarget& Target);
+		FBattleEffectHookResult ApplyBoostGroundedGrassTypes(
+			const FBattleMoveEffectDescriptor& Effect);
+
+		/** Stockpile, Swallow, and Stockpile consumption (BattleEffectExecutorStockpile.cpp). */
+		bool TryConsumeStockpile(
+			FBattleEffectExecutionResult& Result, const FBattleResolvedTarget& UserTarget);
+		FBattleEffectHookResult ApplyStockpile(const FBattleResolvedTarget& Target);
+		FBattleEffectHookResult ApplyStockpileHeal(const FBattleResolvedTarget& Target);
 
 		/** Transform: the user takes the target's form (BattleEffectExecutorTransform.cpp). */
 		FBattleEffectHookResult ApplyTransform(const FBattleResolvedTarget& Target);

@@ -315,7 +315,15 @@ namespace
 			{FName(TEXT("UserLosesMoveType")), EBattleMoveEffectKind::UserLosesMoveType},
 			{FName(TEXT("GroundTarget")), EBattleMoveEffectKind::GroundTarget},
 			{FName(TEXT("NoEffect")), EBattleMoveEffectKind::NoEffect},
-			{FName(TEXT("EndWildBattle")), EBattleMoveEffectKind::EndWildBattle}
+			{FName(TEXT("EndWildBattle")), EBattleMoveEffectKind::EndWildBattle},
+			{FName(TEXT("CopyStatStages")), EBattleMoveEffectKind::CopyStatStages},
+			{FName(TEXT("SwapOffensiveStatStages")), EBattleMoveEffectKind::SwapOffensiveStatStages},
+			{FName(TEXT("SwapDefensiveStatStages")), EBattleMoveEffectKind::SwapDefensiveStatStages},
+			{FName(TEXT("SetStatStageWithHPCost")), EBattleMoveEffectKind::SetStatStageWithHPCost},
+			{FName(TEXT("ModifyRandomStatStage")), EBattleMoveEffectKind::ModifyRandomStatStage},
+			{FName(TEXT("BoostGroundedGrassTypes")), EBattleMoveEffectKind::BoostGroundedGrassTypes},
+			{FName(TEXT("Stockpile")), EBattleMoveEffectKind::Stockpile},
+			{FName(TEXT("StockpileHeal")), EBattleMoveEffectKind::StockpileHeal}
 		};
 		for (const auto& Mapping : Mappings)
 		{
@@ -543,6 +551,7 @@ namespace
 			else if (Name == FName(TEXT("RandomUserLevelDamage"))) Flag = EBattleMoveEffectFlags::RandomUserLevelDamage;
 			else if (Name == FName(TEXT("UserCurrentHPDamage"))) Flag = EBattleMoveEffectFlags::UserCurrentHPDamage;
 			else if (Name == FName(TEXT("OnChargeTurn"))) Flag = EBattleMoveEffectFlags::OnChargeTurn;
+			else if (Name == FName(TEXT("RequiresPoisonedTarget"))) Flag = EBattleMoveEffectFlags::RequiresPoisonedTarget;
 			else return false;
 
 			if (EnumHasAnyFlags(OutFlags, Flag))
@@ -577,6 +586,7 @@ namespace
 		else if (Name == FName(TEXT("ConsecutiveHits"))) OutRule = EBattleMovePowerRule::ConsecutiveHits;
 		else if (Name == FName(TEXT("RolloutHits"))) OutRule = EBattleMovePowerRule::RolloutHits;
 		else if (Name == FName(TEXT("DoubleIfTargetSwitchingOut"))) OutRule = EBattleMovePowerRule::DoubleIfTargetSwitchingOut;
+		else if (Name == FName(TEXT("StockpileLayers"))) OutRule = EBattleMovePowerRule::StockpileLayers;
 		else return false;
 		return true;
 	}
@@ -587,6 +597,7 @@ namespace
 		else if (Name == FName(TEXT("FirstActionOnField"))) OutRule = EBattleMoveUseRule::FirstActionOnField;
 		else if (Name == FName(TEXT("TargetReadyingAttack"))) OutRule = EBattleMoveUseRule::TargetReadyingAttack;
 		else if (Name == FName(TEXT("UserNotHitThisTurn"))) OutRule = EBattleMoveUseRule::UserNotHitThisTurn;
+		else if (Name == FName(TEXT("HasStockpile"))) OutRule = EBattleMoveUseRule::HasStockpile;
 		else return false;
 		return true;
 	}

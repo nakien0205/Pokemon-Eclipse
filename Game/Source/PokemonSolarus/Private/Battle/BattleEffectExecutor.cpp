@@ -21,6 +21,7 @@
 #include "BattleMoveRedirection.h"
 #include "BattleMoveSharedChance.h"
 #include "BattleMoveUseRule.h"
+#include "BattleStatStageMoveValidation.h"
 #include "Math/NumericLimits.h"
 
 namespace BattleEffectExecutorPrivate
@@ -82,6 +83,7 @@ namespace BattleEffectExecutorPrivate
 		| static_cast<uint32>(EBattleMoveEffectFlags::RandomUserLevelDamage)
 		| static_cast<uint32>(EBattleMoveEffectFlags::UserCurrentHPDamage)
 		| static_cast<uint32>(EBattleMoveEffectFlags::OnChargeTurn)
+		| static_cast<uint32>(EBattleMoveEffectFlags::RequiresPoisonedTarget)
 		| BattleDamageRuleFlags::KnownFlags;
 
 	FDefinitionId MakeRuleId(const TCHAR* Name)
@@ -181,7 +183,7 @@ namespace BattleEffectExecutorPrivate
 	bool IsKnownEffectKind(const EBattleMoveEffectKind Kind)
 	{
 		return static_cast<uint8>(Kind)
-			<= static_cast<uint8>(EBattleMoveEffectKind::EndWildBattle);
+			<= static_cast<uint8>(EBattleMoveEffectKind::StockpileHeal);
 	}
 
 	bool IsKnownEffectTarget(const EBattleEffectTarget Target)
@@ -310,7 +312,20 @@ namespace BattleEffectExecutorPrivate
 		case EBattleMoveEffectKind::UserLosesMoveType:
 		case EBattleMoveEffectKind::NoEffect:
 		case EBattleMoveEffectKind::EndWildBattle:
+		case EBattleMoveEffectKind::SetStatStageWithHPCost:
+		case EBattleMoveEffectKind::ModifyRandomStatStage:
+		case EBattleMoveEffectKind::Stockpile:
+		case EBattleMoveEffectKind::StockpileHeal:
 			return EffectTarget == EBattleEffectTarget::User;
+		case EBattleMoveEffectKind::BoostGroundedGrassTypes:
+			return EffectTarget == EBattleEffectTarget::Field
+				&& MoveTargetClass == EBattleTargetClass::Field;
+		case EBattleMoveEffectKind::CopyStatStages:
+		case EBattleMoveEffectKind::SwapOffensiveStatStages:
+		case EBattleMoveEffectKind::SwapDefensiveStatStages:
+			return (MoveTargetClass == EBattleTargetClass::SelectedOpponent
+					|| MoveTargetClass == EBattleTargetClass::SelectedOtherBattler)
+				&& EffectTarget == EBattleEffectTarget::ResolvedTarget;
 		case EBattleMoveEffectKind::CureMajorStatus:
 			return EffectTarget == EBattleEffectTarget::User
 				|| EffectTarget == EBattleEffectTarget::UserSide;
@@ -636,6 +651,7 @@ namespace BattleEffectExecutorPrivate
 			|| !BattleAddedEffectValidation::IsMoveDefinitionValid(Move)
 			|| !BattleChargeTurnEffects::IsMoveDefinitionValid(Move)
 			|| !BattleUserFaintRules::AreFlagsValid(Move)
+			|| !BattleStatStageMoveValidation::IsMoveDefinitionValid(Move)
 			|| (Move.bAlwaysHits ? Move.Accuracy != 0 : Move.Accuracy < 1 || Move.Accuracy > 100)
 			|| (Move.bUsesPP && (Move.BasePP < 1 || Move.BasePP > 64))
 			|| (!Move.bUsesPP && (Move.BasePP != 0 || Move.bAllowsPPBoosts))
@@ -692,6 +708,7 @@ namespace BattleEffectExecutorPrivate
 			const bool bRequiresCondition = RequiresConditionReference(Effect.Kind);
 			if (bRequiresCondition != Effect.ConditionId.IsValid()
 				|| (Effect.Kind != EBattleMoveEffectKind::ModifyStatStage
+					&& Effect.Kind != EBattleMoveEffectKind::SetStatStageWithHPCost
 					&& IsKnownStat(Effect.Stat))
 				|| !IsEffectTargetShapeCompatible(Move.TargetClass, Effect.Kind, Effect.Target))
 			{
@@ -1009,6 +1026,11 @@ namespace BattleEffectExecutorPrivate
 			return EBattleEventType::Transformed;
 		case EBattleMoveEffectKind::ResetStatStages:
 			return EBattleEventType::StatStagesReset;
+		case EBattleMoveEffectKind::CopyStatStages:
+			return EBattleEventType::StatStagesCopied;
+		case EBattleMoveEffectKind::SwapOffensiveStatStages:
+		case EBattleMoveEffectKind::SwapDefensiveStatStages:
+			return EBattleEventType::StatStagesSwapped;
 		default:
 			return EBattleEventType::EffectFailed;
 		}

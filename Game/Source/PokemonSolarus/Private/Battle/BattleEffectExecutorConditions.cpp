@@ -826,6 +826,12 @@ namespace BattleEffectExecutorPrivate
 			}
 			if (Effect.Kind == EBattleMoveEffectKind::ModifyStatStage)
 			{
+				if (EnumHasAnyFlags(Effect.Flags, EBattleMoveEffectFlags::RequiresPoisonedTarget)
+					&& Battler->MajorStatusId != FBattleMajorStatusRules::GetPoisonId()
+					&& Battler->MajorStatusId != FBattleMajorStatusRules::GetToxicId())
+				{
+					return Outcome(EBattleEffectExecutionOutcome::Failed);
+				}
 				const bool bAppliedByOpponent =
 					Target.GetBattler().ActiveSlotId.GetSide()
 					!= Request.UserSlotId.GetSide();
@@ -1164,6 +1170,22 @@ namespace BattleEffectExecutorPrivate
 			return ApplyNoEffect();
 		case EBattleMoveEffectKind::EndWildBattle:
 			return ApplyEndWildBattle(Target);
+		case EBattleMoveEffectKind::CopyStatStages:
+			return ApplyCopyStatStages(Target);
+		case EBattleMoveEffectKind::SwapOffensiveStatStages:
+			return ApplySwapStatStages(Target, EBattleStat::Attack, EBattleStat::SpecialAttack);
+		case EBattleMoveEffectKind::SwapDefensiveStatStages:
+			return ApplySwapStatStages(Target, EBattleStat::Defense, EBattleStat::SpecialDefense);
+		case EBattleMoveEffectKind::SetStatStageWithHPCost:
+			return ApplySetStatStageWithHPCost(Effect, Target);
+		case EBattleMoveEffectKind::ModifyRandomStatStage:
+			return ApplyModifyRandomStatStage(Effect, Target);
+		case EBattleMoveEffectKind::BoostGroundedGrassTypes:
+			return ApplyBoostGroundedGrassTypes(Effect);
+		case EBattleMoveEffectKind::Stockpile:
+			return ApplyStockpile(Target);
+		case EBattleMoveEffectKind::StockpileHeal:
+			return ApplyStockpileHeal(Target);
 		case EBattleMoveEffectKind::Charge:
 			return ApplyCharge(Effect, Target);
 		case EBattleMoveEffectKind::Recharge:

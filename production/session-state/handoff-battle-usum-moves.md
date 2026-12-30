@@ -1,6 +1,6 @@
 # Handoff: Battle engine toward USUM — move and ability batches
 
-**Written:** 2026-11-17, updated 2026-12-25 (Ability Batches 1-9 and Move Batches 19-25 complete and committed). Read this, `active.md`,
+**Written:** 2026-11-17, updated 2026-12-30 (Ability Batches 1-9 and Move Batches 19-26 complete and committed). Read this, `active.md`,
 and the memory notes, then continue from **Next**.
 
 ## Owner decisions (settled; do not reopen)
@@ -48,16 +48,17 @@ and the memory notes, then continue from **Next**.
 | 24a | Fake Out, Sucker Punch, Fury Cutter, Jump Kick, High Jump Kick + optional `UseRule` key and crash damage (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-25) |
 | 24b | Counter, Mirror Coat, Focus Punch, Rollout, Pursuit + `Condition.Rollout`, `Condition.DefenseCurl` (profile `dex_part2_focus_energy`) | Complete (automated checks, 2026-12-25) |
 | 25 | Teleport, Splash, Endeavor, Psywave, Final Gambit, Memento, Skull Bash, Pay Day, Covet, Switcheroo (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-25) |
+| 26 | Psych Up, Belly Drum, Acupressure, Rototiller, Power Swap, Guard Swap, Venom Drench, Stockpile, Spit Up, Swallow + `Condition.Stockpile` (profile `dex_part2_focus_energy`) | Complete (automated checks, 2026-12-30) |
 
-- Source catalog: 392 moves, 390 presentations, 55 conditions, 115 abilities. Undefined learnset
-  moves: 72 across all learnsets.
+- Source catalog: 402 moves, 400 presentations, 56 conditions, 115 abilities. Undefined learnset
+  moves: 62 across all learnsets.
 - Batches 9-17 are committed on `battle/usum-moves-batch9-11` with the content pins
   removed (2026-12-11). Batch 18 was ported here from the old worktree without its
   pins and committed after owner PIE (2026-12-15). Continue on this branch; the old
   worktree `.claude/worktrees/battle-usum-moves-next-ba50e9` is superseded.
-- Battle Automation: 752 of 752 pass (MoveBehavior 157/157, 2026-12-25). The 6 debug-menu tests (`-Rendered`) last ran
+- Battle Automation: 764 of 764 pass (MoveBehavior 166/166, StatStageMove 3/3, 2026-12-30). The 6 debug-menu tests (`-Rendered`) last ran
   on 2026-12-24. The 20 older failures named below were outdated tests, fixed on 2026-12-24. Python
-  tooling tests: 192 of 192 (SourceData 134, MoveSweep 58).
+  tooling tests: 199 of 199 (SourceData 138, MoveSweep 61).
 
 ## How a move batch is done (recipe)
 

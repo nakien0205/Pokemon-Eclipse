@@ -497,6 +497,7 @@ bool FBattleEffectExecutor::TryPrepareAgainstState(
 		|| !Context.TryApplyPostMoveUserFaint(OutPlan.Result, OutError)
 		|| !Context.TryApplyPostMoveRampage(OutPlan.Result, OutError)
 		|| !Context.TryApplyPostMoveRollout(OutPlan.Result, OutError)
+		|| !Context.TryApplyPostMoveStockpileConsume(OutPlan.Result, OutError)
 		|| !Context.TryResolveHeldItemMoveIntents(OutPlan.Result, OutError)
 		|| !Context.TryResolveForcedSwitches(OutPlan.Result, OutError)
 		|| !Context.TryApplyPostMoveLifeOrbRecoil(OutPlan.Result, OutError))

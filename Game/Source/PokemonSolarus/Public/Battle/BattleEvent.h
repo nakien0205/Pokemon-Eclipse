@@ -77,7 +77,11 @@ enum class EBattleEventType : uint8
 	/** The source battler took the target battler's form (Transform, Imposter). */
 	Transformed = 61,
 	/** Haze returned every active battler's stat stages to 0. */
-	StatStagesReset = 62
+	StatStagesReset = 62,
+	/** Psych Up copied the target battler's stat stages onto the source battler. */
+	StatStagesCopied = 63,
+	/** Power Swap or Guard Swap exchanged a pair of stat stages between source and target. */
+	StatStagesSwapped = 64
 };
 
 /** Typed source family for an event cause. */

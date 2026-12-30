@@ -2,6 +2,7 @@
 
 #include "../Battle/BattleMoveEffectiveness.h"
 #include "../Battle/BattleOpponentStrategicSelector.h"
+#include "../Battle/BattleStockpile.h"
 #include "Battle/BattleFieldSideConditions.h"
 #include "Battle/BattleMajorStatus.h"
 #include "Battle/BattleVolatile.h"
@@ -26,6 +27,7 @@ namespace BattleOpponentStrategicPolicyTestSupport
 	{
 		FConditionId TargetMajorStatusId;
 		FBattleStatStages ActorStages;
+		int32 ActorStockpileLayers = 0;
 		FBattleStatStages TargetStages;
 		TOptional<FConditionId> WeatherId;
 		TOptional<FConditionId> TerrainId;
@@ -235,6 +237,7 @@ namespace BattleOpponentStrategicPolicyTestSupport
 		Input.Conditions.Add({FBattleMajorStatusRules::GetPoisonId(), EBattleConditionKind::MajorStatus});
 		Input.Conditions.Add({FBattleMajorStatusRules::GetToxicId(), EBattleConditionKind::MajorStatus});
 		Input.Conditions.Add({FBattleVolatileRules::GetConfusionId(), EBattleConditionKind::Volatile});
+		Input.Conditions.Add({FBattleStockpileRules::GetConditionId(), EBattleConditionKind::Volatile});
 		Input.Conditions.Add({FBattleFieldSideConditionRules::GetSunId(), EBattleConditionKind::Weather});
 		Input.Conditions.Add({FBattleFieldSideConditionRules::GetRainId(), EBattleConditionKind::Weather});
 		Input.Conditions.Add({FBattleFieldSideConditionRules::GetElectricTerrainId(), EBattleConditionKind::Terrain});
@@ -326,6 +329,7 @@ public:
 		Actor.CurrentHP = 200;
 		Actor.MaxHP = 200;
 		Actor.StatStages = Options.ActorStages;
+		Actor.StockpileLayers = Options.ActorStockpileLayers;
 		Actor.bAbilityKnown = true;
 		Actor.AbilityId = MakeDefinitionId<FAbilityId>(TEXT("Ability.Step7.Generic"));
 		Actor.bHeldItemKnown = true;
@@ -638,6 +642,25 @@ bool FBattleStrategicPolicyDamageRuleTest::RunTest(const FString& Parameters)
 		EBattleMoveEffectFlags::SuperEffectiveAgainstWater);
 	Expect(FreezeDry, EPokemonType::Water, FConditionId(), 1);
 	Expect(FreezeDry, EPokemonType::Grass, FConditionId(), 0);
+
+	// Spit Up is worth 100 power per layer: nothing without layers, then more than a 150-power move at two.
+	FBattleMoveDefinition SpitUp = MakeSpecialDamageMove(TEXT("Move.Step7.SpitUp"), EPokemonType::Normal, 0);
+	SpitUp.PowerRule = EBattleMovePowerRule::StockpileLayers;
+	SpitUp.UseRule = EBattleMoveUseRule::HasStockpile;
+	const FBattleMoveDefinition Strong =
+		MakeDamageMove(TEXT("Move.Step7.Strong"), EPokemonType::Normal, 150);
+	const auto ExpectSpitUp = [&](const FBattleMoveDefinition& Other, const int32 Layers, const int32 ExpectedIndex)
+	{
+		FObservationOptions Options;
+		Options.ActorStockpileLayers = Layers;
+		const TArray<FBattleMoveDefinition> Moves{Other, SpitUp};
+		FPolicyCase Case = MakePolicyCase(Moves, EPokemonType::Dragon, EPokemonType::Normal, Options);
+		SelectUnique(*this, Case, ExpectedIndex);
+	};
+	ExpectSpitUp(Weak, 0, 0);
+	ExpectSpitUp(Weak, 1, 1);
+	ExpectSpitUp(Strong, 1, 0);
+	ExpectSpitUp(Strong, 2, 1);
 	return true;
 }
 

@@ -102,6 +102,22 @@ enum class EBattleMoveEffectKind : uint8
 	NoEffect = 26,
 	/** Teleport: ends a wild battle when the user may leave it; see BattleEngineMoveEscape. */
 	EndWildBattle = 27,
+	/** Psych Up: copies the target's stat stages and focus-energy volatile. */
+	CopyStatStages = 28,
+	/** Power Swap: swaps Attack and Special Attack stages with the target. */
+	SwapOffensiveStatStages = 29,
+	/** Guard Swap: swaps Defense and Special Defense stages with the target. */
+	SwapDefensiveStatStages = 30,
+	/** Belly Drum: cuts the user's HP and maximizes one stat stage. */
+	SetStatStageWithHPCost = 31,
+	/** Acupressure: raises one random non-maxed stat stage of the target. */
+	ModifyRandomStatStage = 32,
+	/** Rototiller: raises Attack and Special Attack of all grounded Grass-type active battlers. */
+	BoostGroundedGrassTypes = 33,
+	/** Stockpile: stores up to 3 layers and raises Defense and Special Defense. */
+	Stockpile = 34,
+	/** Swallow: consumes Stockpile layers to heal HP based on layer count. */
+	StockpileHeal = 35,
 	Invalid = 255
 };
 
@@ -144,7 +160,9 @@ enum class EBattleMovePowerRule : uint8
 	/** Rollout: doubles with each turn of its lock, and once more after Defense Curl. */
 	RolloutHits = 19,
 	/** Pursuit: the target is about to switch out by choice. */
-	DoubleIfTargetSwitchingOut = 20
+	DoubleIfTargetSwitchingOut = 20,
+	/** Spit Up: power scales from the user's Stockpile layers (100 / 200 / 300). */
+	StockpileLayers = 21
 };
 
 /** A condition the battle must meet when a move is used, or the move fails; see FBattleMoveUseRules. */
@@ -156,7 +174,9 @@ enum class EBattleMoveUseRule : uint8
 	/** The target still has a damaging move to start this turn (Sucker Punch). */
 	TargetReadyingAttack = 2,
 	/** No damaging move hit the user this turn; checked before PP is spent (Focus Punch). */
-	UserNotHitThisTurn = 3
+	UserNotHitThisTurn = 3,
+	/** The user has at least one Stockpile layer (Spit Up). */
+	HasStockpile = 4
 };
 
 /** Data-driven held-item mutation requested by a ChangeItem descriptor. */
@@ -305,7 +325,9 @@ enum class EBattleMoveEffectFlags : uint32
 	/** Damage: the user's current HP (Final Gambit). */
 	UserCurrentHPDamage = 1U << 27,
 	/** ModifyStatStage on the user: runs on the turn the move charges, not on its release (Skull Bash). */
-	OnChargeTurn = 1U << 28
+	OnChargeTurn = 1U << 28,
+	/** ModifyStatStage: applies only to a target with Poison or Toxic (Venom Drench). */
+	RequiresPoisonedTarget = 1U << 29
 };
 ENUM_CLASS_FLAGS(EBattleMoveEffectFlags);
 

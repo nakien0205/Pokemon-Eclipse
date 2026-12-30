@@ -58,10 +58,21 @@ class MoveFacts:
     returns_damage: bool = False
     hp_difference: bool = False
     random_level_damage: bool = False
+    requires_poisoned_target: bool = False
 
     @property
     def needs_sleeping_target(self) -> bool:
         return "RequiresSleepingTarget" in self.damage_rules
+
+    @property
+    def needs_poisoned_target(self) -> bool:
+        """Venom Drench fails unless the target is poisoned or badly poisoned."""
+        return self.requires_poisoned_target
+
+    @property
+    def needs_stockpile(self) -> bool:
+        """Spit Up and Swallow fail without Stockpile layers."""
+        return self.use_rule == "HasStockpile" or "StockpileHeal" in self.effect_kinds
 
     @property
     def needs_attacking_target(self) -> bool:
@@ -173,4 +184,5 @@ def move_facts(row: dict) -> MoveFacts:
         hp_difference=any("HPDifferenceDamage" in e["Flags"] for e in row["Effects"]),
         random_level_damage=any("RandomUserLevelDamage" in e["Flags"] for e in row["Effects"]),
         one_hit_knockout=any("OneHitKnockOut" in e["Flags"] for e in row["Effects"]),
+        requires_poisoned_target=any("RequiresPoisonedTarget" in e["Flags"] for e in row["Effects"]),
     )

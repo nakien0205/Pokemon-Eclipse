@@ -164,6 +164,10 @@ namespace BattleMoveBehaviorScenarioPrivate
 		int32 OwnTrainerOnlyEvents = 0;
 		int32 StageResetEvents = 0;
 		int32 StageChangeEvents = 0;
+		int32 StageCopyEvents = 0;
+		int32 StageSwapEvents = 0;
+		/** The player's Stockpile layers as the battle snapshot reports them. */
+		int32 PlayerObservedStockpileLayers = 0;
 		/** Read only with FScenario::bReadPlayerNextTurn: the player's next-turn request. */
 		TArray<FMoveId> PlayerNextLegalMoves;
 		TArray<EBattleActionKind> PlayerNextLegalKinds;
@@ -340,12 +344,14 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		FSide Others = {TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), 50, 50};
 		/** Damage roll draw: 0 is the 100% roll, 15 the 85% roll. */
 		uint32 DamageRoll = Maximum;
-		/** Replaces Others for the right opponent when set. */
+		/** Replaces Others for the ally or right opponent when set. */
+		TOptional<FSide> Ally;
 		TOptional<FSide> OpponentRight;
-		/** Major statuses the user, its ally, and the left opponent start with. */
+		/** Major statuses the user, its ally, and the opponents start with. */
 		FConditionId UserStatus;
 		FConditionId AllyStatus;
 		FConditionId OpponentLeftStatus;
+		FConditionId OpponentRightStatus;
 		/** Resolve the last turn's end-of-turn effects too (earlier turns always resolve). */
 		bool bResolveLastEndTurn = false;
 		/** Draws for other rule purposes by name; unnamed ones draw their minimum. */

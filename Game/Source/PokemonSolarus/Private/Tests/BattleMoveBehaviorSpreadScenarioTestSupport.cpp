@@ -57,7 +57,8 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 		};
 		Spec.Battlers = {
 			MakeBattler(PlayerTrainer, PlayerBattler, 0, Scenario.User, Scenario.Move),
-			MakeBattler(PlayerTrainer, AllyBattler, 1, Scenario.Others, OtherMove(AllyBattler)),
+			MakeBattler(PlayerTrainer, AllyBattler, 1,
+				Scenario.Ally.Get(Scenario.Others), OtherMove(AllyBattler)),
 			MakeBattler(OpponentTrainer, OpponentBattler, 0, Scenario.Others, OtherMove(OpponentBattler)),
 			MakeBattler(OpponentTrainer, OpponentRightBattler, 1,
 				Scenario.OpponentRight.Get(Scenario.Others), OtherMove(OpponentRightBattler))};
@@ -146,7 +147,8 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		using BattleMoveBehaviorScenarioSupportPrivate::TrySeedStatus;
 		if (!TrySeedStatus(State, PlayerBattler, Scenario.UserStatus)
 			|| !TrySeedStatus(State, AllyBattler, Scenario.AllyStatus)
-			|| !TrySeedStatus(State, OpponentBattler, Scenario.OpponentLeftStatus))
+			|| !TrySeedStatus(State, OpponentBattler, Scenario.OpponentLeftStatus)
+			|| !TrySeedStatus(State, OpponentRightBattler, Scenario.OpponentRightStatus))
 		{
 			OutError = TEXT("A starting status could not be registered.");
 			return false;

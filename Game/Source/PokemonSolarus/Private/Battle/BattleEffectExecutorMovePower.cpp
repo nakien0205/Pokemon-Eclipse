@@ -5,6 +5,7 @@
 #include "BattleEngineCommon.h"
 #include "BattleEngineTriggerRuntime.h"
 #include "BattleRollout.h"
+#include "BattleStockpile.h"
 #include "BattleSwitchInterception.h"
 #include "BattleTurnHistory.h"
 
@@ -112,6 +113,7 @@ namespace BattleEffectExecutorPrivate
 		Facts.bUserHoldsItem = BattleEngineCommonPrivate::IsHeldItemActive(User);
 		Facts.TargetMajorStatusId = Target.MajorStatusId;
 		Facts.RolledPower = RolledMovePower;
+		Facts.StockpileLayers = FBattleStockpileRules::GetLayers(User);
 		BattleEffectExecutorMovePowerPrivate::ReadTurnHistoryFact(
 			State, Request.TurnId, Move, User, Target, Facts);
 		return FBattleMovePowerRules::TryResolvePower(Move, Facts, OutPower);

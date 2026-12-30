@@ -37,6 +37,8 @@ struct POKEMONSOLARUS_API FBattleMovePowerFacts
 	bool bUserDefenseCurled = false;
 	/** Whether the target has a switch still to come this turn. Read only by DoubleIfTargetSwitchingOut. */
 	bool bTargetSwitchingOut = false;
+	/** User's current Stockpile layers (0 through 3). Read only by StockpileLayers. */
+	int32 StockpileLayers = 0;
 };
 
 /** Pure Gen VII rules for moves whose power depends on the battle state. */
@@ -75,6 +77,7 @@ public:
 	/**
 	 * Power for estimates made without battle facts: equal Speed, full HP, no raised
 	 * stages, no major status, a held item, no turn history, and an average Magnitude roll.
+	 * StockpileLayers has no neutral power and returns 0; its callers must read the real layers.
 	 */
 	[[nodiscard]] static int32 GetNeutralPower(const FBattleMoveDefinition& Move);
 };

@@ -11,6 +11,8 @@ struct FBattleMoveUseFacts
 	bool bTargetReadyingAttack = false;
 	/** A move's hit took HP from the user this turn. */
 	bool bUserHitThisTurn = false;
+	/** The user has at least one Stockpile layer. */
+	bool bUserHasStockpile = false;
 };
 
 /** Pure Gen VII rules for moves that fail unless the battle meets a condition when they are used. */
