@@ -72,7 +72,6 @@ enum class EBattleVolatileApplicationOutcome : uint8
 	Grounded = 11,
 	TargetNotAsleep = 12,
 	AlreadyHasMajorStatus = 13,
-	PreventedByUproar = 14,
 	Invalid = 255
 };
 
@@ -100,7 +99,6 @@ struct POKEMONSOLARUS_API FBattleVolatileApplicationFacts
 	bool bTargetAsleep = false;
 	bool bTargetHasMajorStatus = false;
 	bool bElectricTerrainActive = false;
-	bool bUproarActive = false;
 };
 
 /** Typed, presentation-free volatile application result. */

@@ -261,7 +261,7 @@ Batch 29 adds six sleep- and countdown-related moves with Gen VII values plus fi
 | Curse | effect kind `Curse`, `SelectedOtherBattler` (dynamically resolves to `Self` for non-Ghost users) |
 | Nightmare | applies `Condition.Nightmare` (`TargetNotAsleep` check) |
 | Uproar | `Damage`, `RandomLegalOpponent`, move trait `UproarLock` (`Condition.Uproar`, 3-turn lock, wakes active sleepers, blocks Sleep) |
-| Yawn | applies `Condition.Yawn` (`AlreadyHasMajorStatus` / `PreventedByUproar` checks; resolves sleep at EndTurn order 23) |
+| Yawn | applies `Condition.Yawn` (fails on a major status, Electric Terrain, or Safeguard; resolves sleep at EndTurn order 23, where Uproar, Misty Terrain, or a sleep-blocking Ability can still stop it) |
 | Perish Song | effect kind `PerishSong`, `Field`, `Sound` + `BypassesSubstitute` (applies `Condition.PerishSong`, Gen VII Soundproof blocks user's own use) |
 | Snore | `Damage`, `UseRule` `UserAsleep`, move trait `UsableWhileAsleep`, `Sound` + `BypassesSubstitute` |
 

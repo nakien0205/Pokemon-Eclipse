@@ -116,6 +116,19 @@ bool FBattleMoveBehaviorCurseTest::RunTest(const FString& Parameters)
 			&& T.TestEqual(TEXT("No HP lost to Curse"), O.TargetHPLost, 0);
 	});
 
+	// The HP cost can trigger the user's Berry at once.
+	FScenario CostBerry{TEXT("Sitrus Berry heals after the Ghost Curse cost"), Curse, Harden};
+	CostBerry.Player = GhostUser;
+	CostBerry.Player.CurrentHP = 100;
+	CostBerry.Player.HeldItem = TEXT("Item.SitrusBerry");
+	CostBerry.Opponent = {TEXT("Species.Snorlax"), TEXT("Ability.Immunity"), 50, 50};
+	Check(*this, Fixture.Catalog, CostBerry, [](FAutomationTestBase& T, const FOutcome& O)
+	{
+		return T.TestFalse(TEXT("Berry eaten"), O.bPlayerHoldsItem)
+			&& T.TestEqual(TEXT("Paid half, healed a quarter"),
+				O.PlayerHPAfter, 100 - O.PlayerMaxHP / 2 + O.PlayerMaxHP / 4);
+	});
+
 	// Ghost user at low HP faints from paying Curse cost (Defeat if last Pokemon).
 	FScenario SelfKO{TEXT("Ghost Curse HP cost faints last user"), Curse, Harden};
 	SelfKO.Player = GhostUser;

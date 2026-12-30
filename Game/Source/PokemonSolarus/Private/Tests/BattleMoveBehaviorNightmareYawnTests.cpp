@@ -16,6 +16,7 @@ namespace BattleMoveBehaviorNightmareYawnPrivate
 	const TCHAR* const Curse = TEXT("Move.Curse");
 	const TCHAR* const WakeUpSlap = TEXT("Move.WakeUpSlap");
 	const TCHAR* const ElectricTerrain = TEXT("Move.ElectricTerrain");
+	const TCHAR* const MistyTerrain = TEXT("Move.MistyTerrain");
 	const TCHAR* const Safeguard = TEXT("Move.Safeguard");
 	const TCHAR* const Substitute = TEXT("Move.Substitute");
 	const TCHAR* const Protect = TEXT("Move.Protect");
@@ -188,7 +189,7 @@ bool FBattleMoveBehaviorNightmareYawnTest::RunTest(const FString& Parameters)
 			&& T.TestFalse(TEXT("Lum Berry consumed"), O.bTargetHoldsItem);
 	});
 
-	// Electric Terrain and Safeguard block Yawn sleep.
+	// Electric Terrain and Safeguard block Yawn when it is used.
 	FScenario YawnTerrain{TEXT("Electric Terrain blocks Yawn"), Yawn, ElectricTerrain};
 	YawnTerrain.Player = {TEXT("Species.Snorlax"), TEXT("Ability.Immunity"), 50, 100};
 	YawnTerrain.Opponent = {TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), 50, 200};
@@ -203,6 +204,41 @@ bool FBattleMoveBehaviorNightmareYawnTest::RunTest(const FString& Parameters)
 	Check(*this, Fixture.Catalog, YawnSafeguard, [](FAutomationTestBase& T, const FOutcome& O)
 	{
 		return T.TestFalse(TEXT("No Yawn through Safeguard"), O.TargetVolatiles.Contains(FBattleVolatileRules::GetYawnId()));
+	});
+
+	// Misty Terrain lets Yawn land and only stops the sleep.
+	FScenario YawnMisty{TEXT("Yawn lands on Misty Terrain"), Yawn, MistyTerrain};
+	YawnMisty.Player = {TEXT("Species.Snorlax"), TEXT("Ability.Immunity"), 50, 100};
+	YawnMisty.Opponent = {TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), 50, 200};
+	Check(*this, Fixture.Catalog, YawnMisty, [](FAutomationTestBase& T, const FOutcome& O)
+	{
+		return T.TestTrue(TEXT("Target drowsy"), O.TargetVolatiles.Contains(FBattleVolatileRules::GetYawnId()));
+	});
+
+	FScenario YawnMistySleep{TEXT("Misty Terrain stops the sleep Yawn brings"), Yawn, MistyTerrain};
+	YawnMistySleep.Player = {TEXT("Species.Snorlax"), TEXT("Ability.Immunity"), 50, 100};
+	YawnMistySleep.PlayerTurnMoves = {Yawn, Harden};
+	YawnMistySleep.Opponent = {TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), 50, 200};
+	YawnMistySleep.OpponentTurnMoves = {MistyTerrain, Harden};
+	YawnMistySleep.Turns = 2;
+	YawnMistySleep.bResolveLastEndTurn = true;
+	Check(*this, Fixture.Catalog, YawnMistySleep, [](FAutomationTestBase& T, const FOutcome& O)
+	{
+		return T.TestFalse(TEXT("Yawn expired"), O.TargetVolatiles.Contains(FBattleVolatileRules::GetYawnId()))
+			&& T.TestFalse(TEXT("Target still awake"), O.TargetMajorStatus.IsValid());
+	});
+
+	// A Safeguard raised after Yawn landed does not save the drowsy target.
+	FScenario LateSafeguard{TEXT("Late Safeguard does not stop the sleep"), Yawn, Safeguard};
+	LateSafeguard.Player = {TEXT("Species.Snorlax"), TEXT("Ability.Immunity"), 50, 100};
+	LateSafeguard.PlayerTurnMoves = {Yawn, Harden};
+	LateSafeguard.Opponent = {TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), 50, 50};
+	LateSafeguard.OpponentTurnMoves = {Safeguard, Harden};
+	LateSafeguard.Turns = 2;
+	LateSafeguard.bResolveLastEndTurn = true;
+	Check(*this, Fixture.Catalog, LateSafeguard, [](FAutomationTestBase& T, const FOutcome& O)
+	{
+		return T.TestEqual(TEXT("Target asleep"), O.TargetMajorStatus, FBattleMajorStatusRules::GetSleepId());
 	});
 
 	// Switching out clears Yawn.

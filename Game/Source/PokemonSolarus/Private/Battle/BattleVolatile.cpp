@@ -602,11 +602,7 @@ bool FBattleVolatileRules::TryEvaluateApplication(
 		{
 			OutResult.Outcome = EBattleVolatileApplicationOutcome::AlreadyHasMajorStatus;
 		}
-		else if (Facts.bUproarActive)
-		{
-			OutResult.Outcome = EBattleVolatileApplicationOutcome::PreventedByUproar;
-		}
-		else if (Facts.bTargetGrounded && (Facts.bMistyTerrainActive || Facts.bElectricTerrainActive))
+		else if (Facts.bTargetGrounded && Facts.bElectricTerrainActive)
 		{
 			OutResult.Outcome = EBattleVolatileApplicationOutcome::PreventedByTerrain;
 		}

@@ -321,11 +321,14 @@ namespace BattleEngineMoveEffectsPrivate
 			MoveId == FBattleBuiltInMoveDefinitions::GetStruggleMoveId()
 				? &FBattleBuiltInMoveDefinitions::GetStruggle()
 				: State.Catalog.FindMove(MoveId);
+		if (Move == nullptr)
+		{
+			return false;
+		}
 		const bool bTargetClassAllowed = Action.TargetClass == Move->TargetClass
 			|| (BattleSleepAndCountdowns::IsCurseMove(*Move)
 				&& Action.TargetClass == EBattleTargetClass::Self);
-		if (Move == nullptr
-			|| !bTargetClassAllowed
+		if (!bTargetClassAllowed
 			|| Action.TargetResolution.GetValue().TargetClass != Action.TargetClass)
 		{
 			return false;

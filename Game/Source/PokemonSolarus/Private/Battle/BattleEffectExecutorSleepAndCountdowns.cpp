@@ -206,6 +206,12 @@ namespace BattleEffectExecutorPrivate
 			1,
 			TOptional<EBattleStat>(),
 			CurseId);
+		// The executor updates only the cursed target; the user paid HP and may eat a Berry.
+		RunImmediateUpdate(UserTarget);
+		if (!IsRuntimeValid())
+		{
+			return Outcome(EBattleEffectExecutionOutcome::Failed);
+		}
 
 		FBattleEffectHookResult Result = Applied();
 		Result.bStateMutated = true;

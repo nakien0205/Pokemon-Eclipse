@@ -38,7 +38,7 @@ namespace BattleEngineSleepAndCountdownsEndTurn
 		FResolutionId ResolutionId,
 		TArray<FBattleEvent>& Events);
 
-	/** Handles Condition.Uproar at EndTurn order 28: ends if aborted/expired, else keeps active and wakes sleepers. */
+	/** Handles Condition.Uproar at EndTurn order 28: ends if aborted/expired, else counts down. It wakes nobody. */
 	void ResolveUproar(
 		FBattleEngineState& State,
 		FBattleBattlerState& Battler,

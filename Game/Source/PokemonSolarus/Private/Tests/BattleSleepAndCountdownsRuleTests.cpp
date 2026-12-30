@@ -137,7 +137,7 @@ bool FBattleSleepAndCountdownsRulesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Nightmare asleep evaluates"), FBattleVolatileRules::TryEvaluateApplication(NmFacts, NmRes));
 	TestEqual(TEXT("Nightmare succeeds when asleep"), NmRes.Outcome, EBattleVolatileApplicationOutcome::CanApply);
 
-	// Yawn application checks status, Uproar, Electric/Misty Terrain, Safeguard.
+	// Yawn application checks status, Electric Terrain, and Safeguard. Uproar and Misty Terrain only stop the later sleep.
 	FBattleVolatileApplicationFacts YawnFacts;
 	YawnFacts.RequestedVolatileId = FBattleVolatileRules::GetYawnId();
 	YawnFacts.bTargetHasMajorStatus = true;
@@ -145,11 +145,11 @@ bool FBattleSleepAndCountdownsRulesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Yawn w/ status"), FBattleVolatileRules::TryEvaluateApplication(YawnFacts, YawnRes));
 	TestEqual(TEXT("Yawn fails w/ status"), YawnRes.Outcome, EBattleVolatileApplicationOutcome::AlreadyHasMajorStatus);
 	YawnFacts.bTargetHasMajorStatus = false;
-	YawnFacts.bUproarActive = true;
-	TestTrue(TEXT("Yawn w/ Uproar"), FBattleVolatileRules::TryEvaluateApplication(YawnFacts, YawnRes));
-	TestEqual(TEXT("Yawn blocked by Uproar"), YawnRes.Outcome, EBattleVolatileApplicationOutcome::PreventedByUproar);
-	YawnFacts.bUproarActive = false;
 	YawnFacts.bTargetGrounded = true;
+	YawnFacts.bMistyTerrainActive = true;
+	TestTrue(TEXT("Yawn w/ Misty Terrain"), FBattleVolatileRules::TryEvaluateApplication(YawnFacts, YawnRes));
+	TestEqual(TEXT("Yawn lands on Misty Terrain"), YawnRes.Outcome, EBattleVolatileApplicationOutcome::CanApply);
+	YawnFacts.bMistyTerrainActive = false;
 	YawnFacts.bElectricTerrainActive = true;
 	TestTrue(TEXT("Yawn w/ Electric Terrain"), FBattleVolatileRules::TryEvaluateApplication(YawnFacts, YawnRes));
 	TestEqual(TEXT("Yawn blocked by terrain"), YawnRes.Outcome, EBattleVolatileApplicationOutcome::PreventedByTerrain);

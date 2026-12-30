@@ -105,7 +105,6 @@ void BattleEngineSleepAndCountdownsEndTurn::ResolveYawn(
 	}
 
 	const FConditionId YawnId = FBattleVolatileRules::GetYawnId();
-	const FBattlerId SourceBattlerId = Condition.SourceBattlerId;
 	RemoveVolatileWithCleanup(State, Battler, YawnId);
 	Events.Add(MakeConditionStatusEvent(
 		State, ResolutionId, Battler, Active, YawnId, YawnId, false));
@@ -137,22 +136,7 @@ void BattleEngineSleepAndCountdownsEndTurn::ResolveYawn(
 		}
 	}
 
-	const FBattleBattlerState* SourceBattler = State.FindBattler(SourceBattlerId);
-	const FBattleTrainerState* SourceTrainer = SourceBattler != nullptr
-		? State.FindTrainer(SourceBattler->TrainerId) : nullptr;
-	const bool bFromOpponent = SourceTrainer == nullptr
-		|| SourceTrainer->Side != Active.ActiveSlotId.GetSide();
-	bool bSafeguardActive = false;
-	if (TryIsFieldSideConditionActiveForPhase(
-			State, FBattleFieldSideConditionRules::GetSafeguardId(),
-			Active.ActiveSlotId.GetSide(),
-			EBattleTriggerPhase::BeforeHit, Active.ActiveSlotId, bSafeguardActive)
-		&& FBattleFieldSideConditionRules::ShouldSafeguardPrevent(
-			bSafeguardActive, bFromOpponent, false))
-	{
-		return;
-	}
-
+	// Safeguard protects only when Yawn is used, so one raised later does not stop this sleep.
 	bool bSunEffective = false;
 	if (State.Field.Weather.IsSet()
 		&& State.Field.Weather.GetValue().ConditionId == FBattleFieldSideConditionRules::GetSunId()
@@ -429,25 +413,4 @@ void BattleEngineSleepAndCountdownsEndTurn::ResolveUproar(
 	}
 	Condition.RemainingTurns = NextTurns;
 	Condition.LayerCount = 0;
-
-	const FConditionId SleepId = FBattleMajorStatusRules::GetSleepId();
-	for (const FBattleActivePositionState& Position : State.ActivePositions)
-	{
-		if (!Position.bAvailable || !Position.BattlerId.IsValid())
-		{
-			continue;
-		}
-		FBattleBattlerState* Other = State.FindMutableBattler(Position.BattlerId);
-		if (!IsActiveLiving(Other) || Other->MajorStatusId != SleepId)
-		{
-			continue;
-		}
-		const bool bSleepCleaned = TryCleanupMajorStatusTriggers(
-			State, SleepId, Other->BattlerId, EBattleTriggerCleanupReason::Removal);
-		const bool bNightmareCleaned = TryClearNightmareOnWake(State, *Other);
-		check(bSleepCleaned && bNightmareCleaned);
-		Other->MajorStatusId = FConditionId();
-		Events.Add(MakeConditionStatusEvent(
-			State, ResolutionId, *Other, Position, UproarId, SleepId, false));
-	}
 }

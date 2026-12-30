@@ -812,12 +812,14 @@ Guard).
   `BattleEngineQueueBoundary.cpp` and `BattleEngineSnapshots.cpp` (`ProjectMove`); Ghost Curse pays half max HP as an HP
   cost (bypasses Magic Guard, can faint user) and deals 1/4 max HP residual.
 - **Nightmare & Yawn:** `Nightmare` requires a sleeping target and clears whenever Sleep is cured/woken across all
-  Sleep-cure sites; `Yawn` checks `AlreadyHasMajorStatus`/`PreventedByUproar` and resolves Sleep at EndTurn order 23
-  (with `Insomnia`/`VitalSpirit`/`LeafGuard` activation recorded on `EBattleTriggerPhase::AfterHit`).
+  Sleep-cure sites; `Yawn` fails on a major status, Electric Terrain, or Safeguard and resolves Sleep at EndTurn order 23
+  (with `Insomnia`/`VitalSpirit`/`LeafGuard` activation recorded on `EBattleTriggerPhase::AfterHit`). Uproar and Misty
+  Terrain stop only that Sleep; a Safeguard raised after Yawn landed does not stop it.
 - **Perish Song:** `Field` + `Sound` + `BypassesSubstitute`; Gen VII Soundproof blocks user's own use while Mold Breaker
   ignores opposing Soundproof; EndTurn order 24 batches simultaneous faints and preserves `Defeat`/`SimultaneousFaint`.
 - **Uproar & Snore:** `Uproar` locks for 3 turns via `Condition.Uproar` (no final-turn confusion; interrupted turns clear
-  at EndTurn order 28), wakes active sleepers, and blocks Sleep. `Snore` uses `UserAsleep` + `UsableWhileAsleep`.
+  at EndTurn order 28), wakes active sleepers each time it hits (never at end of turn), and blocks Sleep. `Snore` uses
+  `UserAsleep` + `UsableWhileAsleep`, and the opponent AI scores it 0 while its user is awake.
 - **Baton Pass note for Batch 32:** `Condition.Curse` and `Condition.PerishSong` pass by Baton Pass; `Condition.Nightmare`,
   `Condition.Yawn`, and `Condition.Uproar` do not.
 - **Counts (2026-12-30):** 425 moves, 423 presentations, 76 conditions, 39 undefined learnset moves.

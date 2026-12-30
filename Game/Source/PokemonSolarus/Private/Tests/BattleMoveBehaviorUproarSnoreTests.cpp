@@ -9,7 +9,7 @@
 
 namespace BattleMoveBehaviorUproarSnorePrivate
 {
-	using namespace BattleMoveBehaviorScenarioPrivate;
+	using namespace BattleMoveBehaviorSpreadScenarioPrivate;
 
 	const TCHAR* const Uproar = TEXT("Move.Uproar");
 	const TCHAR* const Snore = TEXT("Move.Snore");
@@ -21,6 +21,7 @@ namespace BattleMoveBehaviorUproarSnorePrivate
 	const TCHAR* const Headbutt = TEXT("Move.Headbutt");
 	const TCHAR* const Substitute = TEXT("Move.Substitute");
 	const TCHAR* const Protect = TEXT("Move.Protect");
+	const TCHAR* const Whirlwind = TEXT("Move.Whirlwind");
 
 	inline const FSide NormalUser = {TEXT("Species.Snorlax"), TEXT("Ability.Immunity"), 50, 100};
 	inline const FSide BulkyTarget = {TEXT("Species.Snorlax"), TEXT("Ability.Immunity"), 50, 50};
@@ -70,7 +71,7 @@ bool FBattleMoveBehaviorUproarSnoreTest::RunTest(const FString& Parameters)
 			&& T.TestEqual(TEXT("Both moves legal on turn 4"), O.PlayerNextLegalMoves.Num(), 2);
 	});
 
-	// Uproar blocks Hypnosis and Yawn while active.
+	// Uproar blocks Hypnosis while active.
 	FScenario UproarBlocksHypnosis{TEXT("Uproar blocks Hypnosis"), Uproar, Hypnosis};
 	UproarBlocksHypnosis.Player = NormalUser;
 	UproarBlocksHypnosis.Opponent = BulkyTarget;
@@ -80,12 +81,45 @@ bool FBattleMoveBehaviorUproarSnoreTest::RunTest(const FString& Parameters)
 			&& T.TestFalse(TEXT("Hypnosis blocked"), O.PlayerMajorStatus.IsValid());
 	});
 
-	FScenario UproarBlocksYawn{TEXT("Uproar blocks Yawn"), Uproar, Yawn};
-	UproarBlocksYawn.Player = NormalUser;
-	UproarBlocksYawn.Opponent = BulkyTarget;
-	Check(*this, Fixture.Catalog, UproarBlocksYawn, [](FAutomationTestBase& T, const FOutcome& O)
+	// Yawn still makes a battler drowsy during an uproar; only falling asleep is blocked.
+	FScenario YawnDuringUproar{TEXT("Yawn lands during Uproar"), Uproar, Yawn};
+	YawnDuringUproar.Player = NormalUser;
+	YawnDuringUproar.Opponent = BulkyTarget;
+	Check(*this, Fixture.Catalog, YawnDuringUproar, [](FAutomationTestBase& T, const FOutcome& O)
 	{
-		return T.TestFalse(TEXT("Yawn blocked"), O.PlayerVolatiles.Contains(FBattleVolatileRules::GetYawnId()));
+		return T.TestTrue(TEXT("Player drowsy"), O.PlayerVolatiles.Contains(FBattleVolatileRules::GetYawnId()));
+	});
+
+	FScenario YawnSleepBlocked{TEXT("Uproar stops the sleep Yawn brings"), Uproar, Yawn};
+	YawnSleepBlocked.Player = NormalUser;
+	YawnSleepBlocked.Opponent = BulkyTarget;
+	YawnSleepBlocked.OpponentTurnMoves = {Yawn, Harden};
+	YawnSleepBlocked.Turns = 2;
+	YawnSleepBlocked.bResolveLastEndTurn = true;
+	Check(*this, Fixture.Catalog, YawnSleepBlocked, [](FAutomationTestBase& T, const FOutcome& O)
+	{
+		return T.TestFalse(TEXT("Yawn expired"), O.PlayerVolatiles.Contains(FBattleVolatileRules::GetYawnId()))
+			&& T.TestFalse(TEXT("Player still awake"), O.PlayerMajorStatus.IsValid());
+	});
+
+	// A sleeper dragged in after the Uproar was used sleeps on: the end of the turn wakes nobody.
+	FSpreadScenario SleeperDraggedIn{TEXT("Uproar wakes nobody at the end of the turn"), Uproar};
+	SleeperDraggedIn.User = NormalUser;
+	SleeperDraggedIn.Actions = {{AllyBattler, Whirlwind}};
+	SleeperDraggedIn.bReserves = true;
+	SleeperDraggedIn.OpponentBenchStatus = FBattleMajorStatusRules::GetSleepId();
+	SleeperDraggedIn.bResolveLastEndTurn = true;
+	CheckSpread(*this, Fixture.Catalog, SleeperDraggedIn, [](FAutomationTestBase& T, const FSpreadOutcome& O)
+	{
+		const FConditionId SleepId = FBattleMajorStatusRules::GetSleepId();
+		return T.TestTrue(TEXT("Uproar active"), O.Forms.Get(PlayerBattler).Volatiles.ContainsByPredicate(
+				[](const FBattleConditionState& Condition)
+				{ return Condition.ConditionId == FBattleVolatileRules::GetUproarId(); }))
+			&& T.TestEqual(TEXT("A sleeper was dragged in"), O.SwitchEvents, 1)
+			&& T.TestEqual(TEXT("First bench battler asleep"),
+				O.Forms.Get(OpponentBenchBattlers[0]).MajorStatusId, SleepId)
+			&& T.TestEqual(TEXT("Second bench battler asleep"),
+				O.Forms.Get(OpponentBenchBattlers[1]).MajorStatusId, SleepId);
 	});
 
 	// Soundproof target blocks turn-1 Uproar start.

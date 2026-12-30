@@ -932,22 +932,11 @@ namespace BattleEffectExecutorPrivate
 				}
 				if (Effect.ConditionId == FBattleVolatileRules::GetYawnId())
 				{
-					EBattleEffectExecutionOutcome SleepOutcome =
-						EBattleEffectExecutionOutcome::Invalid;
-					if (!TryEvaluateMajorStatusEligibility(
-							FBattleMajorStatusRules::GetSleepId(),
-							Target,
-							Request.UserSlotId.GetSide(),
-							MoveInfiltrates(*Request.Move),
-							ShouldIgnoreLevitateForCurrentMove(*Battler),
-							SleepOutcome))
+					// Uproar and Misty Terrain stop only the later sleep, so Yawn does not need a target
+					// that could fall asleep now. The volatile rules check Electric Terrain and Safeguard.
+					if (Battler->MajorStatusId.IsValid())
 					{
-						SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
 						return Outcome(EBattleEffectExecutionOutcome::Failed);
-					}
-					if (SleepOutcome != EBattleEffectExecutionOutcome::Applied)
-					{
-						return Outcome(SleepOutcome);
 					}
 					FBattleMoveEffectDescriptor SleepDescriptor;
 					SleepDescriptor.Kind = EBattleMoveEffectKind::ApplyCondition;
@@ -1653,7 +1642,6 @@ namespace BattleEffectExecutorPrivate
 		Facts.bTargetHasMajorStatus = Battler.MajorStatusId.IsValid();
 		Facts.bElectricTerrainActive = bTerrainTriggerActive
 			&& TerrainId == FBattleFieldSideConditionRules::GetElectricTerrainId();
-		Facts.bUproarActive = BattleSleepAndCountdowns::IsUproarActive(ActivePositions, Battlers);
 
 		FBattleVolatileApplicationResult Application;
 		if (!FBattleVolatileRules::TryEvaluateApplication(Facts, Application))
@@ -1665,8 +1653,7 @@ namespace BattleEffectExecutorPrivate
 			return Outcome(EBattleEffectExecutionOutcome::Immune);
 		}
 		if (Application.Outcome == EBattleVolatileApplicationOutcome::PreventedByTerrain
-			|| Application.Outcome == EBattleVolatileApplicationOutcome::PreventedBySafeguard
-			|| Application.Outcome == EBattleVolatileApplicationOutcome::PreventedByUproar)
+			|| Application.Outcome == EBattleVolatileApplicationOutcome::PreventedBySafeguard)
 		{
 			return Outcome(EBattleEffectExecutionOutcome::Prevented);
 		}

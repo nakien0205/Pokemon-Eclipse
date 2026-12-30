@@ -148,7 +148,9 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		if (!TrySeedStatus(State, PlayerBattler, Scenario.UserStatus)
 			|| !TrySeedStatus(State, AllyBattler, Scenario.AllyStatus)
 			|| !TrySeedStatus(State, OpponentBattler, Scenario.OpponentLeftStatus)
-			|| !TrySeedStatus(State, OpponentRightBattler, Scenario.OpponentRightStatus))
+			|| !TrySeedStatus(State, OpponentRightBattler, Scenario.OpponentRightStatus)
+			|| !TrySeedStatus(State, OpponentBenchBattlers[0], Scenario.OpponentBenchStatus)
+			|| !TrySeedStatus(State, OpponentBenchBattlers[1], Scenario.OpponentBenchStatus))
 		{
 			OutError = TEXT("A starting status could not be registered.");
 			return false;
@@ -236,6 +238,7 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 			const bool bFirstTurn = SecondTurnStart == INDEX_NONE || Index < SecondTurnStart;
 			const FBattleEvent& Event = After.OrderedEvents[Index];
 			OutOutcome.EventLog += BattleMoveBehaviorScenarioSupportPrivate::DescribeEvent(Event) + TEXT("\n");
+			OutOutcome.SwitchEvents += Event.GetType() == EBattleEventType::Switched ? 1 : 0;
 			const bool bFromMove = Event.GetSource().BattlerId == UserId
 				&& Event.GetSource().DefinitionId.GetName() == MoveName;
 			OutOutcome.UserMoveFailures +=

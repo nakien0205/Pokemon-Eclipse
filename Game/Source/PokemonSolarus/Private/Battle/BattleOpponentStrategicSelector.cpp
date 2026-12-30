@@ -154,6 +154,12 @@ namespace BattleOpponentStrategicSelectorPrivate
 			const FBattleMoveDefinition& Move,
 			const FBattleObservedBattler& Actor)
 		{
+			// Snore fails while its user is awake.
+			if (Move.UseRule == EBattleMoveUseRule::UserAsleep
+				&& Actor.MajorStatusId != FBattleMajorStatusRules::GetSleepId())
+			{
+				return 0;
+			}
 			// Spit Up fails without layers, so it is worth nothing until the user has stockpiled.
 			return Move.PowerRule == EBattleMovePowerRule::StockpileLayers
 				? FBattleStockpileRules::GetSpitUpPower(Actor.StockpileLayers)
