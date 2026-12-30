@@ -11,6 +11,7 @@
 #include "Battle/BattleSnapshot.h"
 #include "Battle/BattleStatCalculator.h"
 #include "BattleEffectiveTypes.h"
+#include "BattleHitControl.h"
 #include "BattleMoveEffectiveness.h"
 #include "BattleOpponentMoveUsability.h"
 #include "BattleStockpile.h"
@@ -470,7 +471,12 @@ namespace BattleOpponentStrategicSelectorPrivate
 					FBattleEffectiveTypes::ResolveObserved(*Species, *Target.Battler);
 				Facts.PrimaryType = TargetTypes.PrimaryType;
 				Facts.SecondaryType = TargetTypes.SecondaryType;
+				Facts.bIgnoresGhostPart =
+					BattleHitControl::IgnoresGhostImmunity(*Target.Battler, Move.Type);
+				Facts.bIgnoresDarkPart =
+					BattleHitControl::IgnoresDarkImmunity(*Target.Battler, Move.Type);
 				Facts.bForcedToGround = Target.Battler->bForcedToGround;
+				Facts.bVolatileMakesAirborne = Target.Battler->bVolatileMakesAirborne;
 				if (!BattleMoveEffectiveness::TryResolve(
 						Catalog.GetTypeChart(), Move, Facts, Effectiveness))
 				{
@@ -666,6 +672,7 @@ namespace BattleOpponentStrategicSelectorPrivate
 			FBattleGroundedFacts GroundedFacts;
 			GroundedFacts.PrimaryType = TargetTypes.PrimaryType;
 			GroundedFacts.SecondaryType = TargetTypes.SecondaryType;
+			GroundedFacts.bVolatileMakesAirborne = EffectTarget.Battler->bVolatileMakesAirborne;
 			GroundedFacts.bForcedToGround = EffectTarget.Battler->bForcedToGround;
 			bool bTargetGrounded = false;
 			if (!FBattleFieldSideConditionRules::TryResolveGrounded(

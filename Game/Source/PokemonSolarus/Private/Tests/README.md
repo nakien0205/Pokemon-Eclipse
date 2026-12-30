@@ -152,10 +152,18 @@ Foresight, Odor Sleuth, Miracle Eye), `BattleMoveBehaviorLockOnTests.cpp` (`Move
 Lock-On, Mind Reader), `BattleMoveBehaviorMagnetRiseTests.cpp` (`MoveBehavior.MagnetRise.*`),
 `BattleMoveBehaviorTelekinesisTests.cpp` (`MoveBehavior.Telekinesis.*`), and
 `BattleMoveBehaviorGravityTests.cpp` (`MoveBehavior.Gravity.*`). Pure rules and authoring checks are
-in `BattleHitControlRuleTests.cpp` (`PokemonSolarus.Battle.HitControl.*`). `FOutcome` also reports
+in `BattleHitControlRuleTests.cpp` (`PokemonSolarus.Battle.HitControl.*`). What the opponent AI sees and does
+against an identified or floating target is in `BattleOpponentStrategicPolicyTests.cpp` (`HitControlTargets`) and
+`BattleOpponentStrategicRuntimeTests.cpp` (`IdentifiedGhost`, `MagnetRiseTarget`). `FOutcome` also reports
 `PlayerNextGravityBlockedMoves` and `FieldEffects`, and `BattleMoveBehaviorScenarioTestSupport.cpp`
 adds `PlayerTurnMoves` to the player's starting move slots and falls back to the first legal move
 when the scripted move is unavailable on a read-only next turn (e.g. Struggle under Gravity).
+Batch 28 rows live in `BattleMoveBehaviorRageDestinyGrudgeTests.cpp` (`MoveBehavior.GuardsAndStates.*`: Rage,
+DestinyBond, Grudge), `BattleMoveBehaviorChargeLaserFocusTests.cpp` (Charge, LaserFocus), and
+`BattleMoveBehaviorGuardsEndureTests.cpp` (Endure, QuickAndWideGuard, LuckyChant). Pure rules and authoring checks are
+in `BattleGuardsAndStatesRuleTests.cpp` (`PokemonSolarus.Battle.GuardsAndStates.*`); an obedience refusal ending these
+states is in `BattleAtomicActionStartTests.cpp`. `FOutcome` also reports `ProtectedEvents`, `OpponentMoveRemainingPP`,
+`PlayerSideConditions`, and `OpponentSideConditions`.
 Batch 29 rows live in `BattleMoveBehaviorCurseTests.cpp` (`MoveBehavior.SleepAndCountdowns.Curse`),
 `BattleMoveBehaviorNightmareYawnTests.cpp` (`MoveBehavior.SleepAndCountdowns.NightmareAndYawn`),
 `BattleMoveBehaviorPerishSongTests.cpp` (`MoveBehavior.SleepAndCountdowns.PerishSong`), and

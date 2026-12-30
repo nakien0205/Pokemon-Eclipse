@@ -279,6 +279,11 @@ public:
 		(void)HitIndex;
 		return true;
 	}
+	/** Runs once after every target of a damaging move took its hits and their added effects. */
+	virtual bool TryApplyPendingDestinyBond()
+	{
+		return true;
+	}
 	virtual bool TryApplyStatDropAbilityReaction(
 		const FBattleMoveEffectDescriptor& Effect,
 		const FBattleResolvedTarget& Target,

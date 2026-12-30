@@ -221,6 +221,8 @@ namespace BattleEffectExecutorPrivate
 			int64 ActualRemoved,
 			bool bAffectsSubstitute,
 			uint16 HitIndex) override;
+		/** Destiny Bond: knocks the user out once the whole move is done, so a spread move still hits every target. */
+		virtual bool TryApplyPendingDestinyBond() override;
 		virtual bool TryApplyStatDropAbilityReaction(
 			const FBattleMoveEffectDescriptor& Effect,
 			const FBattleResolvedTarget& Target,
@@ -920,6 +922,8 @@ namespace BattleEffectExecutorPrivate
 		TSet<FBattlerId> SubstituteProtectedTargets;
 		TSet<FBattlerId> PendingDamagingHitConnections;
 		TSet<FBattlerId> PendingImmediateItemUpdates;
+		/** The first Destiny Bond holder this move knocked out; its bond resolves after every target. */
+		TOptional<FBattleEventSource> PendingDestinyBondSource;
 		FBattleEffectExecutionResult* ExecutionResult = nullptr;
 		TOptional<bool> CachedFirstTurnChargeSkip;
 		/** Power of this use's Magnitude roll; 0 before it and for every other move. */

@@ -34,6 +34,11 @@ bool BattleMoveEffectiveness::TryResolve(
 	{
 		return false;
 	}
+	if (Move.Type == EPokemonType::Ground && Facts.bVolatileMakesAirborne && !Facts.bForcedToGround)
+	{
+		OutEffectiveness = {0, 1};
+		return true;
+	}
 	for (const EPokemonType Type : {Facts.PrimaryType, Facts.SecondaryType})
 	{
 		if (Type == EPokemonType::Invalid

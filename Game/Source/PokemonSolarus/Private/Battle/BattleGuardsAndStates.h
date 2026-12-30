@@ -4,6 +4,7 @@
 #include "Battle/BattleDefinitions.h"
 
 struct FBattleBattlerState;
+struct FBattleConditionState;
 
 /** Pure rules and IDs for Batch 28 guards and next-move states. */
 namespace BattleGuardsAndStates
@@ -65,6 +66,9 @@ namespace BattleGuardsAndStates
 	POKEMONSOLARUS_API void ClearAbortedMoveVolatiles(
 		FBattleBattlerState& Battler,
 		const FMoveId& MoveId);
+
+	/** Clears Rage, Grudge, Destiny Bond, and Charge when the holder refuses its order (obedience). */
+	POKEMONSOLARUS_API void ClearRefusedActionVolatiles(TArray<FBattleConditionState>& Volatiles);
 
 	/** Clears Destiny Bond when the holder commits to any move other than Destiny Bond. */
 	POKEMONSOLARUS_API void ClearCommittedMoveVolatiles(

@@ -221,6 +221,7 @@ namespace BattleEngineSnapshotsPrivate
 		Facts.bIgnoresGhostPart = BattleHitControl::IgnoresGhostImmunity(*Target, Move->Type);
 		Facts.bIgnoresDarkPart = BattleHitControl::IgnoresDarkImmunity(*Target, Move->Type);
 		Facts.bForcedToGround = BattleForcedGrounding::IsForcedToGround(*Target, State.Field);
+		Facts.bVolatileMakesAirborne = BattleHitControl::HasAirborneVolatile(*Target);
 		const bool bFound = BattleMoveEffectiveness::TryResolve(
 			State.Catalog.GetTypeChart(), *Move, Facts, Effectiveness);
 		return bFound ? ToKnowledge(Effectiveness) : EBattleEffectivenessKnowledge::Unknown;
@@ -369,6 +370,9 @@ FBattleSnapshot FBattleEngine::BuildSnapshot(const FTrainerId* ObserverTrainerId
 		Projection.MajorStatusId = Battler.MajorStatusId;
 		Projection.StatStages = Battler.Stages;
 		Projection.StockpileLayers = FBattleStockpileRules::GetLayers(Battler);
+		Projection.bVolatileMakesAirborne = BattleHitControl::HasAirborneVolatile(Battler);
+		Projection.bHasForesight = BattleHitControl::HasForesight(Battler);
+		Projection.bHasMiracleEye = BattleHitControl::HasMiracleEye(Battler);
 		const FBattleSpeciesFormDefinition* Species =
 			State->Catalog.FindSpeciesForm(Battler.SpeciesFormId);
 		if (Species != nullptr

@@ -2675,6 +2675,12 @@ bool FBattleEffectExecutor::TryExecute(
 		}
 	}
 
+	if (bDamagingMove && !Context.TryApplyPendingDestinyBond())
+	{
+		OutError = EBattleEffectExecutorError::InvalidHookResult;
+		return false;
+	}
+
 	if (bDamagingMove && TotalCompletedHits > 0 && FirstReachedTarget.IsSet())
 	{
 		for (const FBattleMoveEffectDescriptor& Effect : Request.Move->Effects)

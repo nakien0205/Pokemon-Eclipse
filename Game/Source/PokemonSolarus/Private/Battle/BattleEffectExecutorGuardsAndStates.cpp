@@ -309,37 +309,10 @@ namespace BattleEffectExecutorPrivate
 		}
 
 		if (!bHolderLiving && bOpposing && bUserLiving
-			&& BattleGuardsAndStates::HasDestinyBond(*Holder))
+			&& BattleGuardsAndStates::HasDestinyBond(*Holder)
+			&& !PendingDestinyBondSource.IsSet())
 		{
-			FBattleResolvedTarget UserTarget;
-			FBattleEventTarget UserEventTarget;
-			if (!TryBuildUserTarget(UserTarget)
-				|| !TryBuildEventTarget(UserTarget, UserEventTarget))
-			{
-				return false;
-			}
-			// Destiny Bond bypasses Magic Guard, Sturdy, Focus Sash, Endure, and Substitute.
-			const int64 PreviousHP = User->CurrentHP;
-			User->CurrentHP = 0;
-			User->bFainted = true;
-			User->bFaintTransitionPending = true;
-			const FBattleEventSource Source =
-				BuildHolderSource(BattleGuardsAndStates::GetDestinyBondId());
-			for (const EBattleEventType Type : {
-				EBattleEventType::Damage,
-				EBattleEventType::HPChanged})
-			{
-				FBattleEffectExecutionEvent& Event =
-					ExecutionResult->Events.AddDefaulted_GetRef();
-				Event.Type = Type;
-				Event.Cause = EBattleEventCause::Rule;
-				Event.Outcome = EBattleEffectExecutionOutcome::Applied;
-				Event.SourceOverride = Source;
-				Event.Targets.Add(UserEventTarget);
-				Event.NumericBefore = PreviousHP;
-				Event.NumericAfter = 0;
-				Event.NumericDelta = -PreviousHP;
-			}
+			PendingDestinyBondSource = BuildHolderSource(BattleGuardsAndStates::GetDestinyBondId());
 		}
 
 		if (!bHolderLiving && bOpposing && bUserLiving
@@ -374,6 +347,51 @@ namespace BattleEffectExecutorPrivate
 			}
 		}
 
+		return true;
+	}
+
+	bool FStateExecutionContext::TryApplyPendingDestinyBond()
+	{
+		if (!PendingDestinyBondSource.IsSet())
+		{
+			return true;
+		}
+		const FBattleEventSource Source = PendingDestinyBondSource.GetValue();
+		PendingDestinyBondSource.Reset();
+		if (!IsSourceAbleToContinue())
+		{
+			return true;  // A later target's contact ability already knocked the user out.
+		}
+		FBattleBattlerState* User = FindMutableBattler(Request.UserBattlerId);
+		FBattleResolvedTarget UserTarget;
+		FBattleEventTarget UserEventTarget;
+		if (User == nullptr
+			|| ExecutionResult == nullptr
+			|| !TryBuildUserTarget(UserTarget)
+			|| !TryBuildEventTarget(UserTarget, UserEventTarget))
+		{
+			return false;
+		}
+		// Destiny Bond bypasses Magic Guard, Sturdy, Focus Sash, Endure, and Substitute.
+		const int64 PreviousHP = User->CurrentHP;
+		User->CurrentHP = 0;
+		User->bFainted = true;
+		User->bFaintTransitionPending = true;
+		for (const EBattleEventType Type : {
+			EBattleEventType::Damage,
+			EBattleEventType::HPChanged})
+		{
+			FBattleEffectExecutionEvent& Event =
+				ExecutionResult->Events.AddDefaulted_GetRef();
+			Event.Type = Type;
+			Event.Cause = EBattleEventCause::Rule;
+			Event.Outcome = EBattleEffectExecutionOutcome::Applied;
+			Event.SourceOverride = Source;
+			Event.Targets.Add(UserEventTarget);
+			Event.NumericBefore = PreviousHP;
+			Event.NumericAfter = 0;
+			Event.NumericDelta = -PreviousHP;
+		}
 		return true;
 	}
 

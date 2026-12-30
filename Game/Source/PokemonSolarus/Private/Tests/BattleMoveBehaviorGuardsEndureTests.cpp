@@ -274,7 +274,7 @@ bool FBattleMoveBehaviorLuckyChantTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Lucky Chant reduces Storm Throw damage by preventing crit"),
 		WithLC.PlayerHPAfter > WithoutLC.PlayerHPAfter);
 
-	// Infiltrator + Mold Breaker do not bypass Lucky Chant.
+	// Infiltrator does not bypass Lucky Chant.
 	FOutcome WithLCInfiltrator;
 	FOutcome WithoutLCInfiltrator;
 	FScenario LCInf{TEXT("Infiltrator Storm Throw vs Lucky Chant"), LuckyChant, StormThrow};
@@ -293,6 +293,23 @@ bool FBattleMoveBehaviorLuckyChantTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(TEXT("Infiltrator does not bypass Lucky Chant"),
 		WithLCInfiltrator.PlayerHPAfter > WithoutLCInfiltrator.PlayerHPAfter);
+
+	// Mold Breaker does not bypass Lucky Chant.
+	FOutcome WithLCMoldBreaker;
+	FOutcome WithoutLCMoldBreaker;
+	const FSide MoldBreakerUser = {TEXT("Species.Pinsir"), TEXT("Ability.MoldBreaker"), 50, 50};
+	LCInf.Label = TEXT("Mold Breaker Storm Throw vs Lucky Chant");
+	LCInf.Opponent = MoldBreakerUser;
+	NoLCInf.Label = TEXT("Mold Breaker Storm Throw without Lucky Chant");
+	NoLCInf.Opponent = MoldBreakerUser;
+	if (!TryRun(Fixture.Catalog, LCInf, WithLCMoldBreaker, Error)
+		|| !TryRun(Fixture.Catalog, NoLCInf, WithoutLCMoldBreaker, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	TestTrue(TEXT("Mold Breaker does not bypass Lucky Chant"),
+		WithLCMoldBreaker.PlayerHPAfter > WithoutLCMoldBreaker.PlayerHPAfter);
 
 	// Expires after 5 turns.
 	FScenario Expires{TEXT("Lucky Chant expires at end of turn 5"), LuckyChant, Harden};

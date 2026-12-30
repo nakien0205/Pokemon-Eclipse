@@ -20,6 +20,7 @@
 #include "BattleEngineSwitchPipeline.h"
 #include "BattleEngineTriggerRuntime.h"
 #include "BattleAllyActionPowerModifier.h"
+#include "BattleGuardsAndStates.h"
 #include "BattleResolutionCommit.h"
 #include "Math/NumericLimits.h"
 
@@ -1114,6 +1115,13 @@ FBattleResolution FBattleEngine::BeginNextLockedAction()
 			return RejectPreparedCheckpoint(
 				EBattleRejectionReason::StaleCheckpointIdentity);
 		}
+	}
+
+	if (StartResult.Outcome == EBattleActionStartOutcome::ObedienceRefused)
+	{
+		// The refused action never reaches the pre-move gates that end these states.
+		Delta.bApplyMechanicsStage = true;
+		BattleGuardsAndStates::ClearRefusedActionVolatiles(Delta.MechanicsStage.ActorVolatiles);
 	}
 
 	bool bCompletesAction = false;

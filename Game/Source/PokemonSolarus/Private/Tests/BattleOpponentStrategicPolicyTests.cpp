@@ -1,5 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "../Battle/BattleHitControl.h"
 #include "../Battle/BattleMoveEffectiveness.h"
 #include "../Battle/BattleOpponentStrategicSelector.h"
 #include "../Battle/BattleStockpile.h"
@@ -39,6 +40,9 @@ namespace BattleOpponentStrategicPolicyTestSupport
 		TOptional<FBattleObservedTypes> ActorTypes;
 		TOptional<FBattleObservedTypes> TargetTypes;
 		bool bTargetForcedToGround = false;
+		bool bTargetVolatileMakesAirborne = false;
+		bool bTargetHasForesight = false;
+		bool bTargetHasMiracleEye = false;
 		int32 TargetLevel = 50;
 		int32 TargetCurrentHP = 200;
 	};
@@ -261,6 +265,8 @@ namespace BattleOpponentStrategicPolicyTestSupport
 		SetTypeEffectiveness(Input.TypeChartEntries, EPokemonType::Fire, EPokemonType::Fire, 1, 2);
 		SetTypeEffectiveness(Input.TypeChartEntries, EPokemonType::Poison, EPokemonType::Steel, 0, 1);
 		SetTypeEffectiveness(Input.TypeChartEntries, EPokemonType::Ground, EPokemonType::Flying, 0, 1);
+		SetTypeEffectiveness(Input.TypeChartEntries, EPokemonType::Fighting, EPokemonType::Ghost, 0, 1);
+		SetTypeEffectiveness(Input.TypeChartEntries, EPokemonType::Psychic, EPokemonType::Dark, 0, 1);
 		Input.Moves.Append(Moves);
 		Input.Abilities.Add({MakeDefinitionId<FAbilityId>(TEXT("Ability.Step7.Generic"))});
 		Input.SpeciesForms.Add(MakeSpecies(TEXT("Species.Step7.Actor"), ActorType));
@@ -355,6 +361,9 @@ public:
 		Actor.CurrentTypes = Options.ActorTypes;
 		Target.CurrentTypes = Options.TargetTypes;
 		Target.bForcedToGround = Options.bTargetForcedToGround;
+		Target.bVolatileMakesAirborne = Options.bTargetVolatileMakesAirborne;
+		Target.bHasForesight = Options.bTargetHasForesight;
+		Target.bHasMiracleEye = Options.bTargetHasMiracleEye;
 		Snapshot.ObservedBattlers = {Actor, Target};
 
 		const FActiveSlotId ActorSlot = MakeActiveSlotId(
@@ -400,7 +409,10 @@ public:
 			BattleMoveEffectiveness::FFacts Facts;
 			Facts.PrimaryType = Types.PrimaryType;
 			Facts.SecondaryType = Types.SecondaryType;
+			Facts.bIgnoresGhostPart = BattleHitControl::IgnoresGhostImmunity(ScoringBattler, Move.Type);
+			Facts.bIgnoresDarkPart = BattleHitControl::IgnoresDarkImmunity(ScoringBattler, Move.Type);
 			Facts.bForcedToGround = ScoringBattler.bForcedToGround;
+			Facts.bVolatileMakesAirborne = ScoringBattler.bVolatileMakesAirborne;
 			FBattleTypeEffectiveness Effectiveness;
 			const bool bResolved = BattleMoveEffectiveness::TryResolve(
 				Catalog.GetTypeChart(),
@@ -734,6 +746,64 @@ bool FBattleStrategicPolicyChangedTypesTest::RunTest(const FString& Parameters)
 	Options.bTargetForcedToGround = true;
 	FPolicyCase Grounded = MakePolicyCase(Ground, EPokemonType::Dragon, EPokemonType::Flying, Options);
 	SelectUnique(*this, Grounded, 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FBattleStrategicPolicyHitControlTargetsTest,
+	"PokemonSolarus.Battle.Step7.OpponentPolicy.HitControlTargets",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FBattleStrategicPolicyHitControlTargetsTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	const FBattleMoveDefinition Weak = MakeDamageMove(TEXT("Move.Step7.Weak"), EPokemonType::Normal, 40);
+	const auto Expect = [&](
+		const TCHAR* Label,
+		const FBattleMoveDefinition& Move,
+		const EPokemonType TargetType,
+		const FObservationOptions& Options,
+		const int32 ExpectedIndex)
+	{
+		FPolicyCase Case = MakePolicyCase(
+			TArray<FBattleMoveDefinition>{Weak, Move}, EPokemonType::Dragon, TargetType, Options);
+		TestTrue(Label, SelectUnique(*this, Case, ExpectedIndex));
+	};
+	const FBattleMoveDefinition Fighting =
+		MakeDamageMove(TEXT("Move.Step7.KarateChop"), EPokemonType::Fighting, 100);
+	const FBattleMoveDefinition Psychic =
+		MakeSpecialDamageMove(TEXT("Move.Step7.Psychic"), EPokemonType::Psychic, 100);
+	const FBattleMoveDefinition Ground =
+		MakeDamageMove(TEXT("Move.Step7.Earthquake"), EPokemonType::Ground, 100);
+
+	const FObservationOptions Plain;
+	FObservationOptions Foresight;
+	Foresight.bTargetHasForesight = true;
+	FObservationOptions MiracleEye;
+	MiracleEye.bTargetHasMiracleEye = true;
+	Expect(TEXT("Ghost is immune to Fighting"), Fighting, EPokemonType::Ghost, Plain, 0);
+	Expect(TEXT("Foresight opens Ghost to Fighting"), Fighting, EPokemonType::Ghost, Foresight, 1);
+	Expect(TEXT("Miracle Eye does not open Ghost"), Fighting, EPokemonType::Ghost, MiracleEye, 0);
+	Expect(TEXT("Dark is immune to Psychic"), Psychic, EPokemonType::Dark, Plain, 0);
+	Expect(TEXT("Miracle Eye opens Dark to Psychic"), Psychic, EPokemonType::Dark, MiracleEye, 1);
+	Expect(TEXT("Foresight does not open Dark"), Psychic, EPokemonType::Dark, Foresight, 0);
+
+	FObservationOptions Floating;
+	Floating.bTargetVolatileMakesAirborne = true;
+	Expect(TEXT("Ground hits a standing target"), Ground, EPokemonType::Normal, Plain, 1);
+	Expect(TEXT("Ground misses a floating target"), Ground, EPokemonType::Normal, Floating, 0);
+	Expect(TEXT("Other types still hit a floating target"), Fighting, EPokemonType::Normal, Floating, 1);
+	Floating.bTargetForcedToGround = true;
+	Expect(TEXT("Being held on the ground ends the floating"), Ground, EPokemonType::Normal, Floating, 1);
+
+	// Misty Terrain protects only a grounded target from a major status.
+	const FBattleMoveDefinition Toxic = MakeStatusMove(
+		TEXT("Move.Step7.Toxic"), EPokemonType::Poison, 90, FBattleMajorStatusRules::GetToxicId());
+	FObservationOptions Misty;
+	Misty.TerrainId = FBattleFieldSideConditionRules::GetMistyTerrainId();
+	Expect(TEXT("Misty Terrain protects a standing target"), Toxic, EPokemonType::Normal, Misty, 0);
+	Misty.bTargetVolatileMakesAirborne = true;
+	Expect(TEXT("Misty Terrain does not protect a floating target"), Toxic, EPokemonType::Normal, Misty, 1);
 	return true;
 }
 

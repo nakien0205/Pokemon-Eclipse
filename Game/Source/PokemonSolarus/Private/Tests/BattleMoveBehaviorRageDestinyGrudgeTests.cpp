@@ -10,6 +10,7 @@
 namespace BattleMoveBehaviorRageDestinyGrudgePrivate
 {
 	using namespace BattleMoveBehaviorScenarioPrivate;
+	using namespace BattleMoveBehaviorSpreadScenarioPrivate;
 
 	const TCHAR* const Rage = TEXT("Move.Rage");
 	const TCHAR* const DestinyBond = TEXT("Move.DestinyBond");
@@ -22,6 +23,7 @@ namespace BattleMoveBehaviorRageDestinyGrudgePrivate
 	const TCHAR* const CloseCombat = TEXT("Move.CloseCombat");
 	const TCHAR* const Sandstorm = TEXT("Move.Sandstorm");
 	const TCHAR* const Substitute = TEXT("Move.Substitute");
+	const TCHAR* const RockSlide = TEXT("Move.RockSlide");
 	const TCHAR* const ThunderWave = TEXT("Move.ThunderWave");
 
 	inline const FSide FastUser = {TEXT("Species.Gengar"), TEXT("Ability.CursedBody"), 50, 200};
@@ -194,6 +196,20 @@ bool FBattleMoveBehaviorDestinyBondTest::RunTest(const FString& Parameters)
 	{
 		return T.TestEqual(TEXT("Player fainted"), O.PlayerHPAfter, 0)
 			&& T.TestEqual(TEXT("Magic Guard + Focus Sash attacker still fainted"), O.TargetHPAfter, 0);
+	});
+
+	// A spread move still hits every target before Destiny Bond takes the attacker down.
+	FSpreadScenario SpreadKO{TEXT("Destiny Bond waits for the rest of a spread move"), RockSlide};
+	SpreadKO.User = {TEXT("Species.Rhydon"), TEXT("Ability.RockHead"), 50, 50};
+	SpreadKO.Others = {TEXT("Species.Gengar"), TEXT("Ability.CursedBody"), 5, 40};
+	SpreadKO.OpponentRight = FSide{TEXT("Species.Blastoise"), TEXT("Ability.Torrent"), 50, 40};
+	SpreadKO.Actions = {{OpponentBattler, DestinyBond, 200, EBattlePosition::Left}};
+	SpreadKO.bReserves = true;
+	CheckSpread(*this, Fixture.Catalog, SpreadKO, [](FAutomationTestBase& T, const FSpreadOutcome& O)
+	{
+		return T.TestEqual(TEXT("Destiny Bond holder fainted"), O.OpponentLeft.HPLost, O.OpponentLeft.MaxHP)
+			&& T.TestTrue(TEXT("Second target still took Rock Slide"), O.OpponentRight.HPLost > 0)
+			&& T.TestEqual(TEXT("Attacker fainted from Destiny Bond"), O.UserHPAfter, 0);
 	});
 
 	// Does NOT trigger on residual damage (burn).

@@ -3,6 +3,7 @@
 #include "BattleAtomicCheckpointTestCommon.h"
 #include "BattleAtomicCheckpointTestFaults.h"
 #include "BattleAtomicMoveCheckpointTestSupport.h"
+#include "../Battle/BattleGuardsAndStates.h"
 
 namespace BattleAtomicActionStartTestsPrivate
 {
@@ -392,6 +393,27 @@ bool FBattleADR00023E1ActionStartObedienceRefusalTest::RunTest(
 	{
 		return false;
 	}
+	const TArray<FConditionId> NextMoveStates = {
+		BattleGuardsAndStates::GetRageId(),
+		BattleGuardsAndStates::GetGrudgeId(),
+		BattleGuardsAndStates::GetDestinyBondId(),
+		BattleGuardsAndStates::GetChargeId()};
+	{
+		FBattleEngineState& Seeded = FBattleC09BWildFlowEngineFixture::GetMutableState(*Engine);
+		FBattleBattlerState* Actor = Seeded.FindMutableBattler(ActorId);
+		if (!TestNotNull(TEXT("Refused actor exists"), Actor))
+		{
+			return false;
+		}
+		for (const FConditionId& StateId : NextMoveStates)
+		{
+			FBattleConditionState& Condition = Actor->Volatiles.AddDefaulted_GetRef();
+			Condition.ConditionId = StateId;
+			Condition.LayerCount = 1;
+			Condition.CreationOrdinal = Seeded.NextConditionCreationOrdinal++;
+			Condition.SourceBattlerId = ActorId;
+		}
+	}
 	const FActionStartCheckpointObservation Before =
 		ObserveActionStartCheckpoint(*Engine, ActorId, TrainerId);
 	const FBattleResolution Resolution = Engine->BeginNextLockedAction();
@@ -437,6 +459,12 @@ bool FBattleADR00023E1ActionStartObedienceRefusalTest::RunTest(
 			State,
 			ActorId,
 			FBattleVolatileRules::GetFlySemiInvulnerableId()));
+	for (const FConditionId& StateId : NextMoveStates)
+	{
+		TestFalse(
+			*FString::Printf(TEXT("Obedience refusal clears %s"), *StateId.GetDefinitionId().GetName().ToString()),
+			HasActionStartVolatile(State, ActorId, StateId));
+	}
 	TestEqual(TEXT("Obedience refusal commits both charge-cleanup tokens"),
 		State.NextTriggerReentrancyToken, Before.NextTriggerToken + 2);
 	TestEqual(TEXT("Obedience refusal consumes no PP"),

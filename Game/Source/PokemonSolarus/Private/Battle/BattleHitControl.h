@@ -4,6 +4,7 @@
 #include "Battle/BattleDefinitions.h"
 
 struct FBattleBattlerState;
+struct FBattleObservedBattler;
 
 /** Pure hit-control, identification, Lock-On, airborne volatile, and Gravity move rules. */
 namespace BattleHitControl
@@ -33,9 +34,19 @@ namespace BattleHitControl
 		const FBattleBattlerState& Target,
 		EPokemonType MoveType);
 
+	/** The same Foresight rule, read from an observer's view of Target. */
+	[[nodiscard]] POKEMONSOLARUS_API bool IgnoresGhostImmunity(
+		const FBattleObservedBattler& Target,
+		EPokemonType MoveType);
+
 	/** Whether Target's Miracle Eye lets MoveType ignore Dark immunity (Psychic). */
 	[[nodiscard]] POKEMONSOLARUS_API bool IgnoresDarkImmunity(
 		const FBattleBattlerState& Target,
+		EPokemonType MoveType);
+
+	/** The same Miracle Eye rule, read from an observer's view of Target. */
+	[[nodiscard]] POKEMONSOLARUS_API bool IgnoresDarkImmunity(
+		const FBattleObservedBattler& Target,
 		EPokemonType MoveType);
 
 	/** Whether positive evasion stages are ignored against Target (Foresight or Miracle Eye). */
