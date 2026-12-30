@@ -64,6 +64,8 @@ namespace BattleVolatilePrivate
 		case EBattleVolatileKind::LockOn: return TEXT("LockOn");
 		case EBattleVolatileKind::MagnetRise: return TEXT("MagnetRise");
 		case EBattleVolatileKind::Telekinesis: return TEXT("Telekinesis");
+		case EBattleVolatileKind::Endure: return TEXT("Endure");
+		case EBattleVolatileKind::LaserFocus: return TEXT("LaserFocus");
 		default: return TEXT("Invalid");
 		}
 	}
@@ -99,6 +101,8 @@ namespace BattleVolatilePrivate
 		case EBattleVolatileKind::LockOn:
 		case EBattleVolatileKind::MagnetRise:
 		case EBattleVolatileKind::Telekinesis:
+		case EBattleVolatileKind::Endure:
+		case EBattleVolatileKind::LaserFocus:
 			return Phase == EBattleTriggerPhase::EndTurn;
 		case EBattleVolatileKind::PartialTrap:
 		case EBattleVolatileKind::Ingrain:
@@ -190,6 +194,9 @@ namespace BattleVolatilePrivate
 		case EBattleVolatileKind::Telekinesis:
 			return RemainingTurns.IsSet()
 				&& RemainingTurns.GetValue() == FBattleVolatileRules::GetTelekinesisDuration();
+		case EBattleVolatileKind::LaserFocus:
+			return RemainingTurns.IsSet()
+				&& RemainingTurns.GetValue() == FBattleVolatileRules::GetLaserFocusDuration();
 		default:
 			return !RemainingTurns.IsSet();
 		}
@@ -336,6 +343,16 @@ FConditionId FBattleVolatileRules::GetTelekinesisId()
 	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.Telekinesis"));
 }
 
+FConditionId FBattleVolatileRules::GetEndureId()
+{
+	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.Endure"));
+}
+
+FConditionId FBattleVolatileRules::GetLaserFocusId()
+{
+	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.LaserFocus"));
+}
+
 bool FBattleVolatileRules::IsSourceDependent(const FConditionId& VolatileId)
 {
 	return VolatileId == GetPartialTrapId()
@@ -366,7 +383,9 @@ TArray<FConditionId> FBattleVolatileRules::GetCanonicalIds()
 		GetIngrainId(),
 		GetLockOnId(),
 		GetMagnetRiseId(),
-		GetTelekinesisId()
+		GetTelekinesisId(),
+		GetEndureId(),
+		GetLaserFocusId()
 	};
 }
 
@@ -455,6 +474,8 @@ EBattleVolatileKind FBattleVolatileRules::GetKind(const FConditionId& VolatileId
 	if (VolatileId == GetLockOnId()) return EBattleVolatileKind::LockOn;
 	if (VolatileId == GetMagnetRiseId()) return EBattleVolatileKind::MagnetRise;
 	if (VolatileId == GetTelekinesisId()) return EBattleVolatileKind::Telekinesis;
+	if (VolatileId == GetEndureId()) return EBattleVolatileKind::Endure;
+	if (VolatileId == GetLaserFocusId()) return EBattleVolatileKind::LaserFocus;
 	return EBattleVolatileKind::Invalid;
 }
 
@@ -483,7 +504,7 @@ bool FBattleVolatileRules::TryEvaluateApplication(
 		OutResult.Outcome = EBattleVolatileApplicationOutcome::TypeImmune;
 		return true;
 	}
-	if (Facts.bAlreadyPresent)
+	if (Facts.bAlreadyPresent && Kind != EBattleVolatileKind::LaserFocus)
 	{
 		OutResult.Outcome = EBattleVolatileApplicationOutcome::AlreadyPresent;
 		return true;
@@ -1059,11 +1080,13 @@ bool FBattleVolatileRules::TryBuildTriggerRegistrationSpecs(
 		Add(EBattleTriggerPhase::EndTurn, DurationOnlyOrder);
 		break;
 	case EBattleVolatileKind::Roost:
+	case EBattleVolatileKind::Endure:
 		Add(EBattleTriggerPhase::EndTurn, DurationOnlyOrder);
 		break;
 	case EBattleVolatileKind::LockOn:
 	case EBattleVolatileKind::MagnetRise:
 	case EBattleVolatileKind::Telekinesis:
+	case EBattleVolatileKind::LaserFocus:
 	{
 		FBattleTriggerRegistrationSpec& Spec = Add(
 			EBattleTriggerPhase::EndTurn,

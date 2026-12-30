@@ -43,7 +43,7 @@ namespace BattleEffectExecutorStatStageMovesPrivate
 		uint64& NextConditionCreationOrdinal,
 		FBattleBattlerState& User)
 	{
-		// Batch 28: Laser Focus should be copied here alongside Focus Energy.
+		// Focus Energy is copied alongside Laser Focus (synced via TrySyncCopiedLaserFocus).
 		const FConditionId FocusEnergyId = GetFocusEnergyConditionId();
 		if (!HasVolatile(Target, FocusEnergyId))
 		{
@@ -126,6 +126,11 @@ namespace BattleEffectExecutorPrivate
 		}
 		BattleEffectExecutorStatStageMovesPrivate::CopyFocusEnergy(
 			*Other, NextConditionCreationOrdinal, *User);
+		if (!TrySyncCopiedLaserFocus(*Other, *User))
+		{
+			SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
+			return Outcome(EBattleEffectExecutionOutcome::Failed);
+		}
 
 		FBattleEffectHookResult Result = Applied();
 		Result.bStateMutated = true;

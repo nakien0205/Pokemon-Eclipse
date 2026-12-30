@@ -177,6 +177,13 @@ namespace BattleMoveBehaviorScenarioPrivate
 		TArray<FMoveId> PlayerNextGravityBlockedMoves;
 		/** Field effect conditions active after the run (e.g., Condition.Gravity). */
 		TArray<FConditionId> FieldEffects;
+		/** Remaining PP of the opponent's OpponentMove slot after the run, or -1 if missing. */
+		int32 OpponentMoveRemainingPP = -1;
+		/** Count of Protected events emitted over the run. */
+		int32 ProtectedEvents = 0;
+		/** Active side conditions on each side after the run. */
+		TArray<FConditionId> PlayerSideConditions;
+		TArray<FConditionId> OpponentSideConditions;
 		/** Battle outcome and cause after the run (InProgress while the battle continues). */
 		EBattleOutcome BattleOutcome = EBattleOutcome::InProgress;
 		EBattleOutcomeCause OutcomeCause = EBattleOutcomeCause::None;

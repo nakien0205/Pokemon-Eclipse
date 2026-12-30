@@ -265,6 +265,25 @@ public:
 		(void)HitIndex;
 		return true;
 	}
+	virtual bool TryApplyHitVolatileReactions(
+		const FBattleMoveDefinition& Move,
+		const FBattleResolvedTarget& Target,
+		int64 ActualRemoved,
+		bool bAffectsSubstitute,
+		uint16 HitIndex)
+	{
+		(void)Move;
+		(void)Target;
+		(void)ActualRemoved;
+		(void)bAffectsSubstitute;
+		(void)HitIndex;
+		return true;
+	}
+	/** Runs once after every target of a damaging move took its hits and their added effects. */
+	virtual bool TryApplyPendingDestinyBond()
+	{
+		return true;
+	}
 	virtual bool TryApplyStatDropAbilityReaction(
 		const FBattleMoveEffectDescriptor& Effect,
 		const FBattleResolvedTarget& Target,

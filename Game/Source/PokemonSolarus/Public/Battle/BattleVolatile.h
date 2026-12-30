@@ -38,6 +38,10 @@ enum class EBattleVolatileKind : uint8
 	MagnetRise = 20,
 	/** Floats the target for 3 turns: ungrounded Ground immunity, and non-OHKO moves bypass accuracy against it. */
 	Telekinesis = 21,
+	/** Survives direct move damage with at least 1 HP for the rest of the turn. */
+	Endure = 22,
+	/** Guarantees critical hits until the end of the next turn; reuse refreshes the timer. */
+	LaserFocus = 23,
 	Invalid = 255
 };
 
@@ -328,6 +332,8 @@ public:
 	[[nodiscard]] static FConditionId GetLockOnId();
 	[[nodiscard]] static FConditionId GetMagnetRiseId();
 	[[nodiscard]] static FConditionId GetTelekinesisId();
+	[[nodiscard]] static FConditionId GetEndureId();
+	[[nodiscard]] static FConditionId GetLaserFocusId();
 	/** Whether the volatile ends automatically when its source battler leaves the field. */
 	[[nodiscard]] static bool IsSourceDependent(const FConditionId& VolatileId);
 	/** Whether the condition puts its holder out of reach: airborne, underground, or underwater. */
@@ -401,6 +407,7 @@ public:
 	[[nodiscard]] static constexpr int32 GetLockOnDuration() { return 2; }
 	[[nodiscard]] static constexpr int32 GetMagnetRiseDuration() { return 5; }
 	[[nodiscard]] static constexpr int32 GetTelekinesisDuration() { return 3; }
+	[[nodiscard]] static constexpr int32 GetLaserFocusDuration() { return 2; }
 	[[nodiscard]] static bool TryResolveMoveGate(
 		const FBattleVolatileMoveGateFacts& Facts,
 		FBattleVolatileMoveGateResult& OutResult);

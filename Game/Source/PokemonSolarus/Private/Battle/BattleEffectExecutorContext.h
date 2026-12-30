@@ -106,6 +106,27 @@ namespace BattleEffectExecutorPrivate
 		/** Emits Gravity's FieldEffectChanged event, lands Fly/Bounce, and removes airborne volatiles (BattleEffectExecutorHitControl.cpp). */
 		bool TryApplyGravityStart(const FBattleResolvedTarget& FieldTarget);
 
+		/** Whether another living active battler still has an unstarted action this turn (BattleEffectExecutorGuardsAndStates.cpp). */
+		bool HasRemainingQueuedAction() const;
+		/** Quick Guard / Wide Guard: advances the shared Protect stall chain without rolling. */
+		bool TryAdvanceStallChainOnly(FBattleBattlerState& User);
+		/** Endure: uses the shared Protect stall chain and registers Condition.Endure. */
+		FBattleEffectHookResult ApplyEndure(
+			const FBattleMoveEffectDescriptor& Effect,
+			const FBattleResolvedTarget& Target);
+		/** Endure: keeps the holder at 1 HP against lethal direct move damage. */
+		void TryApplyEndureFaintPrevention(
+			const FBattleBattlerState& Battler,
+			int32& InOutDamage) const;
+		/** Consumes Charge after any move other than Charge completes (BattleEffectExecutorGuardsAndStates.cpp). */
+		bool TryApplyPostMoveChargeConsume(
+			FBattleEffectExecutionResult& Result,
+			EBattleEffectExecutorError& OutError);
+		/** Copies Condition.LaserFocus (with canonical EndTurn trigger) from Target to User. */
+		bool TrySyncCopiedLaserFocus(
+			const FBattleBattlerState& Target,
+			FBattleBattlerState& User);
+
 		virtual bool PrevalidateRequest(
 			const FBattleEffectExecutionRequest& CandidateRequest) const override;
 
@@ -189,6 +210,14 @@ namespace BattleEffectExecutorPrivate
 			int64 ActualRemoved,
 			bool bAffectsSubstitute,
 			uint16 HitIndex) override;
+		virtual bool TryApplyHitVolatileReactions(
+			const FBattleMoveDefinition& Move,
+			const FBattleResolvedTarget& Target,
+			int64 ActualRemoved,
+			bool bAffectsSubstitute,
+			uint16 HitIndex) override;
+		/** Destiny Bond: knocks the user out once the whole move is done, so a spread move still hits every target. */
+		virtual bool TryApplyPendingDestinyBond() override;
 		virtual bool TryApplyStatDropAbilityReaction(
 			const FBattleMoveEffectDescriptor& Effect,
 			const FBattleResolvedTarget& Target,
@@ -882,6 +911,8 @@ namespace BattleEffectExecutorPrivate
 		TSet<FBattlerId> SubstituteProtectedTargets;
 		TSet<FBattlerId> PendingDamagingHitConnections;
 		TSet<FBattlerId> PendingImmediateItemUpdates;
+		/** The first Destiny Bond holder this move knocked out; its bond resolves after every target. */
+		TOptional<FBattleEventSource> PendingDestinyBondSource;
 		FBattleEffectExecutionResult* ExecutionResult = nullptr;
 		TOptional<bool> CachedFirstTurnChargeSkip;
 		/** Power of this use's Magnitude roll; 0 before it and for every other move. */

@@ -495,6 +495,9 @@ namespace BattleMoveBehaviorScenarioPrivate
 			case EBattleEventType::Unreachable:
 				OutOutcome.bUnreachable |= bFromPlayerMove;
 				break;
+			case EBattleEventType::Protected:
+				++OutOutcome.ProtectedEvents;
+				break;
 			case EBattleEventType::Switched:
 				++OutOutcome.SwitchEvents;
 				break;
@@ -612,6 +615,25 @@ namespace BattleMoveBehaviorScenarioPrivate
 		for (const FBattleConditionState& Effect : After.Field.Effects)
 		{
 			OutOutcome.FieldEffects.Add(Effect.ConditionId);
+		}
+		for (const FBattleSideState& SideState : After.Sides)
+		{
+			TArray<FConditionId>& Dest = SideState.Side == EBattleSide::Player
+				? OutOutcome.PlayerSideConditions
+				: OutOutcome.OpponentSideConditions;
+			for (const FBattleConditionState& Condition : SideState.Conditions)
+			{
+				Dest.Add(Condition.ConditionId);
+			}
+		}
+		{
+			const FName OppMoveName(Scenario.OpponentMove);
+			const FBattleMoveSlotState* OppSlot = OpponentAfter->Moves.FindByPredicate(
+				[&OppMoveName](const FBattleMoveSlotState& Candidate)
+				{
+					return Candidate.MoveId.GetDefinitionId().GetName() == OppMoveName;
+				});
+			OutOutcome.OpponentMoveRemainingPP = OppSlot != nullptr ? OppSlot->CurrentPP : -1;
 		}
 		OutOutcome.TargetItem = BattleMoveBehaviorScenarioSupportPrivate::GetUsableItem(*OpponentAfter);
 		OutOutcome.PlayerItem = BattleMoveBehaviorScenarioSupportPrivate::GetUsableItem(*PlayerAfter);

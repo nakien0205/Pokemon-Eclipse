@@ -3,6 +3,7 @@
 #include "BattleAllyActionPowerModifier.h"
 #include "BattleDamageRuleFlags.h"
 #include "BattleForcedGrounding.h"
+#include "BattleGuardsAndStates.h"
 #include "BattleHeldItemMoveEffects.h"
 #include "BattleHitControl.h"
 #include "Battle/BattleAbility.h"
@@ -475,6 +476,24 @@ namespace BattleEffectExecutorPrivate
 		{
 			return false;
 		}
+		if (Target.GetKind() == EBattleResolvedTargetKind::Battler)
+		{
+			bool bLuckyChantActive = false;
+			if (!TryIsFieldSideConditionActiveForPhase(
+					FBattleFieldSideConditionRules::GetLuckyChantId(),
+					Target.GetBattler().ActiveSlotId.GetSide(),
+					EBattleTriggerPhase::BeforeHit,
+					Target.GetBattler().ActiveSlotId,
+					bLuckyChantActive))
+			{
+				return false;
+			}
+			if (FBattleFieldSideConditionRules::ShouldLuckyChantBlockCritical(bLuckyChantActive))
+			{
+				OutInput.bDefenderBlocksCritical = true;
+			}
+		}
+		const FBattleBattlerState* User = FindBattler(Request.UserBattlerId);
 		if (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::AlwaysCritical))
 		{
 			OutInput.Mode = EBattleCriticalCheckMode::Always;
@@ -483,6 +502,10 @@ namespace BattleEffectExecutorPrivate
 		{
 			OutInput.Mode = EBattleCriticalCheckMode::Never;
 		}
+		else if (User != nullptr && BattleGuardsAndStates::HasLaserFocus(*User))
+		{
+			OutInput.Mode = EBattleCriticalCheckMode::Always;
+		}
 		else
 		{
 			OutInput.Mode = EBattleCriticalCheckMode::Standard;
@@ -490,7 +513,6 @@ namespace BattleEffectExecutorPrivate
 			// starts one stage higher (1/8).
 			OutInput.BaseStage =
 				EnumHasAllFlags(Move.Flags, EBattleMoveFlags::HighCriticalRatio) ? 2 : 1;
-			const FBattleBattlerState* User = FindBattler(Request.UserBattlerId);
 			OutInput.StageModifier = (User != nullptr
 				&& HasVolatile(*User, GetFocusEnergyConditionIdForCritical())) ? 2 : 0;
 		}
@@ -971,6 +993,14 @@ namespace BattleEffectExecutorPrivate
 				OutInput.PowerModifiers))
 		{
 			return false;
+		}
+		if (BattleGuardsAndStates::ShouldApplyChargePowerBoost(
+				*User, Move.Type, bBuiltInStruggle || bTypelessDamage))
+		{
+			OutInput.PowerModifiers.Add({
+				BattleGuardsAndStates::GetChargeId().GetDefinitionId(),
+				BattleGuardsAndStates::GetChargePowerModifierQ12(),
+				false});
 		}
 
 		const FConditionId TerrainId = GetTerrainId();
@@ -1475,6 +1505,8 @@ namespace BattleEffectExecutorPrivate
 		int32 AdjustedDamage = static_cast<int32>(FMath::Min<int64>(
 			RequestedDamage,
 			TNumericLimits<int32>::Max()));
+		// Gen VII onDamage priority: Endure (-10) before False Swipe (-20), Sturdy (-30), and Focus Sash (-40).
+		TryApplyEndureFaintPrevention(*Battler, AdjustedDamage);
 		CapDamageToLeaveOneHP(*Battler, AdjustedDamage);
 		if (!TryApplySturdyFaintPrevention(*Battler, AdjustedDamage))
 		{

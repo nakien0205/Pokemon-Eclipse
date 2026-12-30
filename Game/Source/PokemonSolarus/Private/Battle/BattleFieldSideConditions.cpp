@@ -73,14 +73,17 @@ namespace BattleFieldSideConditionsPrivate
 
 	bool IsOrdinarySideKind(const EBattleFieldSideConditionKind Kind)
 	{
-		return Kind >= EBattleFieldSideConditionKind::Tailwind
-			&& Kind <= EBattleFieldSideConditionKind::Mist;
+		return (Kind >= EBattleFieldSideConditionKind::Tailwind
+				&& Kind <= EBattleFieldSideConditionKind::Mist)
+			|| Kind == EBattleFieldSideConditionKind::QuickGuard
+			|| Kind == EBattleFieldSideConditionKind::WideGuard
+			|| Kind == EBattleFieldSideConditionKind::LuckyChant;
 	}
 
 	bool IsCanonicalKind(const EBattleFieldSideConditionKind Kind)
 	{
 		return Kind >= EBattleFieldSideConditionKind::Sun
-			&& Kind <= EBattleFieldSideConditionKind::Gravity;
+			&& Kind <= EBattleFieldSideConditionKind::LuckyChant;
 	}
 
 	bool IsFieldEffectKind(const EBattleFieldSideConditionKind Kind)
@@ -119,6 +122,9 @@ namespace BattleFieldSideConditionsPrivate
 		case EBattleFieldSideConditionKind::WaterSport: return TEXT("WaterSport");
 		case EBattleFieldSideConditionKind::MudSport: return TEXT("MudSport");
 		case EBattleFieldSideConditionKind::Gravity: return TEXT("Gravity");
+		case EBattleFieldSideConditionKind::QuickGuard: return TEXT("QuickGuard");
+		case EBattleFieldSideConditionKind::WideGuard: return TEXT("WideGuard");
+		case EBattleFieldSideConditionKind::LuckyChant: return TEXT("LuckyChant");
 		default: return TEXT("Invalid");
 		}
 	}
@@ -189,6 +195,9 @@ namespace BattleFieldSideConditionsPrivate
 			return Phase == EBattleTriggerPhase::BeforeAccuracy;
 		case EBattleFieldSideConditionKind::Safeguard:
 		case EBattleFieldSideConditionKind::Mist:
+		case EBattleFieldSideConditionKind::QuickGuard:
+		case EBattleFieldSideConditionKind::WideGuard:
+		case EBattleFieldSideConditionKind::LuckyChant:
 			return Phase == EBattleTriggerPhase::BeforeHit;
 		default:
 			return false;
@@ -440,6 +449,21 @@ FConditionId FBattleFieldSideConditionRules::GetGravityId()
 	return BattleFieldSideConditionsPrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.Gravity"));
 }
 
+FConditionId FBattleFieldSideConditionRules::GetQuickGuardId()
+{
+	return BattleFieldSideConditionsPrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.QuickGuard"));
+}
+
+FConditionId FBattleFieldSideConditionRules::GetWideGuardId()
+{
+	return BattleFieldSideConditionsPrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.WideGuard"));
+}
+
+FConditionId FBattleFieldSideConditionRules::GetLuckyChantId()
+{
+	return BattleFieldSideConditionsPrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.LuckyChant"));
+}
+
 TArray<FConditionId> FBattleFieldSideConditionRules::GetCanonicalIds()
 {
 	return {
@@ -467,7 +491,10 @@ TArray<FConditionId> FBattleFieldSideConditionRules::GetCanonicalIds()
 		GetHailId(),
 		GetWaterSportId(),
 		GetMudSportId(),
-		GetGravityId()
+		GetGravityId(),
+		GetQuickGuardId(),
+		GetWideGuardId(),
+		GetLuckyChantId()
 	};
 }
 
@@ -500,6 +527,9 @@ EBattleFieldSideConditionKind FBattleFieldSideConditionRules::GetKind(
 	if (ConditionId == GetWaterSportId()) return EBattleFieldSideConditionKind::WaterSport;
 	if (ConditionId == GetMudSportId()) return EBattleFieldSideConditionKind::MudSport;
 	if (ConditionId == GetGravityId()) return EBattleFieldSideConditionKind::Gravity;
+	if (ConditionId == GetQuickGuardId()) return EBattleFieldSideConditionKind::QuickGuard;
+	if (ConditionId == GetWideGuardId()) return EBattleFieldSideConditionKind::WideGuard;
+	if (ConditionId == GetLuckyChantId()) return EBattleFieldSideConditionKind::LuckyChant;
 	return EBattleFieldSideConditionKind::Invalid;
 }
 
@@ -569,6 +599,12 @@ bool FBattleFieldSideConditionRules::TryGetDuration(
 	if (Kind == EBattleFieldSideConditionKind::Tailwind)
 	{
 		OutDurationTurns = 4;
+		return true;
+	}
+	if (Kind == EBattleFieldSideConditionKind::QuickGuard
+		|| Kind == EBattleFieldSideConditionKind::WideGuard)
+	{
+		OutDurationTurns = 1;
 		return true;
 	}
 	OutDurationTurns = bDurationExtensionActive ? 8 : 5;
@@ -1179,6 +1215,37 @@ bool FBattleFieldSideConditionRules::ShouldMistPreventStatDrop(
 		&& !bBypassesSideProtection;
 }
 
+bool FBattleFieldSideConditionRules::ShouldQuickGuardBlockMove(
+	const bool bQuickGuardActive,
+	const bool bMoveBlockedByProtect,
+	const bool bMoveBypassesProtect,
+	const int32 ResolvedIntegerPriority)
+{
+	return bQuickGuardActive
+		&& bMoveBlockedByProtect
+		&& !bMoveBypassesProtect
+		&& ResolvedIntegerPriority > 0;
+}
+
+bool FBattleFieldSideConditionRules::ShouldWideGuardBlockMove(
+	const bool bWideGuardActive,
+	const bool bMoveBlockedByProtect,
+	const bool bMoveBypassesProtect,
+	const EBattleTargetClass MoveTargetClass)
+{
+	return bWideGuardActive
+		&& bMoveBlockedByProtect
+		&& !bMoveBypassesProtect
+		&& (MoveTargetClass == EBattleTargetClass::FixedSpreadSet
+			|| MoveTargetClass == EBattleTargetClass::FixedOpponentSpreadSet);
+}
+
+bool FBattleFieldSideConditionRules::ShouldLuckyChantBlockCritical(
+	const bool bLuckyChantActive)
+{
+	return bLuckyChantActive;
+}
+
 bool FBattleFieldSideConditionRules::ShouldReverseSpeedOrder(
 	const bool bTrickRoomActive)
 {
@@ -1326,6 +1393,9 @@ bool FBattleFieldSideConditionRules::TryBuildTriggerRegistrationSpecs(
 		break;
 	case EBattleFieldSideConditionKind::Safeguard:
 	case EBattleFieldSideConditionKind::Mist:
+	case EBattleFieldSideConditionKind::QuickGuard:
+	case EBattleFieldSideConditionKind::WideGuard:
+	case EBattleFieldSideConditionKind::LuckyChant:
 		Add(EBattleTriggerPhase::BeforeHit);
 		break;
 	default:

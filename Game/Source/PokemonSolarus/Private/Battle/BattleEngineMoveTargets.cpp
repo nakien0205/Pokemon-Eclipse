@@ -13,6 +13,7 @@
 #include "Battle/BattleSwitching.h"
 #include "Battle/BattleVolatile.h"
 #include "Battle/BattleWildFlow.h"
+#include "BattleGuardsAndStates.h"
 #include "BattleEngineAbilityPressure.h"
 #include "BattleEngineCheckpointState.h"
 #include "BattleEngineCommon.h"
@@ -1288,6 +1289,16 @@ FBattleResolution FBattleEngine::ResolveCurrentMoveTargets()
 
 	if (TargetResolution.Outcome == EBattleTargetResolutionOutcome::NoLegalTarget)
 	{
+		const FMoveId ChargeMoveId = BattleGuardsAndStates::GetChargeMoveId();
+		if (ProjectedAction.Decision.GetMoveId() != ChargeMoveId)
+		{
+			const FConditionId ChargeId = BattleGuardsAndStates::GetChargeId();
+			Preparation.ActorVolatiles.RemoveAll(
+				[&ChargeId](const FBattleConditionState& Condition)
+				{
+					return Condition.ConditionId == ChargeId;
+				});
+		}
 		if (CheckpointIdentity.bExpectedReleasingCharge
 			&& !TryClearTargetResolutionChargeState(
 				Preparation,

@@ -1258,7 +1258,8 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 						*State, StatusId, *Battler, *Active, ResolutionId, Events);
 				}
 				else if (StatusId == FBattleVolatileRules::GetFlinchId()
-					|| StatusId == FBattleVolatileRules::GetRoostId())
+					|| StatusId == FBattleVolatileRules::GetRoostId()
+					|| StatusId == FBattleVolatileRules::GetEndureId())
 				{
 					RemoveCurrentVolatile();
 				}

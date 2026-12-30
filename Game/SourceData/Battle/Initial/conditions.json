@@ -246,5 +246,41 @@
   {
     "Name": "Condition.Gravity",
     "Kind": "FieldEffect"
+  },
+  {
+    "Name": "Condition.Rage",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.DestinyBond",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.Grudge",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.Charge",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.LaserFocus",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.Endure",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.QuickGuard",
+    "Kind": "SideCondition"
+  },
+  {
+    "Name": "Condition.WideGuard",
+    "Kind": "SideCondition"
+  },
+  {
+    "Name": "Condition.LuckyChant",
+    "Kind": "SideCondition"
   }
 ]

@@ -1192,7 +1192,7 @@ bool FBattleC07DCanonicalCatalogTriggerLifecycleTest::RunTest(const FString& Par
 	using namespace BattleFieldSideConditionTests;
 	(void)Parameters;
 	const TArray<FConditionId> Ids = FBattleFieldSideConditionRules::GetCanonicalIds();
-	TestEqual(TEXT("Exactly 25 approved field and side conditions exist"), Ids.Num(), 25);
+	TestEqual(TEXT("Exactly 28 approved field and side conditions exist"), Ids.Num(), 28);
 	const FBattleDefinitionCatalog Catalog = MakeCatalog();
 	const FBattleMoveDefinition* HookMove = Catalog.FindMove(
 		MakeDefinitionId<FMoveId>(MoveName));
@@ -1227,7 +1227,10 @@ bool FBattleC07DCanonicalCatalogTriggerLifecycleTest::RunTest(const FString& Par
 		FName(TEXT("Condition.Hail")),
 		FName(TEXT("Condition.WaterSport")),
 		FName(TEXT("Condition.MudSport")),
-		FName(TEXT("Condition.Gravity"))
+		FName(TEXT("Condition.Gravity")),
+		FName(TEXT("Condition.QuickGuard")),
+		FName(TEXT("Condition.WideGuard")),
+		FName(TEXT("Condition.LuckyChant"))
 	};
 	for (int32 Index = 0; Index < Ids.Num(); ++Index)
 	{

@@ -158,6 +158,12 @@ against an identified or floating target is in `BattleOpponentStrategicPolicyTes
 `PlayerNextGravityBlockedMoves` and `FieldEffects`, and `BattleMoveBehaviorScenarioTestSupport.cpp`
 adds `PlayerTurnMoves` to the player's starting move slots and falls back to the first legal move
 when the scripted move is unavailable on a read-only next turn (e.g. Struggle under Gravity).
+Batch 28 rows live in `BattleMoveBehaviorRageDestinyGrudgeTests.cpp` (`MoveBehavior.GuardsAndStates.*`: Rage,
+DestinyBond, Grudge), `BattleMoveBehaviorChargeLaserFocusTests.cpp` (Charge, LaserFocus), and
+`BattleMoveBehaviorGuardsEndureTests.cpp` (Endure, QuickAndWideGuard, LuckyChant). Pure rules and authoring checks are
+in `BattleGuardsAndStatesRuleTests.cpp` (`PokemonSolarus.Battle.GuardsAndStates.*`); an obedience refusal ending these
+states is in `BattleAtomicActionStartTests.cpp`. `FOutcome` also reports `ProtectedEvents`, `OpponentMoveRemainingPP`,
+`PlayerSideConditions`, and `OpponentSideConditions`.
 Ability Batch 1 rows live in `BattleMoveBehaviorDefenderAbilityTests.cpp`
 (`MoveBehavior.Ability.*`: CriticalImmunity, Sturdy, TypeAbsorb, DrySkin, Damp, DamageTaken);
 rows can seed the opponent's major status (`OpponentStatus`) and compare a holder's damage

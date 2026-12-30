@@ -2537,6 +2537,16 @@ bool FBattleEffectExecutor::TryExecute(
 					: Context.GetRuntimeError();
 				return false;
 			}
+			if (!Context.TryApplyHitVolatileReactions(
+					*Request.Move, Target, ActualRemoved,
+					AppliedDamage.bAffectsSubstitute,
+					static_cast<uint16>(HitIndex)))
+			{
+				OutError = Context.IsRuntimeValid()
+					? EBattleEffectExecutorError::InvalidHookResult
+					: Context.GetRuntimeError();
+				return false;
+			}
 			Context.RunImmediateUpdate(Target);
 			if (!Context.IsRuntimeValid())
 			{
@@ -2647,6 +2657,12 @@ bool FBattleEffectExecutor::TryExecute(
 				}
 			}
 		}
+	}
+
+	if (bDamagingMove && !Context.TryApplyPendingDestinyBond())
+	{
+		OutError = EBattleEffectExecutorError::InvalidHookResult;
+		return false;
 	}
 
 	if (bDamagingMove && TotalCompletedHits > 0 && FirstReachedTarget.IsSet())

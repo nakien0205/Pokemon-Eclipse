@@ -970,6 +970,9 @@ bool ValidateCoverageManifest(FAutomationTestBase &Test, const FBattleDefinition
 	Add(TEXT("Condition.WaterSport"), FieldPath, TEXT("Fire damage HP delta is lower than the no-sport control"));
 	Add(TEXT("Condition.MudSport"), FieldPath, TEXT("Electric damage HP delta is lower than the no-sport control"));
 	Add(TEXT("Condition.Gravity"), FieldPath, TEXT("Gravity grounds Flying target so Earthquake deals damage"));
+	Add(TEXT("Condition.QuickGuard"), FieldPath, TEXT("Quick Guard blocks opposing priority move while the control takes damage"));
+	Add(TEXT("Condition.WideGuard"), FieldPath, TEXT("Wide Guard blocks opposing spread move while the control takes damage"));
+	Add(TEXT("Condition.LuckyChant"), FieldPath, TEXT("Lucky Chant blocks opposing critical hit while the control is struck critically"));
 	Add(TEXT("Condition.Safeguard"), FieldPath, TEXT("opponent Toxic is prevented while the no-Safeguard control receives it"));
 	Add(TEXT("Condition.Mist"), FieldPath, TEXT("opposing Sticky Web Speed drop is prevented while the control reaches minus one"));
 	Add(TEXT("Condition.Tailwind"), FieldPath, TEXT("doubled Speed changes the next locked-action actor order"));

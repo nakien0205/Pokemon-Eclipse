@@ -128,6 +128,49 @@ namespace BattleEngineAbilityImposter
 		{
 			return false;
 		}
+		const FConditionId LaserFocusId = FBattleVolatileRules::GetLaserFocusId();
+		if (HasVolatile(Owner, LaserFocusId))
+		{
+			if (!TryCleanupVolatileTriggers(
+					State, LaserFocusId, Owner.BattlerId, EBattleTriggerCleanupReason::Removal))
+			{
+				return false;
+			}
+			Owner.Volatiles.RemoveAll(
+				[&LaserFocusId](const FBattleConditionState& Condition)
+				{
+					return Condition.ConditionId == LaserFocusId;
+				});
+		}
+		if (HasVolatile(*Copied, LaserFocusId))
+		{
+			FBattleTriggerSubject LaserOwner;
+			FBattleVolatileTriggerRegistrationFacts LaserFacts;
+			LaserFacts.VolatileId = LaserFocusId;
+			LaserFacts.PayloadId = LaserFocusId.GetDefinitionId();
+			LaserFacts.RemainingTurns = FBattleVolatileRules::GetLaserFocusDuration();
+			LaserFacts.Layers = 1;
+			EBattleTriggerError LaserError = EBattleTriggerError::None;
+			if (!TryMakeBattlerTriggerSubject(Owner.BattlerId, LaserOwner))
+			{
+				return false;
+			}
+			LaserFacts.Owner = LaserOwner;
+			LaserFacts.Source = LaserOwner;
+			if (!FBattleVolatileRules::TryRegisterTriggers(
+					State.TriggerFramework, LaserFacts, LaserError))
+			{
+				return false;
+			}
+			DrainTriggerOutputs(State);
+			FBattleConditionState CopiedLaser;
+			CopiedLaser.ConditionId = LaserFocusId;
+			CopiedLaser.RemainingTurns = FBattleVolatileRules::GetLaserFocusDuration();
+			CopiedLaser.LayerCount = 1;
+			CopiedLaser.CreationOrdinal = State.NextConditionCreationOrdinal++;
+			CopiedLaser.SourceBattlerId = Owner.BattlerId;
+			Owner.Volatiles.Add(MoveTemp(CopiedLaser));
+		}
 		AppendTransformedEvent(State, OwnerActive, Target, ResolutionId, ActionKind, Events);
 		return !bOutAbilityChanged
 			|| (TryRegisterAbilityTriggers(State, Owner.BattlerId)
