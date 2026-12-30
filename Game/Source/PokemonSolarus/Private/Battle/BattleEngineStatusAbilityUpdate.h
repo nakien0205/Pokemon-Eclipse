@@ -106,7 +106,9 @@ namespace BattleEngineStatusAbilityUpdate
 				ResolutionId, ActionId, ActionKind, Events, Target)
 			|| !TryCleanupMajorStatusTriggers(
 				State, Plan.StatusId, BattlerId,
-				EBattleTriggerCleanupReason::Removal))
+				EBattleTriggerCleanupReason::Removal)
+			|| (Plan.StatusId == FBattleMajorStatusRules::GetSleepId()
+				&& !TryClearNightmareOnWake(State, *Battler)))
 		{
 			return false;
 		}

@@ -373,6 +373,8 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		EBattlePosition UserTarget = EBattlePosition::Left;
 		/** Adds benched battlers like Others that use Harden. */
 		bool bReserves = false;
+		/** Major status both benched opponents start with, or none (needs bReserves). */
+		FConditionId OpponentBenchStatus;
 	};
 
 	struct FSpreadOutcome
@@ -388,6 +390,8 @@ namespace BattleMoveBehaviorSpreadScenarioPrivate
 		int32 UserMovePPSpent = 0;
 		/** EffectFailed events published by the user's move. */
 		int32 UserMoveFailures = 0;
+		/** Switched events in the run (a forced switch publishes one). */
+		int32 SwitchEvents = 0;
 		/** Battler of every action in the order the actions started, over the whole run. */
 		TArray<uint64> StartedActions;
 		/** Active slots the user could select for its move in its last request. */

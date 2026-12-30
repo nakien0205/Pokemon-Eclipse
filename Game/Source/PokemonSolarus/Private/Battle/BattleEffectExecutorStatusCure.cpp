@@ -84,7 +84,9 @@ namespace BattleEffectExecutorPrivate
 	bool FStateExecutionContext::TryCureMajorStatusByMove(FBattleBattlerState& Battler)
 	{
 		const FConditionId RemovedStatus = Battler.MajorStatusId;
-		if (!TryCleanupCanonicalStatus(Battler))
+		if (!TryCleanupCanonicalStatus(Battler)
+			|| (RemovedStatus == FBattleMajorStatusRules::GetSleepId()
+				&& !TryClearNightmareVolatile(Battler)))
 		{
 			return false;
 		}

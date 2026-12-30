@@ -62,7 +62,12 @@ class MoveFacts:
 
     @property
     def needs_sleeping_target(self) -> bool:
-        return "RequiresSleepingTarget" in self.damage_rules
+        return "RequiresSleepingTarget" in self.damage_rules or self.applies_condition("Condition.Nightmare")
+
+    @property
+    def needs_sleeping_user(self) -> bool:
+        """Snore fails unless the user is asleep."""
+        return self.use_rule == "UserAsleep"
 
     @property
     def needs_poisoned_target(self) -> bool:

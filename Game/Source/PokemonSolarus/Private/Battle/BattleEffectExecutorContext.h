@@ -47,6 +47,11 @@ namespace BattleEffectExecutorPrivate
 			FBattleEffectExecutionResult& Result,
 			EBattleEffectExecutorError& OutError);
 
+		/** Curse, Perish Song, Uproar, and Nightmare wake cleanup (BattleEffectExecutorSleepAndCountdowns.cpp). */
+		bool TryApplyPostMoveUproar(
+			FBattleEffectExecutionResult& Result,
+			EBattleEffectExecutorError& OutError);
+
 		/** Consumes Stockpile layers after Spit Up finishes (BattleEffectExecutorStockpile.cpp). */
 		bool TryApplyPostMoveStockpileConsume(
 			FBattleEffectExecutionResult& Result,
@@ -868,6 +873,12 @@ namespace BattleEffectExecutorPrivate
 
 		/** Transform: the user takes the target's form (BattleEffectExecutorTransform.cpp). */
 		FBattleEffectHookResult ApplyTransform(const FBattleResolvedTarget& Target);
+
+		/** Curse, Perish Song, Uproar, and Nightmare wake cleanup (BattleEffectExecutorSleepAndCountdowns.cpp). */
+		bool TryClearNightmareVolatile(FBattleBattlerState& Battler);
+		FBattleEffectHookResult ApplyCurse(const FBattleResolvedTarget& Target);
+		FBattleEffectHookResult ApplyPerishSong(const FBattleResolvedTarget& FieldTarget);
+		bool TryWakeAllSleepingActiveBattlers();
 
 		FBattleEffectHookResult ApplyTargetRedirectionRegistration(
 			const FBattleResolvedTarget& Target);

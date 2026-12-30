@@ -1501,6 +1501,12 @@ FBattleResolution FBattleEngine::ExecuteCurrentBagItem()
 						BagDelta.CleanupStage,
 						TargetBattler->MajorStatusId,
 						TargetBattler->BattlerId))
+				|| (UseResult.bCuresMajorStatus
+					&& TargetBattler->MajorStatusId == FBattleMajorStatusRules::GetSleepId()
+					&& !TryStageBagItemVolatileCleanup(
+						BagDelta.CleanupStage,
+						FBattleVolatileRules::GetNightmareId(),
+						TargetBattler->BattlerId))
 				|| (UseResult.bCuresConfusion
 					&& !TryStageBagItemVolatileCleanup(
 						BagDelta.CleanupStage,
@@ -1580,6 +1586,15 @@ FBattleResolution FBattleEngine::ExecuteCurrentBagItem()
 			}
 			if (UseResult.bCuresMajorStatus)
 			{
+				if (BagDelta.TargetBattler.MajorStatusId == FBattleMajorStatusRules::GetSleepId())
+				{
+					BagDelta.TargetBattler.Volatiles.RemoveAll(
+						[](const FBattleConditionState& Condition)
+						{
+							return Condition.ConditionId
+								== FBattleVolatileRules::GetNightmareId();
+						});
+				}
 				BagDelta.TargetBattler.MajorStatusId = FConditionId();
 			}
 			if (UseResult.bCuresConfusion)

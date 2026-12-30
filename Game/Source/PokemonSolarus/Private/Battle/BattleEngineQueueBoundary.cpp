@@ -1,8 +1,10 @@
 #include "BattleEngineQueueBoundary.h"
 
+#include "BattleEffectiveTypes.h"
 #include "BattleForcedGrounding.h"
 #include "BattleHitControl.h"
 #include "BattleMoveLock.h"
+#include "BattleSleepAndCountdowns.h"
 #include "BattleTurnHistory.h"
 
 namespace BattleEngineQueueBoundaryPrivate
@@ -380,7 +382,12 @@ namespace BattleEngineQueueBoundaryPrivate
 					return false;
 				}
 				Candidate.OrderKey.MovePriority = Move->Priority;
-				Candidate.TargetClass = Move->TargetClass;
+				const FBattleSpeciesFormDefinition* UserSpecies =
+					State.Catalog.FindSpeciesForm(Battler->SpeciesFormId);
+				Candidate.TargetClass = UserSpecies != nullptr
+					? BattleSleepAndCountdowns::ResolveMoveTargetClass(
+						*Move, FBattleEffectiveTypes::Resolve(*UserSpecies, *Battler))
+					: Move->TargetClass;
 				Candidate.bInterceptsSwitch =
 					Move->PowerRule == EBattleMovePowerRule::DoubleIfTargetSwitchingOut;
 
@@ -1062,12 +1069,18 @@ namespace BattleEngineQueueBoundaryPrivate
 					EBattleOptionUnavailableReason::GravityBlocked);
 				continue;
 			}
+			const FBattleSpeciesFormDefinition* UserSpecies =
+				State.Catalog.FindSpeciesForm(Battler->SpeciesFormId);
+			const EBattleTargetClass EffectiveTargetClass = UserSpecies != nullptr
+				? BattleSleepAndCountdowns::ResolveMoveTargetClass(
+					*Definition, FBattleEffectiveTypes::Resolve(*UserSpecies, *Battler))
+				: Definition->TargetClass;
 			bool bHasLegalTarget = false;
 			if (!TryAddBattleEngineMoveSelection(
 				*ActingPosition,
 				TargetPositions,
 				Move.MoveId,
-				Definition->TargetClass,
+				EffectiveTargetClass,
 				Spec,
 				bHasLegalTarget))
 			{

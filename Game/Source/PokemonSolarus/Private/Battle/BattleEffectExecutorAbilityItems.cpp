@@ -877,7 +877,10 @@ namespace BattleEffectExecutorPrivate
 			}
 			if (Cure.bCuresMajorStatus)
 			{
-				if (!TryCleanupCanonicalStatus(Battler))
+				const bool bWasSleep =
+					Battler.MajorStatusId == FBattleMajorStatusRules::GetSleepId();
+				if (!TryCleanupCanonicalStatus(Battler)
+					|| (bWasSleep && !TryClearNightmareVolatile(Battler)))
 				{
 					return false;
 				}

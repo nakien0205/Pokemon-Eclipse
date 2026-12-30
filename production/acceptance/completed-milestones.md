@@ -231,6 +231,16 @@ transient diagnostics and are deleted when the session ends.
   (MoveBehavior 184 of 184, GuardsAndStates 2 of 2, MoveBehavior.GuardsAndStates 8 of 8), Python tooling 205 of 205
   (255 subtests), and MoveSweep 9 moves (96 PASS, 2 NOTE, 0 FAIL, 0 FAULT; both NOTEs are 20-power Rage not KOing
   Sturdy/Aftermath targets). Nothing was checked on screen; battle text is a separate pass.
+- **2026-12-30 — National Dex 051–150 Part 2, Batch 29 (sleep and countdowns):** Curse, Nightmare, Uproar, Yawn,
+  Perish Song, and Snore, plus five canonical volatile conditions (`Condition.Curse`, `Condition.Nightmare`,
+  `Condition.Yawn`, `Condition.PerishSong`, `Condition.Uproar`), are complete by automated checks on branch
+  `move-batch-29` (stacked on `move-batch-28`) and not owner-accepted. 425 moves, 423 presentations, 76 conditions,
+  39 undefined learnset moves. Editor build, forced-Unity build, DataTable import/verify (`dex_part2_focus_energy`:
+  `DT_InitialBattleMoves`, `DT_InitialBattleMovePresentations`, `DT_InitialBattleConditions`), Battle suite 794 of 794
+  (MoveBehavior 188 of 188, SleepAndCountdowns 2 of 2, MoveBehavior.SleepAndCountdowns 4 of 4, C07C 8 of 8,
+  MoveUseRule 3 of 3), Python tooling 209 of 209 (SourceData 147, MoveSweep 62), and MoveSweep 6 moves (162 PASS,
+  1 NOTE, 0 FAIL, 0 FAULT; NOTE is Snore not KOing Sturdy Geodude). Nothing was checked on screen; battle text is a
+  separate pass.
 
 ## StartTown exterior acceptance
 

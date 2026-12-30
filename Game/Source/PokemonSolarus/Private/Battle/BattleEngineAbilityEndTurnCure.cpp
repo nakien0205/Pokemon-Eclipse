@@ -68,7 +68,9 @@ void BattleEngineAbilityEndTurnCure::Resolve(
 		|| !Fact.IsSet()
 		|| !TryCleanupMajorStatusTriggers(
 			State, Holder.MajorStatusId, Holder.BattlerId,
-			EBattleTriggerCleanupReason::Removal))
+			EBattleTriggerCleanupReason::Removal)
+		|| (Holder.MajorStatusId == FBattleMajorStatusRules::GetSleepId()
+			&& !TryClearNightmareOnWake(State, Holder)))
 	{
 		return;
 	}

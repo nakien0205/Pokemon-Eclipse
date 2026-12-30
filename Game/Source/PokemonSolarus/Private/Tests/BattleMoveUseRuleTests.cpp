@@ -82,9 +82,12 @@ bool FBattleMoveUseRuleRulesTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("no Stockpile layers fails"), FBattleMoveUseRules::CanUse(ERule::HasStockpile, Facts));
 	Facts.bUserHasStockpile = true;
 	TestTrue(TEXT("with Stockpile layers succeeds"), FBattleMoveUseRules::CanUse(ERule::HasStockpile, Facts));
+	TestFalse(TEXT("awake user fails UserAsleep"), FBattleMoveUseRules::CanUse(ERule::UserAsleep, Facts));
+	Facts.bUserAsleep = true;
+	TestTrue(TEXT("asleep user succeeds UserAsleep"), FBattleMoveUseRules::CanUse(ERule::UserAsleep, Facts));
 	TestTrue(TEXT("lost focus is checked before the move is used"),
 		FBattleMoveUseRules::IsCheckedBeforeUse(ERule::UserNotHitThisTurn));
-	for (const ERule Rule : {ERule::None, ERule::FirstActionOnField, ERule::TargetReadyingAttack, ERule::HasStockpile})
+	for (const ERule Rule : {ERule::None, ERule::FirstActionOnField, ERule::TargetReadyingAttack, ERule::HasStockpile, ERule::UserAsleep})
 	{
 		TestFalse(*FString::Printf(TEXT("rule %d is checked after PP is spent"), static_cast<int32>(Rule)),
 			FBattleMoveUseRules::IsCheckedBeforeUse(Rule));

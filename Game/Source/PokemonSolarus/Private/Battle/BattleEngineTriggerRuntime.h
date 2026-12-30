@@ -1504,4 +1504,31 @@ namespace BattleEngineTriggerRuntimePrivate
 		const EBattleTriggerCleanupReason Reason = EBattleTriggerCleanupReason::Removal);
 
 	bool TryStageBattleEndCleanup(FWildActionCleanupStage& Stage);
+
+	/** Removes Condition.Nightmare and its trigger when a battler wakes from Sleep. */
+	template <typename TState>
+	bool TryClearNightmareOnWake(TState& State, FBattleBattlerState& Battler)
+	{
+		const FConditionId NightmareId = FBattleVolatileRules::GetNightmareId();
+		const bool bHasNightmare = Battler.Volatiles.ContainsByPredicate(
+			[&NightmareId](const FBattleConditionState& Condition)
+			{
+				return Condition.ConditionId == NightmareId;
+			});
+		if (!bHasNightmare)
+		{
+			return true;
+		}
+		if (!TryCleanupVolatileTriggers(
+				State, NightmareId, Battler.BattlerId, EBattleTriggerCleanupReason::Removal))
+		{
+			return false;
+		}
+		Battler.Volatiles.RemoveAll(
+			[&NightmareId](const FBattleConditionState& Condition)
+			{
+				return Condition.ConditionId == NightmareId;
+			});
+		return true;
+	}
 }

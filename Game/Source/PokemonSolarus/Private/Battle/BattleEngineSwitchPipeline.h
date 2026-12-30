@@ -228,6 +228,11 @@ namespace BattleEngineSwitchPipelinePrivate
 		}
 		if (bHasMajorStatus)
 		{
+			if (MajorStatusId == FBattleMajorStatusRules::GetSleepId()
+				&& !TryClearNightmareOnWake(State, *Battler))
+			{
+				return false;
+			}
 			Battler->MajorStatusId = FConditionId();
 		}
 		if (bHasConfusion)

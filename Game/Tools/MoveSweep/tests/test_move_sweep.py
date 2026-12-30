@@ -193,6 +193,14 @@ class MoveSweepPlanTests(unittest.TestCase):
     def test_status_move_respecting_type_immunity_gets_an_immune_case(self):
         self.assertEqual("immune", self.classes("Move.ThunderWave")["type.x0"]["check"])
 
+    def test_nightmare_and_snore_start_the_needed_battler_asleep(self):
+        nightmare = self.classes("Move.Nightmare")
+        self.assertTrue(nightmare)
+        self.assertEqual("Condition.Sleep", nightmare["baseline"]["setup"]["defender_status"])
+        snore = self.classes("Move.Snore")
+        self.assertTrue(snore)
+        self.assertEqual("Condition.Sleep", snore["type.x1"]["setup"]["attacker_status"])
+
 
 class MoveSweepCompareTests(unittest.TestCase):
     @classmethod

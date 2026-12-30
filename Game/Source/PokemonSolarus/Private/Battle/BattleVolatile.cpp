@@ -66,6 +66,11 @@ namespace BattleVolatilePrivate
 		case EBattleVolatileKind::Telekinesis: return TEXT("Telekinesis");
 		case EBattleVolatileKind::Endure: return TEXT("Endure");
 		case EBattleVolatileKind::LaserFocus: return TEXT("LaserFocus");
+		case EBattleVolatileKind::Curse: return TEXT("Curse");
+		case EBattleVolatileKind::Nightmare: return TEXT("Nightmare");
+		case EBattleVolatileKind::Yawn: return TEXT("Yawn");
+		case EBattleVolatileKind::PerishSong: return TEXT("PerishSong");
+		case EBattleVolatileKind::Uproar: return TEXT("Uproar");
 		default: return TEXT("Invalid");
 		}
 	}
@@ -103,6 +108,11 @@ namespace BattleVolatilePrivate
 		case EBattleVolatileKind::Telekinesis:
 		case EBattleVolatileKind::Endure:
 		case EBattleVolatileKind::LaserFocus:
+		case EBattleVolatileKind::Curse:
+		case EBattleVolatileKind::Nightmare:
+		case EBattleVolatileKind::Yawn:
+		case EBattleVolatileKind::PerishSong:
+		case EBattleVolatileKind::Uproar:
 			return Phase == EBattleTriggerPhase::EndTurn;
 		case EBattleVolatileKind::PartialTrap:
 		case EBattleVolatileKind::Ingrain:
@@ -197,6 +207,15 @@ namespace BattleVolatilePrivate
 		case EBattleVolatileKind::LaserFocus:
 			return RemainingTurns.IsSet()
 				&& RemainingTurns.GetValue() == FBattleVolatileRules::GetLaserFocusDuration();
+		case EBattleVolatileKind::Yawn:
+			return RemainingTurns.IsSet()
+				&& RemainingTurns.GetValue() == FBattleVolatileRules::GetYawnDuration();
+		case EBattleVolatileKind::PerishSong:
+			return RemainingTurns.IsSet()
+				&& RemainingTurns.GetValue() == FBattleVolatileRules::GetPerishSongDuration();
+		case EBattleVolatileKind::Uproar:
+			return RemainingTurns.IsSet()
+				&& RemainingTurns.GetValue() == FBattleVolatileRules::GetUproarDuration();
 		default:
 			return !RemainingTurns.IsSet();
 		}
@@ -353,6 +372,48 @@ FConditionId FBattleVolatileRules::GetLaserFocusId()
 	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.LaserFocus"));
 }
 
+FConditionId FBattleVolatileRules::GetCurseId()
+{
+	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.Curse"));
+}
+
+FConditionId FBattleVolatileRules::GetNightmareId()
+{
+	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.Nightmare"));
+}
+
+FConditionId FBattleVolatileRules::GetYawnId()
+{
+	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.Yawn"));
+}
+
+FConditionId FBattleVolatileRules::GetPerishSongId()
+{
+	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.PerishSong"));
+}
+
+FConditionId FBattleVolatileRules::GetUproarId()
+{
+	return BattleVolatilePrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.Uproar"));
+}
+
+bool FBattleVolatileRules::TryResolveQuarterMaxHPDamage(
+	const int32 BaseMaximumHP,
+	const int32 CurrentHP,
+	int32& OutRequestedDamage,
+	int32& OutActualDamage)
+{
+	OutRequestedDamage = 0;
+	OutActualDamage = 0;
+	if (BaseMaximumHP <= 0 || CurrentHP < 0 || CurrentHP > BaseMaximumHP)
+	{
+		return false;
+	}
+	OutRequestedDamage = FMath::Max(1, BaseMaximumHP / 4);
+	OutActualDamage = FMath::Min(OutRequestedDamage, CurrentHP);
+	return true;
+}
+
 bool FBattleVolatileRules::IsSourceDependent(const FConditionId& VolatileId)
 {
 	return VolatileId == GetPartialTrapId()
@@ -385,7 +446,12 @@ TArray<FConditionId> FBattleVolatileRules::GetCanonicalIds()
 		GetMagnetRiseId(),
 		GetTelekinesisId(),
 		GetEndureId(),
-		GetLaserFocusId()
+		GetLaserFocusId(),
+		GetCurseId(),
+		GetNightmareId(),
+		GetYawnId(),
+		GetPerishSongId(),
+		GetUproarId()
 	};
 }
 
@@ -476,6 +542,11 @@ EBattleVolatileKind FBattleVolatileRules::GetKind(const FConditionId& VolatileId
 	if (VolatileId == GetTelekinesisId()) return EBattleVolatileKind::Telekinesis;
 	if (VolatileId == GetEndureId()) return EBattleVolatileKind::Endure;
 	if (VolatileId == GetLaserFocusId()) return EBattleVolatileKind::LaserFocus;
+	if (VolatileId == GetCurseId()) return EBattleVolatileKind::Curse;
+	if (VolatileId == GetNightmareId()) return EBattleVolatileKind::Nightmare;
+	if (VolatileId == GetYawnId()) return EBattleVolatileKind::Yawn;
+	if (VolatileId == GetPerishSongId()) return EBattleVolatileKind::PerishSong;
+	if (VolatileId == GetUproarId()) return EBattleVolatileKind::Uproar;
 	return EBattleVolatileKind::Invalid;
 }
 
@@ -513,6 +584,34 @@ bool FBattleVolatileRules::TryEvaluateApplication(
 		&& Facts.bTargetForcedToGround)
 	{
 		OutResult.Outcome = EBattleVolatileApplicationOutcome::Grounded;
+		return true;
+	}
+
+	if (Kind == EBattleVolatileKind::Nightmare)
+	{
+		if (!Facts.bTargetAsleep)
+		{
+			OutResult.Outcome = EBattleVolatileApplicationOutcome::TargetNotAsleep;
+		}
+		return true;
+	}
+
+	if (Kind == EBattleVolatileKind::Yawn)
+	{
+		if (Facts.bTargetHasMajorStatus)
+		{
+			OutResult.Outcome = EBattleVolatileApplicationOutcome::AlreadyHasMajorStatus;
+		}
+		else if (Facts.bTargetGrounded && Facts.bElectricTerrainActive)
+		{
+			OutResult.Outcome = EBattleVolatileApplicationOutcome::PreventedByTerrain;
+		}
+		else if (Facts.bSafeguardActive
+			&& Facts.bAppliedByOpponent
+			&& !Facts.bBypassesSafeguard)
+		{
+			OutResult.Outcome = EBattleVolatileApplicationOutcome::PreventedBySafeguard;
+		}
 		return true;
 	}
 
@@ -1093,6 +1192,30 @@ bool FBattleVolatileRules::TryBuildTriggerRegistrationSpecs(
 			DurationOnlyOrder);
 		Spec.RemainingTurns = Facts.RemainingTurns;
 		Spec.Rule.bDecrementDurationBeforeEffect = true;
+		break;
+	}
+	case EBattleVolatileKind::Nightmare:
+		Add(EBattleTriggerPhase::EndTurn, 11);
+		break;
+	case EBattleVolatileKind::Curse:
+		Add(EBattleTriggerPhase::EndTurn, 12);
+		break;
+	case EBattleVolatileKind::Yawn:
+	{
+		FBattleTriggerRegistrationSpec& Spec = Add(EBattleTriggerPhase::EndTurn, 23);
+		Spec.RemainingTurns = Facts.RemainingTurns;
+		break;
+	}
+	case EBattleVolatileKind::PerishSong:
+	{
+		FBattleTriggerRegistrationSpec& Spec = Add(EBattleTriggerPhase::EndTurn, 24);
+		Spec.RemainingTurns = Facts.RemainingTurns;
+		break;
+	}
+	case EBattleVolatileKind::Uproar:
+	{
+		FBattleTriggerRegistrationSpec& Spec = Add(EBattleTriggerPhase::EndTurn, 28);
+		Spec.RemainingTurns = Facts.RemainingTurns;
 		break;
 	}
 	case EBattleVolatileKind::LeechSeed:

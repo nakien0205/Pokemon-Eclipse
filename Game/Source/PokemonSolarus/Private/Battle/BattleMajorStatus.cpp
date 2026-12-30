@@ -210,6 +210,11 @@ bool FBattleMajorStatusRules::TryEvaluateApplication(
 		OutResult.Outcome = EBattleMajorStatusApplicationOutcome::Prevented;
 		OutResult.PreventionReason = EBattleMajorStatusPreventionReason::Sun;
 	}
+	else if (Kind == EBattleMajorStatusKind::Sleep && Facts.Prevention.bUproarPrevents)
+	{
+		OutResult.Outcome = EBattleMajorStatusApplicationOutcome::Prevented;
+		OutResult.PreventionReason = EBattleMajorStatusPreventionReason::Uproar;
+	}
 	else if (Facts.Prevention.bTerrainPrevents)
 	{
 		OutResult.Outcome = EBattleMajorStatusApplicationOutcome::Prevented;

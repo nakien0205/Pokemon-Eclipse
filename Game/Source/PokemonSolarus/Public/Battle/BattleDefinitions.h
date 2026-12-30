@@ -120,6 +120,10 @@ enum class EBattleMoveEffectKind : uint8
 	StockpileHeal = 35,
 	/** Lock-On and Mind Reader: the user locks onto its resolved target until the end of next turn. */
 	LockOnTarget = 36,
+	/** Curse: Ghost users pay half max HP to curse the target; non-Ghost users lower Speed and raise Attack and Defense. */
+	Curse = 37,
+	/** Perish Song: starts a 3-turn countdown on every non-Soundproof active battler. */
+	PerishSong = 38,
 	Invalid = 255
 };
 
@@ -178,7 +182,9 @@ enum class EBattleMoveUseRule : uint8
 	/** No damaging move hit the user this turn; checked before PP is spent (Focus Punch). */
 	UserNotHitThisTurn = 3,
 	/** The user has at least one Stockpile layer (Spit Up). */
-	HasStockpile = 4
+	HasStockpile = 4,
+	/** The user is asleep (Snore). */
+	UserAsleep = 5
 };
 
 /** Data-driven held-item mutation requested by a ChangeItem descriptor. */
@@ -277,7 +283,11 @@ enum class EBattleMoveTraits : uint32
 {
 	None = 0,
 	/** Cannot be selected or executed while Gravity is active (Fly, Bounce, Splash, Jump Kick, High Jump Kick, Magnet Rise, Telekinesis). */
-	GravityBanned = 1U << 0
+	GravityBanned = 1U << 0,
+	/** Can execute while the user remains asleep instead of being denied by Sleep (Snore). */
+	UsableWhileAsleep = 1U << 1,
+	/** Locks the user into the move for 3 turns, wakes sleeping battlers, and blocks Sleep (Uproar). */
+	UproarLock = 1U << 2
 };
 ENUM_CLASS_FLAGS(EBattleMoveTraits);
 

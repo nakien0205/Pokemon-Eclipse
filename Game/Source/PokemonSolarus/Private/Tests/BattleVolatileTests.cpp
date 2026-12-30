@@ -1055,9 +1055,14 @@ bool FBattleC07CCanonicalTriggerContractTest::RunTest(const FString& Parameters)
 		FName(TEXT("Condition.MagnetRise")),
 		FName(TEXT("Condition.Telekinesis")),
 		FName(TEXT("Condition.Endure")),
-		FName(TEXT("Condition.LaserFocus"))
+		FName(TEXT("Condition.LaserFocus")),
+		FName(TEXT("Condition.Curse")),
+		FName(TEXT("Condition.Nightmare")),
+		FName(TEXT("Condition.Yawn")),
+		FName(TEXT("Condition.PerishSong")),
+		FName(TEXT("Condition.Uproar"))
 	};
-	TestEqual(TEXT("Exactly twenty-three canonical volatile IDs exist"), Ids.Num(), 23);
+	TestEqual(TEXT("Exactly twenty-eight canonical volatile IDs exist"), Ids.Num(), 28);
 	for (int32 Index = 0; Index < FMath::Min(Ids.Num(), ExpectedNames.Num()); ++Index)
 	{
 		TestEqual(

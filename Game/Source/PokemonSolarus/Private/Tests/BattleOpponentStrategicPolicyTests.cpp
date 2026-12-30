@@ -27,6 +27,7 @@ namespace BattleOpponentStrategicPolicyTestSupport
 	struct FObservationOptions
 	{
 		FConditionId TargetMajorStatusId;
+		FConditionId ActorMajorStatusId;
 		FBattleStatStages ActorStages;
 		int32 ActorStockpileLayers = 0;
 		FBattleStatStages TargetStages;
@@ -335,6 +336,7 @@ public:
 		Actor.CurrentHP = 200;
 		Actor.MaxHP = 200;
 		Actor.StatStages = Options.ActorStages;
+		Actor.MajorStatusId = Options.ActorMajorStatusId;
 		Actor.StockpileLayers = Options.ActorStockpileLayers;
 		Actor.bAbilityKnown = true;
 		Actor.AbilityId = MakeDefinitionId<FAbilityId>(TEXT("Ability.Step7.Generic"));
@@ -673,6 +675,20 @@ bool FBattleStrategicPolicyDamageRuleTest::RunTest(const FString& Parameters)
 	ExpectSpitUp(Weak, 1, 1);
 	ExpectSpitUp(Strong, 1, 0);
 	ExpectSpitUp(Strong, 2, 1);
+
+	// Snore fails while its user is awake.
+	FBattleMoveDefinition Snore = MakeSpecialDamageMove(TEXT("Move.Step7.Snore"), EPokemonType::Normal, 50);
+	Snore.UseRule = EBattleMoveUseRule::UserAsleep;
+	const auto ExpectSnore = [&](const FConditionId ActorStatus, const int32 ExpectedIndex)
+	{
+		FObservationOptions Options;
+		Options.ActorMajorStatusId = ActorStatus;
+		const TArray<FBattleMoveDefinition> Moves{Weak, Snore};
+		FPolicyCase Case = MakePolicyCase(Moves, EPokemonType::Dragon, EPokemonType::Normal, Options);
+		SelectUnique(*this, Case, ExpectedIndex);
+	};
+	ExpectSnore(FConditionId(), 0);
+	ExpectSnore(FBattleMajorStatusRules::GetSleepId(), 1);
 	return true;
 }
 

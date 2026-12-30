@@ -4,6 +4,7 @@
 #include "BattleForcedGrounding.h"
 #include "BattleGuardsAndStates.h"
 #include "BattleHitControl.h"
+#include "BattleSleepAndCountdowns.h"
 
 #include "Battle/BattleAbility.h"
 #include "Battle/BattleActionQueue.h"
@@ -620,6 +621,9 @@ namespace BattleEffectExecutorPrivate
 					bSafeguardTriggerActive,
 					Target.GetBattler().ActiveSlotId.GetSide() != SourceSide,
 					bBypassSideProtection);
+		Facts.Prevention.bUproarPrevents =
+			StatusId == FBattleMajorStatusRules::GetSleepId()
+			&& BattleSleepAndCountdowns::IsUproarActive(ActivePositions, Battlers);
 		FBattleMajorStatusApplicationResult Application;
 		if (!FBattleMajorStatusRules::TryEvaluateApplication(Facts, Application))
 		{
@@ -766,6 +770,11 @@ namespace BattleEffectExecutorPrivate
 		if (!Target.IsValid())
 		{
 			return Outcome(EBattleEffectExecutionOutcome::Failed);
+		}
+		if (Effect.Kind == EBattleMoveEffectKind::Curse
+			|| Effect.Kind == EBattleMoveEffectKind::PerishSong)
+		{
+			return Applied();
 		}
 		if (Effect.Kind == EBattleMoveEffectKind::SplashTargetAllies)
 		{
@@ -920,6 +929,34 @@ namespace BattleEffectExecutorPrivate
 							|| BattleHitControl::IsIdentificationBlocked(*Battler, Effect.ConditionId))))
 				{
 					return Outcome(EBattleEffectExecutionOutcome::Failed);
+				}
+				if (Effect.ConditionId == FBattleVolatileRules::GetYawnId())
+				{
+					// Uproar and Misty Terrain stop only the later sleep, so Yawn does not need a target
+					// that could fall asleep now. The volatile rules check Electric Terrain and Safeguard.
+					if (Battler->MajorStatusId.IsValid())
+					{
+						return Outcome(EBattleEffectExecutionOutcome::Failed);
+					}
+					FBattleMoveEffectDescriptor SleepDescriptor;
+					SleepDescriptor.Kind = EBattleMoveEffectKind::ApplyCondition;
+					SleepDescriptor.ConditionId = FBattleMajorStatusRules::GetSleepId();
+					SleepDescriptor.ChanceNumerator = 1;
+					SleepDescriptor.ChanceDenominator = 1;
+					bool bSleepPrevented = false;
+					if (!TryPreventStatusAbilityEffect(
+							SleepDescriptor, Target, true, bSleepPrevented))
+					{
+						SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
+						return Outcome(EBattleEffectExecutionOutcome::Failed);
+					}
+					if (bSleepPrevented)
+					{
+						FBattleEffectHookResult Result = Outcome(
+							EBattleEffectExecutionOutcome::Prevented);
+						Result.RuleId = Battler->AbilityId.GetDefinitionId();
+						return Result;
+					}
 				}
 				if (Effect.ChanceNumerator == 1
 					&& Effect.ChanceDenominator == 1)
@@ -1318,6 +1355,10 @@ namespace BattleEffectExecutorPrivate
 			return ApplyStockpileHeal(Target);
 		case EBattleMoveEffectKind::LockOnTarget:
 			return ApplyLockOnTarget(Target);
+		case EBattleMoveEffectKind::Curse:
+			return ApplyCurse(Target);
+		case EBattleMoveEffectKind::PerishSong:
+			return ApplyPerishSong(Target);
 		case EBattleMoveEffectKind::Charge:
 			return ApplyCharge(Effect, Target);
 		case EBattleMoveEffectKind::Recharge:
@@ -1597,6 +1638,10 @@ namespace BattleEffectExecutorPrivate
 		Facts.bTargetForcedToGround = BattleForcedGrounding::IsForcedToGround(Battler, Field);
 		Facts.bTargetTelekinesisImmune =
 			BattleHitControl::IsTelekinesisImmuneSpecies(Battler.SpeciesFormId);
+		Facts.bTargetAsleep = Battler.MajorStatusId == FBattleMajorStatusRules::GetSleepId();
+		Facts.bTargetHasMajorStatus = Battler.MajorStatusId.IsValid();
+		Facts.bElectricTerrainActive = bTerrainTriggerActive
+			&& TerrainId == FBattleFieldSideConditionRules::GetElectricTerrainId();
 
 		FBattleVolatileApplicationResult Application;
 		if (!FBattleVolatileRules::TryEvaluateApplication(Facts, Application))
@@ -1689,6 +1734,18 @@ namespace BattleEffectExecutorPrivate
 		else if (Kind == EBattleVolatileKind::Telekinesis)
 		{
 			RemainingTurns = FBattleVolatileRules::GetTelekinesisDuration();
+		}
+		else if (Kind == EBattleVolatileKind::Yawn)
+		{
+			RemainingTurns = FBattleVolatileRules::GetYawnDuration();
+		}
+		else if (Kind == EBattleVolatileKind::PerishSong)
+		{
+			RemainingTurns = FBattleVolatileRules::GetPerishSongDuration();
+		}
+		else if (Kind == EBattleVolatileKind::Uproar)
+		{
+			RemainingTurns = FBattleVolatileRules::GetUproarDuration();
 		}
 		else if (Kind == EBattleVolatileKind::LaserFocus)
 		{
@@ -2550,8 +2607,13 @@ namespace BattleEffectExecutorPrivate
 			if (Definition->Kind == EBattleConditionKind::MajorStatus
 				&& Battler->MajorStatusId == Effect.ConditionId)
 			{
+				const bool bWasSleep = Effect.ConditionId == FBattleMajorStatusRules::GetSleepId();
 				if (FBattleMajorStatusRules::IsCanonical(Effect.ConditionId)
 					&& !TryCleanupCanonicalStatus(*Battler))
+				{
+					return Outcome(EBattleEffectExecutionOutcome::Failed);
+				}
+				if (bWasSleep && !TryClearNightmareVolatile(*Battler))
 				{
 					return Outcome(EBattleEffectExecutionOutcome::Failed);
 				}

@@ -17,6 +17,7 @@
 #include "BattleEngineAbilityEndTurnCure.h"
 #include "BattleEngineAbilityHealer.h"
 #include "BattleEngineResidualHealing.h"
+#include "BattleEngineSleepAndCountdownsEndTurn.h"
 #include "BattleEngineAbilityItemRecovery.h"
 #include "BattleEngineCheckpointState.h"
 #include "BattleEngineCommon.h"
@@ -578,8 +579,17 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 			}
 		};
 
+		TArray<FBattlerId> PerishFaintBattlers;
 		for (const FBattleTriggerEffectRequest& Request : ResidualRequests)
 		{
+			const bool bIsPerishRequest =
+				Request.SourceDefinition.Kind == EBattleTriggerSourceDefinitionKind::Condition
+				&& Request.SourceDefinition.ConditionId == FBattleVolatileRules::GetPerishSongId();
+			if (!PerishFaintBattlers.IsEmpty() && !bIsPerishRequest)
+			{
+				BattleEngineSleepAndCountdownsEndTurn::FlushPerishSongFaints(
+					*State, PerishFaintBattlers, ResolutionId, Events);
+			}
 			if (State->Phase == EBattlePhase::Terminal)
 			{
 				break;
@@ -1115,7 +1125,10 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 			{
 				FBattleConditionState* Condition = FindMutableVolatile(*Battler, StatusId);
 				check(Condition != nullptr);
-				if (Request.RemainingTurns.IsSet())
+				if (Request.RemainingTurns.IsSet()
+					&& StatusId != FBattleVolatileRules::GetYawnId()
+					&& StatusId != FBattleVolatileRules::GetPerishSongId()
+					&& StatusId != FBattleVolatileRules::GetUproarId())
 				{
 					Condition->RemainingTurns = Request.RemainingTurns;
 				}
@@ -1262,6 +1275,56 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 					|| StatusId == FBattleVolatileRules::GetEndureId())
 				{
 					RemoveCurrentVolatile();
+				}
+				else if (StatusId == FBattleVolatileRules::GetNightmareId())
+				{
+					if (Battler->MajorStatusId != FBattleMajorStatusRules::GetSleepId())
+					{
+						RemoveCurrentVolatile();
+					}
+					else
+					{
+						int32 RequestedDamage = 0;
+						int32 ActualDamage = 0;
+						const bool bResolved = FBattleVolatileRules::TryResolveQuarterMaxHPDamage(
+							Battler->PermanentStats.MaxHP, Battler->CurrentHP, RequestedDamage, ActualDamage);
+						check(bResolved);
+						if (!ApplyVolatileResidual(
+								*Battler, *Active, StatusId, RequestedDamage,
+								nullptr, nullptr, 0, nullptr))
+						{
+							break;
+						}
+					}
+				}
+				else if (StatusId == FBattleVolatileRules::GetCurseId())
+				{
+					int32 RequestedDamage = 0;
+					int32 ActualDamage = 0;
+					const bool bResolved = FBattleVolatileRules::TryResolveQuarterMaxHPDamage(
+						Battler->PermanentStats.MaxHP, Battler->CurrentHP, RequestedDamage, ActualDamage);
+					check(bResolved);
+					if (!ApplyVolatileResidual(
+							*Battler, *Active, StatusId, RequestedDamage,
+							nullptr, nullptr, 0, nullptr))
+					{
+						break;
+					}
+				}
+				else if (StatusId == FBattleVolatileRules::GetYawnId())
+				{
+					BattleEngineSleepAndCountdownsEndTurn::ResolveYawn(
+						*State, *Battler, *Active, *Condition, ResolutionId, Events);
+				}
+				else if (StatusId == FBattleVolatileRules::GetPerishSongId())
+				{
+					BattleEngineSleepAndCountdownsEndTurn::ResolvePerishSongTick(
+						*State, *Battler, *Condition, PerishFaintBattlers);
+				}
+				else if (StatusId == FBattleVolatileRules::GetUproarId())
+				{
+					BattleEngineSleepAndCountdownsEndTurn::ResolveUproar(
+						*State, *Battler, *Condition, ResolutionId, Events);
 				}
 				else if (StatusId == FBattleVolatileRules::GetProtectId())
 				{
@@ -1518,6 +1581,11 @@ FBattleResolution FBattleEngine::ResolveEndTurn()
 					Source));
 				break;
 			}
+		}
+		if (!PerishFaintBattlers.IsEmpty() && State->Phase != EBattlePhase::Terminal)
+		{
+			BattleEngineSleepAndCountdownsEndTurn::FlushPerishSongFaints(
+				*State, PerishFaintBattlers, ResolutionId, Events);
 		}
 		for (const FBattleTriggerLifecycleFact& Fact : ResidualLifecycleFacts)
 		{

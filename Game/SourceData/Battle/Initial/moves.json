@@ -19009,5 +19009,251 @@
         "Flags": []
       }
     ]
+  },
+  {
+    "Name": "Move.Curse",
+    "Type": "Ghost",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOtherBattler",
+    "Flags": [
+      "BypassesSubstitute"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Curse",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Nightmare",
+    "Type": "Ghost",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Nightmare",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Uproar",
+    "Type": "Normal",
+    "Category": "Special",
+    "Power": 90,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "RandomLegalOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "BypassesSubstitute",
+      "Sound"
+    ],
+    "Traits": [
+      "UproarLock"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Yawn",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 10,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Yawn",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.PerishSong",
+    "Type": "Normal",
+    "Category": "Status",
+    "Power": 0,
+    "bAlwaysHits": true,
+    "Accuracy": 0,
+    "bUsesPP": true,
+    "BasePP": 5,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "Field",
+    "Flags": [
+      "BypassesSubstitute",
+      "Sound"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "PerishSong",
+        "Target": "Field",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
+  },
+  {
+    "Name": "Move.Snore",
+    "Type": "Normal",
+    "Category": "Special",
+    "Power": 50,
+    "bAlwaysHits": false,
+    "Accuracy": 100,
+    "bUsesPP": true,
+    "BasePP": 15,
+    "bAllowsPPBoosts": true,
+    "Priority": 0,
+    "TargetClass": "SelectedOpponent",
+    "Flags": [
+      "BlockedByProtect",
+      "BypassesSubstitute",
+      "Sound"
+    ],
+    "UseRule": "UserAsleep",
+    "Traits": [
+      "UsableWhileAsleep"
+    ],
+    "Effects": [
+      {
+        "Order": 0,
+        "Kind": "Damage",
+        "Target": "ResolvedTarget",
+        "ConditionId": "None",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 1,
+        "ChanceDenominator": 1,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      },
+      {
+        "Order": 1,
+        "Kind": "ApplyCondition",
+        "Target": "ResolvedTarget",
+        "ConditionId": "Condition.Flinch",
+        "ItemId": "None",
+        "HeldItemOperation": "None",
+        "Stat": "None",
+        "ChanceNumerator": 30,
+        "ChanceDenominator": 100,
+        "MagnitudeNumerator": 0,
+        "MagnitudeDenominator": 1,
+        "MinimumCount": 0,
+        "MaximumCount": 0,
+        "DurationTurns": 0,
+        "LayerCount": 0,
+        "Flags": []
+      }
+    ]
   }
 ]

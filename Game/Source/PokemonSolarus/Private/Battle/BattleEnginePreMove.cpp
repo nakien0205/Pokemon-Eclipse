@@ -28,6 +28,7 @@
 #include "BattleHitControl.h"
 #include "BattleMoveLock.h"
 #include "BattleMoveUseRule.h"
+#include "BattleSleepAndCountdowns.h"
 #include "BattleTurnHistory.h"
 #include "BattleResolutionCommit.h"
 #include "BattleTypeLoss.h"
@@ -836,12 +837,17 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 				{
 					bStatusCured = true;
 					Battler.MajorStatusId = FConditionId();
+					if (!TryClearNightmareOnWake(Projection, Battler))
+					{
+						return RejectCheckpoint(
+							EBattleRejectionReason::CheckpointPreparationFailed);
+					}
 				}
 				else if (TriggerRequests.Num() == 1
 					&& TriggerRequests[0].RemainingTurns.IsSet()
 					&& TriggerRequests[0].RemainingTurns.GetValue() > 0)
 				{
-					bStatusDeniedAction = true;
+					bStatusDeniedAction = !BattleSleepAndCountdowns::IsUsableWhileAsleep(Move);
 				}
 				else
 				{
