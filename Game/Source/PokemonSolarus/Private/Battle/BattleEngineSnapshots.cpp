@@ -24,6 +24,7 @@
 #include "BattleHitControl.h"
 #include "BattleMoveEffectiveness.h"
 #include "BattleResolutionCommit.h"
+#include "BattleSleepAndCountdowns.h"
 #include "BattleStockpile.h"
 #include "Math/NumericLimits.h"
 
@@ -596,6 +597,13 @@ FBattleSnapshot FBattleEngine::BuildSnapshot(const FTrainerId* ObserverTrainerId
 					return false;
 				}
 
+				const FBattleSpeciesFormDefinition* ActingSpecies =
+					State->Catalog.FindSpeciesForm(ActingBattler->SpeciesFormId);
+				const EBattleTargetClass EffectiveTargetClass = ActingSpecies != nullptr
+					? BattleSleepAndCountdowns::ResolveMoveTargetClass(
+						*Move, FBattleEffectiveTypes::Resolve(*ActingSpecies, *ActingBattler))
+					: Move->TargetClass;
+
 				TArray<FActiveSlotId> TargetSlotIds;
 				bool bTargetProjectionSucceeded = true;
 				bool bHadResolvedTarget = false;
@@ -613,7 +621,7 @@ FBattleSnapshot FBattleEngine::BuildSnapshot(const FTrainerId* ObserverTrainerId
 				else
 				{
 					FBattleTargetSelectionSpec SelectionSpec;
-					SelectionSpec.TargetClass = Move->TargetClass;
+					SelectionSpec.TargetClass = EffectiveTargetClass;
 					SelectionSpec.UserSlotId = Request.GetActingSlotId();
 					SelectionSpec.UserBattlerId = Request.GetActingBattlerId();
 					SelectionSpec.Positions = TargetPositions;
@@ -649,7 +657,7 @@ FBattleSnapshot FBattleEngine::BuildSnapshot(const FTrainerId* ObserverTrainerId
 				}
 
 				const bool bDeterministicAutomatic = bAutomatic
-					&& Move->TargetClass != EBattleTargetClass::RandomLegalOpponent;
+					&& EffectiveTargetClass != EBattleTargetClass::RandomLegalOpponent;
 				if (bLegal
 					&& (!bTargetProjectionSucceeded
 						|| (!bHadResolvedTarget

@@ -22,6 +22,7 @@
 #include "BattleMoveRedirection.h"
 #include "BattleMoveSharedChance.h"
 #include "BattleMoveUseRule.h"
+#include "BattleSleepAndCountdowns.h"
 #include "BattleStatStageMoveValidation.h"
 #include "Math/NumericLimits.h"
 
@@ -62,7 +63,9 @@ namespace BattleEffectExecutorPrivate
 		| static_cast<uint32>(EBattleMoveFlags::HitsUnderwaterTargetForDoublePower)
 		| static_cast<uint32>(EBattleMoveFlags::UserFaintsOnHit);
 	constexpr uint32 KnownMoveTraits =
-		static_cast<uint32>(EBattleMoveTraits::GravityBanned);
+		static_cast<uint32>(EBattleMoveTraits::GravityBanned)
+		| static_cast<uint32>(EBattleMoveTraits::UsableWhileAsleep)
+		| static_cast<uint32>(EBattleMoveTraits::UproarLock);
 	constexpr uint32 KnownEffectFlags =
 		static_cast<uint32>(EBattleMoveEffectFlags::BypassesSubstitute)
 		| static_cast<uint32>(EBattleMoveEffectFlags::UsesActualDamage)
@@ -187,7 +190,7 @@ namespace BattleEffectExecutorPrivate
 	bool IsKnownEffectKind(const EBattleMoveEffectKind Kind)
 	{
 		return static_cast<uint8>(Kind)
-			<= static_cast<uint8>(EBattleMoveEffectKind::LockOnTarget);
+			<= static_cast<uint8>(EBattleMoveEffectKind::PerishSong);
 	}
 
 	bool IsKnownEffectTarget(const EBattleEffectTarget Target)
@@ -328,9 +331,13 @@ namespace BattleEffectExecutorPrivate
 		case EBattleMoveEffectKind::SwapOffensiveStatStages:
 		case EBattleMoveEffectKind::SwapDefensiveStatStages:
 		case EBattleMoveEffectKind::LockOnTarget:
+		case EBattleMoveEffectKind::Curse:
 			return (MoveTargetClass == EBattleTargetClass::SelectedOpponent
 					|| MoveTargetClass == EBattleTargetClass::SelectedOtherBattler)
 				&& EffectTarget == EBattleEffectTarget::ResolvedTarget;
+		case EBattleMoveEffectKind::PerishSong:
+			return MoveTargetClass == EBattleTargetClass::Field
+				&& EffectTarget == EBattleEffectTarget::Field;
 		case EBattleMoveEffectKind::CureMajorStatus:
 			return EffectTarget == EBattleEffectTarget::User
 				|| EffectTarget == EBattleEffectTarget::UserSide;
@@ -566,6 +573,14 @@ namespace BattleEffectExecutorPrivate
 		case EBattleTargetClass::RandomLegalOpponent:
 			return Request.Targets.Num() == 1 && AllAre(EBattleResolvedTargetKind::Battler);
 		case EBattleTargetClass::SelectedOtherBattler:
+			if (BattleSleepAndCountdowns::IsCurseMove(*Request.Move)
+				&& Request.Targets.Num() == 1
+				&& Request.Targets[0].GetKind() == EBattleResolvedTargetKind::Battler
+				&& Request.Targets[0].GetBattler().BattlerId == Request.UserBattlerId
+				&& Request.Targets[0].GetBattler().ActiveSlotId == Request.UserSlotId)
+			{
+				return true;
+			}
 			return Request.Targets.Num() == 1
 				&& Request.Targets[0].GetKind() == EBattleResolvedTargetKind::Battler
 				&& Request.Targets[0].GetBattler().BattlerId != Request.UserBattlerId
@@ -659,6 +674,7 @@ namespace BattleEffectExecutorPrivate
 			|| !BattleUserFaintRules::AreFlagsValid(Move)
 			|| !BattleStatStageMoveValidation::IsMoveDefinitionValid(Move)
 			|| !BattleHitControl::IsMoveDefinitionValid(Move)
+			|| !BattleSleepAndCountdowns::IsMoveDefinitionValid(Move)
 			|| (Move.bAlwaysHits ? Move.Accuracy != 0 : Move.Accuracy < 1 || Move.Accuracy > 100)
 			|| (Move.bUsesPP && (Move.BasePP < 1 || Move.BasePP > 64))
 			|| (!Move.bUsesPP && (Move.BasePP != 0 || Move.bAllowsPPBoosts))

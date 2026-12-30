@@ -42,6 +42,16 @@ enum class EBattleVolatileKind : uint8
 	Endure = 22,
 	/** Guarantees critical hits until the end of the next turn; reuse refreshes the timer. */
 	LaserFocus = 23,
+	/** Ghost Curse: holder loses 1/4 max HP at EndTurn order 12 until it leaves the field. */
+	Curse = 24,
+	/** Sleeping holder loses 1/4 max HP at EndTurn order 11; ends when it wakes or leaves. */
+	Nightmare = 25,
+	/** Holder falls asleep at EndTurn order 23 after one full turn unless blocked. */
+	Yawn = 26,
+	/** Counts down at EndTurn order 24 and faints the holder when it reaches 0. */
+	PerishSong = 27,
+	/** Locks the holder into Uproar for 3 turns, wakes sleepers, and prevents Sleep until EndTurn order 28. */
+	Uproar = 28,
 	Invalid = 255
 };
 
@@ -60,6 +70,9 @@ enum class EBattleVolatileApplicationOutcome : uint8
 	LastMoveIsStruggle = 9,
 	InsufficientHP = 10,
 	Grounded = 11,
+	TargetNotAsleep = 12,
+	AlreadyHasMajorStatus = 13,
+	PreventedByUproar = 14,
 	Invalid = 255
 };
 
@@ -84,6 +97,10 @@ struct POKEMONSOLARUS_API FBattleVolatileApplicationFacts
 	int32 CurrentHP = 0;
 	bool bTargetForcedToGround = false;
 	bool bTargetTelekinesisImmune = false;
+	bool bTargetAsleep = false;
+	bool bTargetHasMajorStatus = false;
+	bool bElectricTerrainActive = false;
+	bool bUproarActive = false;
 };
 
 /** Typed, presentation-free volatile application result. */
@@ -334,6 +351,11 @@ public:
 	[[nodiscard]] static FConditionId GetTelekinesisId();
 	[[nodiscard]] static FConditionId GetEndureId();
 	[[nodiscard]] static FConditionId GetLaserFocusId();
+	[[nodiscard]] static FConditionId GetCurseId();
+	[[nodiscard]] static FConditionId GetNightmareId();
+	[[nodiscard]] static FConditionId GetYawnId();
+	[[nodiscard]] static FConditionId GetPerishSongId();
+	[[nodiscard]] static FConditionId GetUproarId();
 	/** Whether the volatile ends automatically when its source battler leaves the field. */
 	[[nodiscard]] static bool IsSourceDependent(const FConditionId& VolatileId);
 	/** Whether the condition puts its holder out of reach: airborne, underground, or underwater. */
@@ -408,6 +430,15 @@ public:
 	[[nodiscard]] static constexpr int32 GetMagnetRiseDuration() { return 5; }
 	[[nodiscard]] static constexpr int32 GetTelekinesisDuration() { return 3; }
 	[[nodiscard]] static constexpr int32 GetLaserFocusDuration() { return 2; }
+	[[nodiscard]] static constexpr int32 GetYawnDuration() { return 2; }
+	[[nodiscard]] static constexpr int32 GetPerishSongDuration() { return 4; }
+	[[nodiscard]] static constexpr int32 GetUproarDuration() { return 3; }
+	/** Computes floor(BaseMaximumHP / 4), at least 1, clamped to CurrentHP (Nightmare, Curse). */
+	[[nodiscard]] static bool TryResolveQuarterMaxHPDamage(
+		int32 BaseMaximumHP,
+		int32 CurrentHP,
+		int32& OutRequestedDamage,
+		int32& OutActualDamage);
 	[[nodiscard]] static bool TryResolveMoveGate(
 		const FBattleVolatileMoveGateFacts& Facts,
 		FBattleVolatileMoveGateResult& OutResult);

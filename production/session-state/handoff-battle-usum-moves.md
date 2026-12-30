@@ -50,15 +50,15 @@ and the memory notes, then continue from **Next**.
 | 25 | Teleport, Splash, Endeavor, Psywave, Final Gambit, Memento, Skull Bash, Pay Day, Covet, Switcheroo (profile `dex_part2_damage`) | Complete (automated checks, 2026-12-25) |
 | 26 | Psych Up, Belly Drum, Acupressure, Rototiller, Power Swap, Guard Swap, Venom Drench, Stockpile, Spit Up, Swallow + `Condition.Stockpile` (profile `dex_part2_focus_energy`) | Complete (automated checks, 2026-12-30) |
 
-- Source catalog: 402 moves, 400 presentations, 56 conditions, 115 abilities. Undefined learnset
-  moves: 62 across all learnsets.
+- Source catalog: 425 moves, 423 presentations, 76 conditions, 115 abilities. Undefined learnset
+  moves: 39 across all learnsets.
 - Batches 9-17 are committed on `battle/usum-moves-batch9-11` with the content pins
   removed (2026-12-11). Batch 18 was ported here from the old worktree without its
   pins and committed after owner PIE (2026-12-15). Continue on this branch; the old
   worktree `.claude/worktrees/battle-usum-moves-next-ba50e9` is superseded.
-- Battle Automation: 764 of 764 pass (MoveBehavior 166/166, StatStageMove 3/3, 2026-12-30). The 6 debug-menu tests (`-Rendered`) last ran
+- Battle Automation: 794 of 794 pass (MoveBehavior 188/188, SleepAndCountdowns 2/2, MoveBehavior.SleepAndCountdowns 4/4, 2026-12-30). The 6 debug-menu tests (`-Rendered`) last ran
   on 2026-12-24. The 20 older failures named below were outdated tests, fixed on 2026-12-24. Python
-  tooling tests: 199 of 199 (SourceData 138, MoveSweep 61).
+  tooling tests: 209 of 209 (SourceData 147, MoveSweep 62).
 
 ## How a move batch is done (recipe)
 
@@ -801,5 +801,31 @@ Guard).
 - Tests: `BattleGuardsAndStatesRuleTests.cpp`, `BattleMoveBehaviorRageDestinyGrudgeTests.cpp`,
   `BattleMoveBehaviorChargeLaserFocusTests.cpp`, `BattleMoveBehaviorGuardsEndureTests.cpp`,
   `test_dex_part2_guards_and_states.py`.
+
+**Batch 29 facts (sleep and countdowns, 2026-12-30):**
+- 6 moves (`Move.Curse`, `Move.Nightmare`, `Move.Uproar`, `Move.Yawn`, `Move.PerishSong`, `Move.Snore`) and 5 canonical
+  volatile conditions (`Condition.Curse` 24, `Condition.Nightmare` 25, `Condition.Yawn` 26, `Condition.PerishSong` 27,
+  `Condition.Uproar` 28; EndTurn orders 12, 11, 23, 24, 28, all `bDecrementDurationBeforeEffect = false`).
+- New contracts: `EBattleMoveEffectKind::Curse`/`PerishSong`, `EBattleMoveUseRule::UserAsleep`,
+  `EBattleMoveTraits::UsableWhileAsleep`/`UproarLock`, `EBattleMajorStatusPreventionReason::Uproar`.
+- **Curse:** Dynamic target resolution (`Self` for non-Ghost users, `SelectedOtherBattler` for Ghost users) across
+  `BattleEngineQueueBoundary.cpp` and `BattleEngineSnapshots.cpp` (`ProjectMove`); Ghost Curse pays half max HP as an HP
+  cost (bypasses Magic Guard, can faint user) and deals 1/4 max HP residual.
+- **Nightmare & Yawn:** `Nightmare` requires a sleeping target and clears whenever Sleep is cured/woken across all
+  Sleep-cure sites; `Yawn` checks `AlreadyHasMajorStatus`/`PreventedByUproar` and resolves Sleep at EndTurn order 23
+  (with `Insomnia`/`VitalSpirit`/`LeafGuard` activation recorded on `EBattleTriggerPhase::AfterHit`).
+- **Perish Song:** `Field` + `Sound` + `BypassesSubstitute`; Gen VII Soundproof blocks user's own use while Mold Breaker
+  ignores opposing Soundproof; EndTurn order 24 batches simultaneous faints and preserves `Defeat`/`SimultaneousFaint`.
+- **Uproar & Snore:** `Uproar` locks for 3 turns via `Condition.Uproar` (no final-turn confusion; interrupted turns clear
+  at EndTurn order 28), wakes active sleepers, and blocks Sleep. `Snore` uses `UserAsleep` + `UsableWhileAsleep`.
+- **Baton Pass note for Batch 32:** `Condition.Curse` and `Condition.PerishSong` pass by Baton Pass; `Condition.Nightmare`,
+  `Condition.Yawn`, and `Condition.Uproar` do not.
+- **Counts (2026-12-30):** 425 moves, 423 presentations, 76 conditions, 39 undefined learnset moves.
+  Battle suite 794/794 (MoveBehavior 188/188, SleepAndCountdowns 2/2, MoveBehavior.SleepAndCountdowns 4/4, C07C 8/8,
+  MoveUseRule 3/3), forced-Unity build succeeded, MoveSweep 162 PASS / 1 NOTE / 0 FAIL / 0 FAULT, Python 209/209
+  (SourceData 147/147, MoveSweep 62/62).
+- Tests: `BattleSleepAndCountdownsRuleTests.cpp`, `BattleMoveBehaviorCurseTests.cpp`,
+  `BattleMoveBehaviorNightmareYawnTests.cpp`, `BattleMoveBehaviorPerishSongTests.cpp`,
+  `BattleMoveBehaviorUproarSnoreTests.cpp`, `test_dex_part2_sleep_and_countdowns.py`.
 
 **Order after Batch 25:** 26 onward; hold 33 until more Berries exist.

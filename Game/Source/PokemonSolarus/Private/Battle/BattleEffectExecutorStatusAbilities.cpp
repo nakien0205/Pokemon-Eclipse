@@ -199,6 +199,8 @@ namespace BattleEffectExecutorPrivate
 			|| !Active->bAvailable
 			|| !TryBuildEventTarget(Target, EventTarget)
 			|| !TryCleanupCanonicalStatus(Battler)
+			|| (RemovedStatus == FBattleMajorStatusRules::GetSleepId()
+				&& !TryClearNightmareVolatile(Battler))
 			|| !TryGetAbilityEffectRequest(Battler,
 					Phase,
 					EBattleAbilityItemHookPoint::EffectApplication,

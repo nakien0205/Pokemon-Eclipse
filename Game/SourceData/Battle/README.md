@@ -251,6 +251,24 @@ undefined across all learnsets. The import reuses `dex_part2_damage` (`moves`, `
 and `dex_part1` (`species_forms`, `abilities`, `display_names`). Text and values come from the PokeAPI
 commit named in the Batch 17 provenance file.
 
+### National Dex 051–150 Part 2, Batch 29
+
+Batch 29 adds six sleep- and countdown-related moves with Gen VII values plus five canonical volatile conditions
+(`Condition.Curse`, `Condition.Nightmare`, `Condition.Yawn`, `Condition.PerishSong`, `Condition.Uproar`).
+
+| Move | Authored as |
+|---|---|
+| Curse | effect kind `Curse`, `SelectedOtherBattler` (dynamically resolves to `Self` for non-Ghost users) |
+| Nightmare | applies `Condition.Nightmare` (`TargetNotAsleep` check) |
+| Uproar | `Damage`, `RandomLegalOpponent`, move trait `UproarLock` (`Condition.Uproar`, 3-turn lock, wakes active sleepers, blocks Sleep) |
+| Yawn | applies `Condition.Yawn` (`AlreadyHasMajorStatus` / `PreventedByUproar` checks; resolves sleep at EndTurn order 23) |
+| Perish Song | effect kind `PerishSong`, `Field`, `Sound` + `BypassesSubstitute` (applies `Condition.PerishSong`, Gen VII Soundproof blocks user's own use) |
+| Snore | `Damage`, `UseRule` `UserAsleep`, move trait `UsableWhileAsleep`, `Sound` + `BypassesSubstitute` |
+
+The source has 425 moves, 423 presentations, and 76 conditions; 39 IDs remain undefined across all learnsets. The import
+profile is `dex_part2_focus_energy` (`moves`, `move_presentations`, `conditions`). Authoring validation lives in
+`battle_source_validation.py` and `tests/test_dex_part2_sleep_and_countdowns.py`.
+
 ### National Dex 051–150 Part 2, Batch 26
 
 Batch 26 adds ten stat-stage and Stockpile moves with Gen VII values plus `Condition.Stockpile` (`Volatile`).
@@ -869,6 +887,7 @@ remains unchanged and does not attest to the ten Step 5 move additions.
 * `Battle/tests/test_dex_part2_state_power.py` (`PowerRule` and `SharesPreviousChance` rows)
 * `Battle/tests/test_dex_part2_hit_control.py` (Batch 27 moves, conditions, optional `Traits`, and `LockOnTarget` validation)
 * `Battle/tests/test_dex_part2_guards_and_states.py` (Batch 28 moves, presentations, and conditions: 419 moves, 417 presentations, 71 conditions, 45 undefined learnset moves)
+* `Battle/tests/test_dex_part2_sleep_and_countdowns.py` (Batch 29 moves, presentations, and conditions: 425 moves, 423 presentations, 76 conditions, 39 undefined learnset moves; `Curse`, `PerishSong`, `UserAsleep`, `UsableWhileAsleep`, and `UproarLock` shape validation)
 
 Use these when changing validation or import behavior. They are separate from Unreal Battle Automation tests under `Private/Tests/`.
 

@@ -282,5 +282,25 @@
   {
     "Name": "Condition.LuckyChant",
     "Kind": "SideCondition"
+  },
+  {
+    "Name": "Condition.Curse",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.Nightmare",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.Yawn",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.PerishSong",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.Uproar",
+    "Kind": "Volatile"
   }
 ]

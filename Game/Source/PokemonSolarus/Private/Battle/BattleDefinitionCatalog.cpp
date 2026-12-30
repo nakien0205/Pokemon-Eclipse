@@ -19,6 +19,7 @@
 #include "BattleStatStageMoveValidation.h"
 #include "BattleStockpile.h"
 #include "BattleHitControl.h"
+#include "BattleSleepAndCountdowns.h"
 #include "Battle/BattleVolatile.h"
 
 namespace
@@ -85,7 +86,9 @@ namespace
 		| BattleDamageRuleFlags::KnownFlags;
 
 	constexpr uint32 KnownMoveTraits =
-		static_cast<uint32>(EBattleMoveTraits::GravityBanned);
+		static_cast<uint32>(EBattleMoveTraits::GravityBanned)
+		| static_cast<uint32>(EBattleMoveTraits::UsableWhileAsleep)
+		| static_cast<uint32>(EBattleMoveTraits::UproarLock);
 
 	FConditionId GetMinimizeConditionId()
 	{
@@ -142,7 +145,7 @@ namespace
 	bool IsKnownEffectKind(const EBattleMoveEffectKind Value)
 	{
 		return static_cast<uint8>(Value)
-			<= static_cast<uint8>(EBattleMoveEffectKind::LockOnTarget);
+			<= static_cast<uint8>(EBattleMoveEffectKind::PerishSong);
 	}
 
 	bool IsKnownEffectTarget(const EBattleEffectTarget Value)
@@ -493,8 +496,17 @@ namespace
 		if ((Effect.Kind == EBattleMoveEffectKind::CopyStatStages
 				|| Effect.Kind == EBattleMoveEffectKind::SwapOffensiveStatStages
 				|| Effect.Kind == EBattleMoveEffectKind::SwapDefensiveStatStages
-				|| Effect.Kind == EBattleMoveEffectKind::LockOnTarget)
+				|| Effect.Kind == EBattleMoveEffectKind::LockOnTarget
+				|| Effect.Kind == EBattleMoveEffectKind::Curse)
 			&& Effect.Target != EBattleEffectTarget::ResolvedTarget)
+		{
+			AddEffectDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects.Target"));
+		}
+		if (Effect.Kind == EBattleMoveEffectKind::PerishSong
+			&& (Effect.Target != EBattleEffectTarget::Field
+				|| Move.TargetClass != EBattleTargetClass::Field))
 		{
 			AddEffectDiagnostic(
 				EBattleCatalogDiagnosticCode::IncompatibleEffect,
@@ -815,6 +827,48 @@ namespace
 			AddMoveDiagnostic(
 				EBattleCatalogDiagnosticCode::IncompatibleEffect,
 				TEXT("Effects"));
+		}
+		if (!BattleSleepAndCountdowns::IsMoveDefinitionValid(Move))
+		{
+			AddMoveDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects"));
+		}
+		if (BattleSleepAndCountdowns::RequiresCurseCondition(Move))
+		{
+			const FBattleConditionDefinition* CurseCondition =
+				FindConditionDefinition(Conditions, FBattleVolatileRules::GetCurseId());
+			if (CurseCondition == nullptr
+				|| CurseCondition->Kind != EBattleConditionKind::Volatile)
+			{
+				AddMoveDiagnostic(
+					EBattleCatalogDiagnosticCode::IncompatibleEffect,
+					TEXT("Effects"));
+			}
+		}
+		if (BattleSleepAndCountdowns::RequiresPerishSongCondition(Move))
+		{
+			const FBattleConditionDefinition* PerishSongCondition =
+				FindConditionDefinition(Conditions, FBattleVolatileRules::GetPerishSongId());
+			if (PerishSongCondition == nullptr
+				|| PerishSongCondition->Kind != EBattleConditionKind::Volatile)
+			{
+				AddMoveDiagnostic(
+					EBattleCatalogDiagnosticCode::IncompatibleEffect,
+					TEXT("Effects"));
+			}
+		}
+		if (BattleSleepAndCountdowns::RequiresUproarCondition(Move))
+		{
+			const FBattleConditionDefinition* UproarCondition =
+				FindConditionDefinition(Conditions, FBattleVolatileRules::GetUproarId());
+			if (UproarCondition == nullptr
+				|| UproarCondition->Kind != EBattleConditionKind::Volatile)
+			{
+				AddMoveDiagnostic(
+					EBattleCatalogDiagnosticCode::IncompatibleEffect,
+					TEXT("Traits"));
+			}
 		}
 		if (Move.Effects.ContainsByPredicate(
 			[](const FBattleMoveEffectDescriptor& Effect)

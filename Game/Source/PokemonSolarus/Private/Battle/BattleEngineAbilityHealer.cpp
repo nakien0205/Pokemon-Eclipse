@@ -44,7 +44,9 @@ void BattleEngineAbilityHealer::Resolve(
 			|| !Fact.IsSet()
 			|| !TryCleanupMajorStatusTriggers(
 				State, Ally->MajorStatusId, Ally->BattlerId,
-				EBattleTriggerCleanupReason::Removal))
+				EBattleTriggerCleanupReason::Removal)
+			|| (Ally->MajorStatusId == FBattleMajorStatusRules::GetSleepId()
+				&& !TryClearNightmareOnWake(State, *Ally)))
 		{
 			continue;
 		}

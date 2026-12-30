@@ -72,6 +72,12 @@ class _Planner:
             if reason := self._why_target_cannot_sleep(setup, defender):
                 return self._skip(class_id, reason)
             setup.setdefault("defender_status", "Condition.Sleep")
+        if self.move.needs_sleeping_user:
+            if setup.get("attacker_status"):
+                return self._skip(class_id, "the user already has another status")
+            if attacker["ability"] in SLEEPLESS_ABILITIES:
+                return self._skip(class_id, "the user cannot sleep")
+            setup.setdefault("attacker_status", "Condition.Sleep")
         if self.move.hp_difference:
             setup.setdefault("attacker_hp", "1/3")  # Endeavor fails unless the target has more HP
         if self.move.needs_attacking_target and _TARGET_ACTS_FIRST & setup.keys():

@@ -24,6 +24,7 @@
 #include "BattleEngineTriggerRuntime.h"
 #include "BattleAllyActionPowerModifier.h"
 #include "BattleResolutionCommit.h"
+#include "BattleSleepAndCountdowns.h"
 #include "Math/NumericLimits.h"
 
 namespace BattleEnginePreMovePrivate
@@ -320,8 +321,11 @@ namespace BattleEngineMoveEffectsPrivate
 			MoveId == FBattleBuiltInMoveDefinitions::GetStruggleMoveId()
 				? &FBattleBuiltInMoveDefinitions::GetStruggle()
 				: State.Catalog.FindMove(MoveId);
+		const bool bTargetClassAllowed = Action.TargetClass == Move->TargetClass
+			|| (BattleSleepAndCountdowns::IsCurseMove(*Move)
+				&& Action.TargetClass == EBattleTargetClass::Self);
 		if (Move == nullptr
-			|| Action.TargetClass != Move->TargetClass
+			|| !bTargetClassAllowed
 			|| Action.TargetResolution.GetValue().TargetClass != Action.TargetClass)
 		{
 			return false;

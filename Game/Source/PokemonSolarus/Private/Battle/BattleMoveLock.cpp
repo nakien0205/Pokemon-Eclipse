@@ -3,8 +3,10 @@
 #include "Battle/BattleDecision.h"
 #include "Battle/BattleDefinitions.h"
 #include "BattleState.h"
+#include "Battle/BattleVolatile.h"
 #include "BattleRampage.h"
 #include "BattleRollout.h"
+#include "BattleSleepAndCountdowns.h"
 
 namespace BattleMoveLockPrivate
 {
@@ -22,7 +24,8 @@ bool FBattleMoveLock::TryGetLockedMove(const FBattleBattlerState& Battler, FMove
 		return true;
 	}
 	if (!Battler.LastMoveId.IsValid()
-		|| !BattleMoveLockPrivate::Holds(Battler, FBattleRolloutRules::GetConditionId()))
+		|| (!BattleMoveLockPrivate::Holds(Battler, FBattleRolloutRules::GetConditionId())
+			&& !BattleMoveLockPrivate::Holds(Battler, FBattleVolatileRules::GetUproarId())))
 	{
 		return false;
 	}
@@ -38,7 +41,9 @@ bool FBattleMoveLock::IsLockedTurn(const FBattleBattlerState& Battler, const FBa
 		&& ((EnumHasAllFlags(Move.Flags, EBattleMoveFlags::RampageLock)
 				&& Holds(Battler, FBattleRampageRules::GetConditionId()))
 			|| (Move.PowerRule == EBattleMovePowerRule::RolloutHits
-				&& Holds(Battler, FBattleRolloutRules::GetConditionId())));
+				&& Holds(Battler, FBattleRolloutRules::GetConditionId()))
+			|| (BattleSleepAndCountdowns::IsUproarMove(Move)
+				&& Holds(Battler, FBattleVolatileRules::GetUproarId())));
 }
 
 void FBattleMoveLock::FinishTurn(FBattleBattlerState& InOutBattler)

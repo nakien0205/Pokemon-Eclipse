@@ -139,7 +139,7 @@ WHOLE_POWER_RULES = frozenset({
     "RandomMagnitude", "StockpileLayers",
 })
 # Conditions a move needs when it is used, or it fails (EBattleMoveUseRule).
-USE_RULES = frozenset({"FirstActionOnField", "TargetReadyingAttack", "UserNotHitThisTurn", "HasStockpile"})
+USE_RULES = frozenset({"FirstActionOnField", "TargetReadyingAttack", "UserNotHitThisTurn", "HasStockpile", "UserAsleep"})
 
 TYPES = (
     "Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting",
@@ -173,6 +173,7 @@ EFFECT_KINDS = {
     "SetStatStageWithHPCost", "ModifyRandomStatStage", "BoostGroundedGrassTypes",
     "Stockpile", "StockpileHeal",
     "LockOnTarget",
+    "Curse", "PerishSong",
 }
 EFFECT_TARGETS = {"User", "ResolvedTarget", "AllResolvedTargets", "UserSide", "TargetSide", "BothSides", "Field"}
 MOVE_FLAGS = {
@@ -189,7 +190,7 @@ MOVE_FLAGS = {
     "HitsUndergroundTargetForDoublePower", "HitsUnderwaterTargetForDoublePower",
     "UserFaintsOnHit",
 }
-MOVE_TRAITS = {"GravityBanned"}
+MOVE_TRAITS = {"GravityBanned", "UsableWhileAsleep", "UproarLock"}
 # Flags that change how the Damage effect works (BattleDamageRuleFlags).
 DAMAGE_RULE_EFFECT_FLAGS = frozenset({
     "IgnoresTargetStages", "UsesTargetDefense", "LeavesTargetAtOneHP",
@@ -1176,6 +1177,56 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
             if conditions.get("condition.lockon", {}).get("Kind") != "Volatile":
                 _diag(items, "moves", name, "Effects", "effect.incompatible",
                       "LockOnTarget moves require Condition.LockOn as a Volatile.")
+        curse_effects = [e for e in effects if isinstance(e, dict) and e.get("Kind") == "Curse"]
+        if curse_effects:
+            sole = curse_effects[0]
+            if (
+                len(effects) != 1
+                or move.get("Category") != "Status"
+                or move.get("TargetClass") != "SelectedOtherBattler"
+                or sole.get("Target") != "ResolvedTarget"
+                or sole.get("ConditionId") != "None"
+                or sole.get("Stat") != "None"
+                or not _primary_chance(sole)
+                or sole.get("Flags") != []
+            ):
+                _diag(items, "moves", name, "Effects", "effect.incompatible",
+                      "Curse must be the sole effect of a SelectedOtherBattler status move with no condition, stat, or flags.")
+            if conditions.get("condition.curse", {}).get("Kind") != "Volatile":
+                _diag(items, "moves", name, "Effects", "effect.incompatible",
+                      "Curse moves require Condition.Curse as a Volatile.")
+        perish_effects = [e for e in effects if isinstance(e, dict) and e.get("Kind") == "PerishSong"]
+        if perish_effects:
+            sole = perish_effects[0]
+            if (
+                len(effects) != 1
+                or move.get("Category") != "Status"
+                or move.get("TargetClass") != "Field"
+                or sole.get("Target") != "Field"
+                or "Sound" not in flags
+                or "BypassesSubstitute" not in flags
+                or sole.get("ConditionId") != "None"
+                or sole.get("Stat") != "None"
+                or not _primary_chance(sole)
+                or sole.get("Flags") != []
+            ):
+                _diag(items, "moves", name, "Effects", "effect.incompatible",
+                      "PerishSong must be the sole effect of a Field Sound/BypassesSubstitute status move with no condition, stat, or flags.")
+            if conditions.get("condition.perishsong", {}).get("Kind") != "Volatile":
+                _diag(items, "moves", name, "Effects", "effect.incompatible",
+                      "PerishSong moves require Condition.PerishSong as a Volatile.")
+        traits = move.get("Traits", [])
+        if isinstance(traits, list) and "UproarLock" in traits:
+            if (
+                move.get("Category") not in {"Physical", "Special"}
+                or move.get("TargetClass") != "RandomLegalOpponent"
+                or "RampageLock" in flags
+            ):
+                _diag(items, "moves", name, "Traits", "effect.incompatible",
+                      "UproarLock requires a damaging RandomLegalOpponent move without RampageLock.")
+            if conditions.get("condition.uproar", {}).get("Kind") != "Volatile":
+                _diag(items, "moves", name, "Traits", "effect.incompatible",
+                      "UproarLock moves require Condition.Uproar as a Volatile.")
         _validate_move_rule_flags(items, move, flags)
         _validate_held_item_operations(items, move, effects)
         orders = [effect.get("Order") for effect in effects if isinstance(effect, dict)]

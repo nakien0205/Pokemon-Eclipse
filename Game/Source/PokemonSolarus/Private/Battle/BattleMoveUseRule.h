@@ -13,6 +13,8 @@ struct FBattleMoveUseFacts
 	bool bUserHitThisTurn = false;
 	/** The user has at least one Stockpile layer. */
 	bool bUserHasStockpile = false;
+	/** The user has the Sleep major status (Snore). */
+	bool bUserAsleep = false;
 };
 
 /** Pure Gen VII rules for moves that fail unless the battle meets a condition when they are used. */

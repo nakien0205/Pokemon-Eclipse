@@ -39,6 +39,7 @@ enum class EBattleMajorStatusPreventionReason : uint8
 	Safeguard = 5,
 	Ability = 6,
 	Item = 7,
+	Uproar = 8,
 	Invalid = 255
 };
 
@@ -50,6 +51,7 @@ struct POKEMONSOLARUS_API FBattleMajorStatusPreventionInputs
 	bool bSafeguardPrevents = false;
 	bool bAbilityPrevents = false;
 	bool bItemPrevents = false;
+	bool bUproarPrevents = false;
 };
 
 /** Complete immutable facts needed before a canonical application RNG call. */

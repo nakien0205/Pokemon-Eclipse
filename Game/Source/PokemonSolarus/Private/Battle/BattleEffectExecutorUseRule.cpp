@@ -2,6 +2,7 @@
 
 #include "Battle/BattleActionQueue.h"
 #include "Battle/BattleDirectDamage.h"
+#include "Battle/BattleMajorStatus.h"
 #include "Battle/BattleState.h"
 #include "Battle/BattleVolatile.h"
 #include "BattleMoveUseRule.h"
@@ -85,6 +86,13 @@ namespace BattleEffectExecutorPrivate
 		{
 			const FBattleBattlerState* User = State.FindBattler(Request.UserBattlerId);
 			Facts.bUserHasStockpile = User != nullptr && FBattleStockpileRules::GetLayers(*User) > 0;
+			break;
+		}
+		case EBattleMoveUseRule::UserAsleep:
+		{
+			const FBattleBattlerState* User = State.FindBattler(Request.UserBattlerId);
+			Facts.bUserAsleep = User != nullptr
+				&& User->MajorStatusId == FBattleMajorStatusRules::GetSleepId();
 			break;
 		}
 		default:

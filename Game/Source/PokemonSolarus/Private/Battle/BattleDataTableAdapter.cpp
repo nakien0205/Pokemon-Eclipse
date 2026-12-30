@@ -324,7 +324,9 @@ namespace
 			{FName(TEXT("BoostGroundedGrassTypes")), EBattleMoveEffectKind::BoostGroundedGrassTypes},
 			{FName(TEXT("Stockpile")), EBattleMoveEffectKind::Stockpile},
 			{FName(TEXT("StockpileHeal")), EBattleMoveEffectKind::StockpileHeal},
-			{FName(TEXT("LockOnTarget")), EBattleMoveEffectKind::LockOnTarget}
+			{FName(TEXT("LockOnTarget")), EBattleMoveEffectKind::LockOnTarget},
+			{FName(TEXT("Curse")), EBattleMoveEffectKind::Curse},
+			{FName(TEXT("PerishSong")), EBattleMoveEffectKind::PerishSong}
 		};
 		for (const auto& Mapping : Mappings)
 		{
@@ -527,6 +529,14 @@ namespace
 			{
 				Trait = EBattleMoveTraits::GravityBanned;
 			}
+			else if (Name == FName(TEXT("UsableWhileAsleep")))
+			{
+				Trait = EBattleMoveTraits::UsableWhileAsleep;
+			}
+			else if (Name == FName(TEXT("UproarLock")))
+			{
+				Trait = EBattleMoveTraits::UproarLock;
+			}
 			else return false;
 
 			if (EnumHasAnyFlags(OutTraits, Trait))
@@ -620,6 +630,7 @@ namespace
 		else if (Name == FName(TEXT("TargetReadyingAttack"))) OutRule = EBattleMoveUseRule::TargetReadyingAttack;
 		else if (Name == FName(TEXT("UserNotHitThisTurn"))) OutRule = EBattleMoveUseRule::UserNotHitThisTurn;
 		else if (Name == FName(TEXT("HasStockpile"))) OutRule = EBattleMoveUseRule::HasStockpile;
+		else if (Name == FName(TEXT("UserAsleep"))) OutRule = EBattleMoveUseRule::UserAsleep;
 		else return false;
 		return true;
 	}

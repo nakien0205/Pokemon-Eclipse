@@ -156,6 +156,11 @@ in `BattleHitControlRuleTests.cpp` (`PokemonSolarus.Battle.HitControl.*`). `FOut
 `PlayerNextGravityBlockedMoves` and `FieldEffects`, and `BattleMoveBehaviorScenarioTestSupport.cpp`
 adds `PlayerTurnMoves` to the player's starting move slots and falls back to the first legal move
 when the scripted move is unavailable on a read-only next turn (e.g. Struggle under Gravity).
+Batch 29 rows live in `BattleMoveBehaviorCurseTests.cpp` (`MoveBehavior.SleepAndCountdowns.Curse`),
+`BattleMoveBehaviorNightmareYawnTests.cpp` (`MoveBehavior.SleepAndCountdowns.NightmareAndYawn`),
+`BattleMoveBehaviorPerishSongTests.cpp` (`MoveBehavior.SleepAndCountdowns.PerishSong`), and
+`BattleMoveBehaviorUproarSnoreTests.cpp` (`MoveBehavior.SleepAndCountdowns.UproarAndSnore`). Pure rules
+and trigger specs are in `BattleSleepAndCountdownsRuleTests.cpp` (`PokemonSolarus.Battle.SleepAndCountdowns.*`).
 Ability Batch 1 rows live in `BattleMoveBehaviorDefenderAbilityTests.cpp`
 (`MoveBehavior.Ability.*`: CriticalImmunity, Sturdy, TypeAbsorb, DrySkin, Damp, DamageTaken);
 rows can seed the opponent's major status (`OpponentStatus`) and compare a holder's damage
