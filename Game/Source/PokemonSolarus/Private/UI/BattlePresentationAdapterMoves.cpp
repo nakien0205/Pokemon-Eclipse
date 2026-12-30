@@ -127,6 +127,10 @@ namespace
 			OutReason = EBattleMoveDisplayUnavailableReason::RampageLocked;
 			OutText = LOCTEXT("MoveRampageLocked", "This Pokémon is locked into its rampage.");
 			return true;
+		case EBattleOptionUnavailableReason::GravityBlocked:
+			OutReason = EBattleMoveDisplayUnavailableReason::GravityBlocked;
+			OutText = LOCTEXT("MoveGravityBlocked", "This move can't be used because of gravity.");
+			return true;
 		default:
 			return false;
 		}

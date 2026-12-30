@@ -18,6 +18,8 @@
 #include "BattleRestoringMoveValidation.h"
 #include "BattleStatStageMoveValidation.h"
 #include "BattleStockpile.h"
+#include "BattleHitControl.h"
+#include "Battle/BattleVolatile.h"
 
 namespace
 {
@@ -82,6 +84,9 @@ namespace
 		| static_cast<uint32>(EBattleMoveEffectFlags::RequiresPoisonedTarget)
 		| BattleDamageRuleFlags::KnownFlags;
 
+	constexpr uint32 KnownMoveTraits =
+		static_cast<uint32>(EBattleMoveTraits::GravityBanned);
+
 	FConditionId GetMinimizeConditionId()
 	{
 		FConditionId Id;
@@ -137,7 +142,7 @@ namespace
 	bool IsKnownEffectKind(const EBattleMoveEffectKind Value)
 	{
 		return static_cast<uint8>(Value)
-			<= static_cast<uint8>(EBattleMoveEffectKind::StockpileHeal);
+			<= static_cast<uint8>(EBattleMoveEffectKind::LockOnTarget);
 	}
 
 	bool IsKnownEffectTarget(const EBattleEffectTarget Value)
@@ -487,7 +492,8 @@ namespace
 		}
 		if ((Effect.Kind == EBattleMoveEffectKind::CopyStatStages
 				|| Effect.Kind == EBattleMoveEffectKind::SwapOffensiveStatStages
-				|| Effect.Kind == EBattleMoveEffectKind::SwapDefensiveStatStages)
+				|| Effect.Kind == EBattleMoveEffectKind::SwapDefensiveStatStages
+				|| Effect.Kind == EBattleMoveEffectKind::LockOnTarget)
 			&& Effect.Target != EBattleEffectTarget::ResolvedTarget)
 		{
 			AddEffectDiagnostic(
@@ -659,6 +665,10 @@ namespace
 		{
 			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::InvalidEnum, TEXT("Flags"));
 		}
+		if ((static_cast<uint32>(Move.Traits) & ~KnownMoveTraits) != 0)
+		{
+			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::InvalidEnum, TEXT("Traits"));
+		}
 		if (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::TypelessDamage))
 		{
 			AddMoveDiagnostic(EBattleCatalogDiagnosticCode::IncompatibleEffect, TEXT("Flags"));
@@ -799,6 +809,28 @@ namespace
 			AddMoveDiagnostic(
 				EBattleCatalogDiagnosticCode::IncompatibleEffect,
 				TEXT("Effects.StatStageMove"));
+		}
+		if (!BattleHitControl::IsMoveDefinitionValid(Move))
+		{
+			AddMoveDiagnostic(
+				EBattleCatalogDiagnosticCode::IncompatibleEffect,
+				TEXT("Effects"));
+		}
+		if (Move.Effects.ContainsByPredicate(
+			[](const FBattleMoveEffectDescriptor& Effect)
+			{
+				return Effect.Kind == EBattleMoveEffectKind::LockOnTarget;
+			}))
+		{
+			const FBattleConditionDefinition* LockOnCondition =
+				FindConditionDefinition(Conditions, FBattleVolatileRules::GetLockOnId());
+			if (LockOnCondition == nullptr
+				|| LockOnCondition->Kind != EBattleConditionKind::Volatile)
+			{
+				AddMoveDiagnostic(
+					EBattleCatalogDiagnosticCode::IncompatibleEffect,
+					TEXT("Effects"));
+			}
 		}
 		if (BattleStatStageMoveValidation::RequiresStockpileCondition(Move))
 		{

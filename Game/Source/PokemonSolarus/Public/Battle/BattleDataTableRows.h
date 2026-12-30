@@ -156,6 +156,10 @@ struct POKEMONSOLARUS_API FBattleMoveTableRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Battle")
 	TArray<FName> Flags;
 
+	/** Optional EBattleMoveTraits names; empty when none apply. Source JSON may leave it out. */
+	UPROPERTY(EditAnywhere, Category = "Battle", meta = (DataTableImportOptional))
+	TArray<FName> Traits;
+
 	UPROPERTY(EditAnywhere, Category = "Battle")
 	TArray<FBattleMoveEffectTableRow> Effects;
 };

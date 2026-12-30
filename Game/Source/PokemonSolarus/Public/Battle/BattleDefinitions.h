@@ -56,7 +56,7 @@ enum class EBattleConditionKind : uint8
 	Screen = 5,
 	Room = 6,
 	SideCondition = 7,
-	/** A timed effect on the whole field that is not a Room: Water Sport and Mud Sport. */
+	/** A timed effect on the whole field that is not a Room: Water Sport, Mud Sport, and Gravity. */
 	FieldEffect = 8,
 	Invalid = 255
 };
@@ -118,6 +118,8 @@ enum class EBattleMoveEffectKind : uint8
 	Stockpile = 34,
 	/** Swallow: consumes Stockpile layers to heal HP based on layer count. */
 	StockpileHeal = 35,
+	/** Lock-On and Mind Reader: the user locks onto its resolved target until the end of next turn. */
+	LockOnTarget = 36,
 	Invalid = 255
 };
 
@@ -270,6 +272,15 @@ enum class EBattleMoveFlags : uint32
 };
 ENUM_CLASS_FLAGS(EBattleMoveFlags);
 
+/** Additional move-level traits beyond the 32 bits of EBattleMoveFlags. */
+enum class EBattleMoveTraits : uint32
+{
+	None = 0,
+	/** Cannot be selected or executed while Gravity is active (Fly, Bounce, Splash, Jump Kick, High Jump Kick, Magnet Rise, Telekinesis). */
+	GravityBanned = 1U << 0
+};
+ENUM_CLASS_FLAGS(EBattleMoveTraits);
+
 /** Descriptor-local traits that alter how a reusable effect is applied. */
 enum class EBattleMoveEffectFlags : uint32
 {
@@ -388,6 +399,7 @@ struct POKEMONSOLARUS_API FBattleMoveDefinition
 	TArray<FBattleMoveEffectDescriptor> Effects;
 	EBattleMovePowerRule PowerRule = EBattleMovePowerRule::None;
 	EBattleMoveUseRule UseRule = EBattleMoveUseRule::None;
+	EBattleMoveTraits Traits = EBattleMoveTraits::None;
 };
 
 /** Ability identity record; later packages add rule payloads without replacing the ID. */

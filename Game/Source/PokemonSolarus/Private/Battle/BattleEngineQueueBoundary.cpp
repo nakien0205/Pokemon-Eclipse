@@ -1,5 +1,7 @@
 #include "BattleEngineQueueBoundary.h"
 
+#include "BattleForcedGrounding.h"
+#include "BattleHitControl.h"
 #include "BattleMoveLock.h"
 #include "BattleTurnHistory.h"
 
@@ -1048,6 +1050,16 @@ namespace BattleEngineQueueBoundaryPrivate
 					Spec,
 					Move.MoveId,
 					ToUnavailableReason(MoveGate.Outcome));
+				continue;
+			}
+			if (!bMoveLocked
+				&& BattleHitControl::IsGravityBannedMove(*Definition)
+				&& BattleForcedGrounding::IsGravityActive(State.Field))
+			{
+				AddUnavailableMove(
+					Spec,
+					Move.MoveId,
+					EBattleOptionUnavailableReason::GravityBlocked);
 				continue;
 			}
 			bool bHasLegalTarget = false;

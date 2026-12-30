@@ -18,6 +18,7 @@
 #include "BattleCrashDamage.h"
 #include "BattleDamageRuleFlags.h"
 #include "BattleHeldItemMoveEffects.h"
+#include "BattleHitControl.h"
 #include "BattleMoveRedirection.h"
 #include "BattleMoveSharedChance.h"
 #include "BattleMoveUseRule.h"
@@ -60,6 +61,8 @@ namespace BattleEffectExecutorPrivate
 		| static_cast<uint32>(EBattleMoveFlags::HitsUndergroundTargetForDoublePower)
 		| static_cast<uint32>(EBattleMoveFlags::HitsUnderwaterTargetForDoublePower)
 		| static_cast<uint32>(EBattleMoveFlags::UserFaintsOnHit);
+	constexpr uint32 KnownMoveTraits =
+		static_cast<uint32>(EBattleMoveTraits::GravityBanned);
 	constexpr uint32 KnownEffectFlags =
 		static_cast<uint32>(EBattleMoveEffectFlags::BypassesSubstitute)
 		| static_cast<uint32>(EBattleMoveEffectFlags::UsesActualDamage)
@@ -158,6 +161,7 @@ namespace BattleEffectExecutorPrivate
 			|| Left.Power != Right.Power
 			|| Left.PowerRule != Right.PowerRule
 			|| Left.UseRule != Right.UseRule
+			|| Left.Traits != Right.Traits
 			|| Left.bAlwaysHits != Right.bAlwaysHits
 			|| Left.Accuracy != Right.Accuracy
 			|| Left.bUsesPP != Right.bUsesPP
@@ -183,7 +187,7 @@ namespace BattleEffectExecutorPrivate
 	bool IsKnownEffectKind(const EBattleMoveEffectKind Kind)
 	{
 		return static_cast<uint8>(Kind)
-			<= static_cast<uint8>(EBattleMoveEffectKind::StockpileHeal);
+			<= static_cast<uint8>(EBattleMoveEffectKind::LockOnTarget);
 	}
 
 	bool IsKnownEffectTarget(const EBattleEffectTarget Target)
@@ -323,6 +327,7 @@ namespace BattleEffectExecutorPrivate
 		case EBattleMoveEffectKind::CopyStatStages:
 		case EBattleMoveEffectKind::SwapOffensiveStatStages:
 		case EBattleMoveEffectKind::SwapDefensiveStatStages:
+		case EBattleMoveEffectKind::LockOnTarget:
 			return (MoveTargetClass == EBattleTargetClass::SelectedOpponent
 					|| MoveTargetClass == EBattleTargetClass::SelectedOtherBattler)
 				&& EffectTarget == EBattleEffectTarget::ResolvedTarget;
@@ -627,6 +632,7 @@ namespace BattleEffectExecutorPrivate
 			|| static_cast<uint8>(Move.TargetClass)
 				> static_cast<uint8>(EBattleTargetClass::FixedOpponentSpreadSet)
 			|| (static_cast<uint32>(Move.Flags) & ~KnownMoveFlags) != 0
+			|| (static_cast<uint32>(Move.Traits) & ~KnownMoveTraits) != 0
 			|| (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::AlwaysCritical)
 				&& EnumHasAllFlags(Move.Flags, EBattleMoveFlags::NeverCritical))
 			|| (EnumHasAllFlags(Move.Flags, EBattleMoveFlags::HighCriticalRatio)
@@ -652,6 +658,7 @@ namespace BattleEffectExecutorPrivate
 			|| !BattleChargeTurnEffects::IsMoveDefinitionValid(Move)
 			|| !BattleUserFaintRules::AreFlagsValid(Move)
 			|| !BattleStatStageMoveValidation::IsMoveDefinitionValid(Move)
+			|| !BattleHitControl::IsMoveDefinitionValid(Move)
 			|| (Move.bAlwaysHits ? Move.Accuracy != 0 : Move.Accuracy < 1 || Move.Accuracy > 100)
 			|| (Move.bUsesPP && (Move.BasePP < 1 || Move.BasePP > 64))
 			|| (!Move.bUsesPP && (Move.BasePP != 0 || Move.bAllowsPPBoosts))
@@ -1013,6 +1020,7 @@ namespace BattleEffectExecutorPrivate
 		case EBattleMoveEffectKind::Recharge:
 		case EBattleMoveEffectKind::Protect:
 		case EBattleMoveEffectKind::SemiInvulnerability:
+		case EBattleMoveEffectKind::LockOnTarget:
 			return EBattleEventType::StatusChanged;
 		case EBattleMoveEffectKind::RemoveCondition:
 			return Target.GetKind() == EBattleResolvedTargetKind::Battler
@@ -2032,6 +2040,11 @@ bool FBattleEffectExecutor::TryExecute(
 		}
 		if (!bStoppedByRuleGate
 			&& !RunRuleGate(Context.CheckItemImmunity(*Request.Move, Target)))
+		{
+			return false;
+		}
+		if (!bStoppedByRuleGate
+			&& !RunRuleGate(Context.CheckVolatileImmunity(*Request.Move, Target)))
 		{
 			return false;
 		}

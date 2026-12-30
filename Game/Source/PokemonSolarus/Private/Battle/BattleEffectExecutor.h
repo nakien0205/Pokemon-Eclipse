@@ -199,6 +199,17 @@ public:
 	virtual FBattleEffectHookResult CheckItemImmunity(
 		const FBattleMoveDefinition& Move,
 		const FBattleResolvedTarget& Target) = 0;
+	/** Magnet Rise / Telekinesis: Ground immunity from an airborne volatile unless forced to ground. */
+	virtual FBattleEffectHookResult CheckVolatileImmunity(
+		const FBattleMoveDefinition& Move,
+		const FBattleResolvedTarget& Target)
+	{
+		(void)Move;
+		(void)Target;
+		FBattleEffectHookResult Result;
+		Result.Outcome = EBattleEffectExecutionOutcome::Applied;
+		return Result;
+	}
 	virtual FBattleEffectHookResult ApplyProtectionBreaking(
 		const FBattleMoveDefinition& Move,
 		const FBattleResolvedTarget& Target) = 0;

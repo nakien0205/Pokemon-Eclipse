@@ -147,6 +147,15 @@ shape checks are in `BattleStatStageMoveRuleTests.cpp` (`StatStageMove.*`: Stock
 `BattleMovePowerTests.cpp` (`StockpileLayers`), `BattleMoveUseRuleTests.cpp` (`HasStockpile`), and
 `BattleTurnHistoryTests.cpp` (`StatStagesCopied`/`StatStagesSwapped` and `Rule`-caused revert after `EffectFailed`).
 `FOutcome` reports `StageCopyEvents` and `StageSwapEvents`; `FSpreadScenario` accepts `Ally` and `OpponentRightStatus`.
+Batch 27 rows live in `BattleMoveBehaviorIdentificationTests.cpp` (`MoveBehavior.Identification.*`:
+Foresight, Odor Sleuth, Miracle Eye), `BattleMoveBehaviorLockOnTests.cpp` (`MoveBehavior.LockOn.*`:
+Lock-On, Mind Reader), `BattleMoveBehaviorMagnetRiseTests.cpp` (`MoveBehavior.MagnetRise.*`),
+`BattleMoveBehaviorTelekinesisTests.cpp` (`MoveBehavior.Telekinesis.*`), and
+`BattleMoveBehaviorGravityTests.cpp` (`MoveBehavior.Gravity.*`). Pure rules and authoring checks are
+in `BattleHitControlRuleTests.cpp` (`PokemonSolarus.Battle.HitControl.*`). `FOutcome` also reports
+`PlayerNextGravityBlockedMoves` and `FieldEffects`, and `BattleMoveBehaviorScenarioTestSupport.cpp`
+adds `PlayerTurnMoves` to the player's starting move slots and falls back to the first legal move
+when the scripted move is unavailable on a read-only next turn (e.g. Struggle under Gravity).
 Ability Batch 1 rows live in `BattleMoveBehaviorDefenderAbilityTests.cpp`
 (`MoveBehavior.Ability.*`: CriticalImmunity, Sturdy, TypeAbsorb, DrySkin, Damp, DamageTaken);
 rows can seed the opponent's major status (`OpponentStatus`) and compare a holder's damage

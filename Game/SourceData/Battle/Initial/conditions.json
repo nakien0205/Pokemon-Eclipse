@@ -222,5 +222,29 @@
   {
     "Name": "Condition.Stockpile",
     "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.Foresight",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.MiracleEye",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.LockOn",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.MagnetRise",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.Telekinesis",
+    "Kind": "Volatile"
+  },
+  {
+    "Name": "Condition.Gravity",
+    "Kind": "FieldEffect"
   }
 ]

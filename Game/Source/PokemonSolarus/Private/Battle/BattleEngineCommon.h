@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BattleForcedGrounding.h"
+#include "BattleHitControl.h"
 #include "Battle/BattleAbility.h"
 #include "Battle/BattleEngine.h"
 #include "Battle/BattleFieldSideConditions.h"
@@ -181,7 +182,8 @@ namespace BattleEngineCommonPrivate
 				Battler.HeldItem.CurrentItemId,
 				Battler.HeldItem.bSuppressed);
 		Facts.bItemSuppressed = Battler.HeldItem.bSuppressed;
-		Facts.bForcedToGround = BattleForcedGrounding::IsForcedToGround(Battler);
+		Facts.bVolatileMakesAirborne = BattleHitControl::HasAirborneVolatile(Battler);
+		Facts.bForcedToGround = BattleForcedGrounding::IsForcedToGround(Battler, State.Field);
 		Facts.bSemiInvulnerable = Battler.Volatiles.ContainsByPredicate(
 			[](const FBattleConditionState& Condition)
 			{

@@ -210,6 +210,17 @@ transient diagnostics and are deleted when the session ends.
   DataTable import/verify (`dex_part2_focus_energy`), Battle suite 764 of 764 (MoveBehavior 166 of 166, StatStageMove 3 of 3),
   Python tooling 199 of 199 (SourceData 138, MoveSweep 61), and MoveSweep 10 moves (27 PASS, 0 FAIL, 0 FAULT). Nothing was
   checked on screen; battle text is a separate pass.
+- **2026-12-30 — National Dex 051–150 Part 2, Batch 27 (hit and ground rules):** Foresight, Odor Sleuth, Miracle Eye,
+  Lock-On, Mind Reader, Magnet Rise, Telekinesis, and Gravity, plus six conditions (`Condition.Foresight`,
+  `Condition.MiracleEye`, `Condition.LockOn`, `Condition.MagnetRise`, `Condition.Telekinesis`, `Condition.Gravity`) and
+  optional move `Traits` (`EBattleMoveTraits::GravityBanned`), are complete by automated checks on branch `move-batch-27`
+  and not owner-accepted. 410 moves, 408 presentations, 62 conditions, 54 undefined learnset moves. Editor build,
+  DataTable import/verify (`dex_part2_focus_energy`: `DT_InitialBattleMoves`, `DT_InitialBattleMovePresentations`,
+  `DT_InitialBattleConditions`), Battle suite 778 of 778 (MoveBehavior 176 of 176, HitControl 4 of 4,
+  `MoveLockReasons` 1 of 1), `UI.Battle.Presentation.Adapter` 5 of 5, Python tooling 204 of 204 (SourceData 143,
+  MoveSweep 61), and MoveSweep 11 non-charge moves (226 PASS, 1 NOTE, 0 FAIL, 0 FAULT; `Fly` and `Bounce` excluded due
+  to known 1-turn charge sweep false FAILs). Nothing was checked on screen; battle text is a separate pass and
+  `GravityBlocked` uses placeholder UI adapter text.
 
 ## StartTown exterior acceptance
 

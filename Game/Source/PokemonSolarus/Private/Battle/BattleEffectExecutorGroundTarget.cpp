@@ -3,6 +3,7 @@
 #include "Battle/BattleAbility.h"
 #include "BattleEffectiveTypes.h"
 #include "BattleForcedGrounding.h"
+#include "BattleHitControl.h"
 #include "BattleIngrain.h"
 #include "Battle/BattleState.h"
 #include "Battle/BattleVolatile.h"
@@ -34,11 +35,14 @@ namespace BattleEffectExecutorPrivate
 		}
 		const bool bInTheAir = HasVolatile(
 			*Battler, FBattleVolatileRules::GetFlySemiInvulnerableId());
+		const bool bHasAirborneVolatile = BattleHitControl::HasAirborneVolatile(*Battler);
 		const bool bFloats = !BattleIngrain::IsRooted(*Battler)
+			&& !BattleForcedGrounding::IsGravityActive(Field)
 			&& (FBattleEffectiveTypes::Resolve(*Species, *Battler).Has(EPokemonType::Flying)
 				|| FBattleAbilityRules::IsLevitateAirborne(
 					Battler->AbilityId, Battler->bAbilitySuppressed));
 		bOutCanGround = bInTheAir
+			|| bHasAirborneVolatile
 			|| (bFloats && !BattleForcedGrounding::IsSmackedDown(*Battler));
 		return true;
 	}
@@ -54,6 +58,11 @@ namespace BattleEffectExecutorPrivate
 		}
 		if (HasVolatile(*Battler, FBattleVolatileRules::GetFlySemiInvulnerableId())
 			&& !TryLandTarget(*Battler))
+		{
+			SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
+			return Outcome(EBattleEffectExecutionOutcome::Failed);
+		}
+		if (!TryRemoveAirborneVolatiles(*Battler, EBattleEventCause::Rule))
 		{
 			SetRuntimeFailure(EBattleEffectExecutorError::InvalidHookResult);
 			return Outcome(EBattleEffectExecutionOutcome::Failed);

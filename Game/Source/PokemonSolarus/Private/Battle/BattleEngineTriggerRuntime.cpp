@@ -241,8 +241,7 @@ namespace BattleEngineTriggerRuntimePrivate
 			for (const FBattleConditionState& Condition : Candidate.Volatiles)
 			{
 				if (Condition.SourceBattlerId == SourceBattlerId
-					&& (Condition.ConditionId == FBattleVolatileRules::GetPartialTrapId()
-						|| Condition.ConditionId == FBattleVolatileRules::GetTrapId()))
+					&& FBattleVolatileRules::IsSourceDependent(Condition.ConditionId))
 				{
 					ToRemove.Add(Condition.ConditionId);
 				}

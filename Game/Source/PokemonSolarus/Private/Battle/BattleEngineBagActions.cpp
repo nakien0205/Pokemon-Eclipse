@@ -162,6 +162,7 @@ namespace BattleEngineBagActionsPrivate
 	struct FAcceptedBagCancellationStateView
 	{
 		const FBattleDefinitionCatalog& Catalog;
+		const FBattleFieldState& Field;
 		const TArray<FBattleTrainerState>& Trainers;
 		const TArray<FBattleBattlerState>& Battlers;
 		const TArray<FBattleActivePositionState>& ActivePositions;
@@ -173,6 +174,7 @@ namespace BattleEngineBagActionsPrivate
 			const FBattleEngineState& State,
 			const FAcceptedBagCancellationDelta& Delta)
 			: Catalog(State.Catalog)
+			, Field(State.Field)
 			, Trainers(State.Trainers)
 			, Battlers(State.Battlers)
 			, ActivePositions(State.ActivePositions)

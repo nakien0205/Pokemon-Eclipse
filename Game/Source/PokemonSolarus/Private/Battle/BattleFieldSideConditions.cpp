@@ -80,13 +80,14 @@ namespace BattleFieldSideConditionsPrivate
 	bool IsCanonicalKind(const EBattleFieldSideConditionKind Kind)
 	{
 		return Kind >= EBattleFieldSideConditionKind::Sun
-			&& Kind <= EBattleFieldSideConditionKind::MudSport;
+			&& Kind <= EBattleFieldSideConditionKind::Gravity;
 	}
 
 	bool IsFieldEffectKind(const EBattleFieldSideConditionKind Kind)
 	{
 		return Kind == EBattleFieldSideConditionKind::WaterSport
-			|| Kind == EBattleFieldSideConditionKind::MudSport;
+			|| Kind == EBattleFieldSideConditionKind::MudSport
+			|| Kind == EBattleFieldSideConditionKind::Gravity;
 	}
 
 	const TCHAR* KindName(const EBattleFieldSideConditionKind Kind)
@@ -117,6 +118,7 @@ namespace BattleFieldSideConditionsPrivate
 		case EBattleFieldSideConditionKind::Mist: return TEXT("Mist");
 		case EBattleFieldSideConditionKind::WaterSport: return TEXT("WaterSport");
 		case EBattleFieldSideConditionKind::MudSport: return TEXT("MudSport");
+		case EBattleFieldSideConditionKind::Gravity: return TEXT("Gravity");
 		default: return TEXT("Invalid");
 		}
 	}
@@ -183,6 +185,8 @@ namespace BattleFieldSideConditionsPrivate
 			return Phase == EBattleTriggerPhase::ActionOrderCalculation;
 		case EBattleFieldSideConditionKind::MagicRoom:
 			return Phase == EBattleTriggerPhase::BeforeAction;
+		case EBattleFieldSideConditionKind::Gravity:
+			return Phase == EBattleTriggerPhase::BeforeAccuracy;
 		case EBattleFieldSideConditionKind::Safeguard:
 		case EBattleFieldSideConditionKind::Mist:
 			return Phase == EBattleTriggerPhase::BeforeHit;
@@ -431,6 +435,11 @@ FConditionId FBattleFieldSideConditionRules::GetMudSportId()
 	return BattleFieldSideConditionsPrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.MudSport"));
 }
 
+FConditionId FBattleFieldSideConditionRules::GetGravityId()
+{
+	return BattleFieldSideConditionsPrivate::MakeDefinitionId<FConditionId>(TEXT("Condition.Gravity"));
+}
+
 TArray<FConditionId> FBattleFieldSideConditionRules::GetCanonicalIds()
 {
 	return {
@@ -457,7 +466,8 @@ TArray<FConditionId> FBattleFieldSideConditionRules::GetCanonicalIds()
 		GetMistId(),
 		GetHailId(),
 		GetWaterSportId(),
-		GetMudSportId()
+		GetMudSportId(),
+		GetGravityId()
 	};
 }
 
@@ -489,6 +499,7 @@ EBattleFieldSideConditionKind FBattleFieldSideConditionRules::GetKind(
 	if (ConditionId == GetMistId()) return EBattleFieldSideConditionKind::Mist;
 	if (ConditionId == GetWaterSportId()) return EBattleFieldSideConditionKind::WaterSport;
 	if (ConditionId == GetMudSportId()) return EBattleFieldSideConditionKind::MudSport;
+	if (ConditionId == GetGravityId()) return EBattleFieldSideConditionKind::Gravity;
 	return EBattleFieldSideConditionKind::Invalid;
 }
 
@@ -734,7 +745,8 @@ bool FBattleFieldSideConditionRules::TryResolveGrounded(
 			Facts.SecondaryType,
 			EPokemonType::Flying)
 		|| (Facts.bAbilityMakesAirborne && !Facts.bAbilitySuppressed)
-		|| (Facts.bItemMakesAirborne && !Facts.bItemSuppressed);
+		|| (Facts.bItemMakesAirborne && !Facts.bItemSuppressed)
+		|| Facts.bVolatileMakesAirborne;
 	bOutGrounded = (Facts.bForcedToGround || !bAirborne) && !Facts.bSemiInvulnerable;
 	return true;
 }
@@ -1308,6 +1320,9 @@ bool FBattleFieldSideConditionRules::TryBuildTriggerRegistrationSpecs(
 		break;
 	case EBattleFieldSideConditionKind::MagicRoom:
 		Add(EBattleTriggerPhase::BeforeAction);
+		break;
+	case EBattleFieldSideConditionKind::Gravity:
+		Add(EBattleTriggerPhase::BeforeAccuracy);
 		break;
 	case EBattleFieldSideConditionKind::Safeguard:
 	case EBattleFieldSideConditionKind::Mist:

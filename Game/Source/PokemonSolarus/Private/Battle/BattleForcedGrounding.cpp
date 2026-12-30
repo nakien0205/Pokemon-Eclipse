@@ -1,5 +1,6 @@
 #include "BattleForcedGrounding.h"
 
+#include "Battle/BattleFieldSideConditions.h"
 #include "Battle/BattleState.h"
 #include "BattleIngrain.h"
 
@@ -21,7 +22,19 @@ bool BattleForcedGrounding::IsSmackedDown(const FBattleBattlerState& Battler)
 		});
 }
 
-bool BattleForcedGrounding::IsForcedToGround(const FBattleBattlerState& Battler)
+bool BattleForcedGrounding::IsGravityActive(const FBattleFieldState& Field)
 {
-	return IsSmackedDown(Battler) || BattleIngrain::IsRooted(Battler);
+	const FConditionId GravityId = FBattleFieldSideConditionRules::GetGravityId();
+	return Field.Effects.ContainsByPredicate(
+		[&GravityId](const FBattleConditionState& Condition)
+		{
+			return Condition.ConditionId == GravityId;
+		});
+}
+
+bool BattleForcedGrounding::IsForcedToGround(
+	const FBattleBattlerState& Battler,
+	const FBattleFieldState& Field)
+{
+	return IsSmackedDown(Battler) || BattleIngrain::IsRooted(Battler) || IsGravityActive(Field);
 }

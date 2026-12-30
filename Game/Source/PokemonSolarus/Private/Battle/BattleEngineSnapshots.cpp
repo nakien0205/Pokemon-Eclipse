@@ -21,6 +21,7 @@
 #include "BattleEngineSwitchPipeline.h"
 #include "BattleEngineTriggerRuntime.h"
 #include "BattleForcedGrounding.h"
+#include "BattleHitControl.h"
 #include "BattleMoveEffectiveness.h"
 #include "BattleResolutionCommit.h"
 #include "BattleStockpile.h"
@@ -216,7 +217,9 @@ namespace BattleEngineSnapshotsPrivate
 		const FBattleEffectiveTypes Types = FBattleEffectiveTypes::Resolve(*Species, *Target);
 		Facts.PrimaryType = Types.PrimaryType;
 		Facts.SecondaryType = Types.SecondaryType;
-		Facts.bForcedToGround = BattleForcedGrounding::IsForcedToGround(*Target);
+		Facts.bIgnoresGhostPart = BattleHitControl::IgnoresGhostImmunity(*Target, Move->Type);
+		Facts.bIgnoresDarkPart = BattleHitControl::IgnoresDarkImmunity(*Target, Move->Type);
+		Facts.bForcedToGround = BattleForcedGrounding::IsForcedToGround(*Target, State.Field);
 		const bool bFound = BattleMoveEffectiveness::TryResolve(
 			State.Catalog.GetTypeChart(), *Move, Facts, Effectiveness);
 		return bFound ? ToKnowledge(Effectiveness) : EBattleEffectivenessKnowledge::Unknown;
@@ -373,7 +376,7 @@ FBattleSnapshot FBattleEngine::BuildSnapshot(const FTrainerId* ObserverTrainerId
 		{
 			const FBattleEffectiveTypes Types = FBattleEffectiveTypes::Resolve(*Species, Battler);
 			Projection.CurrentTypes = FBattleObservedTypes{Types.PrimaryType, Types.SecondaryType};
-			Projection.bForcedToGround = BattleForcedGrounding::IsForcedToGround(Battler);
+			Projection.bForcedToGround = BattleForcedGrounding::IsForcedToGround(Battler, State->Field);
 		}
 
 		Projection.bAbilityKnown = !bFiltered

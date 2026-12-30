@@ -172,6 +172,7 @@ EFFECT_KINDS = {
     "CopyStatStages", "SwapOffensiveStatStages", "SwapDefensiveStatStages",
     "SetStatStageWithHPCost", "ModifyRandomStatStage", "BoostGroundedGrassTypes",
     "Stockpile", "StockpileHeal",
+    "LockOnTarget",
 }
 EFFECT_TARGETS = {"User", "ResolvedTarget", "AllResolvedTargets", "UserSide", "TargetSide", "BothSides", "Field"}
 MOVE_FLAGS = {
@@ -188,6 +189,7 @@ MOVE_FLAGS = {
     "HitsUndergroundTargetForDoublePower", "HitsUnderwaterTargetForDoublePower",
     "UserFaintsOnHit",
 }
+MOVE_TRAITS = {"GravityBanned"}
 # Flags that change how the Damage effect works (BattleDamageRuleFlags).
 DAMAGE_RULE_EFFECT_FLAGS = frozenset({
     "IgnoresTargetStages", "UsesTargetDefense", "LeavesTargetAtOneHP",
@@ -227,7 +229,7 @@ ROW_FIELDS = {
     "single_battle_move_exclusions": {"Name", "Reason"},
 }
 # Fields a source row may leave out, with the value the imported DataTable row then holds.
-OPTIONAL_ROW_FIELDS = MappingProxyType({"moves": MappingProxyType({"PowerRule": "None", "UseRule": "None"})})
+OPTIONAL_ROW_FIELDS = MappingProxyType({"moves": MappingProxyType({"PowerRule": "None", "UseRule": "None", "Traits": []})})
 EFFECT_FIELDS = {"Order", "Kind", "Target", "ConditionId", "ItemId", "HeldItemOperation", "Stat", "ChanceNumerator", "ChanceDenominator", "MagnitudeNumerator", "MagnitudeDenominator", "MinimumCount", "MaximumCount", "DurationTurns", "LayerCount", "Flags"}
 ID_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$")
 
@@ -1028,6 +1030,8 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
         category_valid = _check_enum(items, "moves", name, "Category", move.get("Category"), MOVE_CATEGORIES)
         _check_enum(items, "moves", name, "TargetClass", move.get("TargetClass"), TARGET_CLASSES)
         flags = _validate_flags(items, "moves", name, "Flags", move.get("Flags"), MOVE_FLAGS)
+        if "Traits" in move:
+            _validate_flags(items, "moves", name, "Traits", move.get("Traits"), MOVE_TRAITS)
         for field in ("bAlwaysHits", "bUsesPP", "bAllowsPPBoosts"):
             _check_bool(items, "moves", name, field, move.get(field))
         power_valid = _check_int(items, "moves", name, "Power", move.get("Power"), 0, 1000)
@@ -1153,6 +1157,25 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
         if any(isinstance(e, dict) and e.get("Kind") in {"Stockpile", "StockpileHeal"} for e in effects) and conditions.get("condition.stockpile", {}).get("Kind") != "Volatile":
             _diag(items, "moves", name, "Effects.StatStageMove", "effect.incompatible",
                   "Stockpile moves require Condition.Stockpile.")
+        lock_on_effects = [e for e in effects if isinstance(e, dict) and e.get("Kind") == "LockOnTarget"]
+        if lock_on_effects:
+            sole = lock_on_effects[0]
+            if (
+                len(effects) != 1
+                or move.get("Category") != "Status"
+                or move.get("TargetClass") != "SelectedOpponent"
+                or sole.get("Target") != "ResolvedTarget"
+                or sole.get("ConditionId") != "None"
+                or not _primary_chance(sole)
+                or sole.get("Flags") != []
+                or sole.get("DurationTurns") != 0
+                or sole.get("LayerCount") != 0
+            ):
+                _diag(items, "moves", name, "Effects", "effect.incompatible",
+                      "LockOnTarget must be the sole effect of a SelectedOpponent status move with no condition or flags.")
+            if conditions.get("condition.lockon", {}).get("Kind") != "Volatile":
+                _diag(items, "moves", name, "Effects", "effect.incompatible",
+                      "LockOnTarget moves require Condition.LockOn as a Volatile.")
         _validate_move_rule_flags(items, move, flags)
         _validate_held_item_operations(items, move, effects)
         orders = [effect.get("Order") for effect in effects if isinstance(effect, dict)]

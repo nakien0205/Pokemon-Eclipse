@@ -23,6 +23,8 @@
 #include "BattleEngineTriggerRuntime.h"
 #include "BattleAllyActionPowerModifier.h"
 #include "BattleEffectiveTypes.h"
+#include "BattleForcedGrounding.h"
+#include "BattleHitControl.h"
 #include "BattleMoveLock.h"
 #include "BattleMoveUseRule.h"
 #include "BattleTurnHistory.h"
@@ -1621,12 +1623,15 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 				}
 
 				const bool bChoiceBandDenied = !ChoiceCommitResult.bMoveAllowed;
+				const bool bGravityBlocked = !bStruggle
+					&& BattleHitControl::IsGravityBannedMove(Move)
+					&& BattleForcedGrounding::IsGravityActive(Projection.Field);
 				const bool bNoPP = !bStruggle
 					&& !bReleasingCharge
 					&& !bLockedTurn
 					&& MoveSlot->CurrentPP <= 0;
 
-				if (bChoiceBandDenied || bNoPP || bUseRulePrevents)
+				if (bChoiceBandDenied || bNoPP || bUseRulePrevents || bGravityBlocked)
 				{
 					if (bReleasingCharge
 						&& !TryClearChargeState(
@@ -1657,7 +1662,7 @@ FBattleResolution FBattleEngine::CommitCurrentMoveAfterPreMoveGates()
 						ResolutionId,
 						Action,
 						EBattleEventType::ActionCanceled,
-						bChoiceBandDenied || bUseRulePrevents
+						bChoiceBandDenied || bUseRulePrevents || bGravityBlocked
 							? EBattleEventCause::Rule
 							: EBattleEventCause::Action));
 					Events.Add(MakeActionDetailEvent(
