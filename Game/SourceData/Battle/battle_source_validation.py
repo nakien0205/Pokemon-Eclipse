@@ -174,6 +174,9 @@ EFFECT_KINDS = {
     "Stockpile", "StockpileHeal",
     "LockOnTarget",
     "Curse", "PerishSong",
+    "ChangeTargetType", "CopyTargetTypes", "ChangeUserTypeToFirstMove",
+    "ChangeUserTypeToResistLastMove", "ChangeUserTypeByTerrain",
+    "SetTargetAbilityToInsomnia", "SuppressTargetAbility", "CopyTargetAbility",
 }
 EFFECT_TARGETS = {"User", "ResolvedTarget", "AllResolvedTargets", "UserSide", "TargetSide", "BothSides", "Field"}
 MOVE_FLAGS = {
@@ -195,6 +198,7 @@ MOVE_TRAITS = {"GravityBanned", "UsableWhileAsleep", "UproarLock"}
 DAMAGE_RULE_EFFECT_FLAGS = frozenset({
     "IgnoresTargetStages", "UsesTargetDefense", "LeavesTargetAtOneHP",
     "RequiresSleepingTarget", "SuperEffectiveAgainstWater", "OneHitKnockOutFavorsOwnType",
+    "RequiresSharedTypeWithUser",
 })
 # Effects that follow a move's damage (BattleAddedEffectValidation).
 ADDED_EFFECT_KINDS = frozenset({
@@ -702,6 +706,14 @@ def _validate_effect(items: list[Diagnostic], move: dict[str, Any], effect: obje
         "BoostGroundedGrassTypes": "Field",
         "Stockpile": "User",
         "StockpileHeal": "User",
+        "ChangeTargetType": "ResolvedTarget",
+        "CopyTargetTypes": "ResolvedTarget",
+        "ChangeUserTypeToFirstMove": "User",
+        "ChangeUserTypeToResistLastMove": "ResolvedTarget",
+        "ChangeUserTypeByTerrain": "User",
+        "SetTargetAbilityToInsomnia": "ResolvedTarget",
+        "SuppressTargetAbility": "ResolvedTarget",
+        "CopyTargetAbility": "ResolvedTarget",
     }
     if kind in required_targets and target_valid and target != required_targets[kind]:
         _diag(items, "moves", name, f"{field}.Target", "target.incompatible", f"{kind} requires target {required_targets[kind]}.")
@@ -1227,6 +1239,46 @@ def _validate_moves(items: list[Diagnostic], rows: list[dict[str, Any]], conditi
             if conditions.get("condition.uproar", {}).get("Kind") != "Volatile":
                 _diag(items, "moves", name, "Traits", "effect.incompatible",
                       "UproarLock moves require Condition.Uproar as a Volatile.")
+        self_type_kinds = {"ChangeUserTypeToFirstMove", "ChangeUserTypeByTerrain"}
+        targeted_type_ability_kinds = {
+            "ChangeTargetType", "CopyTargetTypes", "ChangeUserTypeToResistLastMove",
+            "SetTargetAbilityToInsomnia", "SuppressTargetAbility", "CopyTargetAbility",
+        }
+        batch30_effects = [
+            e for e in effects
+            if isinstance(e, dict) and e.get("Kind") in (self_type_kinds | targeted_type_ability_kinds)
+        ]
+        if batch30_effects:
+            sole = batch30_effects[0]
+            kind = sole.get("Kind")
+            unauthored = (
+                len(effects) == 1
+                and move.get("Category") == "Status"
+                and sole.get("ConditionId") == "None"
+                and sole.get("ItemId") == "None"
+                and sole.get("HeldItemOperation") == "None"
+                and sole.get("Stat") == "None"
+                and _primary_chance(sole)
+                and sole.get("MagnitudeNumerator") == 0
+                and sole.get("MagnitudeDenominator") == 1
+                and sole.get("MinimumCount") == 0
+                and sole.get("MaximumCount") == 0
+                and sole.get("DurationTurns") == 0
+                and sole.get("LayerCount") == 0
+                and sole.get("Flags") == []
+            )
+            if kind in self_type_kinds:
+                valid_batch30 = unauthored and move.get("TargetClass") == "Self" and sole.get("Target") == "User"
+            else:
+                valid_batch30 = (
+                    unauthored
+                    and move.get("TargetClass") in {"SelectedOpponent", "SelectedOtherBattler"}
+                    and sole.get("Target") == "ResolvedTarget"
+                    and (kind != "ChangeTargetType" or move.get("Type") in TYPES)
+                )
+            if not valid_batch30:
+                _diag(items, "moves", name, "Effects", "effect.incompatible",
+                      f"{kind} must be the sole unauthored effect of a Status move with matching target class.")
         _validate_move_rule_flags(items, move, flags)
         _validate_held_item_operations(items, move, effects)
         orders = [effect.get("Order") for effect in effects if isinstance(effect, dict)]

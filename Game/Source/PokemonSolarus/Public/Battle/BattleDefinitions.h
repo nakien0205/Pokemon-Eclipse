@@ -124,6 +124,22 @@ enum class EBattleMoveEffectKind : uint8
 	Curse = 37,
 	/** Perish Song: starts a 3-turn countdown on every non-Soundproof active battler. */
 	PerishSong = 38,
+	/** Soak: changes the target's type to pure Move.Type until it leaves the field. */
+	ChangeTargetType = 39,
+	/** Reflect Type: sets the user's types to the target's current effective types. */
+	CopyTargetTypes = 40,
+	/** Conversion: sets the user's type to its slot-0 move's type. */
+	ChangeUserTypeToFirstMove = 41,
+	/** Conversion 2: sets the user's type to a random type resisting or immune to the target's last move. */
+	ChangeUserTypeToResistLastMove = 42,
+	/** Camouflage: sets the user's type from the active terrain, or Normal without terrain. */
+	ChangeUserTypeByTerrain = 43,
+	/** Worry Seed: replaces the target's Ability with Insomnia and wakes a sleeping target. */
+	SetTargetAbilityToInsomnia = 44,
+	/** Gastro Acid: suppresses the target's Ability until it leaves the field. */
+	SuppressTargetAbility = 45,
+	/** Role Play: replaces the user's Ability with the target's Ability. */
+	CopyTargetAbility = 46,
 	Invalid = 255
 };
 
@@ -348,7 +364,9 @@ enum class EBattleMoveEffectFlags : uint32
 	/** ModifyStatStage on the user: runs on the turn the move charges, not on its release (Skull Bash). */
 	OnChargeTurn = 1U << 28,
 	/** ModifyStatStage: applies only to a target with Poison or Toxic (Venom Drench). */
-	RequiresPoisonedTarget = 1U << 29
+	RequiresPoisonedTarget = 1U << 29,
+	/** Damage: a target that shares no type with the user is immune (Synchronoise). */
+	RequiresSharedTypeWithUser = 1U << 30
 };
 ENUM_CLASS_FLAGS(EBattleMoveEffectFlags);
 

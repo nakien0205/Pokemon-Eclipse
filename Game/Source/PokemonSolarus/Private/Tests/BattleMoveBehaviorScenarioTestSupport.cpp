@@ -56,6 +56,10 @@ namespace BattleMoveBehaviorScenarioSupportPrivate
 		};
 		FBattlerSpec& PlayerSpec = Spec.Battlers.Add_GetRef(
 			MakeBattler(PlayerTrainer, PlayerBattler, Scenario.Player, Scenario.Move));
+		if (Scenario.PlayerSlot0Move != nullptr)
+		{
+			PlayerSpec.MoveIds.Insert(FName(Scenario.PlayerSlot0Move), 0);
+		}
 		if (Scenario.PlayerFirstTurnMove != nullptr)
 		{
 			PlayerSpec.MoveIds.Add(FName(Scenario.PlayerFirstTurnMove));
@@ -518,6 +522,15 @@ namespace BattleMoveBehaviorScenarioPrivate
 				break;
 			case EBattleEventType::StatStagesSwapped:
 				++OutOutcome.StageSwapEvents;
+				break;
+			case EBattleEventType::TypeChanged:
+				++OutOutcome.TypeChangeEvents;
+				break;
+			case EBattleEventType::AbilityChanged:
+				++OutOutcome.AbilityChangeEvents;
+				break;
+			case EBattleEventType::AbilitySuppressed:
+				++OutOutcome.AbilitySuppressEvents;
 				break;
 			case EBattleEventType::StatStageChanged:
 				++OutOutcome.StageChangeEvents;

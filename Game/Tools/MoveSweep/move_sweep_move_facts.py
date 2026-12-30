@@ -15,7 +15,7 @@ _MAJOR_STATUS = {"Condition.Burn", "Condition.Paralysis", "Condition.Sleep", "Co
                  "Condition.Poison", "Condition.Toxic"}
 # Flags on the Damage effect that give the hit a rule of its own.
 _DAMAGE_RULES = {"IgnoresTargetStages", "UsesTargetDefense", "LeavesTargetAtOneHP", "RequiresSleepingTarget",
-                 "SuperEffectiveAgainstWater", "OneHitKnockOutFavorsOwnType"}
+                 "SuperEffectiveAgainstWater", "OneHitKnockOutFavorsOwnType", "RequiresSharedTypeWithUser"}
 # The engine runner's pick for a RandomMajorStatus effect (its lowest draw).
 _PICKED_MAJOR_STATUS = "Condition.Burn"
 # Power of the roll the engine runner forces for a RandomMagnitude move.

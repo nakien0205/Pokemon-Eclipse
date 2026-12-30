@@ -170,6 +170,12 @@ Batch 29 rows live in `BattleMoveBehaviorCurseTests.cpp` (`MoveBehavior.SleepAnd
 `BattleMoveBehaviorUproarSnoreTests.cpp` (`MoveBehavior.SleepAndCountdowns.UproarAndSnore`). Pure rules
 and trigger specs are in `BattleSleepAndCountdownsRuleTests.cpp` (`PokemonSolarus.Battle.SleepAndCountdowns.*`).
 `FSpreadScenario` accepts `OpponentBenchStatus`, and `FSpreadOutcome` reports `SwitchEvents`.
+Batch 30 rows live in `BattleMoveBehaviorTypeChangeTests.cpp` (`MoveBehavior.TypesAndAbilities.TypeChanges`: Soak,
+Reflect Type, Conversion, Conversion 2, Camouflage, Synchronoise) and `BattleMoveBehaviorAbilityChangeTests.cpp`
+(`MoveBehavior.TypesAndAbilities.AbilityChanges`: Worry Seed, Gastro Acid, Role Play). Pure rules, event shapes,
+`TurnHistory::IsMoveChange`, and `BattleOpponentMoveUsability` for Synchronoise are in
+`BattleTypeAndAbilityRuleTests.cpp` (`PokemonSolarus.Battle.TypesAndAbilities.*`). `FOutcome` reports
+`TypeChangeEvents`, `AbilityChangeEvents`, and `AbilitySuppressEvents`, and `FScenario` accepts `PlayerSlot0Move`.
 Ability Batch 1 rows live in `BattleMoveBehaviorDefenderAbilityTests.cpp`
 (`MoveBehavior.Ability.*`: CriticalImmunity, Sturdy, TypeAbsorb, DrySkin, Damp, DamageTaken);
 rows can seed the opponent's major status (`OpponentStatus`) and compare a holder's damage

@@ -1359,6 +1359,22 @@ namespace BattleEffectExecutorPrivate
 			return ApplyCurse(Target);
 		case EBattleMoveEffectKind::PerishSong:
 			return ApplyPerishSong(Target);
+		case EBattleMoveEffectKind::ChangeTargetType:
+			return ApplyChangeTargetType(Target);
+		case EBattleMoveEffectKind::CopyTargetTypes:
+			return ApplyCopyTargetTypes(Target);
+		case EBattleMoveEffectKind::ChangeUserTypeToFirstMove:
+			return ApplyChangeUserTypeToFirstMove(Target);
+		case EBattleMoveEffectKind::ChangeUserTypeToResistLastMove:
+			return ApplyChangeUserTypeToResistLastMove(Target);
+		case EBattleMoveEffectKind::ChangeUserTypeByTerrain:
+			return ApplyChangeUserTypeByTerrain(Target);
+		case EBattleMoveEffectKind::SetTargetAbilityToInsomnia:
+			return ApplySetTargetAbilityToInsomnia(Target);
+		case EBattleMoveEffectKind::SuppressTargetAbility:
+			return ApplySuppressTargetAbility(Target);
+		case EBattleMoveEffectKind::CopyTargetAbility:
+			return ApplyCopyTargetAbility(Target);
 		case EBattleMoveEffectKind::Charge:
 			return ApplyCharge(Effect, Target);
 		case EBattleMoveEffectKind::Recharge:

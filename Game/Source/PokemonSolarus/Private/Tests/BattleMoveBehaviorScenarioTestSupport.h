@@ -166,6 +166,9 @@ namespace BattleMoveBehaviorScenarioPrivate
 		int32 StageChangeEvents = 0;
 		int32 StageCopyEvents = 0;
 		int32 StageSwapEvents = 0;
+		int32 TypeChangeEvents = 0;
+		int32 AbilityChangeEvents = 0;
+		int32 AbilitySuppressEvents = 0;
 		/** The player's Stockpile layers as the battle snapshot reports them. */
 		int32 PlayerObservedStockpileLayers = 0;
 		/** Read only with FScenario::bReadPlayerNextTurn: the player's next-turn request. */
@@ -238,6 +241,8 @@ namespace BattleMoveBehaviorScenarioPrivate
 		 * selected only when bReadPlayerNextTurn reads a turn on which Move is not legal.
 		 */
 		const TCHAR* PlayerSpareMove = nullptr;
+		/** Optional move inserted at slot 0 of the player's move list (for Conversion). */
+		const TCHAR* PlayerSlot0Move = nullptr;
 		/** A move the opponent knows but never plays. */
 		const TCHAR* OpponentSpareMove = nullptr;
 		/** Give the player a benched Snorlax, so Switch is otherwise legal. */

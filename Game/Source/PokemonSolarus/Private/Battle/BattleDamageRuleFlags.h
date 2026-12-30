@@ -12,7 +12,8 @@ namespace BattleDamageRuleFlags
 		| static_cast<uint32>(EBattleMoveEffectFlags::LeavesTargetAtOneHP)
 		| static_cast<uint32>(EBattleMoveEffectFlags::RequiresSleepingTarget)
 		| static_cast<uint32>(EBattleMoveEffectFlags::SuperEffectiveAgainstWater)
-		| static_cast<uint32>(EBattleMoveEffectFlags::OneHitKnockOutFavorsOwnType);
+		| static_cast<uint32>(EBattleMoveEffectFlags::OneHitKnockOutFavorsOwnType)
+		| static_cast<uint32>(EBattleMoveEffectFlags::RequiresSharedTypeWithUser);
 
 	/** Every flag this file owns. */
 	inline constexpr uint32 KnownFlags = DamageEffectFlags

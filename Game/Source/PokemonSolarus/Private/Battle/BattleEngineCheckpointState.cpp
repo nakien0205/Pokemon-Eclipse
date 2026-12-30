@@ -30,6 +30,7 @@ namespace BattleEngineCheckpointStatePrivate
 		Identity.bFlashFireCharged = Battler.FlashFireCharge.bCharged;
 		Identity.bLostHeldItemSinceEntry = Battler.bLostHeldItemSinceEntry;
 		Identity.bTransformed = Battler.IsTransformed();
+		Identity.OverriddenTypes = Battler.OverriddenTypes;
 		return Identity;
 	}
 
@@ -58,7 +59,8 @@ namespace BattleEngineCheckpointStatePrivate
 			&& Battler.bAbilitySuppressed == Identity.bAbilitySuppressed
 			&& Battler.FlashFireCharge.bCharged == Identity.bFlashFireCharged
 			&& Battler.bLostHeldItemSinceEntry == Identity.bLostHeldItemSinceEntry
-			&& Battler.IsTransformed() == Identity.bTransformed;
+			&& Battler.IsTransformed() == Identity.bTransformed
+			&& Battler.OverriddenTypes == Identity.OverriddenTypes;
 	}
 
 	bool ArePivotDecisionsIdentical(

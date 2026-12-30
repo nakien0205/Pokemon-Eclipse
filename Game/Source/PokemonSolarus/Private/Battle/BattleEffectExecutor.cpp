@@ -23,6 +23,7 @@
 #include "BattleMoveSharedChance.h"
 #include "BattleMoveUseRule.h"
 #include "BattleSleepAndCountdowns.h"
+#include "BattleTypeAndAbilityRules.h"
 #include "BattleStatStageMoveValidation.h"
 #include "Math/NumericLimits.h"
 
@@ -190,7 +191,7 @@ namespace BattleEffectExecutorPrivate
 	bool IsKnownEffectKind(const EBattleMoveEffectKind Kind)
 	{
 		return static_cast<uint8>(Kind)
-			<= static_cast<uint8>(EBattleMoveEffectKind::PerishSong);
+			<= static_cast<uint8>(EBattleMoveEffectKind::CopyTargetAbility);
 	}
 
 	bool IsKnownEffectTarget(const EBattleEffectTarget Target)
@@ -323,6 +324,8 @@ namespace BattleEffectExecutorPrivate
 		case EBattleMoveEffectKind::ModifyRandomStatStage:
 		case EBattleMoveEffectKind::Stockpile:
 		case EBattleMoveEffectKind::StockpileHeal:
+		case EBattleMoveEffectKind::ChangeUserTypeToFirstMove:
+		case EBattleMoveEffectKind::ChangeUserTypeByTerrain:
 			return EffectTarget == EBattleEffectTarget::User;
 		case EBattleMoveEffectKind::BoostGroundedGrassTypes:
 			return EffectTarget == EBattleEffectTarget::Field
@@ -332,6 +335,12 @@ namespace BattleEffectExecutorPrivate
 		case EBattleMoveEffectKind::SwapDefensiveStatStages:
 		case EBattleMoveEffectKind::LockOnTarget:
 		case EBattleMoveEffectKind::Curse:
+		case EBattleMoveEffectKind::ChangeTargetType:
+		case EBattleMoveEffectKind::CopyTargetTypes:
+		case EBattleMoveEffectKind::ChangeUserTypeToResistLastMove:
+		case EBattleMoveEffectKind::SetTargetAbilityToInsomnia:
+		case EBattleMoveEffectKind::SuppressTargetAbility:
+		case EBattleMoveEffectKind::CopyTargetAbility:
 			return (MoveTargetClass == EBattleTargetClass::SelectedOpponent
 					|| MoveTargetClass == EBattleTargetClass::SelectedOtherBattler)
 				&& EffectTarget == EBattleEffectTarget::ResolvedTarget;
@@ -675,6 +684,7 @@ namespace BattleEffectExecutorPrivate
 			|| !BattleStatStageMoveValidation::IsMoveDefinitionValid(Move)
 			|| !BattleHitControl::IsMoveDefinitionValid(Move)
 			|| !BattleSleepAndCountdowns::IsMoveDefinitionValid(Move)
+			|| !BattleTypeAndAbilityRules::IsMoveDefinitionValid(Move)
 			|| (Move.bAlwaysHits ? Move.Accuracy != 0 : Move.Accuracy < 1 || Move.Accuracy > 100)
 			|| (Move.bUsesPP && (Move.BasePP < 1 || Move.BasePP > 64))
 			|| (!Move.bUsesPP && (Move.BasePP != 0 || Move.bAllowsPPBoosts))
@@ -1055,6 +1065,17 @@ namespace BattleEffectExecutorPrivate
 		case EBattleMoveEffectKind::SwapOffensiveStatStages:
 		case EBattleMoveEffectKind::SwapDefensiveStatStages:
 			return EBattleEventType::StatStagesSwapped;
+		case EBattleMoveEffectKind::ChangeTargetType:
+		case EBattleMoveEffectKind::CopyTargetTypes:
+		case EBattleMoveEffectKind::ChangeUserTypeToFirstMove:
+		case EBattleMoveEffectKind::ChangeUserTypeToResistLastMove:
+		case EBattleMoveEffectKind::ChangeUserTypeByTerrain:
+			return EBattleEventType::TypeChanged;
+		case EBattleMoveEffectKind::SetTargetAbilityToInsomnia:
+		case EBattleMoveEffectKind::CopyTargetAbility:
+			return EBattleEventType::AbilityChanged;
+		case EBattleMoveEffectKind::SuppressTargetAbility:
+			return EBattleEventType::AbilitySuppressed;
 		default:
 			return EBattleEventType::EffectFailed;
 		}

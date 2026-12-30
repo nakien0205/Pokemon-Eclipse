@@ -62,6 +62,25 @@ class _Planner:
             return self._skip(class_id, "it fails in the sweep's trainer battles; proven in MoveBehavior.Teleport")
         if self.move.needs_stockpile:
             return self._skip(class_id, "needs Stockpile first; proven in MoveBehavior.Stockpile")
+        if self.move.has_effect("ChangeUserTypeToFirstMove"):
+            return self._skip(class_id, "needs a different-type move in slot 0; proven in MoveBehavior.TypesAndAbilities")
+        if self.move.has_effect("ChangeUserTypeToResistLastMove"):
+            return self._skip(class_id, "needs the target's prior move; proven in MoveBehavior.TypesAndAbilities")
+        if self.move.has_effect("ChangeTargetType") and self.catalog.types(defender["species"]) == (self.move.type,):
+            return self._skip(class_id, f"target is already pure {self.move.type}")
+        if self.move.has_effect("SetTargetAbilityToInsomnia") and defender["ability"] == "Ability.Insomnia":
+            return self._skip(class_id, "target already has Insomnia")
+        if self.move.has_effect("CopyTargetAbility") and (
+            defender["ability"] == attacker["ability"]
+            or defender["ability"] in {"Ability.Trace", "Ability.Imposter"}
+        ):
+            return self._skip(class_id, "Role Play cannot copy the same ability, Trace, or Imposter")
+        if (
+            "RequiresSharedTypeWithUser" in self.move.damage_rules
+            and check != "immune"
+            and not (set(self.catalog.types(attacker["species"])) & set(self.catalog.types(defender["species"])))
+        ):
+            return self._skip(class_id, "attacker and target share no type")
         if self.move.needs_poisoned_target:
             if setup.get("defender_status"):
                 return self._skip(class_id, "the target already has another status")
@@ -116,7 +135,21 @@ class _Planner:
         buckets = self.pick.type_buckets()
         defender = buckets.get(Fraction(1)) or next(iter(buckets.values()))
 
+        if move.has_effect("ChangeUserTypeByTerrain"):
+            attacker = next(
+                (self.pick.side(s, a) for s in sorted(self.catalog.species)
+                 if self.catalog.types(s) != ("Normal",)
+                 and (a := self.pick.neutral_ability(s, self.pick.attacker_abilities))),
+                attacker,
+            )
         if move.damaging:
+            if "RequiresSharedTypeWithUser" in move.damage_rules:
+                defender = next(
+                    (self.pick.side(s, a) for s in sorted(self.catalog.species)
+                     if (set(self.catalog.types(attacker["species"])) & set(self.catalog.types(s)))
+                     and (a := self.pick.neutral_ability(s, self.pick.defender_abilities))),
+                    defender,
+                )
             for key, rep in buckets.items():
                 check = "immune" if key == 0 else "damage"
                 self._add(f"type.x{float(key):g}", check, f"Type effectiveness {float(key):g}x.", attacker, rep)
@@ -134,6 +167,19 @@ class _Planner:
                      if "Grass" in self.catalog.types(s)
                      and "Flying" not in self.catalog.types(s)
                      and (a := self.pick.neutral_ability(s, self.pick.defender_abilities | {"Ability.Levitate"}))),
+                    defender,
+                )
+            elif move.has_effect("ChangeTargetType"):
+                baseline_defender = next(
+                    (self.pick.side(s, a) for s in sorted(self.catalog.species)
+                     if self.catalog.types(s) != (move.type,)
+                     and (a := self.pick.neutral_ability(s, self.pick.defender_abilities))),
+                    defender,
+                )
+            elif move.has_effect("CopyTargetAbility"):
+                baseline_defender = next(
+                    (self.pick.side(s, a) for s in sorted(self.catalog.species)
+                     if (a := self.pick.neutral_ability(s, self.pick.defender_abilities | {attacker["ability"], "Ability.Trace", "Ability.Imposter"}))),
                     defender,
                 )
             self._add("baseline", "effect_applied", "The move's effect lands on an ordinary target.",

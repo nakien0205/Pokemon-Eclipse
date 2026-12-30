@@ -246,6 +246,24 @@ class MoveSweepCompareTests(unittest.TestCase):
         self.assertTrue(cases)
         self.assertEqual([], [c["class"] for c in cases if "Fire" not in catalog.types(c["attacker"]["species"])])
 
+    def test_batch30_moves_plan_only_observable_cases(self):
+        catalog = load_catalog()
+        self.assertEqual([], plan_move(catalog, "Move.Conversion")["cases"])
+        self.assertEqual([], plan_move(catalog, "Move.Conversion2")["cases"])
+        soak = plan_move(catalog, "Move.Soak")["cases"]
+        self.assertTrue(soak)
+        self.assertEqual([], [c["class"] for c in soak if catalog.types(c["defender"]["species"]) == ("Water",)])
+        camo = plan_move(catalog, "Move.Camouflage")["cases"]
+        self.assertTrue(camo)
+        self.assertNotEqual(("Normal",), catalog.types(camo[0]["attacker"]["species"]))
+        role_play = plan_move(catalog, "Move.RolePlay")["cases"]
+        self.assertTrue(role_play)
+        self.assertEqual([], [
+            c["class"] for c in role_play
+            if c["defender"]["ability"] == c["attacker"]["ability"]
+            or c["defender"]["ability"] in {"Ability.Trace", "Ability.Imposter"}
+        ])
+
     def test_moves_that_reach_a_flying_target_have_no_fly_miss_case(self):
         classes = {c["class"] for c in plan_move(load_catalog(), "Move.SmackDown")["cases"]}
         self.assertNotIn("state.semi_invulnerable_fly", classes)

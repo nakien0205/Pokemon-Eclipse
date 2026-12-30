@@ -241,6 +241,15 @@ transient diagnostics and are deleted when the session ends.
   MoveUseRule 3 of 3), Python tooling 209 of 209 (SourceData 147, MoveSweep 62), and MoveSweep 6 moves (162 PASS,
   1 NOTE, 0 FAIL, 0 FAULT; NOTE is Snore not KOing Sturdy Geodude). Nothing was checked on screen; battle text is a
   separate pass.
+- **2026-12-30 — National Dex 051–150 Part 2, Batch 30 (types and Abilities):** Soak, Reflect Type, Synchronoise,
+  Conversion, Conversion 2, Camouflage, Worry Seed, Gastro Acid, and Role Play (no new conditions) are complete by
+  automated checks on branch `move-batch-30` (from `main` with PR #5 merged) and not owner-accepted. 434 moves, 432
+  presentations, 76 conditions, 30 undefined learnset moves. Editor build, DataTable import/verify
+  (`dex_part2_damage`: `DT_InitialBattleMoves`, `DT_InitialBattleMovePresentations`), Battle suite 801 of 801
+  (MoveBehavior 190 of 190, TypesAndAbilities 2 of 2, MoveBehavior.TypesAndAbilities 2 of 2, TurnHistory 8 of 8,
+  OpponentPolicy 1 of 1), Python tooling 213 of 213 (SourceData 150, MoveSweep 63), and MoveSweep 9 moves (72 PASS,
+  0 NOTE, 0 FAIL, 0 FAULT). Forced-Unity build succeeded. Also fixed a pre-existing dangling `FBattleSnapshot` pointer in
+  `BattleCanonicalDoubleIntegrationTests.cpp`. Nothing was checked on screen; battle text is a separate pass.
 
 ## StartTown exterior acceptance
 

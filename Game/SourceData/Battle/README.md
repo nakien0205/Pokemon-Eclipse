@@ -269,6 +269,26 @@ The source has 425 moves, 423 presentations, and 76 conditions; 39 IDs remain un
 profile is `dex_part2_focus_energy` (`moves`, `move_presentations`, `conditions`). Authoring validation lives in
 `battle_source_validation.py` and `tests/test_dex_part2_sleep_and_countdowns.py`.
 
+### National Dex 051–150 Part 2, Batch 30
+
+Batch 30 adds nine type- and Ability-changing moves with Gen VII values (no new conditions).
+
+| Move | Authored as |
+|---|---|
+| Soak | effect kind `ChangeTargetType`, `SelectedOtherBattler`, `BlockedByProtect` (changes target to pure Water) |
+| Reflect Type | effect kind `CopyTargetTypes`, `SelectedOtherBattler`, `BlockedByProtect` + `BypassesSubstitute` |
+| Synchronoise | `Damage`, `FixedSpreadSet`, `BlockedByProtect`, effect flag `RequiresSharedTypeWithUser` |
+| Conversion | effect kind `ChangeUserTypeToFirstMove`, `Self` (takes slot-0 move's type) |
+| Conversion 2 | effect kind `ChangeUserTypeToResistLastMove`, `SelectedOtherBattler`, `BypassesProtect` + `BypassesSubstitute` |
+| Camouflage | effect kind `ChangeUserTypeByTerrain`, `Self` (Normal without terrain; Electric/Grass/Fairy/Psychic by terrain) |
+| Worry Seed | effect kind `SetTargetAbilityToInsomnia`, `SelectedOtherBattler`, `BlockedByProtect` (replaces with Insomnia and wakes sleeper) |
+| Gastro Acid | effect kind `SuppressTargetAbility`, `SelectedOtherBattler`, `BlockedByProtect` (sets `bAbilitySuppressed`) |
+| Role Play | effect kind `CopyTargetAbility`, `SelectedOtherBattler`, `BypassesProtect` + `BypassesSubstitute` |
+
+The source has 434 moves, 432 presentations, and 76 conditions; 30 IDs remain undefined across all learnsets. The import
+profile is `dex_part2_damage` (`moves`, `move_presentations`). Authoring validation mirrors
+`BattleTypeAndAbilityRules` in `battle_source_validation.py` and `tests/test_dex_part2_types_and_abilities.py`.
+
 ### National Dex 051–150 Part 2, Batch 26
 
 Batch 26 adds ten stat-stage and Stockpile moves with Gen VII values plus `Condition.Stockpile` (`Volatile`).

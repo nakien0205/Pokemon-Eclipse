@@ -109,6 +109,7 @@ bool FBattleTransformRules::TryApplyForm(
 		User.bLostHeldItemSinceEntry = false;
 	}
 	BattleTransformPrivate::CopyFocusEnergy(Target, NextConditionCreationOrdinal, User);
+	User.OverriddenTypes = Target.OverriddenTypes;
 	BattleTypeLoss::CopyMarker(Target, NextConditionCreationOrdinal, User);
 	return true;
 }

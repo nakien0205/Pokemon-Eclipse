@@ -67,3 +67,12 @@ void BattleTypeLoss::CopyMarker(
 		User.Volatiles.Add(MoveTemp(Marker));
 	}
 }
+
+void BattleTypeLoss::ClearMarker(FBattleBattlerState& Battler)
+{
+	const FConditionId BurnedUpId = GetBurnedUpId();
+	Battler.Volatiles.RemoveAll([&BurnedUpId](const FBattleConditionState& Condition)
+		{
+			return Condition.ConditionId == BurnedUpId;
+		});
+}

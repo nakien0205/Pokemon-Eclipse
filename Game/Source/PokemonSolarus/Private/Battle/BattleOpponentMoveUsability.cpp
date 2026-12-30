@@ -17,5 +17,7 @@ bool BattleOpponentMoveUsability::IsUselessAgainst(
 		|| (bTargetIsAwake && BattleDamageRuleFlags::HasDamageFlag(
 				Move, EBattleMoveEffectFlags::RequiresSleepingTarget))
 		|| (TargetTypes.Has(Move.Type) && BattleDamageRuleFlags::HasDamageFlag(
-				Move, EBattleMoveEffectFlags::OneHitKnockOutFavorsOwnType));
+				Move, EBattleMoveEffectFlags::OneHitKnockOutFavorsOwnType))
+		|| (!UserTypes.SharesAnyTypeWith(TargetTypes) && BattleDamageRuleFlags::HasDamageFlag(
+				Move, EBattleMoveEffectFlags::RequiresSharedTypeWithUser));
 }

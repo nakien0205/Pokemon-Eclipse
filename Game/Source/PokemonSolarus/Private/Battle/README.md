@@ -40,7 +40,8 @@ Important focused engine files include:
 * `BattleEngineOpponentPolicy.cpp` — Singles opponent-policy validation,
   transaction staging, queue preparation, and atomic publication.
 * `BattleOpponentMoveUsability.cpp` — moves the opponent AI must treat as doing nothing: Dream Eater on
-  an awake target, Sheer Cold on an Ice type, and Burn Up by a user without its type.
+  an awake target, Sheer Cold on an Ice type, Burn Up by a user without its type, and Synchronoise when no type is
+  shared (`RequiresSharedTypeWithUser`).
 * `BattleOpponentStrategicSelector.cpp` — immutable observer-filtered Step 7
   candidate scoring and exact-top-tie selection.
 * `BattleEngineVoluntarySwitch.cpp` — voluntary-switch execution/checkpoint.
@@ -107,6 +108,7 @@ Important files include:
 * `BattleEffectExecutorHitControl.cpp` — Batch 27 executor hooks: `CheckVolatileImmunity` (Magnet Rise / Telekinesis Ground immunity), `ApplyLockOnTarget` (Lock-On / Mind Reader), `TryRemoveAirborneVolatiles`, and `TryApplyGravityStart` (Gravity start event, landing Fly/Bounce, removing airborne volatiles). Pure rules and `LockOnTarget` authoring validation: `BattleHitControl.h/.cpp`.
 * `BattleEffectExecutorGuardsAndStates.cpp` — Batch 28 executor hooks: `HasRemainingQueuedAction`, `TryAdvanceStallChainOnly` (Quick/Wide Guard sharing Protect's stall chain without rolling), `ApplyEndure`, `TryApplyEndureFaintPrevention` (Endure before False Swipe, Sturdy, and Focus Sash), `TryApplyHitVolatileReactions` (Rage, Grudge, and noting a Destiny Bond knockout), `TryApplyPendingDestinyBond` (faints the user after every target is hit), `TryApplyPostMoveChargeConsume`, and `TrySyncCopiedLaserFocus` (Psych Up, Transform). Pure rules and IDs: `BattleGuardsAndStates.h/.cpp`.
 * `BattleEffectExecutorSleepAndCountdowns.cpp` — Batch 29 executor hooks: `TryClearNightmareVolatile`, `ApplyCurse` (non-Ghost self stages vs. Ghost half-max-HP cost + `Condition.Curse`), `ApplyPerishSong` (Gen VII Soundproof blocks user's own use; Mold Breaker ignores opposing Soundproof), `TryWakeAllSleepingActiveBattlers`, and `TryApplyPostMoveUproar`. End-turn handlers and Perish Song simultaneous-faint batching live in `BattleEngineSleepAndCountdownsEndTurn.h/.cpp`; pure rules and authoring checks live in `BattleSleepAndCountdowns.h/.cpp`.
+* `BattleEffectExecutorTypesAndAbilities.cpp` — Batch 30 executor hooks: `ApplyChangeTargetType` (Soak), `ApplyCopyTargetTypes` (Reflect Type), `ApplyChangeUserTypeToFirstMove` (Conversion), `ApplyChangeUserTypeToResistLastMove` (Conversion 2, `Rule.Move.Conversion2Type`), `ApplyChangeUserTypeByTerrain` (Camouflage), `ApplySetTargetAbilityToInsomnia` (Worry Seed, wakes sleeping targets and clears Nightmare), `ApplySuppressTargetAbility` (Gastro Acid, sets `bAbilitySuppressed`), and `ApplyCopyTargetAbility` (Role Play). Pure rules and authoring checks live in `BattleTypeAndAbilityRules.h/.cpp`.
 * `BattleEffectExecutorUserStatusEvent.cpp` — the one event helper Rampage and Rollout share when their lock starts or ends.
 
 Do not read every executor file unless the effect crosses those responsibilities.

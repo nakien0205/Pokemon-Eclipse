@@ -19,6 +19,19 @@ struct FBattleEffectiveTypes
 		return PrimaryType == Type || SecondaryType == Type;
 	}
 
+	/** Whether this battler has exactly Type and no second type. */
+	[[nodiscard]] bool IsPureType(const EPokemonType Type) const
+	{
+		return PrimaryType == Type && SecondaryType == EPokemonType::Invalid;
+	}
+
+	/** Whether both battlers share at least one known type. */
+	[[nodiscard]] bool SharesAnyTypeWith(const FBattleEffectiveTypes& Other) const
+	{
+		return (PrimaryType != EPokemonType::Invalid && Other.Has(PrimaryType))
+			|| (SecondaryType != EPokemonType::Invalid && Other.Has(SecondaryType));
+	}
+
 	/** The chart's multiplier for an attacking type; a battler without a type takes neutral damage. */
 	[[nodiscard]] bool TryGetEffectiveness(
 		const FBattleTypeChart& TypeChart,

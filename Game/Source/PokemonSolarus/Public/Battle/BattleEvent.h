@@ -81,7 +81,13 @@ enum class EBattleEventType : uint8
 	/** Psych Up copied the target battler's stat stages onto the source battler. */
 	StatStagesCopied = 63,
 	/** Power Swap or Guard Swap exchanged a pair of stat stages between source and target. */
-	StatStagesSwapped = 64
+	StatStagesSwapped = 64,
+	/** A move changed a battler's effective type until it leaves the field. */
+	TypeChanged = 65,
+	/** A move replaced a battler's working Ability until it leaves the field. */
+	AbilityChanged = 66,
+	/** Gastro Acid suppressed a battler's Ability until it leaves the field. */
+	AbilitySuppressed = 67
 };
 
 /** Typed source family for an event cause. */

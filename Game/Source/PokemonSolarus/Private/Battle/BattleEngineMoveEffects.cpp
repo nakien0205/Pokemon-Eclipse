@@ -14,6 +14,7 @@
 #include "Battle/BattleVolatile.h"
 #include "Battle/BattleWildFlow.h"
 #include "BattleEngineAbilityMoxie.h"
+#include "BattleEngineAbilityTrace.h"
 #include "BattleEngineCheckpointState.h"
 #include "BattleEngineCommon.h"
 #include "BattleEngineEvents.h"
@@ -1361,18 +1362,74 @@ FBattleResolution FBattleEngine::ExecuteCurrentMoveEffects()
 		{
 			return RejectCheckpoint(EBattleRejectionReason::CheckpointPreparationFailed);
 		}
-		const FBattleBattlerState* ActorAfter = Projection.FindBattler(ActorId);
-		if (ActorAfter != nullptr && ActorAfter->IsTransformed()
-			&& !ExpectedActor->IsTransformed()
-			&& ActorAfter->AbilityId != ExpectedActor->AbilityId)
+		const bool bCopyTargetAbilityMove = Request.Move != nullptr
+			&& Request.Move->Effects.ContainsByPredicate(
+				[](const FBattleMoveEffectDescriptor& Effect)
+				{
+					return Effect.Kind == EBattleMoveEffectKind::CopyTargetAbility;
+				});
+		for (const FBattleActivePositionState& Active : Projection.ActivePositions)
 		{
-			// The Ability copied by Transform starts now.
-			AbilityEntrants.Add(ActorId);
-			if (!BattleEngineStatusAbilityUpdate::TryCureBeforeItemOrAction(
-					Projection, ActorId, EBattleTriggerPhase::SwitchIn,
-					ResolutionId, ActionId, EBattleActionKind::Fight, Events))
+			if (!Active.bAvailable || !Active.BattlerId.IsValid())
 			{
-				return RejectCheckpoint(EBattleRejectionReason::CheckpointPreparationFailed);
+				continue;
+			}
+			const FBattleBattlerState* Before = State->FindBattler(Active.BattlerId);
+			const FBattleBattlerState* After = Projection.FindBattler(Active.BattlerId);
+			if (Before == nullptr || After == nullptr
+				|| After->CurrentHP <= 0 || After->bFainted
+				|| After->bCaptured || After->bRemoved
+				|| After->AbilityId == Before->AbilityId)
+			{
+				continue;
+			}
+			// Transform emits Transformed instead of AbilityRevealed; Worry Seed and Role Play reveal.
+			if (!After->IsTransformed())
+			{
+				if (bCopyTargetAbilityMove && After->BattlerId == ActorId)
+				{
+					for (const FBattleResolvedTarget& ResolvedTarget : Request.Targets)
+					{
+						if (ResolvedTarget.GetKind() != EBattleResolvedTargetKind::Battler)
+						{
+							continue;
+						}
+						const FBattleActivePositionState* TargetActive =
+							Projection.ActivePositions.FindByPredicate(
+								[&ResolvedTarget](const FBattleActivePositionState& Candidate)
+								{
+									return Candidate.bAvailable
+										&& Candidate.BattlerId == ResolvedTarget.GetBattler().BattlerId;
+								});
+						const FBattleBattlerState* TargetAfter = TargetActive != nullptr
+							? Projection.FindBattler(TargetActive->BattlerId) : nullptr;
+						if (TargetActive != nullptr && TargetAfter != nullptr
+							&& TargetAfter->AbilityId == After->AbilityId
+							&& !BattleEngineAbilityTrace::TryRevealAbility(
+								Projection, *TargetActive, After->AbilityId,
+								ResolutionId, EBattleActionKind::Fight, Events))
+						{
+							return RejectCheckpoint(EBattleRejectionReason::CheckpointPreparationFailed);
+						}
+					}
+				}
+				if (!BattleEngineAbilityTrace::TryRevealAbility(
+						Projection, Active, After->AbilityId,
+						ResolutionId, EBattleActionKind::Fight, Events))
+				{
+					return RejectCheckpoint(EBattleRejectionReason::CheckpointPreparationFailed);
+				}
+			}
+			// A changed, unsuppressed Ability enters the field now (Transform, Worry Seed, Role Play).
+			if (!After->bAbilitySuppressed)
+			{
+				AbilityEntrants.AddUnique(After->BattlerId);
+				if (!BattleEngineStatusAbilityUpdate::TryCureBeforeItemOrAction(
+						Projection, After->BattlerId, EBattleTriggerPhase::SwitchIn,
+						ResolutionId, ActionId, EBattleActionKind::Fight, Events))
+				{
+					return RejectCheckpoint(EBattleRejectionReason::CheckpointPreparationFailed);
+				}
 			}
 		}
 		if (!TryResolveAbilityEntries(
